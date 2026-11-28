@@ -140,7 +140,8 @@ export function mergeSettings(base: TemplateSettings, patch: unknown): Record<st
     }
     return b;
   };
-  return merge(base, patch) as Record<string, unknown>;
+  // A non-object patch (null, a string, an array…) is ignored at the root.
+  return merge(base, isObject(patch) ? patch : {}) as Record<string, unknown>;
 }
 
 /** API input: a partial settings object → full validated settings (throws ZodError). */

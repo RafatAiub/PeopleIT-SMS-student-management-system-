@@ -10,7 +10,7 @@ import { useLinkedChildren, useMyInvoicesList, useInvoiceDetail } from './hooks'
 import { ChildSwitcher } from './ChildSwitcher';
 import { InvoiceCard } from './InvoiceCard';
 import { PayOnlineModal } from './PayOnlineModal';
-import { PrintReceiptModal } from './PrintDocuments';
+import { PrintInvoiceModal, PrintReceiptModal } from './PrintDocuments';
 import type { InvoiceListItem, Payment } from './types';
 
 const MyInvoices: React.FC = () => {
@@ -38,6 +38,7 @@ const MyInvoices: React.FC = () => {
 
   const [payInvoice, setPayInvoice] = useState<InvoiceListItem | null>(null);
   const [receipt, setReceipt] = useState<{ invoiceId: string; payment: Payment } | null>(null);
+  const [printInvoice, setPrintInvoice] = useState<InvoiceListItem | null>(null); // P3
   const { data: receiptInvoiceDetail } = useInvoiceDetail(receipt?.invoiceId ?? null);
 
   const totalDue = invoices.reduce((sum, inv) => sum + Number(inv.dueAmount || 0), 0);
@@ -120,12 +121,14 @@ const MyInvoices: React.FC = () => {
               invoice={invoice}
               onPayOnline={setPayInvoice}
               onPrintReceipt={(payment) => setReceipt({ invoiceId: invoice.id, payment })}
+              onPrintInvoice={setPrintInvoice}
             />
           ))}
         </div>
       )}
 
       <PayOnlineModal invoice={payInvoice} onClose={() => setPayInvoice(null)} />
+      <PrintInvoiceModal invoice={printInvoice} onClose={() => setPrintInvoice(null)} />
       <PrintReceiptModal
         invoice={receiptInvoiceDetail ?? null}
         payment={receipt?.payment ?? null}

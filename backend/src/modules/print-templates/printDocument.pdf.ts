@@ -46,7 +46,8 @@ async function loadImages(models: DocModel[]): Promise<Images> {
 function image(doc: PDFKit.PDFDocument, buf: Buffer | null | undefined, x: number, y: number, w: number, h: number, align: 'center' | 'left' = 'center'): boolean {
   if (!buf) return false;
   try {
-    doc.image(buf, x, y, { fit: [w, h], align, valign: 'center' });
+    // pdfkit's fit box is left-aligned unless align is given.
+    doc.image(buf, x, y, { fit: [w, h], ...(align === 'center' ? { align: 'center' as const } : {}), valign: 'center' });
     return true;
   } catch {
     return false;

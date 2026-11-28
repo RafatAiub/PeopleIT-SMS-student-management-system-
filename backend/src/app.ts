@@ -71,6 +71,7 @@ import { familiesRouter, familyGatewayRouter } from './modules/families/families
 import { crmRouter } from './modules/crm/crm.routes';
 import { trashRouter } from './modules/trash/trash.routes';
 import { feeDuesRouter } from './modules/fee-dues/dues.routes'; // P4
+import { printTemplatesRouter } from './modules/print-templates/printTemplate.routes'; // P3
 import { smsCreditsRouter, smsCreditsAdminRouter, smsCreditsGatewayRouter, smsDlrRouter } from './modules/sms-credits/smsCredits.routes';
 import { errorTrackingHandler } from './config/errorTracking';
 
@@ -362,6 +363,7 @@ app.use('/api/v1/crm', crmRouter);
 app.use('/api/v1/trash', trashRouter);
 // P4 dues dashboard, defaulter reminders, fee reports, non-payment restrictions.
 app.use('/api/v1/fee-dues', feeDuesRouter);
+app.use('/api/v1/print-templates', printTemplatesRouter); // P3
 // P5 SMS credits: public callbacks/DLR first, then super-admin, then the school's own routes.
 app.use('/api/v1/sms-credits/gateway', smsCreditsGatewayRouter);
 app.use('/api/v1/sms-credits/dlr', smsDlrRouter);

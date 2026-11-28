@@ -160,12 +160,26 @@ const KNOWN_TEXT: Record<string, string> = {
 const METHODS: Record<string, [string, string]> = {
   CASH: ['Cash', 'নগদ টাকা'],
   BANK_TRANSFER: ['Bank transfer', 'ব্যাংক ট্রান্সফার'],
-  BKASH: ['bKash', 'বিকাশ'],
-  NAGAD: ['Nagad', 'নগদ (মোবাইল)'],
+  BANK: ['Bank', 'ব্যাংক'],
+  BKASH: ['bKash (online)', 'বিকাশ (অনলাইন)'],
+  NAGAD: ['Nagad (online)', 'নগদ (অনলাইন)'],
+  BKASH_PERSONAL: ['bKash', 'বিকাশ'],
+  NAGAD_PERSONAL: ['Nagad', 'নগদ (মোবাইল)'],
   ROCKET: ['Rocket', 'রকেট'],
   SSLCOMMERZ: ['Online (SSLCommerz)', 'অনলাইন (SSLCommerz)'],
+  GATEWAY: ['Online', 'অনলাইন'],
   CHEQUE: ['Cheque', 'চেক'],
+  OTHER: ['Other', 'অন্যান্য'],
 };
+
+/** Human label for a payment method code (unknown codes are title-cased, never raw). */
+export function methodLabel(code: string, language: PrintLanguage): string {
+  const m = METHODS[code];
+  if (!m) return code.toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+  if (language === 'en') return m[0];
+  if (language === 'bn') return m[1];
+  return `${m[0]} / ${m[1]}`;
+}
 
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_BN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
@@ -191,8 +205,7 @@ export class Translator {
   }
 
   method(code: string): string {
-    const m = METHODS[code];
-    return m ? this.pick(m[0], m[1]) : code;
+    return methodLabel(code, this.language);
   }
 
   /** Bangla digits only when language = bn and the option is on. */

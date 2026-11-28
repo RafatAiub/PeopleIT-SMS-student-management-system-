@@ -10,15 +10,7 @@ import { formatCurrency, formatDate, useLocale, useT } from '../../i18n';
 import { FEES_INVOICES_KEY, canTrashInvoice, useDeleteInvoice, useInvoiceDetail } from './hooks';
 import type { InvoiceListItem, Payment } from './types';
 import { InvoiceAdjustments } from './studentFees/InvoiceAdjustments';
-import { monthLabel } from './studentFees/studentFees.logic';
-
-const METHOD_LABEL: Record<string, string> = {
-  CASH: 'Cash',
-  BANK_TRANSFER: 'Bank transfer',
-  BKASH: 'bKash',
-  NAGAD: 'Nagad',
-  SSLCOMMERZ: 'SSLCommerz',
-};
+import { methodLabel, monthLabel } from './studentFees/studentFees.logic';
 
 interface InvoiceDetailDrawerProps {
   invoiceId: string | null;
@@ -108,7 +100,7 @@ export const InvoiceDetailDrawer: React.FC<InvoiceDetailDrawerProps> = ({
                         {p.status === 'REVERSED' && <Badge variant="danger" className="ml-2 no-underline">{t('Reversed')}</Badge>}
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {METHOD_LABEL[p.method] || p.method} &middot; {formatDate(p.paidAt ?? p.createdAt ?? '')}
+                        {t(methodLabel(p.method))} &middot; {formatDate(p.paidAt ?? p.createdAt ?? '')}
                         {p.receiptNo ? ` · ${p.receiptNo}` : ''}
                         {p.transactionRef ? ` · Ref: ${p.transactionRef}` : ''}
                         {p.reversal ? ` · ${t('Reversed')}: ${p.reversal.reason}` : ''}

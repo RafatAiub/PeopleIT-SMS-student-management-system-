@@ -1,27 +1,21 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, CreditCard, Receipt } from 'lucide-react';
+import { ChevronDown, ChevronUp, CreditCard, FileText, Receipt } from 'lucide-react';
 import { Card, Button, SkeletonText } from '../../components/ui';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { formatCurrency, formatDate, useLocale, useT } from '../../i18n';
-import { monthLabel } from './studentFees/studentFees.logic';
+import { methodLabel, monthLabel } from './studentFees/studentFees.logic';
 import { useInvoiceDetail } from './hooks';
 import type { InvoiceListItem, Payment } from './types';
-
-const METHOD_LABEL: Record<string, string> = {
-  CASH: 'Cash',
-  BANK_TRANSFER: 'Bank transfer',
-  BKASH: 'bKash',
-  NAGAD: 'Nagad',
-  SSLCOMMERZ: 'SSLCommerz',
-};
 
 interface InvoiceCardProps {
   invoice: InvoiceListItem;
   onPayOnline: (invoice: InvoiceListItem) => void;
   onPrintReceipt: (payment: Payment) => void;
+  /** P3: opens the invoice PDF in the school's print design. */
+  onPrintInvoice?: (invoice: InvoiceListItem) => void;
 }
 
-export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, onPrintReceipt }) => {
+export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, onPrintReceipt, onPrintInvoice }) => {
   const [expanded, setExpanded] = useState(false);
   const { data: detail, isLoading } = useInvoiceDetail(expanded ? invoice.id : null);
   const dueAmount = Number(invoice.dueAmount);
@@ -53,7 +47,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, 
         )}
       </div>
 
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex flex-wrap items-center gap-2 pt-1">
         {invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
           <Button size="sm" leftIcon={<CreditCard className="w-3.5 h-3.5" />} onClick={() => onPayOnline(invoice)}>
             Pay online
@@ -66,8 +60,13 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, 
           rightIcon={expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           onClick={() => setExpanded((v) => !v)}
         >
-          Payment history
+          {t('Payment history')}
         </Button>
+        {onPrintInvoice && (
+          <Button type="button" variant="ghost" size="sm" leftIcon={<FileText className="w-3.5 h-3.5" />} onClick={() => onPrintInvoice(invoice)}>
+            {t('Invoice PDF')}
+          </Button>
+        )}
       </div>
 
       {expanded && (
@@ -91,7 +90,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, 
                     <p className={`font-medium tabular-nums ${p.status === 'REVERSED' ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}`}>{formatCurrency(p.amount)}</p>
                     {p.status === 'REVERSED' && <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{t('Reversed')}</p>}
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {METHOD_LABEL[p.method] || p.method} &middot; {formatDate(p.paidAt ?? p.createdAt ?? "")}{p.receiptNo ? ` · ${p.receiptNo}` : ""}
+                      {t(methodLabel(p.method))} &middot; {formatDate(p.paidAt ?? p.createdAt ?? "")}{p.receiptNo ? ` · ${p.receiptNo}` : ""}
                     </p>
                   </div>
                   <Button

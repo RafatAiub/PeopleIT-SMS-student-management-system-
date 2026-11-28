@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit';
 import { drawLetterhead, type PdfInstitution } from '../../utils/pdfHeader';
+import { enableBanglaText } from '../../utils/pdfFonts';
 import { computeGrade } from '../../utils/grading';
 import { gradeFor, lookupBand, type GradeBandInput } from '../grading/grading.core';
 
@@ -49,7 +50,7 @@ export interface ReportCardCharacter {
  */
 export function pdfSafeText(text: string | null | undefined): string | null {
   if (!text) return null;
-  return /^[\x20-\x7E\u00A0-\u00FF\u0980-\u09FF\u200C\u200D\u2013\u2014\u2018\u2019\u201C\u201D\n\r\t]*$/.test(text) ? text : null;
+  return /^[\x20-\x7E\u00A0-\u00FF\u0980-\u09FF\u200C-\u200D\u2013\u2014\u2018\u2019\u201C\u201D\n\r\t]*$/.test(text) ? text : null;
 }
 
 /** Draws the "CHARACTER (AKHLAQ)" section; returns nothing, advances doc.y. */
@@ -65,7 +66,7 @@ function drawCharacterSection(doc: PDFKit.PDFDocument, ch: ReportCardCharacter, 
   }
   const top = doc.y;
   doc.font('Helvetica-Bold').fontSize(9).fillColor(NAVY).text(`CHARACTER (AKHLAQ) - ${ch.periodName.toUpperCase()}`, startX, top, { width: contentWidth * 0.7 });
-  const overallText = ch.overall != null ? `${ch.overall}%${ch.band ? ` - ${ch.band.en}` : ''}` : '-';
+  const overallText = ch.overall != null ? `${ch.overall}%${ch.band ? ` - ${ch.band.en}${ch.band.bn ? ` / ${ch.band.bn}` : ''}` : ''}` : '-';
   doc.font('Helvetica-Bold').fontSize(9).fillColor(INK).text(`Overall: ${overallText}   Points: ${ch.points}`, startX, top, { width: contentWidth, align: 'right' });
   const gridTop = top + 16;
   const colW = contentWidth / cols;
@@ -219,6 +220,7 @@ function generatePerformanceSummary(
  */
 export async function renderReportCardPdf(data: ReportCardData): Promise<Buffer> {
   const doc = new PDFDocument({ size: 'A4', margin: 40 });
+  enableBanglaText(doc); // P3: Bangla names, trait names (T2) and comments
   const chunks: Buffer[] = [];
   doc.on('data', (chunk) => chunks.push(chunk));
   const finished = new Promise<Buffer>((resolve, reject) => {

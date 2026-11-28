@@ -6,6 +6,7 @@ import { StatCard, Select, ErrorState } from '../../components/ui';
 import { formatCurrency, formatDate } from '../../i18n';
 import { useTableParams } from '../../hooks/useTableParams';
 import { useInvoicesList } from './hooks';
+import { InvoicePrintToolbar } from './PrintDocuments'; // P3 bulk print + export
 import type { InvoiceListItem } from './types';
 
 const STATUS_OPTIONS = [
@@ -25,6 +26,7 @@ interface InvoicesTabProps {
 export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRowClick, onRecordPayment }) => {
   const { params, debouncedSearch, setPage, setPageSize, setSearch } = useTableParams();
   const [status, setStatus] = useState('');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]); // P3
 
   const { data, isLoading, isError, refetch } = useInvoicesList({
     page: params.page,
@@ -144,7 +146,11 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
         onPageSizeChange={setPageSize}
         onRowClick={onRowClick}
         exportFileName="invoices"
+        selectable
+        onSelectionChange={(rows) => setSelectedIds(rows.map((r) => r.id))}
         toolbar={
+          <>
+          <InvoicePrintToolbar filters={{ status: status || undefined, search: debouncedSearch || undefined }} selectedIds={selectedIds} />
           <Select
             aria-label="Filter by status"
             value={status}
@@ -153,6 +159,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
             placeholder="All statuses"
             className="w-auto min-w-40"
           />
+          </>
         }
         emptyTitle="No invoices found"
         emptyDescription="Generate an invoice to get started."

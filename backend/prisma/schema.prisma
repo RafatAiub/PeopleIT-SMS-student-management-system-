@@ -215,6 +215,7 @@ model Institution {
   smsMessages            SmsMessage[] // P5
   smsSenderIdRequests    SmsSenderIdRequest[] // P5
   smsCreditPurchases     SmsCreditPurchase[] // P5
+  printTemplates         PrintTemplate[] // P3
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -5157,4 +5158,31 @@ model SmsCreditPurchase {
   @@index([institutionId, status])
   @@index([gatewayPaymentId])
   @@index([status, paidAt])
+}
+
+// ── P3 Print templates ──
+// Invoice / receipt designs per school. `settings` is validated JSON
+// (src/modules/print-templates/printTemplate.settings.ts, with a version
+// field). One default per (institution, docType) — enforced in the service
+// inside a transaction. No row = the built-in default design.
+enum PrintDocType {
+  INVOICE
+  RECEIPT
+}
+
+model PrintTemplate {
+  id              String       @id @default(cuid())
+  institutionId   String
+  institution     Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  docType         PrintDocType
+  name            String
+  isDefault       Boolean      @default(false)
+  settings        Json
+  settingsVersion Int          @default(1)
+  createdByUserId String?
+  updatedByUserId String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([institutionId, docType])
 }

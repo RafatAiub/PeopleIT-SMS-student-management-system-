@@ -114,7 +114,7 @@ export type CounterMethod = (typeof COUNTER_METHODS)[number];
 export const METHOD_LABELS: Record<string, string> = {
   CASH: 'Cash',
   BANK: 'Bank',
-  BANK_TRANSFER: 'Bank',
+  BANK_TRANSFER: 'Bank transfer',
   BKASH_PERSONAL: 'bKash (personal)',
   NAGAD_PERSONAL: 'Nagad (personal)',
   CHEQUE: 'Cheque',
@@ -124,6 +124,11 @@ export const METHOD_LABELS: Record<string, string> = {
   SSLCOMMERZ: 'SSLCommerz',
   GATEWAY: 'Online gateway',
 };
+
+/** English label for a stored payment method (translate with t()); unknown codes are title-cased, never raw. */
+export function methodLabel(code: string): string {
+  return METHOD_LABELS[code] ?? code.toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
 
 /** Reference is required for cheque and bank. */
 export function referenceRequired(method: string): boolean {

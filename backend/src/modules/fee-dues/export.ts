@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import { drawInstitutionHeader, type PdfInstitution } from '../../utils/pdfHeader';
+import { BN_FONT, BN_FONT_BOLD, registerBanglaFonts } from '../../utils/pdfFonts';
 
 // =============================================================================
 // P4 report export — one report shape, three formats (xlsx / csv / pdf).
@@ -145,12 +146,14 @@ function xlsxValue(v: unknown, type: ColumnType | undefined): unknown {
 
 // ── PDF ──────────────────────────────────────────────────────────────────
 
-export const PDF_FONT = 'Helvetica';
-export const PDF_FONT_BOLD = 'Helvetica-Bold';
+// P3: the bundled Bangla font (Hind Siliguri, also covers Latin).
+export const PDF_FONT = BN_FONT;
+export const PDF_FONT_BOLD = BN_FONT_BOLD;
 
 export async function toPdf(doc: ReportDoc, institution: PdfInstitution): Promise<Buffer> {
   const maxCols = Math.max(0, ...doc.tables.map((t) => t.columns.length));
   const pdf = new PDFDocument({ size: 'A4', layout: maxCols > 6 ? 'landscape' : 'portrait', margin: 36, bufferPages: true });
+  registerBanglaFonts(pdf); // P3
   const chunks: Buffer[] = [];
   pdf.on('data', (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((resolve, reject) => {
@@ -172,11 +175,16 @@ export async function toPdf(doc: ReportDoc, institution: PdfInstitution): Promis
   const range = pdf.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i += 1) {
     pdf.switchToPage(i);
-    const y = pdf.page.height - pdf.page.margins.bottom + 12;
+    const bottomMargin = pdf.page.margins.bottom;
+    const y = pdf.page.height - bottomMargin + 12;
+    // The footer sits inside the bottom margin; with the margin in place the
+    // (taller) Bangla font's line would trigger an automatic blank page.
+    pdf.page.margins.bottom = 0;
     pdf.font(PDF_FONT).fontSize(7.5).fillColor('#94a3b8')
       .text(`Generated ${doc.generatedAt.slice(0, 16).replace('T', ' ')} UTC · Page ${i + 1} of ${range.count}`, pdf.page.margins.left, y, {
         width: pdf.page.width - pdf.page.margins.left - pdf.page.margins.right, align: 'right', lineBreak: false,
       });
+    pdf.page.margins.bottom = bottomMargin;
   }
   pdf.end();
   return done;

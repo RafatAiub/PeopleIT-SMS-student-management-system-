@@ -2,6 +2,8 @@ import PDFDocument from 'pdfkit';
 import { prisma } from '../../config/prisma';
 import { NotFoundError } from '../../utils/AppError';
 import { drawInstitutionHeader, type PdfInstitution } from '../../utils/pdfHeader';
+import { enableBanglaText } from '../../utils/pdfFonts';
+import { methodLabel } from '../print-templates/printDocument.model';
 import { dateLabel, duePaisa, paisaToNumber, periodLabel, toPaisa, type InvoiceLine } from './platformBilling.logic';
 
 // =============================================================================
@@ -30,6 +32,7 @@ const money = (n: number) => `BDT ${n.toLocaleString('en-US', { minimumFractionD
 
 function start(): { doc: PDFKit.PDFDocument; done: Promise<Buffer> } {
   const doc = new PDFDocument({ size: 'A4', margin: 40 });
+  enableBanglaText(doc); // P3: Bangla school names/addresses print correctly
   const chunks: Buffer[] = [];
   doc.on('data', (c) => chunks.push(c));
   const done = new Promise<Buffer>((resolve, reject) => {
@@ -164,7 +167,7 @@ export async function renderPlatformReceiptPdf(paymentId: string, tenantId?: str
   const rw = width * 0.4;
   kv(doc, rx, top, rw, 'Receipt number', p.receiptNumber ?? '');
   kv(doc, rx, doc.y + 4, rw, 'Paid on', p.paidAt ? dateLabel(p.paidAt) : '');
-  kv(doc, rx, doc.y + 4, rw, 'Method', p.method.replace(/_/g, ' ') + (p.isDemo ? ' (DEMO, no money moved)' : ''));
+  kv(doc, rx, doc.y + 4, rw, 'Method', methodLabel(p.method, 'en') + (p.isDemo ? ' (DEMO, no money moved)' : ''));
   if (p.reference) kv(doc, rx, doc.y + 4, rw, 'Reference', p.reference);
   doc.y = Math.max(afterBill, doc.y) + 20;
 

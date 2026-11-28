@@ -21,6 +21,7 @@ import concessionRouter from './concessions/concession.routes';
 import studentFeesRouter from './student-fees/studentFees.routes';
 import { BulkInvoiceDto, ListBatchesQueryDto } from './bulk/bulk.dto';
 import { ReconciliationQueryDto } from './reconciliation/reconciliation.service';
+import { receiptPdf } from '../print-templates/printTemplate.controller'; // P3
 
 const ALL_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.GUARDIAN, UserRole.STUDENT];
 const STAFF_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT];
@@ -119,6 +120,8 @@ router.get(
   validate({ params: PaymentIdParamSchema }),
   FeeController.getReceipt
 );
+// P3: the same receipt as a PDF in the school's default print design.
+router.get('/payments/:paymentId/receipt/pdf', requireRole(...ALL_FEE_ROLES), validate({ params: PaymentIdParamSchema }), receiptPdf);
 
 router.get(
   '/reconciliation',
