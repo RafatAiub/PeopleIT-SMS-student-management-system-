@@ -34,6 +34,7 @@ async function main() {
       institutionId: null,
       email: 'admin@peopleit.com',
       passwordHash,
+      emailVerifiedAt: new Date(), // demo accounts must log in without a verification email
       role: UserRole.SUPER_ADMIN,
       firstName: 'System',
       lastName: 'Admin',
@@ -53,6 +54,7 @@ async function main() {
       institutionId: institution.id,
       email: 'schooladmin@peopleit.com',
       passwordHash,
+      emailVerifiedAt: new Date(), // demo accounts must log in without a verification email
       role: UserRole.ADMIN,
       firstName: 'School',
       lastName: 'Admin',
@@ -72,6 +74,7 @@ async function main() {
       institutionId: institution.id,
       email: 'teacher@peopleit.com',
       passwordHash,
+      emailVerifiedAt: new Date(), // demo accounts must log in without a verification email
       role: UserRole.TEACHER,
       firstName: 'Demo',
       lastName: 'Teacher',
@@ -102,6 +105,7 @@ async function main() {
       institutionId: institution.id,
       email: 'student@peopleit.com',
       passwordHash,
+      emailVerifiedAt: new Date(), // demo accounts must log in without a verification email
       role: UserRole.STUDENT,
       firstName: 'Demo',
       lastName: 'Student',

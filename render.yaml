@@ -1,103 +1,103 @@
-# Render Blueprint — deploys the full app (backend API + frontend) from `dev`.
-# Render dashboard → New → Blueprint → pick this repo. Values marked
-# `sync: false` are prompted for once at creation (secrets never live here).
+# Render Blueprint (DEV / test environment) for a fresh Render account.
+# Render dashboard → New → Blueprint → pick this repo + branch `dev`.
+# One click creates: Postgres + Key Value (Redis) + backend API + frontend.
+# Values marked `sync: false` are asked for once at creation.
 #
-# Database migrations are NOT run on deploy (Render's free plan has no
-# pre-deploy step, and schema changes should be applied deliberately):
-#   cd backend && npx prisma migrate deploy
+# Free-plan notes:
+# - The web services sleep after ~15 min idle; the first request then takes ~1 min.
+# - Free Postgres expires after a limited period. This is a TEST environment only.
+# - Production goes on a paid always-on instance or a VPS (see docs/deploy/).
 #
-# ── P0: dev must never touch production's data or jobs ─────────────────────
-# This blueprint is the DEV service. It must get its OWN DATABASE_URL and its
-# OWN REDIS_URL (a separate database and Redis, not copies of production's).
-# Until it has them, BACKGROUND_JOBS=false + QUEUE_PREFIX=dev below stop it
-# from running workers/schedulers or consuming production's BullMQ jobs
-# (production uses the default prefix "bull").
-#
-# ── Production (`main` service, configured in the Render dashboard) ─────────
-# Needs a PAID always-on instance: the free plan sleeps after inactivity, and
-# while asleep no BullMQ worker (email/SMS notifications, fee reminders, the
-# daily subscription scan) or in-process scheduler runs. Production keeps
-# BACKGROUND_JOBS=true and QUEUE_PREFIX unset (= "bull") and must set
-# FEE_DEMO_PAYMENTS_ENABLED=false (the default under NODE_ENV=production).
+# P0: this stack is fully separate from production: its own database, Redis and
+# JWT secrets, and queue prefix `dev`. Never paste production values here.
+
+databases:
+  - name: peoplenit-db-dev
+    plan: free
+    databaseName: peoplenit
+    user: peoplenit
 
 services:
-  # ── Backend API (Express + Prisma) ──────────────────────────────────────
+  # ── Redis (BullMQ queues and schedulers) ───────────────────────────────────
+  - type: keyvalue
+    name: peoplenit-redis-dev
+    plan: free
+    maxmemoryPolicy: noeviction # BullMQ must never have its keys evicted
+    ipAllowList: [] # internal only: reachable from this account's services
+
+  # ── Backend API (Express + Prisma) ─────────────────────────────────────────
   - type: web
     name: peoplenit-sms-api-dev
     runtime: node
     plan: free
     branch: dev
     autoDeploy: true
-    # npm workspaces: install from the repo root so the shared lockfile and
-    # hoisted node_modules resolve; only rebuild when backend code changes.
     buildFilter:
       paths:
         - backend/**
         - package.json
         - package-lock.json
-    # --include=dev: NODE_ENV=production would otherwise skip the TypeScript
-    # compiler, Prisma CLI and @types packages the build needs.
+    # --include=dev: NODE_ENV=production would otherwise skip tsc, the Prisma CLI and ts-node.
     buildCommand: npm ci --include=dev && npx prisma generate --schema backend/prisma/schema.prisma && npm run build --workspace=backend
-    startCommand: cd backend && node dist/server.js
+    # Applies pending migrations on every start (the free plan has no pre-deploy step).
+    # SEED_ON_START=true loads the demo school and logins. The seed upserts, so a re-run is safe;
+    # set it to false after the first successful deploy.
+    startCommand: cd backend && npx prisma migrate deploy && if [ "$SEED_ON_START" = "true" ]; then npm run seed || echo "seed skipped"; fi && node dist/server.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: "20"
       - key: NODE_ENV
         value: production
-      # Behind Render's proxy — rate limits then key on the real client IP.
       - key: TRUST_PROXY
         value: "true"
       - key: APP_NAME
         value: PeopleNIT SMS
-      # This service's own URL, e.g. https://peoplenit-sms-api-dev.onrender.com
+      # This service's URL, e.g. https://peoplenit-sms-api-dev.onrender.com
       - key: APP_URL
         sync: false
-      # The frontend URL below (CORS + email links), e.g. https://peoplenit-sms-dev.onrender.com
+      # The frontend URL (CORS + email links), e.g. https://peoplenit-sms-dev.onrender.com
       - key: FRONTEND_URL
         sync: false
-      # P0: must be the DEV database — never production's DATABASE_URL.
       - key: DATABASE_URL
-        sync: false
-      # Copy both JWT secrets from the existing `main` Render service. With no
-      # ENCRYPTION_KEY set, JWT_ACCESS_SECRET is also the key that decrypts
-      # users' stored 2FA secrets — a different value breaks 2FA logins for
-      # anyone sharing this database.
+        fromDatabase:
+          name: peoplenit-db-dev
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: peoplenit-redis-dev
+          property: connectionString
       - key: JWT_ACCESS_SECRET
-        sync: false
+        generateValue: true
       - key: JWT_REFRESH_SECRET
-        sync: false
+        generateValue: true
       - key: JWT_ACCESS_EXPIRES_IN
         value: 15m
       - key: JWT_REFRESH_EXPIRES_IN
         value: 7d
       - key: BCRYPT_ROUNDS
         value: "12"
-      # Optional. Leave empty unless the `main` service sets it — then copy it exactly.
-      - key: ENCRYPTION_KEY
-        sync: false
       - key: QR_SECRET
         generateValue: true
-      # Required at startup. P0: give dev its OWN Redis — do not copy the `main`
-      # service's REDIS_URL. (QUEUE_PREFIX=dev below is the safety net if it
-      # ever does share one.)
-      - key: REDIS_URL
-        sync: false
-      # P0: no workers or schedulers on dev — they would otherwise run against
-      # whatever DB/Redis this service points at.
+      # This stack has its own Redis, so schedulers (monthly bills, reminders) may run.
       - key: BACKGROUND_JOBS
-        value: "false"
-      # P0: dev's BullMQ keys live under "dev:*", never production's "bull:*".
+        value: "true"
       - key: QUEUE_PREFIX
         value: dev
+      - key: SEED_ON_START
+        value: "true"
+      # Test mode: no real email/SMS, and a demo checkout instead of real gateways.
       - key: EMAIL_ENABLED
         value: "false"
       - key: SMS_ENABLED
         value: "false"
+      - key: FEE_DEMO_PAYMENTS_ENABLED
+        value: "true"
       - key: LOG_LEVEL
         value: info
 
-  # ── Frontend (Vite static build) ────────────────────────────────────────
+  # ── Frontend (Vite static build) ───────────────────────────────────────────
   - type: web
     name: peoplenit-sms-dev
     runtime: static
@@ -110,7 +110,6 @@ services:
         - package-lock.json
     buildCommand: npm ci --include=dev && npm run build --workspace=frontend
     staticPublishPath: frontend/dist
-    # SPA: every client-side route serves index.html.
     routes:
       - type: rewrite
         source: /*
