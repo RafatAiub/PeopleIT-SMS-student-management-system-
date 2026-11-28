@@ -42,7 +42,7 @@ services:
     # Applies pending migrations on every start (the free plan has no pre-deploy step).
     # SEED_ON_START=true loads the demo school and logins. The seed upserts, so a re-run is safe;
     # set it to false after the first successful deploy.
-    startCommand: cd backend && npx prisma migrate deploy && if [ "$SEED_ON_START" = "true" ]; then npm run seed || echo "seed skipped"; fi && node dist/server.js
+    startCommand: cd backend && npx prisma migrate deploy && if [ "$SEED_ON_START" = "true" ]; then npx prisma db seed || echo "seed skipped"; fi && node dist/server.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
