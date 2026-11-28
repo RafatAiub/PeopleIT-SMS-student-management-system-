@@ -6,6 +6,7 @@ npm-workspaces monorepo: `backend/` (Express, TypeScript, Prisma 5, BullMQ/Redis
 - **[docs/CODEMAP.md](docs/CODEMAP.md):** lists, for every feature, its backend folder, frontend page, database models, permission and tests. Use it before running Grep or Glob.
 - **[docs/STATUS.md](docs/STATUS.md):** what's done, in progress, parked, and waiting on the owner.
 - **[CHANGELOG.md](CHANGELOG.md):** what changed, newest first.
+- **[docs/FLOWS.md](docs/FLOWS.md):** diagrams of which skill to use, the build and verify steps, the request checks, and both money flows. Update it when a flow changes.
 - `docs/features/*.md`: how each recent feature works. `docs/plans/SAAS_PRODUCTION_PLAN.md`: the roadmap.
 
 Whole-repo Glob and Grep can time out because of `node_modules`, so always give a specific path.
