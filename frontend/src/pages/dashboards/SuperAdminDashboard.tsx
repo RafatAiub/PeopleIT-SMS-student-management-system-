@@ -14,6 +14,7 @@ import {
 } from '../../components/ui';
 import { DataTable, type Column, type RowAction } from '../../components/DataTable/DataTable';
 import { BillingProfileModal } from '../superadmin/billing/PlatformBillingModals';
+import { PendingVerificationsCard } from '../superadmin/billing/ManualVerificationsTab';
 import { formatDate, useT } from '../../i18n';
 
 interface Institution {
@@ -301,6 +302,8 @@ export const SuperAdminDashboard: React.FC = () => {
         <StatCard label="Total Students" value={metrics.totalStudents} icon={<GraduationCap />} tone="success" hint="Enrolled learners" />
         <StatCard label="Recent Registrations" value={metrics.recentRegistrations} icon={<Activity />} tone="accent" hint="Last 30 days" />
       </div>
+
+      <PendingVerificationsCard onOpen={() => navigate('/super-admin/billing?tab=verifications')} />
 
       <div className="glass-card p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">

@@ -395,6 +395,77 @@ export async function creditPlatformPayment(
 
 // ── Manual payments (super-admin) ───────────────────────────────────────────
 
+export interface ManualPaymentInTxInput {
+  actorUserId: string;
+  actorName: string | null;
+  invoiceId: string;
+  method: PlatformPaymentMethod;
+  amountPaisa: number;
+  reference?: string | null;
+  note?: string | null;
+  paidAt: Date;
+  /** Unique replay guard (P1b: "P1B:<provider>:<trxId>"). */
+  gatewayValId?: string | null;
+  /** Restricts the invoice to one school (P1b approvals). */
+  institutionId?: string;
+  now: Date;
+}
+
+/**
+ * The manual crediting core, inside the caller's transaction: invoice row
+ * locked FOR UPDATE, never more than the due, receipt number, activity and
+ * audit. Shared by "Record payment" and P1b approvals.
+ */
+export async function recordManualPaymentInTx(tx: Tx, input: ManualPaymentInTxInput) {
+  const { invoiceId, amountPaisa: amount, now, actorUserId } = input;
+  const inv = await lockInvoice(tx, invoiceId);
+  if (!inv) throw new NotFoundError('Invoice not found');
+  const meta = await tx.platformInvoice.findUnique({ where: { id: invoiceId }, select: { institutionId: true, invoiceNumber: true } });
+  if (input.institutionId && meta!.institutionId !== input.institutionId) throw new NotFoundError('Invoice not found');
+  if (!UNPAID_STATUSES.includes(inv.status as never)) throw new BadRequestError(`This invoice is ${inv.status} — nothing to pay`);
+  const due = duePaisa({ total: inv.total, paidAmount: inv.paidAmount, waivedAmount: inv.waivedAmount });
+  if (amount > due) throw new BadRequestError(`Amount exceeds the due of ৳${paisaToNumber(due)}`);
+  const receiptNumber = await nextReceiptNumber(tx, now);
+  const payment = await tx.platformPayment.create({
+    data: {
+      institutionId: meta!.institutionId,
+      receiptNumber,
+      method: input.method,
+      status: 'SUCCESS',
+      amount: MONEY(amount),
+      reference: input.reference ?? null,
+      note: input.note ?? null,
+      paidAt: input.paidAt,
+      gatewayValId: input.gatewayValId ?? null,
+      recordedByUserId: actorUserId,
+      allocations: { create: [{ invoiceId, amount: MONEY(amount), appliedAmount: MONEY(amount) }] },
+    },
+  });
+  await applyToInvoice(tx, inv, amount, now);
+  await tx.platformCollectionActivity.create({
+    data: {
+      institutionId: meta!.institutionId,
+      invoiceId,
+      type: 'PAYMENT',
+      body: `Manual payment ৳${paisaToNumber(amount)} (${input.method}${input.reference ? `, ref ${input.reference}` : ''}), receipt ${receiptNumber}`,
+      metadata: { paymentId: payment.id, receiptNumber },
+      actorUserId,
+      actorName: input.actorName,
+    },
+  });
+  await writeAudit(tx, {
+    institutionId: meta!.institutionId,
+    userId: actorUserId,
+    action: 'PLATFORM_PAYMENT_MANUAL',
+    resource: 'PlatformPayment',
+    resourceId: payment.id,
+    metadata: { invoiceNumber: meta!.invoiceNumber, method: input.method, amount: paisaToNumber(amount), reference: input.reference ?? null, note: input.note ?? null, receiptNumber },
+  });
+  return { payment, due, invoiceNumber: meta!.invoiceNumber };
+}
+
+export { withReceiptRetry };
+
 export async function recordManualPayment(actorUserId: string, invoiceId: string, dto: ManualPaymentDtoType, now: Date = new Date()) {
   const amount = toPaisa(dto.amount);
   const paidAt = dto.paidAt ? (() => {
@@ -406,48 +477,18 @@ export async function recordManualPayment(actorUserId: string, invoiceId: string
 
   const created = await withReceiptRetry(() =>
     prisma.$transaction(async (tx) => {
-      const inv = await lockInvoice(tx, invoiceId);
-      if (!inv) throw new NotFoundError('Invoice not found');
-      if (!UNPAID_STATUSES.includes(inv.status as never)) throw new BadRequestError(`This invoice is ${inv.status} — nothing to pay`);
-      const due = duePaisa({ total: inv.total, paidAmount: inv.paidAmount, waivedAmount: inv.waivedAmount });
-      if (amount > due) throw new BadRequestError(`Amount exceeds the due of ৳${paisaToNumber(due)}`);
-      const meta = await tx.platformInvoice.findUnique({ where: { id: invoiceId }, select: { institutionId: true, invoiceNumber: true } });
-      const receiptNumber = await nextReceiptNumber(tx, now);
-      const payment = await tx.platformPayment.create({
-        data: {
-          institutionId: meta!.institutionId,
-          receiptNumber,
-          method: dto.method as PlatformPaymentMethod,
-          status: 'SUCCESS',
-          amount: MONEY(amount),
-          reference: dto.reference ?? null,
-          note: dto.note ?? null,
-          paidAt,
-          recordedByUserId: actorUserId,
-          allocations: { create: [{ invoiceId, amount: MONEY(amount), appliedAmount: MONEY(amount) }] },
-        },
+      const r = await recordManualPaymentInTx(tx, {
+        actorUserId,
+        actorName: name,
+        invoiceId,
+        method: dto.method as PlatformPaymentMethod,
+        amountPaisa: amount,
+        reference: dto.reference ?? null,
+        note: dto.note ?? null,
+        paidAt,
+        now,
       });
-      await applyToInvoice(tx, inv, amount, now);
-      await tx.platformCollectionActivity.create({
-        data: {
-          institutionId: meta!.institutionId,
-          invoiceId,
-          type: 'PAYMENT',
-          body: `Manual payment ৳${paisaToNumber(amount)} (${dto.method}${dto.reference ? `, ref ${dto.reference}` : ''}), receipt ${receiptNumber}`,
-          metadata: { paymentId: payment.id, receiptNumber },
-          actorUserId,
-          actorName: name,
-        },
-      });
-      await writeAudit(tx, {
-        institutionId: meta!.institutionId,
-        userId: actorUserId,
-        action: 'PLATFORM_PAYMENT_MANUAL',
-        resource: 'PlatformPayment',
-        resourceId: payment.id,
-        metadata: { invoiceNumber: meta!.invoiceNumber, method: dto.method, amount: paisaToNumber(amount), reference: dto.reference ?? null, note: dto.note ?? null, receiptNumber },
-      });
-      return payment;
+      return r.payment;
     }),
   );
 

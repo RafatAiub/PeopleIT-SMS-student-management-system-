@@ -303,43 +303,54 @@ export async function recordManualCredit(
   const inst = await prisma.institution.findUnique({ where: { id: institutionId }, select: { id: true } });
   if (!inst) throw new NotFoundError('School not found');
   await ensureWallet(institutionId);
-  return withReceiptRetry(() =>
-    prisma.$transaction(async (tx) => {
-      const receiptNumber = await nextReceiptNumber(tx, now);
-      const purchase = await tx.smsCreditPurchase.create({
-        data: {
-          institutionId,
-          packId: dto.packId ?? null,
-          units: dto.units,
-          amount: new Prisma.Decimal(dto.amount.toFixed(2)),
-          method: 'MANUAL',
-          status: 'SUCCESS',
-          receiptNumber,
-          reference: dto.reference ?? null,
-          note: dto.reason,
-          paidAt: now,
-          recordedByUserId: actorUserId,
-        },
-      });
-      const balance = await changeBalance(tx, {
-        institutionId,
-        type: 'PURCHASE',
-        units: dto.units,
-        reason: `Manual: ${dto.reason}${dto.reference ? ` (ref ${dto.reference})` : ''}, receipt ${receiptNumber}`,
-        purchaseId: purchase.id,
-        actorUserId,
-      });
-      await writeAudit(tx, {
-        institutionId,
-        userId: actorUserId,
-        action: 'SMS_CREDITS_MANUAL',
-        resource: 'SmsCreditPurchase',
-        resourceId: purchase.id,
-        metadata: { units: dto.units, amount: dto.amount, reference: dto.reference ?? null, reason: dto.reason, receiptNumber },
-      });
-      return { id: purchase.id, receiptNumber, balance };
-    }),
-  );
+  return withReceiptRetry(() => prisma.$transaction((tx) => recordManualCreditInTx(tx, actorUserId, institutionId, dto, now)));
+}
+
+/**
+ * Manual credit core inside the caller's transaction (the wallet must exist —
+ * call ensureWallet first). Shared by "Add credits" and P1b approvals.
+ */
+export async function recordManualCreditInTx(
+  tx: Tx,
+  actorUserId: string,
+  institutionId: string,
+  dto: { units: number; amount: number; packId?: string | null; reference?: string | null; reason: string; gatewayValId?: string | null; paidAt?: Date },
+  now: Date = new Date(),
+) {
+  const receiptNumber = await nextReceiptNumber(tx, now);
+  const purchase = await tx.smsCreditPurchase.create({
+    data: {
+      institutionId,
+      packId: dto.packId ?? null,
+      units: dto.units,
+      amount: new Prisma.Decimal(dto.amount.toFixed(2)),
+      method: 'MANUAL',
+      status: 'SUCCESS',
+      receiptNumber,
+      reference: dto.reference ?? null,
+      gatewayValId: dto.gatewayValId ?? null,
+      note: dto.reason,
+      paidAt: dto.paidAt ?? now,
+      recordedByUserId: actorUserId,
+    },
+  });
+  const balance = await changeBalance(tx, {
+    institutionId,
+    type: 'PURCHASE',
+    units: dto.units,
+    reason: `Manual: ${dto.reason}${dto.reference ? ` (ref ${dto.reference})` : ''}, receipt ${receiptNumber}`,
+    purchaseId: purchase.id,
+    actorUserId,
+  });
+  await writeAudit(tx, {
+    institutionId,
+    userId: actorUserId,
+    action: 'SMS_CREDITS_MANUAL',
+    resource: 'SmsCreditPurchase',
+    resourceId: purchase.id,
+    metadata: { units: dto.units, amount: dto.amount, reference: dto.reference ?? null, reason: dto.reason, receiptNumber },
+  });
+  return { id: purchase.id, receiptNumber, balance };
 }
 
 // ── Public gateway callbacks ────────────────────────────────────────────────

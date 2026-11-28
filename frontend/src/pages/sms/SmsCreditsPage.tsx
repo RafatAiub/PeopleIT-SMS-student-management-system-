@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { CreditCard, Download, MessageSquare, Send, ShieldCheck, Wallet } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { CreditCard, Download, MessageSquare, Send, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -10,6 +11,7 @@ import {
   CardHeader,
   ErrorState,
   Input,
+  Modal,
   PageHeader,
   Select,
   SkeletonStatGrid,
@@ -44,6 +46,8 @@ import {
 } from './sms.api';
 import { balanceLevel, LEDGER_LABEL, messagesLeft, perSms, purchaseResult, senderIdError, SENDER_ID_MAX, signedUnits, smsUnits } from './sms.logic';
 import { SmsLogTable } from './SmsLogTable';
+import { platformBillingApi } from '@/api/platformBilling.api';
+import { ManualPayPanel, ManualSubmissionsList } from '@/components/billing/ManualPayPanel';
 
 // =============================================================================
 // P5 — School ADMIN: SMS credits (/sms). Balance, buy packs (bKash /
@@ -112,6 +116,10 @@ const OverviewTab: React.FC<{ o: Overview }> = ({ o }) => {
   const canBuy = useCan('smsCredits', 'approve'); // T6 grid: "Buy credits"
   const [gateway, setGateway] = React.useState<'BKASH' | 'SSLCOMMERZ'>(o.gateways.find((g) => g.available)?.gateway ?? 'BKASH');
   const [draft, setDraft] = React.useState('');
+  // P1b: pay a pack by bKash / Nagad Send Money + TrxID (T6: billing "Pay bills").
+  const canPayManual = useCan('billing', 'approve');
+  const { data: manualOptions } = useQuery({ queryKey: ['platform-manual-options'], queryFn: platformBillingApi.manualOptions, enabled: canPayManual });
+  const [manualPack, setManualPack] = React.useState<Overview['packs'][number] | null>(null);
   const level = balanceLevel(o.balance, o.lowBalanceThreshold);
   const sent = (o.thisMonth.SENT?.segments ?? 0) + (o.thisMonth.DELIVERED?.segments ?? 0);
   const est = smsUnits(draft);
@@ -167,12 +175,30 @@ const OverviewTab: React.FC<{ o: Overview }> = ({ o }) => {
                   <Button className="mt-2" leftIcon={<CreditCard className="w-4 h-4" />} isLoading={checkout.isPending && checkout.variables?.packId === p.id} disabled={!canBuy || !o.gateways.some((g) => g.available)} onClick={() => buy(p.id)}>
                     {t('Buy')}
                   </Button>
+                  {canPayManual && manualOptions?.enabled && (
+                    <Button variant="outline" leftIcon={<Smartphone className="w-4 h-4" />} onClick={() => setManualPack(p)}>
+                      {t('Pay by bKash / Nagad (manual)')}
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>
+            {canPayManual && (
+              <div className="mt-5">
+                <ManualSubmissionsList kind="SMS_PACK" />
+              </div>
+            )}
           </>
         )}
       </Card>
+      <Modal isOpen={!!manualPack} onClose={() => setManualPack(null)} size="lg" title={t('Pay by bKash / Nagad (manual)')} description={manualPack ? `${lang === 'bn' && manualPack.nameBn ? manualPack.nameBn : manualPack.name} · ${formatNumber(manualPack.units)} ${t('SMS')}` : undefined}>
+        {manualPack && (
+          <ManualPayPanel
+            target={{ kind: 'SMS_PACK', id: manualPack.id, reference: `SMS-${manualPack.units}`, amount: Number(manualPack.priceBdt) }}
+            onDone={() => setManualPack(null)}
+          />
+        )}
+      </Modal>
 
       <Card>
         <CardHeader title={t('How many credits will a message use?')} description={t('Bangla and emoji messages use more credits: 70 characters per part instead of 160.')} />

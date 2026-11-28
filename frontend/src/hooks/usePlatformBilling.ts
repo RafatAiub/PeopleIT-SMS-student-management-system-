@@ -41,3 +41,9 @@ export function useMyPlatformPayments(enabled = true) {
   const { user } = useAuthStore();
   return useQuery({ queryKey: [PLATFORM_PAYMENTS_KEY], queryFn: platformBillingApi.myPayments, enabled: enabled && user?.role === 'ADMIN' });
 }
+
+// P1b: TrxID submissions waiting for a SUPER_ADMIN (nav badge, dashboard card).
+export const MANUAL_PENDING_KEY = 'platform-manual-pending-count';
+export function useManualPendingCount(enabled = true) {
+  return useQuery({ queryKey: [MANUAL_PENDING_KEY], queryFn: platformBillingApi.manualPendingCount, enabled, refetchInterval: 60_000, staleTime: 30_000 });
+}

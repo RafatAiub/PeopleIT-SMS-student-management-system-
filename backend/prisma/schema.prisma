@@ -232,6 +232,7 @@ model Institution {
   appointmentExceptions   AppointmentException[]
   appointmentPtmEvents    AppointmentPtmEvent[]
   appointments            Appointment[]
+  manualPaySubmissions    ManualPaymentSubmission[] // P1b
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -5580,4 +5581,88 @@ model Appointment {
   @@index([institutionId, studentId, startAt])
   @@index([institutionId, status, startAt])
   @@index([teacherId, dateKey])
+}
+
+// ── P1b Manual payments ──
+// Schools pay PeopleNIT's own bKash / Nagad / Rocket number by Send Money or
+// Payment, then submit the TrxID. A SUPER_ADMIN verifies it against the
+// statement and approves (→ the existing manual-payment crediting path, or an
+// SMS pack credit) or rejects it with a reason.
+enum ManualPayProvider {
+  BKASH
+  NAGAD
+  ROCKET
+}
+
+enum ManualPayKind {
+  INVOICE // a platform bill (PlatformInvoice)
+  SMS_PACK // an SMS credit pack (SmsCreditPack)
+}
+
+enum ManualPayStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// One row (id "default"): PeopleNIT's receiving numbers + instructions.
+model PlatformManualPaySettings {
+  id             String   @id @default("default")
+  enabled        Boolean  @default(false)
+  bkashNumber    String?
+  bkashType      String? // PERSONAL | MERCHANT | AGENT
+  nagadNumber    String?
+  nagadType      String?
+  rocketNumber   String?
+  rocketType     String?
+  instructionsEn String?  @db.Text
+  instructionsBn String?  @db.Text
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ManualPaymentSubmission {
+  id                String            @id @default(cuid())
+  institutionId     String
+  institution       Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  kind              ManualPayKind
+  // INVOICE: the bill paid (snapshot of its number).
+  invoiceId         String?
+  invoiceNumber     String?
+  // SMS_PACK: the pack bought (snapshot of units / name / price).
+  packId            String?
+  packName          String?
+  packUnits         Int?
+  provider          ManualPayProvider
+  // The receiving number + type at the time of submission.
+  receiverNumber    String?
+  receiverType      String?
+  senderNumber      String // 8801XXXXXXXXX
+  trxId             String // upper-case, as printed by the provider
+  // = trxId while PENDING/APPROVED, NULL once REJECTED: a TrxID can be live
+  // only once per provider platform-wide (NULLs never collide).
+  trxKey            String?
+  amount            Decimal           @db.Decimal(12, 2)
+  // What was due (invoice) / the pack price when submitted.
+  expectedAmount    Decimal           @db.Decimal(12, 2)
+  paidAt            DateTime
+  screenshotUrl     String?
+  note              String?           @db.Text
+  status            ManualPayStatus   @default(PENDING)
+  rejectReason      String?           @db.Text
+  reviewNote        String?           @db.Text
+  creditedAmount    Decimal?          @db.Decimal(12, 2)
+  platformPaymentId String?           @unique
+  smsPurchaseId     String?           @unique
+  submittedById     String
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@unique([provider, trxKey])
+  @@index([status, createdAt])
+  @@index([institutionId, createdAt])
+  @@index([invoiceId])
 }
