@@ -28,7 +28,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## In progress
 
-- **P1b** manual bKash/Nagad payments with TrxID verification, on branch `p1b-manual-pay` (no commits beyond Habib yet).
+- Nothing building right now. **P1b** (manual bKash/Nagad TrxID) was merged on 2026-11-28; see [P1-platform-billing.md §6b](features/P1-platform-billing.md).
 
 ## Parked branches
 
@@ -43,7 +43,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## Next up
 
-1. Finish **P1b** (manual bKash/Nagad TrxID), then the bKash payment gateway.
+1. Check the P1b TrxID formats against real bKash/Nagad receipts, then the bKash payment gateway.
 2. Remaining tracks from the Islamic/ops plan: T7 tutor payouts, T10 class discussions, T11 event RSVP, T12 shared mailbox, T13 report builder, T14 school groups.
 3. Later: online fee payment into each school's own merchant account.
 4. **P6 launch hardening (security, monitoring, backups, legal pages, live test payments) is LATER, per owner.**

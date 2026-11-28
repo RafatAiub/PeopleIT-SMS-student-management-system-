@@ -6,10 +6,12 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
-- P1b manual bKash/Nagad payments with TrxID verification (being built on branch `p1b-manual-pay`)
+- Nothing yet.
 
 ## 2026-11-28
 
+- P1b: schools can pay by bKash/Nagad/Rocket manually. They submit the TrxID, the super-admin approves it, and the bill is credited and the school unlocked automatically. Works for SMS packs too. (f91abf2)
+- Project tracking docs: CLAUDE.md, docs/CODEMAP.md, docs/STATUS.md, CHANGELOG.md (af3a736)
 - T9 Parent-teacher appointments: teachers set availability, parents book slots, reminders go out (`5b6d5a3`)
 - T6 Custom roles, a permission editor, and staff limited to their own branch (`1fcc67a`)
 - T8 General ledger: cash book and an income vs expense report (`ec2e491`)
