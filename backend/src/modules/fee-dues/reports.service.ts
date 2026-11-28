@@ -647,7 +647,7 @@ export async function filterOptions(institutionId: string) {
     classes,
     categories,
     collectors: collectors.map((c) => ({ id: c.id, name: nameOf(c.firstName, c.lastName), role: c.role })),
-    methods: [...new Set(['CASH', 'BANK_TRANSFER', 'BKASH', 'NAGAD', 'SSLCOMMERZ', ...methods.map((m) => m.method)])],
+    methods: [...new Set(['CASH', 'BANK_TRANSFER', 'BKASH', 'NAGAD', 'SSLCOMMERZ', 'BKASH_PERSONAL', 'NAGAD_PERSONAL', 'CHEQUE', 'OTHER', ...methods.map((m) => m.method)])],
     sessions: years.map((y) => ({
       ...y,
       fromMonth: new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit' }).format(y.startDate).slice(0, 7),
