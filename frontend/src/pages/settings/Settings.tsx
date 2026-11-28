@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Building, Palette, GraduationCap, ShieldCheck, Bell, Globe2, User, Scale, Gauge, Building2, Mail, Puzzle, Trash2, Receipt, Printer, KeyRound } from 'lucide-react';
+import { Building, Palette, GraduationCap, ShieldCheck, Bell, Globe2, User, Scale, Gauge, Building2, Mail, Puzzle, Trash2, Receipt, Printer, KeyRound, Handshake } from 'lucide-react';
 import { PageHeader } from '@/components/ui';
 import { useAuthStore } from '@/store/authStore';
 import { SettingsTabNav, type SettingsNavItem } from './tabs/SettingsTabNav';
@@ -21,8 +21,10 @@ import PrintDesignsTab from './print/PrintDesignsTab'; // P3
 import { TrashPanel } from './trash/TrashPage';
 import PermissionsTab from './permissions/PermissionsTab';
 import { useT } from '@/i18n';
+import AppointmentsSettingsTab from '../appointments/AppointmentsSettingsTab'; // T9
+import { useModuleEnabled } from '@/hooks/useModules';
 
-type TabId = 'profile' | 'branding' | 'exams' | 'grading' | 'security' | 'notifications' | 'email-templates' | 'locale' | 'plan' | 'branches' | 'modules' | 'trash' | 'fees' | 'print' | 'permissions';
+type TabId = 'profile' | 'branding' | 'exams' | 'grading' | 'security' | 'notifications' | 'email-templates' | 'locale' | 'plan' | 'branches' | 'modules' | 'trash' | 'fees' | 'print' | 'permissions' | 'appointments';
 
 const Settings = () => {
   const t = useT();
@@ -30,6 +32,7 @@ const Settings = () => {
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
   // Plan & branches are tenant-scoped — hidden for a Super Admin with no institution selected.
   const hasTenant = isAdmin && Boolean(user?.institutionId);
+  const appointmentsOn = useModuleEnabled('appointments'); // T9
 
   const items: SettingsNavItem[] = isAdmin
     ? [
@@ -48,6 +51,7 @@ const Settings = () => {
               { id: 'modules', label: 'Modules', icon: <Puzzle className="w-5 h-5" /> },
               { id: 'fees', label: 'Fees', icon: <Receipt className="w-5 h-5" /> },
               { id: 'print', label: 'Print designs', icon: <Printer className="w-5 h-5" /> }, // P3
+              ...(appointmentsOn ? [{ id: 'appointments', label: 'Appointments', icon: <Handshake className="w-5 h-5" /> }] : []), // T9
               { id: 'plan', label: 'Plan & usage', icon: <Gauge className="w-5 h-5" /> },
               { id: 'trash', label: 'Trash', icon: <Trash2 className="w-5 h-5" /> },
             ]
@@ -102,6 +106,7 @@ const Settings = () => {
             {activeTab === 'plan' && hasTenant && <PlanUsageTab />}
             {activeTab === 'modules' && hasTenant && <ModulesTab />}
             {activeTab === 'print' && hasTenant && <PrintDesignsTab />}
+            {activeTab === 'appointments' && hasTenant && <AppointmentsSettingsTab />}
             {activeTab === 'fees' && hasTenant && <FeeSettingsPanel canEdit={user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'} />}
             {activeTab === 'trash' && hasTenant && <TrashPanel />}
             {activeTab === 'permissions' && hasTenant && <PermissionsTab />}

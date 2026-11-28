@@ -184,6 +184,8 @@ const SuperAdminSmsPage = lazyWithRetry(() => import('./pages/sms/SuperAdminSmsP
 // T2 character (module islamic.character)
 const CharacterPage = lazyWithRetry(() => import('./pages/character/CharacterPage'));
 const MyCharacter = lazyWithRetry(() => import('./pages/character/MyCharacter'));
+// T9 parent-teacher appointments (module appointments)
+const AppointmentsPage = lazyWithRetry(() => import('./pages/appointments/AppointmentsPage'));
 // T3 family profile (all schools)
 const FamilyPage = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamilyPage })));
 const FamiliesList = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamiliesList })));
@@ -1606,6 +1608,13 @@ const App = () => {
         <Route path="/character/mine" element={
           <ProtectedRoute allowedRoles={['STUDENT', 'GUARDIAN']} module="islamic.character">
             <DashboardLayout><MyCharacter /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* T9 parent-teacher appointments — redirects to the dashboard while the module is off */}
+        <Route path="/appointments" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER', 'GUARDIAN', 'STUDENT']} module="appointments">
+            <DashboardLayout><AppointmentsPage /></DashboardLayout>
           </ProtectedRoute>
         } />
 

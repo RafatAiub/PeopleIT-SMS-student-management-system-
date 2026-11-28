@@ -3,7 +3,11 @@
  * falls back to English. Strings are added module by module during the
  * Phase 3 screen redesign; this first pass covers the app shell.
  */
+import { bnAppointments } from './bn.appointments'; // T9
+
 export const bn: Record<string, string> = {
+  // T9 first, so any key already defined below wins.
+  ...bnAppointments,
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

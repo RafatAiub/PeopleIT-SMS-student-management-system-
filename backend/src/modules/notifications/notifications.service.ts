@@ -73,6 +73,13 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   BADGE_AWARDED: ['IN_APP', 'EMAIL'],
   // T4 CRM: one digest per staff member per day; staff only, so no SMS.
   CRM_TASK_DIGEST: ['IN_APP', 'EMAIL'],
+  // T9 appointments. The service always passes explicit channels from the
+  // school's Settings → Appointments toggles (SMS only to families).
+  APPOINTMENT_BOOKED: ['IN_APP', 'EMAIL'],
+  APPOINTMENT_CONFIRMED: ['IN_APP', 'EMAIL', 'SMS'],
+  APPOINTMENT_DECLINED: ['IN_APP', 'EMAIL', 'SMS'],
+  APPOINTMENT_CANCELLED: ['IN_APP', 'EMAIL', 'SMS'],
+  APPOINTMENT_REMINDER: ['IN_APP', 'EMAIL', 'SMS'],
 };
 
 /**

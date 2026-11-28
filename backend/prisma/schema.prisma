@@ -226,6 +226,12 @@ model Institution {
   ledgerCategories       LedgerCategory[]
   ledgerEntries          LedgerEntry[]
   ledgerSettings         LedgerSettings?
+  // T9: parent-teacher appointments (module appointments)
+  appointmentSettings     AppointmentSettings?
+  appointmentAvailability AppointmentAvailability[]
+  appointmentExceptions   AppointmentException[]
+  appointmentPtmEvents    AppointmentPtmEvent[]
+  appointments            Appointment[]
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -964,6 +970,7 @@ model Student {
   feeProfiles           StudentFeeProfile[]
   p4FeeStatus           StudentFeeStatus? // P4
   p4DuesReminderLogs    FeeDuesReminderLog[] // P4
+  appointments          Appointment[] // T9
 
   // T5 trash: set while the row is in the recycle bin (hidden everywhere by
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
@@ -1058,6 +1065,10 @@ model Teacher {
   createdAt         DateTime        @default(now())
   timetableSlots    TimetableSlot[]
   sections          Section[]       @relation(name: "ClassTeacher")
+  // T9 appointments
+  appointmentAvailability AppointmentAvailability[]
+  appointmentExceptions   AppointmentException[]
+  appointments            Appointment[]
 
   @@index([userId])
 }
@@ -5419,4 +5430,154 @@ model LedgerSettings {
   defaultAccountId       String?
   updatedById            String?
   updatedAt              DateTime    @updatedAt
+}
+
+// ── T9 Appointments ──
+// Parent–teacher appointments (module `appointments`). Slots are NOT stored:
+// they are computed from weekly availability rules + PTM day events, minus
+// date exceptions and holidays (appointments.logic.ts). A booking is one
+// Appointment row; capacity and "one booking per guardian per teacher per
+// day" are enforced inside a transaction holding a Postgres advisory lock on
+// (teacher, day), so concurrent bookings can never double-book a slot.
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+}
+
+enum AppointmentMode {
+  IN_PERSON
+  ONLINE
+}
+
+// One row per school. Missing row = defaults.
+model AppointmentSettings {
+  id                String      @id @default(cuid())
+  institutionId     String      @unique
+  institution       Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  autoConfirm       Boolean     @default(true)
+  // Guardians/students may cancel or reschedule until this many hours before.
+  cancelCutoffHours Int         @default(12)
+  // How far ahead bookings are open.
+  bookingWindowDays Int         @default(30)
+  allowGuardians    Boolean     @default(true)
+  allowStudents     Boolean     @default(false)
+  // School holidays (Holiday table) block weekly slots. PTM days ignore weekly offs.
+  blockHolidays     Boolean     @default(true)
+  remindersEnabled  Boolean     @default(true)
+  // Channels for confirmation / cancellation / reminder notifications.
+  notifyInApp       Boolean     @default(true)
+  notifyEmail       Boolean     @default(true)
+  notifySms         Boolean     @default(false)
+  updatedByUserId   String?
+  updatedAt         DateTime    @updatedAt
+}
+
+// Recurring weekly availability of one teacher.
+model AppointmentAvailability {
+  id              String          @id @default(cuid())
+  institutionId   String
+  institution     Institution     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  teacherId       String
+  teacher         Teacher         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  dayOfWeek       Int // 0 = Sunday … 6 = Saturday
+  startTime       String // "HH:mm" school-local time
+  endTime         String // "HH:mm"
+  slotMinutes     Int             @default(15)
+  capacity        Int             @default(1) // bookings per slot
+  mode            AppointmentMode @default(IN_PERSON)
+  location        String?
+  meetingUrl      String?
+  validFrom       DateTime?       @db.Date
+  validTo         DateTime?       @db.Date
+  active          Boolean         @default(true)
+  createdByUserId String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([institutionId, teacherId])
+}
+
+// A day a teacher is unavailable (leave, training, …).
+model AppointmentException {
+  id              String      @id @default(cuid())
+  institutionId   String
+  institution     Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  teacherId       String
+  teacher         Teacher     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  date            DateTime    @db.Date
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime    @default(now())
+
+  @@unique([teacherId, date])
+  @@index([institutionId, date])
+}
+
+// School-wide parent-teacher meeting day: these teachers offer slots on this
+// date (replacing their weekly availability for that day).
+model AppointmentPtmEvent {
+  id              String          @id @default(cuid())
+  institutionId   String
+  institution     Institution     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  title           String
+  date            DateTime        @db.Date
+  startTime       String
+  endTime         String
+  slotMinutes     Int             @default(10)
+  capacity        Int             @default(1)
+  mode            AppointmentMode @default(IN_PERSON)
+  location        String?
+  meetingUrl      String?
+  teacherIds      String[]
+  active          Boolean         @default(true)
+  createdByUserId String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([institutionId, date])
+}
+
+model Appointment {
+  id                String            @id @default(cuid())
+  institutionId     String
+  institution       Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  teacherId         String
+  teacher           Teacher           @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  studentId         String
+  student           Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardianId        String? // Guardian.id when a guardian booked
+  bookedByUserId    String
+  startAt           DateTime
+  endAt             DateTime
+  dateKey           String // YYYY-MM-DD in the school's time zone
+  status            AppointmentStatus @default(PENDING)
+  availabilityId    String?
+  ptmEventId        String?
+  mode              AppointmentMode   @default(IN_PERSON)
+  location          String?
+  meetingUrl        String?
+  reason            String?
+  note              String?           @db.Text // from the guardian
+  staffNote         String?           @db.Text // private, staff only
+  decidedAt         DateTime?
+  decidedByUserId   String?
+  cancelledAt       DateTime?
+  cancelledByUserId String?
+  cancelReason      String?
+  outcomeAt         DateTime?
+  outcomeByUserId   String?
+  rescheduledFromId String?
+  reminder24SentAt  DateTime?
+  reminder1SentAt   DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([institutionId, teacherId, startAt])
+  @@index([institutionId, studentId, startAt])
+  @@index([institutionId, status, startAt])
+  @@index([teacherId, dateKey])
 }

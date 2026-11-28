@@ -210,6 +210,16 @@ export const NOTIFICATION_TYPE_GROUPS: NotificationTypeGroup[] = [
     label: 'Admissions CRM',
     types: [{ type: 'CRM_TASK_DIGEST', label: 'Daily task digest' }],
   },
+  {
+    label: 'Parent–teacher meetings',
+    types: [
+      { type: 'APPOINTMENT_BOOKED', label: 'New booking (teachers)' },
+      { type: 'APPOINTMENT_CONFIRMED', label: 'Meeting confirmed' },
+      { type: 'APPOINTMENT_DECLINED', label: 'Request declined' },
+      { type: 'APPOINTMENT_CANCELLED', label: 'Meeting cancelled' },
+      { type: 'APPOINTMENT_REMINDER', label: 'Meeting reminder' },
+    ],
+  },
 ];
 
 export interface NotificationPreferenceRow {
