@@ -174,6 +174,8 @@ const AccountDisabled = lazyWithRetry(() => import('./pages/billing/platform/Acc
 const DonationsPage = lazyWithRetry(() => import('./pages/donations/DonationsPage'));
 const DonationReceipt = lazyWithRetry(() => import('./pages/donations/DonationReceipt'));
 const MyDonations = lazyWithRetry(() => import('./pages/donations/MyDonations'));
+// T8 general ledger (every school)
+const LedgerPage = lazyWithRetry(() => import('./pages/ledger/LedgerPage'));
 // P5 SMS credits
 const SmsCreditsPage = lazyWithRetry(() => import('./pages/sms/SmsCreditsPage'));
 const SmsDemoCheckout = lazyWithRetry(() => import('./pages/sms/SmsDemoCheckout'));
@@ -1563,6 +1565,13 @@ const App = () => {
         <Route path="/super-admin/sms/receipt/:id" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
             <DashboardLayout><SmsReceipt admin /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* T8 general ledger — accounts, expenses, cash book, income vs expense */}
+        <Route path="/ledger" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT']}>
+            <DashboardLayout><LedgerPage /></DashboardLayout>
           </ProtectedRoute>
         } />
 

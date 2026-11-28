@@ -221,6 +221,11 @@ model Institution {
   smsSenderIdRequests    SmsSenderIdRequest[] // P5
   smsCreditPurchases     SmsCreditPurchase[] // P5
   printTemplates         PrintTemplate[] // P3
+  // ── T8 Ledger ──
+  ledgerAccounts         LedgerAccount[]
+  ledgerCategories       LedgerCategory[]
+  ledgerEntries          LedgerEntry[]
+  ledgerSettings         LedgerSettings?
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -5270,4 +5275,148 @@ model UserBranch {
   @@id([userId, branchId])
   @@index([institutionId])
   @@index([branchId])
+}
+
+// ── T8 Ledger ──
+// =============================================================================
+// === TRACK T8: General ledger (cash book, income vs expense) ===
+// The school ledger is a READ MODEL over the money tables that already exist
+// (Payment / PaymentReversal / FeeRefund, Donation / DonationDisbursement,
+// PayrollRecord, SmsCreditPurchase, PurchaseRecord) — see
+// src/modules/ledger/ledger.sources.ts. Those rows are never copied here.
+// These tables hold only what has no other home: the school's money accounts
+// (cash, bank, bKash/Nagad…) with their opening balances, editable income /
+// expense categories, MANUAL income / expense / transfer entries, and the
+// per-school settings (expense approval, month lock). Money is Decimal and
+// computed in paisa (integers) in code. Tenant-scoped by institutionId.
+// =============================================================================
+
+enum LedgerAccountType {
+  CASH
+  BANK
+  MOBILE_WALLET
+  ONLINE
+  OTHER
+}
+
+enum LedgerCategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum LedgerEntryKind {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum LedgerEntryStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// A place the school keeps money. `methods` routes source rows here by their
+// payment method (CASH, BANK_TRANSFER, BKASH, NAGAD, SSLCOMMERZ…); a method
+// belongs to at most one account per school (checked in the service).
+model LedgerAccount {
+  id             String            @id @default(cuid())
+  institutionId  String
+  institution    Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  name           String
+  nameBn         String?
+  type           LedgerAccountType
+  // BKASH / NAGAD / ROCKET / UPAY for wallets, or the bank's name.
+  provider       String?
+  // PERSONAL / MERCHANT (wallets only).
+  walletKind     String?
+  accountNumber  String?
+  methods        String[]          @default([])
+  // Balance on openingDate (null = before any entry). Entries dated before
+  // openingDate are not counted in this account's balance.
+  openingBalance Decimal           @default(0) @db.Decimal(14, 2)
+  openingDate    DateTime?         @db.Date
+  isActive       Boolean           @default(true)
+  sortOrder      Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  entries        LedgerEntry[]     @relation("LedgerEntryAccount")
+  transfersIn    LedgerEntry[]     @relation("LedgerEntryToAccount")
+
+  @@unique([institutionId, name])
+  @@index([institutionId])
+}
+
+model LedgerCategory {
+  id            String             @id @default(cuid())
+  institutionId String
+  institution   Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  type          LedgerCategoryType
+  name          String
+  nameBn        String?
+  isActive      Boolean            @default(true)
+  sortOrder     Int                @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  entries       LedgerEntry[]
+
+  @@unique([institutionId, type, name])
+  @@index([institutionId, type])
+}
+
+// MANUAL money only: other income, expenses and transfers between accounts.
+// Soft-deleted (deletedAt) so the history and audit trail stay complete.
+model LedgerEntry {
+  id            String            @id @default(cuid())
+  institutionId String
+  institution   Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  kind          LedgerEntryKind
+  status        LedgerEntryStatus @default(APPROVED)
+  date          DateTime          @db.Date
+  amount        Decimal           @db.Decimal(14, 2)
+  // INCOME/EXPENSE: the account the money came into / went out of.
+  // TRANSFER: the account it left.
+  accountId     String
+  account       LedgerAccount     @relation("LedgerEntryAccount", fields: [accountId], references: [id], onDelete: NoAction)
+  // TRANSFER only: the account it arrived in.
+  toAccountId   String?
+  toAccount     LedgerAccount?    @relation("LedgerEntryToAccount", fields: [toAccountId], references: [id], onDelete: NoAction)
+  categoryId    String?
+  category      LedgerCategory?   @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  branchId      String?
+  // Vendor (expense) or payer (income).
+  party         String?
+  reference     String?
+  attachmentUrl String?
+  note          String?
+  createdById   String
+  updatedById   String?
+  approvedById  String?
+  approvedAt    DateTime?
+  rejectReason  String?
+  deletedAt     DateTime?
+  deletedById   String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([institutionId, date])
+  @@index([institutionId, kind, status])
+  @@index([accountId])
+  @@index([toAccountId])
+  @@index([categoryId])
+}
+
+// One row per school. No row = no approval, no lock, Cash as default account.
+model LedgerSettings {
+  institutionId          String      @id
+  institution            Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  // Expenses entered by non-admins wait for an admin's approval.
+  requireExpenseApproval Boolean     @default(false)
+  // Entries dated before this day can't be added/changed by non-admins.
+  lockBeforeDate         DateTime?   @db.Date
+  // Account for source rows that carry no payment method (payroll, fund
+  // payouts, stock purchases, manual SMS packs) or an unrouted one.
+  defaultAccountId       String?
+  updatedById            String?
+  updatedAt              DateTime    @updatedAt
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import DonationsWidget from '../donations/DonationsWidget';
 import DuesWidget from '../fees/dues/DuesWidget'; // P4
+import LedgerWidget from '../ledger/LedgerWidget'; // T8
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -346,6 +347,9 @@ export const SchoolAdminDashboard: React.FC = () => {
 
       {/* P4: this month's fee collection + classes with most dues */}
       <DuesWidget />
+
+      {/* T8: this month's income vs expense (general ledger) */}
+      <LedgerWidget />
 
       {/* T1 donations widget (renders nothing while the module is off) */}
       <DonationsWidget />

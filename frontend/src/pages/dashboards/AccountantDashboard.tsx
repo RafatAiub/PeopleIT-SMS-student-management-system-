@@ -1,5 +1,6 @@
 import React from 'react';
 import DonationsWidget from '../donations/DonationsWidget';
+import LedgerWidget from '../ledger/LedgerWidget'; // T8
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CircleDollarSign, Receipt, TrendingUp, FileBarChart, Users } from 'lucide-react';
@@ -80,6 +81,9 @@ export const AccountantDashboard: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* T8: this month's income vs expense (general ledger) */}
+      <LedgerWidget />
 
       {/* T1 donations widget (renders nothing while the module is off) */}
       <DonationsWidget />

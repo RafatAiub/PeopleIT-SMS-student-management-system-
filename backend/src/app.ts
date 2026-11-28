@@ -73,6 +73,7 @@ import { trashRouter } from './modules/trash/trash.routes';
 import { feeDuesRouter } from './modules/fee-dues/dues.routes'; // P4
 import { printTemplatesRouter } from './modules/print-templates/printTemplate.routes'; // P3
 import { smsCreditsRouter, smsCreditsAdminRouter, smsCreditsGatewayRouter, smsDlrRouter } from './modules/sms-credits/smsCredits.routes';
+import { ledgerRouter } from './modules/ledger/ledger.routes'; // T8
 import { errorTrackingHandler } from './config/errorTracking';
 import { requestContextMiddleware } from './config/requestContext';
 import { meRouter, permissionsRouter } from './modules/permissions/permissions.routes';
@@ -370,6 +371,8 @@ app.use('/api/v1/trash', trashRouter);
 // P4 dues dashboard, defaulter reminders, fee reports, non-payment restrictions.
 app.use('/api/v1/fee-dues', feeDuesRouter);
 app.use('/api/v1/print-templates', printTemplatesRouter); // P3
+// T8 general ledger (every school): accounts, expenses, cash book, income vs expense.
+app.use('/api/v1/ledger', ledgerRouter);
 // P5 SMS credits: public callbacks/DLR first, then super-admin, then the school's own routes.
 app.use('/api/v1/sms-credits/gateway', smsCreditsGatewayRouter);
 app.use('/api/v1/sms-credits/dlr', smsDlrRouter);
