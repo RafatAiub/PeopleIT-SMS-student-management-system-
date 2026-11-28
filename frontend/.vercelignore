@@ -1,0 +1,6 @@
+# Never upload local env files or build output to Vercel; settings live in the Vercel project.
+.env
+.env.*
+!.env.example
+node_modules
+dist
