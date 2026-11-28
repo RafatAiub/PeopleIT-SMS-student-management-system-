@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { billingApi, type Plan } from '@/api/billing.api';
 import { PageHeader } from '@/components/ui/Display';
@@ -7,6 +8,8 @@ import PlansTab from './billing/PlansTab';
 import SubscriptionsTab from './billing/SubscriptionsTab';
 import PlatformInvoicesTab from './billing/PlatformInvoicesTab';
 import CollectionsTab from './billing/CollectionsTab';
+import ManualVerificationsTab from './billing/ManualVerificationsTab';
+import { useManualPendingCount } from '@/hooks/usePlatformBilling';
 import { useT } from '@/i18n';
 
 // Analytics is the only tab that pulls in `recharts` (~heavy). Lazy-load it so
@@ -47,6 +50,7 @@ const TABS = [
   { id: 'monthly', label: 'Monthly billing' },
   { id: 'invoices', label: 'Invoices' },
   { id: 'collections', label: 'Collections' },
+  { id: 'verifications', label: 'Pending verifications' }, // P1b
   { id: 'plans', label: 'Plans' },
   { id: 'subscriptions', label: 'Subscriptions' },
   { id: 'analytics', label: 'Analytics' },
@@ -54,7 +58,18 @@ const TABS = [
 
 const SubscriptionBillingPortal: React.FC = () => {
   const t = useT();
-  const [tab, setTab] = useState<string>('monthly');
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('tab');
+  const [tab, setTabState] = useState<string>(TABS.some((x) => x.id === requested) ? requested! : 'monthly');
+  const setTab = (id: string) => {
+    setTabState(id);
+    setParams((p) => { const n = new URLSearchParams(p); n.set('tab', id); return n; }, { replace: true });
+  };
+  useEffect(() => {
+    if (requested && requested !== tab && TABS.some((x) => x.id === requested)) setTabState(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requested]);
+  const { data: pending } = useManualPendingCount();
   const [openSchoolId, setOpenSchoolId] = useState<string | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [plansLoading, setPlansLoading] = useState(true);
@@ -82,7 +97,7 @@ const SubscriptionBillingPortal: React.FC = () => {
         description={t("Monthly bills to schools, collections, and the legacy plans.")}
       />
 
-      <Tabs tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} value={tab} onChange={setTab} variant="pills" label="Billing sections" idPrefix="billing" />
+      <Tabs tabs={TABS.map((x) => ({ ...x, label: x.id === 'verifications' && pending?.count ? `${t(x.label)} (${pending.count})` : t(x.label) }))} value={tab} onChange={setTab} variant="pills" label="Billing sections" idPrefix="billing" />
 
       <TabPanel id="monthly" value={tab} idPrefix="billing">
         <React.Suspense fallback={<AnalyticsTabFallback />}>
@@ -99,6 +114,9 @@ const SubscriptionBillingPortal: React.FC = () => {
       </TabPanel>
       <TabPanel id="collections" value={tab} idPrefix="billing">
         <CollectionsTab openSchoolId={openSchoolId} onOpenSchool={setOpenSchoolId} />
+      </TabPanel>
+      <TabPanel id="verifications" value={tab} idPrefix="billing">
+        <ManualVerificationsTab />
       </TabPanel>
       <TabPanel id="plans" value={tab} idPrefix="billing">
         <PlansTab plans={plans} loading={plansLoading} onRefresh={fetchPlans} />

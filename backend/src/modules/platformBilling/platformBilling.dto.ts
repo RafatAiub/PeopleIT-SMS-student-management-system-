@@ -169,3 +169,86 @@ export const AddActivityDto = z
     }
   });
 export type AddActivityDtoType = z.infer<typeof AddActivityDto>;
+
+// ── P1b manual bKash / Nagad payments ───────────────────────────────────────
+
+const bdMobile = z
+  .string()
+  .trim()
+  .max(20)
+  .refine((v) => normalizeBdMobile(v) !== null, 'Enter a valid Bangladeshi mobile number (01XXXXXXXXX)');
+const optionalMobile = z
+  .string()
+  .trim()
+  .max(20)
+  .nullable()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .refine((v) => !v || normalizeBdMobile(v) !== null, 'Enter a valid Bangladeshi mobile number (01XXXXXXXXX)');
+const receiverType = z.enum(['PERSONAL', 'MERCHANT', 'AGENT']).nullable().optional();
+
+export const ManualPaySettingsDto = z
+  .object({
+    enabled: z.boolean(),
+    bkashNumber: optionalMobile,
+    bkashType: receiverType,
+    nagadNumber: optionalMobile,
+    nagadType: receiverType,
+    rocketNumber: z
+      .string()
+      .trim()
+      .max(20)
+      .nullable()
+      .optional()
+      .transform((v) => (v ? v : null))
+      .refine((v) => !v || /^01\d{9}\d?$/.test(v.replace(/[\s-]/g, '')), 'Enter the Rocket number (01XXXXXXXXX or 01XXXXXXXXXX)'),
+    rocketType: receiverType,
+    instructionsEn: optionalText(3000),
+    instructionsBn: optionalText(3000),
+  })
+  .superRefine((v, ctx) => {
+    if (v.enabled && !v.bkashNumber && !v.nagadNumber && !v.rocketNumber) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['bkashNumber'], message: 'Add at least one receiving number before turning manual payment on' });
+    }
+  });
+export type ManualPaySettingsDtoType = z.infer<typeof ManualPaySettingsDto>;
+
+export const ManualPaySubmitDto = z
+  .object({
+    kind: z.enum(['INVOICE', 'SMS_PACK']),
+    invoiceId: z.string().trim().min(1).max(60).optional(),
+    packId: z.string().trim().min(1).max(60).optional(),
+    provider: z.enum(['BKASH', 'NAGAD', 'ROCKET']),
+    senderNumber: bdMobile,
+    trxId: z.string().trim().min(6, 'Enter the TrxID').max(30),
+    amount: positiveMoney,
+    paidAt: z.string().trim().min(10).max(40),
+    screenshotUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .nullable()
+      .optional()
+      .transform((v) => (v ? v : null))
+      .refine((v) => !v || /^https:\/\/[^\s]+$/i.test(v), 'Use a full https:// link'),
+    note: optionalText(500),
+  })
+  .superRefine((v, ctx) => {
+    if (v.kind === 'INVOICE' && !v.invoiceId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['invoiceId'], message: 'Choose the bill you paid' });
+    if (v.kind === 'SMS_PACK' && !v.packId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['packId'], message: 'Choose the SMS pack you paid for' });
+  });
+export type ManualPaySubmitDtoType = z.infer<typeof ManualPaySubmitDto>;
+
+export const ManualPayApproveDto = z.object({
+  // Invoices only: credit less than submitted (partial). Never above the due.
+  creditAmount: positiveMoney.optional(),
+  note: optionalText(500),
+});
+export type ManualPayApproveDtoType = z.infer<typeof ManualPayApproveDto>;
+
+export const ManualPayListQueryDto = z.object({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ALL']).default('PENDING'),
+  institutionId: z.string().trim().optional(),
+  q: z.string().trim().max(60).optional(),
+});
+export type ManualPayListQueryDtoType = z.infer<typeof ManualPayListQueryDto>;

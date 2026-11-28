@@ -8,6 +8,7 @@ import { PLATFORM_INVOICES_KEY, PLATFORM_PAYMENTS_KEY, PLATFORM_STATUS_KEY, useM
 import { Alert, Badge, Button, Card, PageHeader, Skeleton } from '@/components/ui';
 import { formatCurrency, formatDate, useT } from '@/i18n';
 import { computationText, invoiceStatusVariant, periodLabel, sumTaka } from './platformBilling.logic';
+import { ManualPayPanel, ManualSubmissionsList } from '@/components/billing/ManualPayPanel';
 
 const UNPAID = ['DUE', 'PARTIAL', 'OVERDUE'];
 
@@ -26,6 +27,8 @@ const PlatformBillingPage: React.FC = () => {
   const { data: payments } = useMyPlatformPayments();
   const { data: gateways } = useQuery({ queryKey: ['platform-billing-gateways'], queryFn: platformBillingApi.gateways });
   const [busy, setBusy] = useState<string | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
+  const { data: manualOptions } = useQuery({ queryKey: ['platform-manual-options'], queryFn: platformBillingApi.manualOptions });
 
   const unpaid = useMemo(() => (invoices ?? []).filter((i) => UNPAID.includes(i.status) && i.amountDue > 0), [invoices]);
   const selectedId = params.get('invoice');
@@ -140,12 +143,17 @@ const PlatformBillingPage: React.FC = () => {
 
             {canPaySelected && (
               <div className="w-full lg:w-72 space-y-2">
-                {available.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300">{t('Online payment is not available yet — please contact PeopleNIT.')}</p>}
+                {available.length === 0 && !manualOptions?.enabled && <p className="text-sm text-slate-600 dark:text-slate-300">{t('Online payment is not available yet — please contact PeopleNIT.')}</p>}
                 {available.map((g) => (
                   <Button key={g.gateway} fullWidth size="lg" isLoading={busy === `${g.gateway}:one`} disabled={!!busy} onClick={() => pay(g.gateway, false)}>
                     {g.gateway === 'BKASH' ? t('Pay with bKash') : t('Pay with card / mobile banking (SSLCommerz)')}
                   </Button>
                 ))}
+                {manualOptions?.enabled && (
+                  <Button fullWidth size="lg" variant="outline" aria-expanded={manualOpen} aria-controls="manual-pay-panel" onClick={() => setManualOpen((v) => !v)}>
+                    {t('Pay by bKash / Nagad (manual)')}
+                  </Button>
+                )}
                 {available.some((g) => g.demo) && <p className="text-xs text-amber-700 dark:text-amber-300">{t('Demo mode — no real money will be charged.')}</p>}
                 {unpaid.length > 1 && available.length > 0 && (
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
@@ -159,6 +167,21 @@ const PlatformBillingPage: React.FC = () => {
                 )}
               </div>
             )}
+          </div>
+
+          {manualOpen && canPaySelected && (
+            <div id="manual-pay-panel" className="mt-6 rounded-xl border border-primary-600/30 p-4 sm:p-5">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('Pay by bKash / Nagad (manual)')}</h3>
+              <ManualPayPanel
+                key={selected.id}
+                target={{ kind: 'INVOICE', id: selected.id, reference: selected.invoiceNumber, amount: selected.amountDue }}
+                onDone={() => setManualOpen(false)}
+              />
+            </div>
+          )}
+
+          <div className="mt-6">
+            <ManualSubmissionsList kind="INVOICE" />
           </div>
 
           <div className="mt-6">

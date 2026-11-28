@@ -177,6 +177,51 @@ Gateway details:
 - Partial payments are allowed. A payment can never be more than the due: the invoice row is locked, so two people recording at once cannot overpay.
 - Each one is audit-logged (`PLATFORM_PAYMENT_MANUAL`). Sending the receipt by SMS and email is optional.
 
+## 6b. Manual bKash/Nagad payments (P1b)
+
+PeopleNIT has no card gateway yet, so a school can pay the monthly bill (or an SMS credit pack) by **bKash / Nagad / Rocket Send Money or Payment to PeopleNIT's own number**, then submit the TrxID. A super-admin checks it against the statement and approves or rejects it.
+
+**Migration:** `backend/prisma/migrations/20261128140000_p1b_manual_payments` (additive): `PlatformManualPaySettings` (one row, id `default`), `ManualPaymentSubmission`, enums `ManualPayProvider`, `ManualPayKind`, `ManualPayStatus`.
+
+**Settings (super-admin → Billing → Pending verifications → Receiving numbers):**
+- bKash number + type (Personal / Merchant / Agent), Nagad number + type, optional Rocket number + type.
+- Instructions in English and Bangla, one step per line. Empty = the built-in default steps.
+- **On/off.** It can only be switched on with at least one number. The same numbers are used for SMS packs.
+- Every save is audit-logged (`PLATFORM_MANUAL_PAY_SETTINGS`, on the platform institution).
+
+**School ADMIN (Billing page and SMS credits → Balance & buy):**
+- **Pay by bKash / Nagad (manual)** shows the number and its type, the **exact amount** (the bill's due, or the pack price), the **reference to write** (the invoice number; `SMS-<units>` for a pack) and the steps in the current language, with a link to the other language.
+- The form asks for: provider, sender number, TrxID, amount, paid at (date + time, Dhaka), an optional https screenshot link and a note.
+- Server checks:
+  - TrxID shape: bKash 10 letters/digits; Nagad 8–10 letters/digits; Rocket 8–12 digits. It must contain a digit. It is upper-cased and spaces/dashes are removed. These shapes are a best guess from real confirmations; edit `platformBilling.manual.logic.ts` if a provider changes them.
+  - The provider must be switched on and have a number.
+  - Paid at: not in the future (10 minutes of clock skew allowed) and not more than 60 days ago.
+  - Invoice: amount > 0 and **not above the due minus money already waiting for verification** for that bill. Less is a partial payment, shown with a warning.
+  - SMS pack: **exactly the pack price**.
+  - At most 5 pending submissions per school.
+- **Duplicate TrxID is refused platform-wide**, per provider:
+  - a unique index on `(provider, trxKey)`
+  - plus a check against credited payments and SMS purchases that already carry the TrxID (as `reference`, or as the `P1B:<provider>:<trxId>` replay key).
+  - `trxKey` is cleared when a submission is **rejected**, so the school can resubmit the same TrxID after fixing the details.
+- The school sees each submission as **Waiting for verification / Verified / Rejected (with the reason)**.
+- **Works while RESTRICTED or DISABLED:** the routes live under `/api/v1/billing/platform/`, which the access middleware always lets through (§5).
+- T6: listing/options need Billing **View**; submitting needs Billing **"Pay bills (online or bKash/Nagad manual)"**. This also applies to SMS packs, because the route is under billing.
+- On submit, every active SUPER_ADMIN gets an in-app notification (type `PLATFORM_MANUAL_PAY_SUBMITTED`, link `/super-admin/billing?tab=verifications`) and an email. Audit: `PLATFORM_MANUAL_PAY_SUBMIT`.
+
+**Super-admin "Pending verifications"** (Billing tab; also in the sidebar under Platform Control with a count badge, and as a card on the dashboard, both refreshed every minute):
+- Each row shows school, bill / pack, amount, provider → receiving number, sender, TrxID, paid at, note, screenshot link, submitted time, and a warning when the amount differs from the **current** due.
+- Filters: status, and search by school / TrxID / sender / invoice.
+- **Approve** needs a tick: "I found this TrxID and amount in our statement".
+  - **Invoice:** one transaction claims the submission (`PENDING → APPROVED` via a conditional update, so two clicks or two admins credit **once**). It then runs the **existing manual crediting core** (`recordManualPaymentInTx`):
+    - the invoice row is locked `FOR UPDATE`, and the payment can never exceed the due
+    - method `BKASH_PERSONAL` / `NAGAD_PERSONAL` (Rocket → `OTHER`), reference = TrxID, `gatewayValId = P1B:<provider>:<TrxID>` (unique)
+    - receipt `PNR-…`, collections activity, audit `PLATFORM_PAYMENT_MANUAL` + `PLATFORM_MANUAL_PAY_APPROVE`
+    - then the receipt SMS + email, and the restriction is lifted automatically (`afterSettlement`)
+  - **Partial:** the reviewer may credit less than was sent (`creditAmount`), but never more than was sent and never more than the current due. If the due shrank meanwhile (for example a cash payment was recorded), approving the full amount is refused and the screen suggests the capped amount. Any extra money is refunded by hand.
+  - **SMS pack:** credited in full or not at all. One transaction claims the submission and runs `recordManualCreditInTx`: a `MANUAL` purchase with receipt `SCR-…`, the wallet credited under its row lock, audit `SMS_CREDITS_MANUAL` + `PLATFORM_MANUAL_PAY_APPROVE`.
+- **Reject** needs a reason (3+ characters). The school gets an in-app notice (to its ADMINs), an email to the billing contacts, and an SMS from **PeopleNIT's own account** (`billing: PLATFORM`, never the school's credits). Audit: `PLATFORM_MANUAL_PAY_REJECT`.
+- An approved invoice payment gets the normal P1 receipt SMS/email plus an in-app notice. An approved SMS pack gets an in-app notice, an email and an SMS.
+
 ## 7. Super-admin dashboard (Billing → Monthly billing)
 
 It shows:
@@ -217,6 +262,7 @@ On the SSLCommerz and bKash merchant panels, allow the IPN/callback URL `https:/
   - `gateways`, `checkout`
   - `payments/:id/demo-confirm`
   - `pay-link/:token`
+  - `manual-pay/options`, `manual-payments` (GET list, POST submit) — P1b
 - **Super-admin:** `/api/v1/billing/platform-admin/` with these routes:
   - `dashboard`
   - `profiles/:institutionId` (+ `/override`)
@@ -224,6 +270,7 @@ On the SSLCommerz and bKash merchant panels, allow the IPN/callback URL `https:/
   - `payments/:id/receipt.pdf`
   - `collections`, `collections/:institutionId` (+ `/activities`)
   - `staff`
+  - `manual-pay/settings` (GET/PUT), `manual-payments` (+ `/pending-count`, `/:id/approve`, `/:id/reject`) — P1b
 - **Public gateway callbacks:** `/api/v1/billing/platform-gateway/:gateway/:kind`
 
 ## Tests
@@ -248,6 +295,16 @@ On the SSLCommerz and bKash merchant panels, allow the IPN/callback URL `https:/
   - edit, waive and cancel; list, CSV export, dashboard
   - reminder cadence and deduplication, honest SKIPPED results
   - the collections board and timeline
+- `backend/tests/p1b-manual-pay.test.ts` (12 tests). Pure rules (TrxID shapes, Dhaka time parsing, amount rules), then on the real test database:
+  - settings authorisation, submit validation
+  - tenant isolation, SUPER_ADMIN-only review
+  - duplicate TrxID
+  - a concurrent double approval credits once (partial); the credit is capped at the due
+  - reject → school notified → resubmit
+  - a concurrent SMS pack approval credits the wallet once
+  - a DISABLED/RESTRICTED school can still submit
+
+  `t6-fees-permissions.test.ts` also checks the Billing view / "Pay bills" split on the new routes.
 - `frontend/src/pages/billing/platform/__tests__/platform-billing-logic.test.ts` (self-running, 5 tests): banner choice, per-day dismissal, the disabled-screen gate, paisa helpers, labels.
 
 ## Risks and notes
@@ -261,6 +318,7 @@ On the SSLCommerz and bKash merchant panels, allow the IPN/callback URL `https:/
 - **SMS cost.** A Bangla SMS is Unicode (70 characters per segment), and reminders go out every day until the due day: up to about 9 days × 3 numbers × 2 segments per school. Set a single billing phone, or use English SMS, to cut the cost.
 - **PDFs are English only** until P3 adds Bangla fonts. The HTML print view handles Bangla.
 - **Overpayment** is flagged on the payment only. Refunds are handled by hand.
+- **P1b manual payments are trust-but-verify.** The TrxID shape check only catches typos; a made-up TrxID in the right shape passes the form. The super-admin must find the TrxID **and** the amount in the bKash/Nagad statement before approving. Rejected TrxIDs can be resubmitted (`trxKey` is cleared). The super-admin in-app notice is stored on the platform institution, or on the school when that row is missing.
 
 ## Files touched outside P1's own folders (for the lead)
 - `backend/src/modules/fees/gateways/bkash.adapter.ts` (P2 area). The adapter was refactored into `createBkashClient()`, the token cache is now one entry per merchant, and `BkashFeeAdapter` behaves the same. `fee-gateways.test.ts` passes.

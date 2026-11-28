@@ -244,6 +244,77 @@ export interface InvoiceListQuery {
   pageSize?: number;
 }
 
+// ── P1b manual bKash / Nagad payments ──
+export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET';
+export type ReceiverType = 'PERSONAL' | 'MERCHANT' | 'AGENT';
+export type ManualPayStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface ManualPayOptions {
+  enabled: boolean;
+  providers: Array<{ provider: ManualProvider; label: string; number: string | null; type: ReceiverType | null; trxHint: string }>;
+  instructionsEn: string;
+  instructionsBn: string;
+}
+
+export interface ManualPaySettings {
+  enabled: boolean;
+  bkashNumber: string | null;
+  bkashType: ReceiverType;
+  nagadNumber: string | null;
+  nagadType: ReceiverType;
+  rocketNumber: string | null;
+  rocketType: ReceiverType;
+  instructionsEn: string | null;
+  instructionsBn: string | null;
+  defaultInstructionsEn: string;
+  defaultInstructionsBn: string;
+  updatedAt: string | null;
+}
+
+export interface ManualSubmission {
+  id: string;
+  institutionId: string;
+  institutionName: string | null;
+  kind: 'INVOICE' | 'SMS_PACK';
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+  packId: string | null;
+  packName: string | null;
+  packUnits: number | null;
+  provider: ManualProvider;
+  receiverNumber: string | null;
+  receiverType: string | null;
+  senderNumber: string;
+  trxId: string;
+  amount: number;
+  expectedAmount: number;
+  partial: boolean;
+  paidAt: string;
+  screenshotUrl: string | null;
+  note: string | null;
+  status: ManualPayStatus;
+  rejectReason: string | null;
+  reviewNote: string | null;
+  creditedAmount: number | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  currentDue?: number | null;
+  invoiceStatus?: InvoiceStatus | null;
+}
+
+export interface ManualSubmitInput {
+  kind: 'INVOICE' | 'SMS_PACK';
+  invoiceId?: string;
+  packId?: string;
+  provider: ManualProvider;
+  senderNumber: string;
+  trxId: string;
+  amount: number;
+  paidAt: string;
+  screenshotUrl?: string | null;
+  note?: string | null;
+}
+
 const data = <T,>(p: Promise<{ data: { data: T } }>) => p.then((r) => r.data.data);
 
 async function download(url: string, params: Record<string, unknown> | undefined, fallbackName: string) {
@@ -275,6 +346,9 @@ export const platformBillingApi = {
   resolvePayLink: (token: string) => data<{ invoiceId: string }>(apiClient.get(`/billing/platform/pay-link/${encodeURIComponent(token)}`)),
   downloadMyInvoicePdf: (id: string, number: string) => download(`/billing/platform/invoices/${id}/pdf`, undefined, `${number}.pdf`),
   downloadMyReceiptPdf: (id: string, number: string | null) => download(`/billing/platform/payments/${id}/receipt.pdf`, undefined, `${number ?? 'receipt'}.pdf`),
+  manualOptions: () => data<ManualPayOptions>(apiClient.get('/billing/platform/manual-pay/options')),
+  myManualPayments: () => data<ManualSubmission[]>(apiClient.get('/billing/platform/manual-payments')),
+  submitManualPayment: (body: ManualSubmitInput) => data<ManualSubmission>(apiClient.post('/billing/platform/manual-payments', body)),
 
   // ── Super-admin ──
   dashboard: () => data<Dashboard>(apiClient.get('/billing/platform-admin/dashboard')),
@@ -308,4 +382,15 @@ export const platformBillingApi = {
     body: { type: 'CALL' | 'NOTE' | 'PROMISE_TO_PAY'; callOutcome?: CallOutcome; body?: string; promiseDate?: string; nextFollowUpAt?: string | null; assigneeUserId?: string | null; invoiceId?: string },
   ) => data<unknown>(apiClient.post(`/billing/platform-admin/collections/${institutionId}/activities`, body)),
   staff: () => data<StaffMember[]>(apiClient.get('/billing/platform-admin/staff')),
+  manualSettings: () => data<ManualPaySettings>(apiClient.get('/billing/platform-admin/manual-pay/settings')),
+  saveManualSettings: (body: Omit<ManualPaySettings, 'defaultInstructionsEn' | 'defaultInstructionsBn' | 'updatedAt'>) =>
+    data<ManualPaySettings>(apiClient.put('/billing/platform-admin/manual-pay/settings', body)),
+  manualPayments: (params: { status?: ManualPayStatus | 'ALL'; q?: string }) =>
+    data<{ pending: number; rows: ManualSubmission[] }>(apiClient.get('/billing/platform-admin/manual-payments', { params })),
+  manualPendingCount: () => data<{ count: number }>(apiClient.get('/billing/platform-admin/manual-payments/pending-count')),
+  approveManual: (id: string, body: { creditAmount?: number; note?: string }) =>
+    data<{ alreadyProcessed: boolean; creditedAmount: number | null; receiptNumber: string | null; partial: boolean }>(
+      apiClient.post(`/billing/platform-admin/manual-payments/${id}/approve`, body),
+    ),
+  rejectManual: (id: string, reason: string) => data<{ status: string }>(apiClient.post(`/billing/platform-admin/manual-payments/${id}/reject`, { reason })),
 };

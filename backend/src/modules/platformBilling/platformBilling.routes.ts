@@ -13,6 +13,7 @@ import { getFinalAccess, invalidatePlatformAccess } from './platformBilling.acce
 import * as service from './platformBilling.service';
 import * as payments from './platformBilling.payments';
 import * as collections from './platformBilling.collections';
+import * as manual from './platformBilling.manual';
 import { runDailyReminders } from './platformBilling.reminders';
 import { renderPlatformInvoicePdf, renderPlatformReceiptPdf } from './platformBilling.pdf';
 import {
@@ -23,12 +24,17 @@ import {
   EditInvoiceLinesDto,
   GenerateInvoicesDto,
   ListInvoicesQueryDto,
+  ManualPayApproveDto,
+  ManualPayListQueryDto,
+  ManualPaySettingsDto,
+  ManualPaySubmitDto,
   ManualPaymentDto,
   ReasonDto,
   SetOverrideDto,
   UpsertBillingProfileDto,
   type CollectionsQueryDtoType,
   type ListInvoicesQueryDtoType,
+  type ManualPayListQueryDtoType,
 } from './platformBilling.dto';
 
 // =============================================================================
@@ -105,6 +111,17 @@ tenantPlatformBillingRouter.post(
   h(async (req, res) => successResponse(res, await payments.confirmDemoPayment(req.tenantId!, req.params.id, req.body.outcome, req.user!.sub))),
 );
 tenantPlatformBillingRouter.get('/pay-link/:token', ...schoolAdmin, h(async (req, res) => successResponse(res, await payments.resolvePayLink(req.tenantId!, req.params.token))));
+
+// P1b: manual bKash / Nagad payments (T6: GET = billing view, POST = billing
+// approve "Pay bills"). Under /billing, so RESTRICTED/DISABLED schools can pay.
+tenantPlatformBillingRouter.get('/manual-pay/options', ...schoolAdmin, h(async (_req, res) => successResponse(res, await manual.getSchoolOptions())));
+tenantPlatformBillingRouter.get('/manual-payments', ...schoolAdmin, h(async (req, res) => successResponse(res, await manual.listMySubmissions(req.tenantId!))));
+tenantPlatformBillingRouter.post(
+  '/manual-payments',
+  ...schoolAdmin,
+  validate({ body: ManualPaySubmitDto }),
+  h(async (req, res) => successResponse(res, await manual.submit(req.tenantId!, req.user!.sub, req.body), 'Payment submitted for verification', 201)),
+);
 
 // ── Super-admin ─────────────────────────────────────────────────────────────
 
@@ -197,6 +214,30 @@ adminPlatformBillingRouter.post(
   h(async (req, res) => successResponse(res, await collections.addActivity(req.user!.sub, req.params.institutionId, req.body), 'Saved', 201)),
 );
 adminPlatformBillingRouter.get('/staff', h(async (_req, res) => successResponse(res, await collections.listPlatformStaff())));
+
+// P1b: manual payment settings + pending verifications.
+adminPlatformBillingRouter.get('/manual-pay/settings', h(async (_req, res) => successResponse(res, await manual.getAdminSettings())));
+adminPlatformBillingRouter.put(
+  '/manual-pay/settings',
+  validate({ body: ManualPaySettingsDto }),
+  h(async (req, res) => successResponse(res, await manual.updateSettings(req.user!.sub, req.body), 'Settings saved')),
+);
+adminPlatformBillingRouter.get('/manual-payments/pending-count', h(async (_req, res) => successResponse(res, await manual.pendingCount())));
+adminPlatformBillingRouter.get(
+  '/manual-payments',
+  validate({ query: ManualPayListQueryDto }),
+  h(async (req, res) => successResponse(res, await manual.listSubmissions(req.query as unknown as ManualPayListQueryDtoType))),
+);
+adminPlatformBillingRouter.post(
+  '/manual-payments/:id/approve',
+  validate({ body: ManualPayApproveDto }),
+  h(async (req, res) => successResponse(res, await manual.approve(req.user!.sub, req.params.id, req.body), 'Payment approved')),
+);
+adminPlatformBillingRouter.post(
+  '/manual-payments/:id/reject',
+  validate({ body: ReasonDto }),
+  h(async (req, res) => successResponse(res, await manual.reject(req.user!.sub, req.params.id, req.body.reason), 'Payment rejected')),
+);
 
 // ── Public gateway callbacks ────────────────────────────────────────────────
 

@@ -20,6 +20,7 @@ import { useModules } from '@/hooks/useModules';
 import { filterNavEntries } from '@/lib/modules';
 import { applyNavPermissions, type MyPermissions } from '@/lib/permissions';
 import { useMyPermissions } from '@/hooks/usePermissions';
+import { useManualPendingCount } from '@/hooks/usePlatformBilling';
 
 type Role = User['role'];
 
@@ -62,6 +63,9 @@ type NavEntry = NavLinkEntry | NavCategoryEntry;
 // Classes, User Accounts, Audit Logs); it deliberately does NOT see day-to-day
 // school-operations resources (Students, Attendance, Exam Marks, Invoices,
 // Library, Transport, HR, Notices, Messages) — those are Admin's domain.
+// P1b: bKash/Nagad TrxIDs waiting for a SUPER_ADMIN — shown with a count badge.
+const PENDING_VERIFICATIONS_LINK = '/super-admin/billing?tab=verifications';
+
 const SUPER_ADMIN_NAV_ENTRIES: NavEntry[] = [
   { kind: 'link', to: '/', icon: <LayoutDashboard className="w-4.5 h-4.5" />, label: 'Overview' },
   {
@@ -75,6 +79,7 @@ const SUPER_ADMIN_NAV_ENTRIES: NavEntry[] = [
       { to: '/super-admin/leads', label: 'Leads' },
       { to: '/users', label: 'Users' },
       { to: '/super-admin/billing', label: 'Billing' },
+      { to: PENDING_VERIFICATIONS_LINK, label: 'Pending verifications' }, // P1b
     ],
   },
   {
@@ -488,6 +493,8 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
   const { data: modulesData } = useModules();
   // T6: items the role grid doesn't allow are hidden too (backend still enforces).
   const { data: perms } = useMyPermissions();
+  const { data: pendingManual } = useManualPendingCount(user?.role === 'SUPER_ADMIN' && !supportSession);
+  const pendingCount = pendingManual?.count ?? 0;
   const entries = React.useMemo(
     () => applyNavPermissions(filterNavEntries(user?.role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, modulesData?.enabled), user?.role, perms),
     [user?.role, modulesData?.enabled, perms],
@@ -651,7 +658,12 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
               >
                 {hasActiveChild && collapsed && activeBar}
                 <span className="flex items-center gap-3 min-w-0">
-                  <span className={cn('shrink-0', hasActiveChild && 'text-primary-400')}>{entry.icon}</span>
+                  <span className={cn('shrink-0 relative', hasActiveChild && 'text-primary-400')}>
+                    {entry.icon}
+                    {pendingCount > 0 && !isOpen && visibleChildren.some((c) => c.to === PENDING_VERIFICATIONS_LINK) && (
+                      <span aria-hidden className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#f57722]" />
+                    )}
+                  </span>
                   {showLabels && <span className="truncate">{t(entry.label)}</span>}
                 </span>
                 {showLabels && (
@@ -692,6 +704,14 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
                             }
                           >
                             <span className="truncate">{t(label)}</span>
+                            {child.to === PENDING_VERIFICATIONS_LINK && pendingCount > 0 && (
+                              <span
+                                className="ml-auto min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold leading-5 text-center bg-[#f57722] text-slate-900"
+                                aria-label={t('{n} waiting', { n: pendingCount })}
+                              >
+                                {pendingCount > 99 ? '99+' : pendingCount}
+                              </span>
+                            )}
                           </NavLink>
                         );
                       })}

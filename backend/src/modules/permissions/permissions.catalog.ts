@@ -159,7 +159,8 @@ export const FEATURES = [
     label: 'Subscription & platform bills',
     labelBn: 'সাবস্ক্রিপশন ও প্ল্যাটফর্ম বিল',
     actions: ['view', 'approve'],
-    actionLabels: { approve: { en: 'Pay bills', bn: 'বিল পরিশোধ' } },
+    // P1b: also submits manual bKash/Nagad payments (bills and SMS packs).
+    actionLabels: { approve: { en: 'Pay bills (online or bKash/Nagad manual)', bn: 'বিল পরিশোধ (অনলাইন বা বিকাশ/নগদ ম্যানুয়াল)' } },
   },
   { key: 'reports', label: 'Reports & analytics', labelBn: 'রিপোর্ট ও বিশ্লেষণ', actions: ['view', 'export'] },
 ] as const satisfies readonly FeatureDefinition[];

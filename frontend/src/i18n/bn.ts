@@ -4,10 +4,12 @@
  * Phase 3 screen redesign; this first pass covers the app shell.
  */
 import { bnAppointments } from './bn.appointments'; // T9
+import { bnManualPay } from './bn.manualPay'; // P1b
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
   ...bnAppointments,
+  ...bnManualPay, // P1b
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

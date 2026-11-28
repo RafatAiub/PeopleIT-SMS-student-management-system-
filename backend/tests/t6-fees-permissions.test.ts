@@ -151,6 +151,17 @@ describe('T6 permissions on fees, dues, print designs, SMS credits and billing',
     denied(await get('/sms-credits/messages/export', 'ACCOUNTANT'));
     expect((await get('/billing/platform/invoices', 'ACCOUNTANT')).status).toBe(200);
     denied(await post('/billing/platform/checkout', { invoiceIds: [FAKE_ID], gateway: 'BKASH' }, 'ACCOUNTANT'));
+    // P1b: manual bKash/Nagad submissions — listing is "view", submitting is "Pay bills".
+    expect((await get('/billing/platform/manual-payments', 'ACCOUNTANT')).status).toBe(200);
+    expect((await get('/billing/platform/manual-pay/options', 'ACCOUNTANT')).status).toBe(200);
+    const manualBody = { kind: 'INVOICE', invoiceId: FAKE_ID, provider: 'BKASH', senderNumber: '01812345678', trxId: '9GH4K2L1MZ', amount: 100, paidAt: '2026-11-28T10:00' };
+    denied(await post('/billing/platform/manual-payments', manualBody, 'ACCOUNTANT'));
+    await accountantRights({ ...SYSTEM_DEFAULTS.ACCOUNTANT, billing: ['view', 'approve'] });
+    const elevated = await post('/billing/platform/manual-payments', manualBody, 'ACCOUNTANT');
+    expect(elevated.status).not.toBe(403); // reaches the service (manual pay is off here)
+    expect([400, 404]).toContain(elevated.status);
+    expect((await get('/billing/platform-admin/manual-payments', 'ACCOUNTANT')).status).toBe(403);
+    await accountantRights({ ...SYSTEM_DEFAULTS.ACCOUNTANT, smsCredits: ['view'], billing: ['view'] });
     // Other staff roles are unchanged.
     expect((await get('/sms-credits/overview', 'MANAGEMENT')).status).toBe(403);
     // Super-admin-only routes never open.
