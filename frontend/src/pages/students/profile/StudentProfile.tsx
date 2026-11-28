@@ -20,6 +20,7 @@ import { ProfileExtras, type StudentExtras } from './ProfileExtras';
 import ProgressReport from '../../results/ProgressReport';
 import { useModuleEnabled } from '../../../hooks/useModules';
 import StudentCharacterTab from '../../character/StudentCharacterTab';
+import StudentMeetingsTab from '../../appointments/StudentMeetingsTab'; // T9
 import { StudentFeeProfilePanel } from '../../fees/studentFees/StudentFeeProfilePanel'; // P2
 import { OpenFamilyButton } from '../../families/useOpenFamily';
 
@@ -62,7 +63,7 @@ interface StudentDetail extends StudentExtras {
   }[];
 }
 
-type TabId = 'overview' | 'academics' | 'attendance' | 'fees' | 'documents' | 'guardian' | 'character' | 'transport' | 'library' | 'timeline';
+type TabId = 'overview' | 'academics' | 'attendance' | 'fees' | 'documents' | 'guardian' | 'character' | 'meetings' | 'transport' | 'library' | 'timeline';
 
 const StudentProfile: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -84,6 +85,9 @@ const StudentProfile: React.FC = () => {
   // T2: Character tab while the module is on (server re-checks section access for teachers).
   const characterOn = useModuleEnabled('islamic.character');
   const canViewCharacter = characterOn && (role === 'SUPER_ADMIN' || role === 'ADMIN' || role === 'MANAGEMENT' || role === 'TEACHER' || role === 'ACCOUNTANT');
+  // T9: parent-teacher meeting history (staff who use appointments).
+  const appointmentsOn = useModuleEnabled('appointments');
+  const canViewMeetings = appointmentsOn && (role === 'SUPER_ADMIN' || role === 'ADMIN' || role === 'MANAGEMENT' || role === 'TEACHER');
 
   const fetchStudent = async () => {
     if (!id) return;
@@ -115,11 +119,12 @@ const StudentProfile: React.FC = () => {
     list.push({ id: 'documents', label: t('Documents') });
     list.push({ id: 'guardian', label: t('Guardian') });
     if (canViewCharacter) list.push({ id: 'character', label: t('Character') });
+    if (canViewMeetings) list.push({ id: 'meetings', label: t('Meetings') });
     if (canViewTransport) list.push({ id: 'transport', label: t('Transport') });
     if (canViewLibrary) list.push({ id: 'library', label: t('Library') });
     list.push({ id: 'timeline', label: t('Timeline') });
     return list;
-  }, [canViewFees, canViewTransport, canViewLibrary, canViewCharacter, t]);
+  }, [canViewFees, canViewTransport, canViewLibrary, canViewCharacter, canViewMeetings, t]);
 
   // Ensure the active tab stays valid if the role can't see it (e.g. deep link)
   useEffect(() => {
@@ -224,6 +229,11 @@ const StudentProfile: React.FC = () => {
       {canViewCharacter && (
         <TabPanel id="character" value={tab} idPrefix="student-profile">
           {tab === 'character' && <StudentCharacterTab studentId={student.id} />}
+        </TabPanel>
+      )}
+      {canViewMeetings && (
+        <TabPanel id="meetings" value={tab} idPrefix="student-profile">
+          {tab === 'meetings' && <StudentMeetingsTab studentId={student.id} />}
         </TabPanel>
       )}
       {canViewTransport && (

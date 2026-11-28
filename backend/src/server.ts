@@ -23,6 +23,7 @@ import { describeGatewayModes } from './modules/fees/gateways/config';
 import { currentTransportMode } from './modules/email/transport';
 import { describeSmsMode } from './utils/sms.service';
 import { startSmsStatusPollJob, stopSmsStatusPollJob } from './modules/sms-credits/smsCredits.scheduler';
+import { startAppointmentReminderJob, stopAppointmentReminderJob } from './modules/appointments/appointments.scheduler'; // T9
 
 const server = http.createServer(app);
 
@@ -67,6 +68,8 @@ function startSchedulers() {
   startPlatformBillingJob();
   // P5: every 15 min, poll SMS delivery status from providers that have a status API.
   startSmsStatusPollJob();
+  // T9: every 5 min, appointment reminders 24h and 1h before (claimed rows, idempotent).
+  startAppointmentReminderJob();
 }
 
 const PORT = env.PORT || 3001;
@@ -161,6 +164,7 @@ async function gracefulShutdown(signal: string) {
   stopFeeDuesRefreshJob();
   stopPlatformBillingJob();
   stopSmsStatusPollJob();
+  stopAppointmentReminderJob();
 
   // Stop HTTP server from accepting new requests
   server.close(async () => {

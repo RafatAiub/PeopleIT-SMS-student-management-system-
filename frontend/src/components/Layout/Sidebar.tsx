@@ -7,7 +7,7 @@ import {
   LogOut, Receipt, ShieldCheck, Library, Briefcase, X, Search,
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
-  Settings, CloudDownload, HandHeart, Star,
+  Settings, CloudDownload, HandHeart, Star, Handshake,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -273,6 +273,18 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/character', label: 'Character (Akhlaq)', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER'] },
       { to: '/character?tab=awards', label: 'Badges & points', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER'] },
       { to: '/character/mine', label: 'My character', roles: ['STUDENT', 'GUARDIAN'] },
+    ],
+  },
+  {
+    // T9: hidden while the school has Appointments switched off.
+    kind: 'category',
+    label: 'Meetings',
+    module: 'appointments',
+    icon: <Handshake className="w-4.5 h-4.5" />,
+    children: [
+      { to: '/appointments', label: 'Parent–teacher meetings', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER', 'GUARDIAN', 'STUDENT'] },
+      { to: '/appointments?tab=availability', label: 'My availability', roles: ['TEACHER'] },
+      { to: '/appointments?tab=ptm', label: 'PTM days', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT'] },
     ],
   },
   {

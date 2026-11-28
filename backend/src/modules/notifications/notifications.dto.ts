@@ -45,6 +45,12 @@ export const NOTIFICATION_TYPES = [
   'BADGE_AWARDED',
   // T4 admissions CRM: daily digest of a staff member's due/overdue tasks
   'CRM_TASK_DIGEST',
+  // T9 parent-teacher appointments
+  'APPOINTMENT_BOOKED',
+  'APPOINTMENT_CONFIRMED',
+  'APPOINTMENT_DECLINED',
+  'APPOINTMENT_CANCELLED',
+  'APPOINTMENT_REMINDER',
 ] as const;
 
 // Subset that concerns platform subscription billing — used by the frontend
