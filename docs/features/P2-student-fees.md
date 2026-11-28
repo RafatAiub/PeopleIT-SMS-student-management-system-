@@ -99,6 +99,74 @@ All of these are written to the audit log and to the invoice's **Adjustments** h
 ### 6. Student / guardian (My Invoices)
 Cards show the month name (e.g. "December 2026"). The expanded card lists the line items, including late-fine lines, and the receipts. A reversed receipt is struck through and marked **Reversed**. Cancelled invoices no longer offer *Pay online*.
 
+## Settings → Fees (P2b)
+
+Track P2b ("schools can switch things on/off"). Migration `backend/prisma/migrations/20261128090000_p2b_fee_settings`: additive only, 11 defaulted/nullable columns on `StudentFeeSettings` and one new table, `FeeDiscountRequest`.
+- Code:
+  - backend: `studentFees.p2b.logic.ts` (pure), `studentFees.guardianNotify.ts`, `studentFees.discountRequests.ts`, plus small changes in `studentFees.counter.ts` and `studentFees.settings.ts`
+  - frontend: `FeeSettingsPanel.tsx`, `FeeSettingsP2b.tsx`, `feeSettings.logic.ts`
+
+Everything is in **Settings → Fees** (ADMIN), split into five tabs:
+
+1. **Monthly invoices.** As in section 1 above.
+2. **Late fines.** As in section 1 above.
+3. **Counter & discounts**
+   - **Counter discount limit.** One of:
+     - *No limit* (the default, same as before)
+     - *Fixed amount per invoice (৳)*
+     - *Percent of the invoice due (%)*. The percentage is taken on the invoice's **current** due and rounded down to the paisa.
+   - The limit applies to cashiers (ACCOUNTANT). **ADMIN is never limited.**
+   - Above the limit, the counter refuses the payment with a clear message, for example "The discount on INV-… is above your limit (max ৳200 …). Ask an admin to give this discount." Nothing is written.
+   - **Above the limit, send it to an admin for approval** (optional). When this is on, the cashier sees a **Send for admin approval** button instead. The request is saved as PENDING and no money changes. The cashier can then take the payment without the discount.
+   - **Pending discount approvals** (on the same tab; the tab shows a count while requests are waiting):
+     - **Approve** applies the discount in one transaction with the invoice row locked. It uses the same counter-discount logic: spread over the lines, a `COUNTER_DISCOUNT` adjustment, and an audit entry.
+     - **Reject** changes nothing.
+     - If the invoice was paid meanwhile, or the discount is now more than the due, approval fails and the request stays PENDING. Reject it.
+     - Two admins clicking at once: only one approval goes through.
+   - The server also re-checks the limit against the locked invoice inside the payment transaction.
+4. **Guardian notifications** (all off by default)
+   - *SMS the guardian when a new invoice is created* and *Email the guardian when a new invoice is created*. These cover single invoices, the bulk wizard, and monthly invoices (manual and automatic).
+   - *Send the guardian a receipt SMS when a payment is taken*. This covers counter, cash/bank, online, and family payments. An email copy is also sent when the guardian has an email address.
+   - **Recipient.** The primary guardian. If that guardian has no valid Bangladeshi mobile number (or no email address), the next guardian that has one. The message never goes to the student's own phone. A student with no reachable guardian is recorded as SKIPPED.
+   - **SMS cost.** Every SMS goes through `sendSms` with the school id, so it is paid from the school's SMS credits (P5). With no credits left, the delivery is recorded as **SKIPPED** with the reason, never as SENT.
+   - **One message per invoice (or payment) per channel.** The delivery's dedupe key is `<school>:GUARDIAN_INVOICE|GUARDIAN_PAYMENT:<id>:SMS|EMAIL`, so retries and repeat calls never send a second message.
+   - **Message language.** Bangla (the default) or English.
+   - **Editable templates.** There is a template for each message (new invoice, payment receipt) in each language. Each one shows a live preview and its SMS character and part count. Unknown placeholders are flagged and sent as typed. A template left equal to the built-in text is stored as "default".
+   - **Placeholders.** `{student} {month} {amount} {dueDate} {school} {invoiceNo}`. Receipts also have `{receiptNo} {due}`.
+   - Sending is fire-and-forget after the invoice or payment is committed, so a slow gateway never delays or fails it.
+5. **Dues restrictions.** Moved here from the separate P4 page. The old URL `/fees/dues/settings` redirects to `/settings?tab=fees&section=dues`, and the Dues page links go straight there.
+
+`?section=monthly|fines|counter|notify|dues` opens a tab directly.
+
+**New API** (under `/api/v1/fees`):
+
+| Method | Path | Roles |
+|---|---|---|
+| GET / PUT | `/settings/monthly` (now also carries the P2b fields) | staff / ADMIN |
+| GET | `/discount-requests?status=PENDING\|APPROVED\|REJECTED\|ALL` | staff |
+| POST | `/discount-requests` `{ studentId, discounts[], reason }` | staff (only when approval is on and the user is limited) |
+| POST | `/discount-requests/:id/approve`, `/discount-requests/:id/reject` `{ note? }` | ADMIN |
+
+When the counter refuses a discount, it returns `422` with `errors.code` = `DISCOUNT_ABOVE_LIMIT` or `DISCOUNT_APPROVAL_REQUIRED`, plus `errors.over[]` listing each invoice's cap.
+
+**Tests**
+- `backend/tests/p2b-fee-settings-logic.test.ts` (8): the cap maths, template rendering, month/date/taka formatting in both languages, SMS segment counts of the defaults, and DTO validation.
+- `backend/tests/p2b-discount-limit.test.ts` (8):
+  - the limit modes: off by default, FIXED with an ADMIN bypass, PERCENT on the current due
+  - settings validation
+  - the approval flow: request, approve (also two approvals at once), reject, rollback when the invoice was paid meanwhile, and tenant isolation
+- `backend/tests/p2b-guardian-notify.test.ts` (7):
+  - invoices: off sends nothing; on, single, bulk and monthly invoices each send once (with a duplicate call checked)
+  - recipient and content: no SMS to the student's own phone, English custom template, SMS only when email is off
+  - payment receipts off and on, and honest SKIPPED status when SMS credits run out
+- `frontend/src/pages/fees/studentFees/__tests__/feeSettings-logic.test.ts` (5, self-running via esbuild).
+
+**Limits**
+- A guardian without a valid BD mobile number gets no SMS. The skip is recorded in the delivery log (Settings → Notifications log, where available).
+- Receipts use a single switch, and the email copy only goes when an address is on file. There is no separate "email receipts only" option.
+- A discount request does not hold back a payment. If the cashier takes the full amount first, approval later fails because the invoice is already paid. Take part-payment or wait for the admin.
+- Bangla SMS are Unicode: 70 characters for one part, 67 per part after that. The default Bangla invoice text is usually 2 parts, while English fits in one. The preview shows the count.
+
 ## API (all under `/api/v1/fees`, tenant-scoped)
 | Method | Path | Roles |
 |---|---|---|
@@ -141,5 +209,5 @@ Cards show the month name (e.g. "December 2026"). The expanded card lists the li
 2. Yearly spread rounds to **whole taka**, and the 12th month absorbs the rest.
 3. A whole-fee custom rate overrides category rates for that student. Category rates apply only when there is no whole-fee rate.
 4. Cancel: ADMIN and ACCOUNTANT. Reverse and fine waiver: ADMIN only. Refund record: ADMIN and ACCOUNTANT.
-5. Counter discount: ADMIN and ACCOUNTANT, reason required, no maximum. **Should a cap or approval be added?**
-6. The new-invoice notification goes to the student login, as for the existing paths. Guardian SMS comes through the P0 due-date reminder. **Should a separate SMS to guardians on invoice issue be added (uses school SMS credits, P5)?**
+5. Counter discount: ADMIN and ACCOUNTANT, reason required. **P2b:** a cap (fixed ৳ or % of the due, for cashiers) with optional admin approval is now in Settings → Fees. It is off by default.
+6. The new-invoice notification goes to the student login, as for the existing paths, and guardian SMS comes through the P0 due-date reminder. **P2b:** guardian SMS/email when an invoice is created, and a guardian receipt SMS, are now in Settings → Fees. Both are off by default and use school SMS credits.

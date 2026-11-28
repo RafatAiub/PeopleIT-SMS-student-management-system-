@@ -25,6 +25,7 @@ import {
 } from './studentFees.logic';
 import { effectiveMonthlyCategories, getSettings, type MonthlySettings } from './studentFees.settings';
 import { toLite } from './studentFees.profiles';
+import { notifyGuardiansOnInvoicesSafe } from './studentFees.guardianNotify';
 import { dec, isUniqueViolation, num } from './studentFees.shared';
 
 // =============================================================================
@@ -452,6 +453,8 @@ export async function generateMonthly(
       },
     });
   }
+  // P2b: guardian SMS/email per new invoice (Settings → Fees; off by default).
+  notifyGuardiansOnInvoicesSafe(institutionId, created.map((inv) => inv.id));
 
   const result: GenerateResult = {
     period,

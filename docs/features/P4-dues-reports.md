@@ -65,7 +65,7 @@ Choose a report, set its filters, then click **Show report** to preview it, or e
 | Late fines | dates, class | P2's `InvoiceFine` rows: fine, waived, net, collected. Collected = net × the share of the invoice paid |
 | Reversed and refunded payments | dates | P2's `PaymentReversal` and `FeeRefund`, plus any older payment marked REFUNDED/REVERSED |
 
-### Settings → Fees → Dues restrictions (`/fees/dues/settings`, admins only)
+### Settings → Fees → Dues restrictions (admins only; P2b moved it to `/settings?tab=fees&section=dues`, and the old `/fees/dues/settings` link redirects there)
 - Turn on automatic restrictions and set any of three limits. A student is restricted when any one is reached:
   - dues in at least N months
   - dues of at least ৳Y

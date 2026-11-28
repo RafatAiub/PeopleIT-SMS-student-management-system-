@@ -4682,6 +4682,48 @@ model StudentFeeSettings {
   updatedByUserId    String?
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
+
+  // ── P2b Fee settings ──
+  // Counter discount limit for cashiers (ADMIN is never limited).
+  // NONE (default, no cap) | FIXED (max ৳ per invoice) | PERCENT (max % of the invoice due).
+  discountLimitMode            String   @default("NONE") // P2b
+  discountLimitValue           Decimal? @db.Decimal(12, 2) // P2b
+  // Above the limit: false = refuse; true = save a PENDING request for an ADMIN.
+  discountRequireApproval      Boolean  @default(false) // P2b
+  // Guardian SMS / email when a new invoice is created, and on a payment.
+  notifyGuardianSmsOnInvoice   Boolean  @default(false) // P2b
+  notifyGuardianEmailOnInvoice Boolean  @default(false) // P2b
+  notifyGuardianOnPayment      Boolean  @default(false) // P2b
+  guardianNotifyLanguage       String   @default("BN") // P2b BN | EN
+  // null = the built-in template. Placeholders: {student} {month} {amount}
+  // {dueDate} {school} {invoiceNo} (+ {receiptNo} {due} for payments).
+  guardianInvoiceTemplateEn    String?  @db.Text // P2b
+  guardianInvoiceTemplateBn    String?  @db.Text // P2b
+  guardianPaymentTemplateEn    String?  @db.Text // P2b
+  guardianPaymentTemplateBn    String?  @db.Text // P2b
+}
+
+// ── P2b Fee settings ──
+// A cashier's counter discount above the school's limit, waiting for an
+// ADMIN. Approval applies it with the same locked counter-discount logic.
+model FeeDiscountRequest {
+  id                String    @id @default(cuid())
+  institutionId     String
+  invoiceId         String
+  studentId         String
+  amount            Decimal   @db.Decimal(12, 2)
+  reason            String
+  status            String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  requestedByUserId String
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionNote      String?
+  appliedAmount     Decimal?  @db.Decimal(12, 2)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([institutionId, status, createdAt])
+  @@index([invoiceId])
 }
 
 // A custom fee for ONE student (orphan / sibling / scholarship rate). Rows

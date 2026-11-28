@@ -23,6 +23,63 @@ export interface MonthlySettings {
   lastAutoRunAt: string | null;
   lastRunSummary: { createdCount?: number; totalAmount?: number } | null;
   effectiveMonthlyCategories: { id: string; name: string }[];
+  // ── P2b Fee settings ──
+  discountLimitMode: 'NONE' | 'FIXED' | 'PERCENT';
+  discountLimitValue: number | null;
+  discountRequireApproval: boolean;
+  notifyGuardianSmsOnInvoice: boolean;
+  notifyGuardianEmailOnInvoice: boolean;
+  notifyGuardianOnPayment: boolean;
+  guardianNotifyLanguage: 'BN' | 'EN';
+  guardianInvoiceTemplateEn: string | null;
+  guardianInvoiceTemplateBn: string | null;
+  guardianPaymentTemplateEn: string | null;
+  guardianPaymentTemplateBn: string | null;
+  defaultGuardianTemplates?: Record<'INVOICE' | 'PAYMENT', Record<'BN' | 'EN', string>>;
+}
+
+/** P2b: the fields Settings → Fees can save. */
+export type FeeSettingsPayload = Partial<
+  Pick<
+    MonthlySettings,
+    | 'autoGenerate'
+    | 'generateDay'
+    | 'dueDay'
+    | 'monthlyCategoryIds'
+    | 'arrearsMode'
+    | 'discountLimitMode'
+    | 'discountLimitValue'
+    | 'discountRequireApproval'
+    | 'notifyGuardianSmsOnInvoice'
+    | 'notifyGuardianEmailOnInvoice'
+    | 'notifyGuardianOnPayment'
+    | 'guardianNotifyLanguage'
+    | 'guardianInvoiceTemplateEn'
+    | 'guardianInvoiceTemplateBn'
+    | 'guardianPaymentTemplateEn'
+    | 'guardianPaymentTemplateBn'
+  >
+>;
+
+export interface DiscountRequest {
+  id: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  amount: number;
+  appliedAmount: number | null;
+  reason: string;
+  decisionNote: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  invoiceId: string;
+  invoiceNo: string | null;
+  period: string | null;
+  invoiceDue: number | null;
+  invoiceStatus: string | null;
+  studentId: string;
+  studentName: string | null;
+  studentCode: string | null;
+  requestedBy: string | null;
+  decidedBy: string | null;
 }
 
 export interface FineRule {
@@ -194,9 +251,41 @@ export function useFeeSettings(enabled = true) {
 export function useSaveFeeSettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: Partial<Pick<MonthlySettings, 'autoGenerate' | 'generateDay' | 'dueDay' | 'monthlyCategoryIds' | 'arrearsMode'>>) =>
-      data<MonthlySettings>(apiClient.put('/fees/settings/monthly', body)),
+    mutationFn: (body: FeeSettingsPayload) => data<MonthlySettings>(apiClient.put('/fees/settings/monthly', body)),
     onSuccess: (s) => qc.setQueryData([P2_SETTINGS_KEY], s),
+  });
+}
+
+// ── P2b: discount approvals ─────────────────────────────────────────────────
+
+export const P2B_DISCOUNT_REQUESTS_KEY = 'p2b-discount-requests';
+
+export function useDiscountRequests(status: 'PENDING' | 'ALL' = 'PENDING', enabled = true) {
+  return useQuery({
+    queryKey: [P2B_DISCOUNT_REQUESTS_KEY, status],
+    queryFn: () => data<DiscountRequest[]>(apiClient.get('/fees/discount-requests', { params: { status } })),
+    enabled,
+  });
+}
+
+export function useRequestDiscountApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { studentId: string; discounts: { invoiceId: string; amount: number }[]; reason: string }) =>
+      data<{ created: number }>(apiClient.post('/fees/discount-requests', body)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [P2B_DISCOUNT_REQUESTS_KEY] }),
+  });
+}
+
+export function useDecideDiscountRequest() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, decision, note }: { id: string; decision: 'approve' | 'reject'; note?: string }) =>
+      data(apiClient.post(`/fees/discount-requests/${id}/${decision}`, note ? { note } : {})),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [P2B_DISCOUNT_REQUESTS_KEY] });
+      invalidateMoney(qc);
+    },
   });
 }
 

@@ -58,7 +58,6 @@ const AssignFeesClasses = lazyWithRetry(() => import('./pages/fees/AssignFeesCla
 const FeesTransactionLogs = lazyWithRetry(() => import('./pages/fees/FeesTransactionLogs'));
 // P4 dues dashboard, fee reports, dues restrictions
 const DuesPage = lazyWithRetry(() => import('./pages/fees/dues/DuesPage'));
-const DuesSettingsPage = lazyWithRetry(() => import('./pages/fees/dues/DuesSettingsPage'));
 const FeeReportsPage = lazyWithRetry(() => import('./pages/fees/dues/FeeReportsPage'));
 const FeeRestrictedNotice = lazyWithRetry(() => import('./pages/fees/dues/FeeRestrictedNotice'));
 const CollectFeePage = lazyWithRetry(() => import('./pages/fees/collect/CollectFeePage')); // P2
@@ -988,11 +987,10 @@ const App = () => {
             </DashboardLayout>
           </ProtectedRoute>
         } />
+        {/* P2b: dues restrictions moved into Settings → Fees; the old link still works. */}
         <Route path="/fees/dues/settings" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
-            <DashboardLayout>
-              <DuesSettingsPage />
-            </DashboardLayout>
+            <Navigate to="/settings?tab=fees&section=dues" replace />
           </ProtectedRoute>
         } />
         <Route path="/fees/reports" element={

@@ -37,7 +37,7 @@ const DuesPage: React.FC = () => {
               <FileSpreadsheet className="w-4 h-4" aria-hidden /> {t('Fee reports')}
             </Link>
             {isAdmin && (
-              <Link to="/fees/dues/settings" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-white/15 px-3 py-2 text-sm font-medium min-h-[40px] hover:bg-slate-50 dark:hover:bg-white/5">
+              <Link to="/settings?tab=fees&section=dues" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-white/15 px-3 py-2 text-sm font-medium min-h-[40px] hover:bg-slate-50 dark:hover:bg-white/5">
                 <Settings2 className="w-4 h-4" aria-hidden /> {t('Dues restrictions')}
               </Link>
             )}

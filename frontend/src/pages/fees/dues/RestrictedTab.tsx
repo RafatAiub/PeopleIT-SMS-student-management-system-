@@ -45,7 +45,7 @@ export const RestrictedTab: React.FC<{ options?: FilterOptions }> = ({ options }
         tabs={[{ id: 'RESTRICTED', label: t('Restricted now') }, { id: 'OVERRIDES', label: t('Staff overrides & exemptions') }]}
       />
       {q.data && !q.data.settings.restrictionsEnabled && view === 'RESTRICTED' && (
-        <Alert tone="info" action={role === 'ADMIN' || role === 'SUPER_ADMIN' ? <Link className="underline font-semibold" to="/fees/dues/settings">{t('Open settings')}</Link> : undefined}>
+        <Alert tone="info" action={role === 'ADMIN' || role === 'SUPER_ADMIN' ? <Link className="underline font-semibold" to="/settings?tab=fees&section=dues">{t('Open settings')}</Link> : undefined}>
           {t('Automatic restrictions are off. Only students blocked by staff are listed.')}
         </Alert>
       )}

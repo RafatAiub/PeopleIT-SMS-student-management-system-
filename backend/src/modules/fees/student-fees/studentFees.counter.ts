@@ -1,6 +1,9 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../config/prisma';
-import { BadRequestError, NotFoundError } from '../../../utils/AppError';
+import { BadRequestError, NotFoundError, ValidationError } from '../../../utils/AppError';
+import { getSettings } from './studentFees.settings';
+import { isAdminRole, overLimit, type DiscountCheck, type DiscountLimitMode } from './studentFees.p2b.logic';
+import { notifyGuardiansOnPaymentsSafe } from './studentFees.guardianNotify';
 import { notifySafe } from '../../notifications/notifications.service';
 import { FeeRepository } from '../fee.repository';
 import { withReceiptNumbers } from '../../families/families.payments';
@@ -221,14 +224,49 @@ export async function studentDues(institutionId: string, studentId: string) {
 
 // ── Collect ─────────────────────────────────────────────────────────────────
 
+// ── P2b Fee settings: counter discount limit ──
+
+export interface DiscountLimit {
+  mode: DiscountLimitMode;
+  value: number | null;
+  requireApproval: boolean;
+}
+
+/** The limit that applies to this user (null = none: ADMIN, or the school set no cap). */
+export async function discountLimitFor(ctx: FeeCtx): Promise<DiscountLimit | null> {
+  if (isAdminRole(ctx.role)) return null;
+  const s = await getSettings(ctx.institutionId);
+  if (s.discountLimitMode === 'NONE' || s.discountLimitValue === null) return null;
+  return { mode: s.discountLimitMode, value: s.discountLimitValue, requireApproval: s.discountRequireApproval };
+}
+
+export function discountLimitError(limit: DiscountLimit, over: DiscountCheck[], invoiceNoOf: (id: string) => string) {
+  const first = over[0];
+  const what = limit.mode === 'PERCENT' ? `${limit.value}% of the due` : `৳${limit.value}`;
+  const next = limit.requireApproval ? 'Send it to an admin for approval.' : 'Ask an admin to give this discount.';
+  return new ValidationError(
+    `The discount on ${invoiceNoOf(first.invoiceId)} is above your limit (max ৳${first.cap}, ${what} per invoice). ${next}`,
+    {
+      code: limit.requireApproval ? 'DISCOUNT_APPROVAL_REQUIRED' : 'DISCOUNT_ABOVE_LIMIT',
+      limit: { mode: limit.mode, value: limit.value },
+      over: over.map((o) => ({ ...o, invoiceNo: invoiceNoOf(o.invoiceId) })),
+    },
+  );
+}
+
 /** Applies a counter discount to one LOCKED invoice: spread over its lines, total and due reduced. */
-async function applyDiscountTx(tx: Tx, ctx: FeeCtx, invoiceId: string, amount: number, reason: string) {
-  const inv = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId }, select: { id: true, studentId: true, status: true, totalAmount: true, paidAmount: true, dueDate: true } });
+export async function applyDiscountTx(tx: Tx, ctx: FeeCtx, invoiceId: string, amount: number, reason: string, limit: DiscountLimit | null = null) {
+  const inv = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId }, select: { id: true, invoiceNo: true, studentId: true, status: true, totalAmount: true, paidAmount: true, dueDate: true } });
   if (!isPayable({ dueAmount: num(inv.totalAmount) - num(inv.paidAmount), status: inv.status })) {
     throw new BadRequestError('A discount can only be given on an unpaid invoice');
   }
   const due = toPaisa(num(inv.totalAmount)) - toPaisa(num(inv.paidAmount));
   if (toPaisa(amount) > due) throw new BadRequestError('The discount is more than the invoice due');
+  if (limit) {
+    // P2b: authoritative check on the locked numbers.
+    const over = overLimit(limit.mode, limit.value, [{ invoiceId, amount, due: fromPaisa(due) }]);
+    if (over.length) throw discountLimitError(limit, over, () => inv.invoiceNo);
+  }
   const items = await tx.invoiceItem.findMany({ where: { invoiceId }, orderBy: { id: 'asc' } });
   const extra = spreadDiscount(items.map((i) => ({ amount: num(i.amount), discount: num(i.discount) })), amount);
   for (const [k, it] of items.entries()) {
@@ -258,7 +296,7 @@ async function applyDiscountTx(tx: Tx, ctx: FeeCtx, invoiceId: string, amount: n
 }
 
 /** Locks every touched invoice in id order (no deadlocks between two cashiers). */
-async function lockAll(tx: Tx, institutionId: string, ids: string[]) {
+export async function lockAll(tx: Tx, institutionId: string, ids: string[]) {
   const sorted = [...new Set(ids)].sort();
   for (const id of sorted) {
     const row = await FeeRepository.lockInvoiceForUpdate(tx, institutionId, id);
@@ -295,6 +333,17 @@ export async function collect(ctx: FeeCtx, dto: CollectDtoType) {
   for (const d of discounts) {
     if (!invoices.some((i) => i.id === d.invoiceId)) throw new BadRequestError('A discounted invoice is not in this payment');
   }
+  // P2b: a cashier above the school's discount limit is refused (or told to
+  // send it for approval) before anything is written. ADMIN is never limited.
+  const limit = discounts.length ? await discountLimitFor(ctx) : null;
+  if (limit) {
+    const over = overLimit(
+      limit.mode,
+      limit.value,
+      discounts.map((d) => ({ invoiceId: d.invoiceId, amount: d.amount, due: num(invoices.find((i) => i.id === d.invoiceId)!.dueAmount) })),
+    );
+    if (over.length) throw discountLimitError(limit, over, (id) => invoices.find((i) => i.id === id)?.invoiceNo ?? id);
+  }
 
   const discountOf = new Map(discounts.map((d) => [d.invoiceId, d.amount]));
   const plan = (rows: Array<{ id: string; dueAmount: number; dueDate: Date; status: string; period?: string | null }>) => {
@@ -325,7 +374,7 @@ export async function collect(ctx: FeeCtx, dto: CollectDtoType) {
         await lockAll(tx, ctx.institutionId, touched);
         let discountTotal = 0;
         for (const d of discounts) {
-          discountTotal += toPaisa(await applyDiscountTx(tx, ctx, d.invoiceId, d.amount, dto.discountReason ?? 'Counter discount'));
+          discountTotal += toPaisa(await applyDiscountTx(tx, ctx, d.invoiceId, d.amount, dto.discountReason ?? 'Counter discount', limit));
         }
         // Re-plan on the locked, discounted numbers; any change since the
         // cashier looked means a reload, never a silent different split.
@@ -405,6 +454,8 @@ export async function collect(ctx: FeeCtx, dto: CollectDtoType) {
       },
     });
   }
+  // P2b: receipt SMS/email to the guardian (Settings → Fees; off by default).
+  notifyGuardiansOnPaymentsSafe(ctx.institutionId, result.payments.map((p) => p.paymentId));
   return {
     payments: result.payments,
     total: fromPaisa(result.payments.reduce((s, p) => s + toPaisa(p.amount), 0)),

@@ -4,6 +4,7 @@ import { env } from '../../config/env';
 import { logger } from '../../utils/logger';
 import { BadRequestError, ForbiddenError, NotFoundError, ValidationError } from '../../utils/AppError';
 import { notifySafe } from '../notifications/notifications.service';
+import { notifyGuardiansOnPaymentsSafe } from '../fees/student-fees/studentFees.guardianNotify';
 import { FeeRepository } from '../fees/fee.repository';
 import { isReceiptNoCollision, nextReceiptNumber } from '../fees/receipts/receiptNumber';
 import { getSslCommerzConfig, isDemoPaymentsAllowed, isGatewayLive } from '../fees/gateways/config';
@@ -104,6 +105,7 @@ function notifyPayments(institutionId: string, rows: Array<{ paymentId: string; 
       vars: { invoiceNo: r.invoiceNo, studentName: r.studentName, amount: r.amount.toFixed(2), dueAmount: Math.max(r.dueAfter, 0).toFixed(2) },
     });
   }
+  notifyGuardiansOnPaymentsSafe(institutionId, rows.map((r) => r.paymentId)); // P2b
 }
 
 // ── Online: initiate ─────────────────────────────────────────────────────────

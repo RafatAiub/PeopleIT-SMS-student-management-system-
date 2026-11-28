@@ -9,6 +9,9 @@ import {
   CancelInvoiceDto,
   CollectDto,
   CounterSearchQueryDto,
+  DiscountDecisionDto,
+  DiscountRequestDto,
+  DiscountRequestListQueryDto,
   EndProfileDto,
   FineParamDto,
   FineRuleDto,
@@ -29,6 +32,7 @@ import * as profiles from './studentFees.profiles';
 import * as monthly from './studentFees.monthly';
 import * as counter from './studentFees.counter';
 import * as adjust from './studentFees.adjust';
+import * as discountRequests from './studentFees.discountRequests';
 import type { FeeCtx } from './studentFees.shared';
 
 // Mounted by fee.routes.ts at /fees — inherits authenticate + setTenant +
@@ -153,6 +157,32 @@ router.post(
   STAFF,
   validate({ body: CollectDto }),
   wrap(async (req, res) => successResponse(res, await counter.collect(ctxOf(req), req.body), 'Payment recorded', 201)),
+);
+
+// ── P2b: counter discounts above the limit, approved by an ADMIN ──
+router.get(
+  '/discount-requests',
+  STAFF,
+  validate({ query: DiscountRequestListQueryDto }),
+  wrap(async (req, res) => successResponse(res, await discountRequests.listDiscountRequests(req.tenantId!, (req.query.status as never) ?? 'PENDING'))),
+);
+router.post(
+  '/discount-requests',
+  STAFF,
+  validate({ body: DiscountRequestDto }),
+  wrap(async (req, res) => successResponse(res, await discountRequests.createDiscountRequests(ctxOf(req), req.body), 'Sent to an admin for approval', 201)),
+);
+router.post(
+  '/discount-requests/:id/approve',
+  ADMIN,
+  validate({ params: IdParamDto, body: DiscountDecisionDto }),
+  wrap(async (req, res) => successResponse(res, await discountRequests.approveDiscountRequest(ctxOf(req), req.params.id, req.body.note), 'Discount approved')),
+);
+router.post(
+  '/discount-requests/:id/reject',
+  ADMIN,
+  validate({ params: IdParamDto, body: DiscountDecisionDto }),
+  wrap(async (req, res) => successResponse(res, await discountRequests.rejectDiscountRequest(ctxOf(req), req.params.id, req.body.note), 'Discount rejected')),
 );
 
 // ── Cancel / reverse / refund / fine waiver ──

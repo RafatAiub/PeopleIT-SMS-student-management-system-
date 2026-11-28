@@ -18,8 +18,30 @@ export const SettingsDto = z.object({
   dueDay: z.coerce.number().int().min(1).max(31).optional(),
   monthlyCategoryIds: z.array(id).max(50).optional(),
   arrearsMode: z.enum(['SEPARATE', 'ARREARS_LINE']).optional(),
+  // ── P2b Fee settings ──
+  discountLimitMode: z.enum(['NONE', 'FIXED', 'PERCENT']).optional(),
+  discountLimitValue: money.nullable().optional(),
+  discountRequireApproval: z.boolean().optional(),
+  notifyGuardianSmsOnInvoice: z.boolean().optional(),
+  notifyGuardianEmailOnInvoice: z.boolean().optional(),
+  notifyGuardianOnPayment: z.boolean().optional(),
+  guardianNotifyLanguage: z.enum(['BN', 'EN']).optional(),
+  guardianInvoiceTemplateEn: z.string().max(1000).nullable().optional(),
+  guardianInvoiceTemplateBn: z.string().max(1000).nullable().optional(),
+  guardianPaymentTemplateEn: z.string().max(1000).nullable().optional(),
+  guardianPaymentTemplateBn: z.string().max(1000).nullable().optional(),
 });
 export type SettingsDtoType = z.infer<typeof SettingsDto>;
+
+// ── P2b discount approvals ──
+export const DiscountRequestDto = z.object({
+  studentId: id,
+  discounts: z.array(z.object({ invoiceId: id, amount: positiveMoney })).min(1).max(60),
+  reason,
+});
+export type DiscountRequestDtoType = z.infer<typeof DiscountRequestDto>;
+export const DiscountDecisionDto = z.object({ note: z.string().trim().max(500).optional() });
+export const DiscountRequestListQueryDto = z.object({ status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ALL']).default('PENDING') });
 
 export const FineRuleDto = z.object({
   feeCategoryId: id.nullable().optional(),

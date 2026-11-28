@@ -4,6 +4,7 @@ import { env } from '../../../config/env';
 import { logger } from '../../../utils/logger';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../../utils/AppError';
 import { notifySafe } from '../../notifications/notifications.service';
+import { notifyGuardiansOnPaymentsSafe } from '../student-fees/studentFees.guardianNotify';
 import * as studentRepository from '../../students/student.repository';
 import { FeeRepository } from '../fee.repository';
 import { withReceiptNumber } from '../receipts/receiptNumber';
@@ -429,6 +430,7 @@ export async function creditTransaction(
       dueAmount: newDue.toFixed(2),
     },
   });
+  notifyGuardiansOnPaymentsSafe(txn.institutionId, [payment.id]); // P2b
 
   return { credited: true, paymentId: payment.id, receiptNo: payment.receiptNo };
 }

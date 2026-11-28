@@ -7,8 +7,8 @@ import { apiErrorMessage, useDuesSettings, useSaveDuesSettings, type DuesSetting
 import { PLACEHOLDERS, sampleRender, unknownPlaceholders } from './dues.logic';
 
 // =============================================================================
-// Settings → Fees → Dues restrictions (route /fees/dues/settings). Exported as
-// a panel too, so it can be embedded in a Settings → Fees tab.
+// Settings → Fees → Dues restrictions. P2b: the panel is embedded in the
+// Settings → Fees tab; /fees/dues/settings now redirects there.
 // =============================================================================
 
 interface Form {

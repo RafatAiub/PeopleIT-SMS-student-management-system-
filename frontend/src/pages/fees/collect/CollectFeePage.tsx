@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Printer, Search, Users, Wallet, X } from 'lucide-react';
-import { Badge, Button, Card, Input, Kbd, PageHeader, Select, Skeleton, Textarea } from '../../../components/ui';
+import { Alert, Badge, Button, Card, Input, Kbd, PageHeader, Select, Skeleton, Textarea } from '../../../components/ui';
+import { apiErrorCode } from '../studentFees/feeSettings.logic';
 import { StatusBadge } from '../../../components/common/StatusBadge';
 import { formatCurrency, formatDate, useLocale, useT } from '../../../i18n';
 import { useAuthStore } from '../../../store/authStore';
 import { useInvoiceDetail } from '../hooks';
 import { PrintReceiptModal } from '../PrintDocuments';
-import { useCollect, useCounterDues, useCounterSearch, useTodayCollections, type CollectResult, type CounterStudent } from '../studentFees/studentFees.api';
+import { useCollect, useCounterDues, useCounterSearch, useRequestDiscountApproval, useTodayCollections, type CollectResult, type CounterStudent } from '../studentFees/studentFees.api';
 import {
   COUNTER_METHODS,
   METHOD_LABELS,
@@ -58,6 +59,8 @@ const CollectFeePage: React.FC = () => {
   const [discounts, setDiscounts] = useState<Record<string, string>>({});
   const [discountReason, setDiscountReason] = useState('');
   const [result, setResult] = useState<CollectResult | null>(null);
+  const [limitHit, setLimitHit] = useState<{ message: string; canRequest: boolean; discounts: { invoiceId: string; amount: number }[] } | null>(null);
+  const requestApproval = useRequestDiscountApproval();
   const [printing, setPrinting] = useState<{ invoiceId: string; paymentId: string } | null>(null);
   const { data: printInvoice } = useInvoiceDetail(printing?.invoiceId ?? null);
   const printPayment = printInvoice?.payments.find((p) => p.id === printing?.paymentId) ?? null;
@@ -67,7 +70,9 @@ const CollectFeePage: React.FC = () => {
     // Default: every unpaid month selected.
     setSelected(new Set((dues?.invoices ?? []).map((i) => i.id)));
     setDiscounts({});
+    setLimitHit(null);
   }, [dues]);
+  useEffect(() => setLimitHit(null), [discounts]);
 
   const discountNums = useMemo(() => {
     const out: Record<string, number> = {};
@@ -155,7 +160,27 @@ const CollectFeePage: React.FC = () => {
       toast.success(t('{amount} received', { amount: formatCurrency(res.total) }));
       if (res.payments[0]) setPrinting({ invoiceId: res.payments[0].invoiceId, paymentId: res.payments[0].paymentId });
     } catch (err: any) {
+      // P2b: above the school's discount limit — show why, and offer approval when the school allows it.
+      const code = apiErrorCode(err);
+      if (code === 'DISCOUNT_APPROVAL_REQUIRED' || code === 'DISCOUNT_ABOVE_LIMIT') {
+        setLimitHit({ message: err?.response?.data?.message || t('The discount is above your limit'), canRequest: code === 'DISCOUNT_APPROVAL_REQUIRED', discounts: discountList });
+        return;
+      }
       toast.error(err?.response?.data?.message || t('Could not record the payment'));
+    }
+  };
+
+  const sendForApproval = async () => {
+    if (!dues || !limitHit) return;
+    try {
+      await requestApproval.mutateAsync({ studentId: dues.student.id, discounts: limitHit.discounts, reason: discountReason.trim() });
+      toast.success(t('Sent to an admin for approval. You can take the payment without the discount now.'));
+      setLimitHit(null);
+      setDiscounts({});
+      setDiscountOpen(false);
+      setDiscountReason('');
+    } catch (err) {
+      toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message || t('Could not send the request'));
     }
   };
 
@@ -361,6 +386,16 @@ const CollectFeePage: React.FC = () => {
                       <Textarea className="mt-2" rows={2} label={t('Discount reason')} value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} required />
                     )}
                   </div>
+                )}
+                {limitHit && (
+                  <Alert
+                    tone="warning"
+                    action={limitHit.canRequest ? (
+                      <Button size="sm" variant="secondary" isLoading={requestApproval.isPending} onClick={sendForApproval}>{t('Send for admin approval')}</Button>
+                    ) : undefined}
+                  >
+                    {limitHit.message}
+                  </Alert>
                 )}
                 {problem && invoices.length > 0 && <p className="text-xs text-rose-700 dark:text-rose-300" role="status">{problem}</p>}
                 <Button

@@ -2,6 +2,7 @@ import { prisma } from '../../../config/prisma';
 import { BadRequestError, NotFoundError } from '../../../utils/AppError';
 import { dec, num, writeAudit, type Db, type FeeCtx } from './studentFees.shared';
 import type { FineRuleDtoType, SettingsDtoType } from './studentFees.dto';
+import { DEFAULT_GUARDIAN_TEMPLATES, type DiscountLimitMode, type GuardianLang } from './studentFees.p2b.logic';
 
 // Settings → Fees: monthly auto-invoices and late-fine rules.
 
@@ -18,6 +19,18 @@ export interface MonthlySettings {
   lastAutoPeriod: string | null;
   lastAutoRunAt: Date | null;
   lastRunSummary: unknown;
+  // ── P2b Fee settings ──
+  discountLimitMode: DiscountLimitMode;
+  discountLimitValue: number | null;
+  discountRequireApproval: boolean;
+  notifyGuardianSmsOnInvoice: boolean;
+  notifyGuardianEmailOnInvoice: boolean;
+  notifyGuardianOnPayment: boolean;
+  guardianNotifyLanguage: GuardianLang;
+  guardianInvoiceTemplateEn: string | null;
+  guardianInvoiceTemplateBn: string | null;
+  guardianPaymentTemplateEn: string | null;
+  guardianPaymentTemplateBn: string | null;
 }
 
 const DEFAULTS: MonthlySettings = {
@@ -30,12 +43,36 @@ const DEFAULTS: MonthlySettings = {
   lastAutoPeriod: null,
   lastAutoRunAt: null,
   lastRunSummary: null,
+  discountLimitMode: 'NONE',
+  discountLimitValue: null,
+  discountRequireApproval: false,
+  notifyGuardianSmsOnInvoice: false,
+  notifyGuardianEmailOnInvoice: false,
+  notifyGuardianOnPayment: false,
+  guardianNotifyLanguage: 'BN',
+  guardianInvoiceTemplateEn: null,
+  guardianInvoiceTemplateBn: null,
+  guardianPaymentTemplateEn: null,
+  guardianPaymentTemplateBn: null,
 };
+
+const limitMode = (m: string): DiscountLimitMode => (m === 'FIXED' || m === 'PERCENT' ? m : 'NONE');
 
 export async function getSettings(institutionId: string, db: Db = prisma): Promise<MonthlySettings> {
   const row = await db.studentFeeSettings.findUnique({ where: { institutionId } });
   if (!row) return { ...DEFAULTS };
   return {
+    discountLimitMode: limitMode(row.discountLimitMode),
+    discountLimitValue: row.discountLimitValue === null ? null : num(row.discountLimitValue),
+    discountRequireApproval: row.discountRequireApproval,
+    notifyGuardianSmsOnInvoice: row.notifyGuardianSmsOnInvoice,
+    notifyGuardianEmailOnInvoice: row.notifyGuardianEmailOnInvoice,
+    notifyGuardianOnPayment: row.notifyGuardianOnPayment,
+    guardianNotifyLanguage: row.guardianNotifyLanguage === 'EN' ? 'EN' : 'BN',
+    guardianInvoiceTemplateEn: row.guardianInvoiceTemplateEn,
+    guardianInvoiceTemplateBn: row.guardianInvoiceTemplateBn,
+    guardianPaymentTemplateEn: row.guardianPaymentTemplateEn,
+    guardianPaymentTemplateBn: row.guardianPaymentTemplateBn,
     autoGenerate: row.autoGenerate,
     generateDay: row.generateDay,
     dueDay: row.dueDay,
@@ -52,7 +89,8 @@ export async function getSettings(institutionId: string, db: Db = prisma): Promi
 export async function getSettingsView(institutionId: string) {
   const settings = await getSettings(institutionId);
   const effective = await effectiveMonthlyCategories(institutionId, settings.monthlyCategoryIds);
-  return { ...settings, effectiveMonthlyCategories: effective };
+  // P2b: the built-in guardian templates, so the UI can show and preview them.
+  return { ...settings, effectiveMonthlyCategories: effective, defaultGuardianTemplates: DEFAULT_GUARDIAN_TEMPLATES };
 }
 
 /** The categories billed monthly, in a stable order. */
@@ -80,6 +118,7 @@ export async function updateSettings(ctx: FeeCtx, dto: SettingsDtoType) {
     ...(dto.dueDay !== undefined ? { dueDay: dto.dueDay } : {}),
     ...(dto.monthlyCategoryIds !== undefined ? { monthlyCategoryIds: [...new Set(dto.monthlyCategoryIds)] } : {}),
     ...(dto.arrearsMode !== undefined ? { arrearsMode: dto.arrearsMode } : {}),
+    ...(await p2bData(ctx.institutionId, dto)),
     updatedByUserId: ctx.userId,
   };
   await prisma.$transaction(async (tx) => {
@@ -91,6 +130,31 @@ export async function updateSettings(ctx: FeeCtx, dto: SettingsDtoType) {
     await writeAudit(tx, { institutionId: ctx.institutionId, userId: ctx.userId, action: 'UPDATE', resource: 'StudentFeeSettings', metadata: { ...dto } });
   });
   return getSettingsView(ctx.institutionId);
+}
+
+// ── P2b Fee settings: discount limit + guardian notifications ──
+const template = (v: string | null | undefined) => (v === undefined ? undefined : v && v.trim() ? v.trim() : null);
+
+async function p2bData(institutionId: string, dto: SettingsDtoType) {
+  const current = await getSettings(institutionId);
+  const mode = dto.discountLimitMode ?? current.discountLimitMode;
+  const value = dto.discountLimitValue !== undefined ? dto.discountLimitValue : current.discountLimitValue;
+  if (dto.discountLimitMode !== undefined || dto.discountLimitValue !== undefined) {
+    if (mode !== 'NONE' && (value === null || value === undefined)) throw new BadRequestError('Enter the discount limit');
+    if (mode === 'PERCENT' && value !== null && value > 100) throw new BadRequestError('A percentage limit cannot be more than 100%');
+  }
+  const out: Record<string, unknown> = {};
+  if (dto.discountLimitMode !== undefined) out.discountLimitMode = dto.discountLimitMode;
+  if (dto.discountLimitValue !== undefined) out.discountLimitValue = dto.discountLimitValue === null ? null : dec(dto.discountLimitValue);
+  if (dto.discountLimitMode === 'NONE') out.discountLimitValue = null;
+  for (const k of ['discountRequireApproval', 'notifyGuardianSmsOnInvoice', 'notifyGuardianEmailOnInvoice', 'notifyGuardianOnPayment', 'guardianNotifyLanguage'] as const) {
+    if (dto[k] !== undefined) out[k] = dto[k];
+  }
+  for (const k of ['guardianInvoiceTemplateEn', 'guardianInvoiceTemplateBn', 'guardianPaymentTemplateEn', 'guardianPaymentTemplateBn'] as const) {
+    const v = template(dto[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
 }
 
 /** The "Late fine" category (ONE_TIME), created on first use. Fine and arrears lines need a category. */

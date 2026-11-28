@@ -5,6 +5,7 @@ import { getInvoiceTenantTag } from '../../../utils/invoiceNumber';
 import { logger } from '../../../utils/logger';
 import { BadRequestError, NotFoundError } from '../../../utils/AppError';
 import { notifySafe } from '../../notifications/notifications.service';
+import { notifyGuardiansOnInvoicesSafe } from '../student-fees/studentFees.guardianNotify';
 import { scheduleFeeDueReminders } from '../../../queues/reminderQueue';
 import { FeeRepository } from '../fee.repository';
 import { applyConcessions, fromPaisa, toPaisa, type ConcessionRule } from '../concessions/concession.calc';
@@ -341,6 +342,8 @@ export async function generateBulkInvoices(tenantId: string, userId: string, dto
       },
     });
   }
+  // P2b: guardian SMS/email per new invoice (Settings → Fees; off by default).
+  notifyGuardiansOnInvoicesSafe(tenantId, created.map((inv) => inv.id));
 
   return {
     batchId: batch.id,

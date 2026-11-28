@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { CalendarClock, Plus, Trash2 } from 'lucide-react';
-import { Badge, Button, Checkbox, Input, Modal, Select, Skeleton } from '../../../components/ui';
+import { Badge, Button, Checkbox, Input, Modal, Select, Skeleton, TabPanel, Tabs } from '../../../components/ui';
+import { DuesSettingsPanel } from '../dues/DuesSettingsPage';
+import { CounterDiscountSection, GuardianNotifySection } from './FeeSettingsP2b';
 import { formatCurrency, formatDate, useT } from '../../../i18n';
 import { useFeeCategoriesList } from '../hooks';
 import {
   useDeleteFineRule,
+  useDiscountRequests,
   useFeeSettings,
   useFineRules,
   useSaveFeeSettings,
@@ -18,8 +22,46 @@ import { parseAmount } from './studentFees.logic';
 
 const days = (n: number) => Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
 
-/** Settings → Fees: monthly auto-invoices + late fine rules (ADMIN edits, accountant reads). */
+type SectionId = 'monthly' | 'fines' | 'counter' | 'notify' | 'dues';
+const SECTIONS: SectionId[] = ['monthly', 'fines', 'counter', 'notify', 'dues'];
+
+/**
+ * Settings → Fees, in one place (P2 + P2b): monthly invoices, late fines,
+ * counter & discounts, guardian notifications and (moved from P4) dues
+ * restrictions. `?section=` deep-links a section (the old
+ * /fees/dues/settings route redirects to `section=dues`).
+ */
 export const FeeSettingsPanel: React.FC<{ canEdit: boolean }> = ({ canEdit }) => {
+  const t = useT();
+  const [params] = useSearchParams();
+  const requested = params.get('section') as SectionId | null;
+  const [section, setSection] = useState<SectionId>(requested && SECTIONS.includes(requested) ? requested : 'monthly');
+  const { data: pending } = useDiscountRequests('PENDING', canEdit);
+
+  const tabs = [
+    { id: 'monthly', label: t('Monthly invoices') },
+    { id: 'fines', label: t('Late fines') },
+    { id: 'counter', label: t('Counter & discounts'), ...(pending?.length ? { count: pending.length } : {}) },
+    { id: 'notify', label: t('Guardian notifications') },
+    { id: 'dues', label: t('Dues restrictions') },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <Tabs tabs={tabs} value={section} onChange={(id) => setSection(id as SectionId)} label={t('Fee settings')} idPrefix="fee-settings" />
+      <TabPanel id="monthly" value={section} idPrefix="fee-settings"><MonthlySection canEdit={canEdit} /></TabPanel>
+      <TabPanel id="fines" value={section} idPrefix="fee-settings"><FineRulesSection canEdit={canEdit} /></TabPanel>
+      <TabPanel id="counter" value={section} idPrefix="fee-settings"><CounterDiscountSection canEdit={canEdit} /></TabPanel>
+      <TabPanel id="notify" value={section} idPrefix="fee-settings"><GuardianNotifySection canEdit={canEdit} /></TabPanel>
+      <TabPanel id="dues" value={section} idPrefix="fee-settings">
+        {canEdit ? <DuesSettingsPanel /> : <p className="text-sm text-slate-500 dark:text-slate-400">{t('Only an admin can change dues restrictions.')}</p>}
+      </TabPanel>
+    </div>
+  );
+};
+
+/** Monthly auto-invoices (P2). */
+const MonthlySection: React.FC<{ canEdit: boolean }> = ({ canEdit }) => {
   const t = useT();
   const { data: settings, isLoading } = useFeeSettings();
   const { data: cats } = useFeeCategoriesList(false);
@@ -54,7 +96,7 @@ export const FeeSettingsPanel: React.FC<{ canEdit: boolean }> = ({ canEdit }) =>
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4">
+      <section className="space-y-4" aria-label={t('Monthly invoices')}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('Monthly invoices')}</h2>
@@ -115,7 +157,6 @@ export const FeeSettingsPanel: React.FC<{ canEdit: boolean }> = ({ canEdit }) =>
         )}
       </section>
 
-      <FineRulesSection canEdit={canEdit} />
       <GenerateMonthlyModal isOpen={genOpen} onClose={() => setGenOpen(false)} />
     </div>
   );

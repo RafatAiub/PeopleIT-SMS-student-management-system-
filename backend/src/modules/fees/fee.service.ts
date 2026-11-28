@@ -10,6 +10,7 @@ import * as studentRepository from '../students/student.repository';
 import * as guardianRepository from '../guardians/guardian.repository';
 import { scheduleFeeDueReminders } from '../../queues/reminderQueue';
 import { notifySafe } from '../notifications/notifications.service';
+import { notifyGuardiansOnInvoicesSafe, notifyGuardiansOnPaymentsSafe } from './student-fees/studentFees.guardianNotify';
 import { UserRole } from '@prisma/client';
 
 export type RequestingUser = { sub: string; role: string };
@@ -220,6 +221,8 @@ export class FeeService {
         dueDate: new Date(data.dueDate).toDateString(),
       },
     });
+    // P2b: guardian SMS/email (Settings → Fees; off by default).
+    if (invoice) notifyGuardiansOnInvoicesSafe(tenantId, [invoice.id]);
 
     return invoice ? { ...invoice, appliedConcessions } : invoice;
   }
@@ -364,6 +367,7 @@ export class FeeService {
         dueAmount: (dueAmount - data.amount).toFixed(2),
       },
     });
+    notifyGuardiansOnPaymentsSafe(tenantId, [payment.id]); // P2b
 
     return payment;
   }
