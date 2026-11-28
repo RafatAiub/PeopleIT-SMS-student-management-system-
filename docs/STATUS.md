@@ -60,5 +60,9 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 ## Deploy status
 
 - Local preview works (`sms_preview`).
-- Render dev service is waiting on the owner: a separate Neon database, Redis, and env vars. After that, merge Habib -> dev.
+- **Test site is live (2026-11-29):**
+  - Frontend: https://peoplenit-sms.vercel.app (Vercel project `peoplenit-sms`, deployed from `frontend/` with `vercel deploy --prod`).
+  - Backend: https://peoplenit-sms.onrender.com (Render service `peoplenit-sms`, branch `dev` of the private repo `habibdeveloper12/peoplenit-sms`).
+  - Separate test Neon database and Upstash Redis; `BACKGROUND_JOBS=false`; email, SMS and real gateways are off; demo payments are on.
+- **Incident (2026-11-28):** production `.env` values were briefly pasted into that Render service, and it applied 16 additive migrations (T0 to P1b) to the production database. All changes are additive, so the old production code is unaffected. The service was suspended and then rebuilt with test-only values.
 - Nothing goes to GitHub until the owner says so.
