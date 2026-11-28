@@ -1,0 +1,100 @@
+# Changelog
+
+Newest first. Add one plain-English line per merged feature or fix.
+
+Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into the feature they bring in. Current status and open decisions are in [docs/STATUS.md](docs/STATUS.md); where the code lives is in [docs/CODEMAP.md](docs/CODEMAP.md).
+
+## Unreleased
+
+- P1b manual bKash/Nagad payments with TrxID verification (being built on branch `p1b-manual-pay`)
+
+## 2026-11-28
+
+- T9 Parent-teacher appointments: teachers set availability, parents book slots, reminders go out (`5b6d5a3`)
+- T6 Custom roles, a permission editor, and staff limited to their own branch (`1fcc67a`)
+- T8 General ledger: cash book and an income vs expense report (`ec2e491`)
+- P3 Print designer for invoices and receipts, Bangla PDFs, invoice export (`908dd95`)
+- P2b Fee settings you can change: discount limit that needs admin approval, invoice/receipt notices to guardians, dues restrictions under Settings > Fees (`1c68ea6`)
+- P4 Finished: dues grid, reminders to defaulters, fee report export, fee-based student restrictions (`38d4559`)
+
+## 2026-11-14
+
+- P1 Platform billing (PeopleNIT bills schools), P5 SMS credits wallet, safety guard for the test environment; P2/P3/P4 started (`c52a049`)
+
+## 2026-10-31
+
+- P0 Urgent fixes: no duplicate emails, SMS status reported honestly, fee reminders fixed, double-payment race fixed, expired subscriptions blocked on the server (`3226355`)
+
+## 2026-10-30
+
+- Docs: Bangladesh production plan covering platform billing, school fees and messaging (`5627b03`)
+
+## 2026-10-17
+
+- T4 Admissions CRM: stage board, tasks, daily digest, duplicate finder, report. T5 Trash and restore (`ccece41`)
+- T2 Character (akhlaq) scoring and badges. T3 Family profile with "pay all children at once" (`2c5fdf7`)
+
+## 2026-10-16
+
+- T0 Module switches (Settings > Modules). T1 Donations, Zakat and Sadaqah (`fe0c1a0`)
+- Docs: Amanahly comparison, Islamic/madrasah edition plan and build brief (`64554cb`, `18c0bc6`)
+
+## 2026-10-03 to 2026-10-05
+
+- Website builder: dynamic collections, profile pages, data bindings, Liquid custom modules (`8279ea9`), plus a guide (`523ab6e`)
+- Faster app: background jobs optional, smaller offline cache, app shell only precached (`001df7a`, `503e8d1`)
+- Local dev safety: a dev script that never reads production settings; real local email via a git-ignored secrets file (`e13864e`, `e817f83`)
+- Build fix for archiver types (`6ff6f86`); feature plan v4: website builder, AI lessons, cameras/face attendance (`0af0995`)
+
+## 2026-09-29 to 2026-10-01
+
+- Deploy: Render blueprint for a full dev deployment, Render build fixes, JWT secrets copied from main, CORS for new Vercel frontends (`f539f5c`, `fbec45c`, `18f7bad`, `fa5a61b`)
+- Merged the best of `main` and `Habib` into `dev` (`0499eb4`); leave-type database link fixed (`78d534c`)
+- Security: user list limited to your own school unless super admin (`c2b1dd1`)
+- Brevo email pipeline, school-portal templates, school-data blocks, ZIP import, email admin screen (`a6e07e3`, `77f0647`)
+- Notifications dropped for deleted schools; credit only with an explicit grant (`f3b8a8d`)
+- Docs: launch plan, Contabo guide, draft CI/CD, production migration notes (`3bda087`, `7feb765`)
+
+## 2026-09-26 to 2026-09-28
+
+- School website builder: drag-and-drop editor, 10 templates, public sites, blog, forms, custom domains, AI generator, shop, courses (LMS), custom code (`e7442c6`, `66b28ff`, `8a7b35f`, `4973a73`)
+- SaaS features: API keys, webhooks, support tickets, data export, usage costs, help centre, offline mode (`3d2925e`); plan limits, branches, device sessions, onboarding (`91219ae`)
+- Fees setup, custom notifications, website content, System Update page (`ae63f0a`)
+- Analytics for finance, attendance and academics, with saved views and scheduled reports (`0ecb266`)
+- Inventory, library fines, transport stops and billing (`ad58a69`); staff and subject attendance, QR check-in, payroll (`98b1694`)
+- AI with fallback (Claude > Gemini > demo), review queue, knowledge base (`f89aa7e`)
+- Academics: grading scales, promotion, merit list, transcript, exam timetable (`1b5c575`)
+- Campaigns, message groups, admissions CRM, custom fields, targeted notices (`c0d4b8d`)
+- Online fee payments (demo mode), receipts, concessions, bulk invoicing (`dfebf5e`)
+- Full UI redesign with a new design system, and the Wave A security fixes, role dashboards and student profile (`6bb3189`, `635ffdd`, plus page redesigns)
+- Bangla translations for the new pages (`cd2739f`, `6b4ee18`); attendance sheet and exam calendar fixes (`8dde358`); rate limits use the real client IP behind a proxy (`602b017`)
+
+## 2026-09-21 to 2026-09-22
+
+- Sign in with phone or email, email verification, two-step verification (`5d88155`)
+- New student admission form, online registrations, teacher module, leave management, category page (`a00efb6`, `79d077e`, `6002b82`)
+- Academic management pages (`8176f6e`); lint fixes (`8932dba`)
+
+## 2026-09-14 to 2026-09-16
+
+- Frontend overhaul and new theme (`acf6872`)
+- Super admin leads: public lead form, convert-to-school, allowlist of approved emails for applications, rate limit on rejected attempts (`f3e58bb`, `4724005`, `c65f2f4`, `c270cb1`)
+- Bangladesh mobile number checks with clear messages (`3f0e446`)
+
+## 2026-09-04 to 2026-09-09
+
+- Notifications: in-app, email and SMS, fee reminders and absence alerts, billing alerts (`83b27d4`, `909a8f0`, `fc5f5f6`)
+- Subscription billing screens redesigned; plans can be deleted/restored (`856866f`, `afce1a0`); QA fix passes (`30852ef`, `5d98d3e`)
+- Redis connection stabilised for launch scale (`daa9116`); app refuses to start in production with localhost URLs (`479d419`)
+- Deleting a school now removes everything linked to it (`1ee3351`); renamed to PeopleNIT SMS (`5ee4951`)
+- Bulk student import from CSV/Excel (`1631257`)
+
+## 2026-08-27 to 2026-08-29
+
+- SSLCommerz subscription billing (`89b9818`, `8d19a25`); server no longer waits for Redis to start (`e8bb2a5`)
+
+## Older (2026-07-07 to 2026-08-24, about 120 commits)
+
+- Project started 2026-07-07 as a multi-tenant school SaaS: students, classes, attendance, results, timetable, HR, fees, roles.
+- July: light-mode overhaul, new dashboards (guardian, student profile), user photo uploads, institution dropdown at login, school deletion, Render/Vercel deploy fixes, ESLint and CI.
+- August: report card downloads, NCTB curriculum model, timetable auto-loads subjects, lecture materials, class 9-10 department checks.

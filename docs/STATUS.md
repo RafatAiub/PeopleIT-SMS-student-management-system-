@@ -1,0 +1,64 @@
+# Project status
+
+Last updated: 2026-11-28. Update this file whenever a feature is merged, parked or decided.
+
+To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history of changes, see [CHANGELOG.md](../CHANGELOG.md).
+
+## Done (on branch Habib)
+
+| Feature | Track | Where to look (doc) |
+|---|---|---|
+| Urgent fixes: email dedupe, honest SMS, payment race, subscription block | P0 | [features/P0-fixes.md](features/P0-fixes.md) |
+| Platform billing (PeopleNIT bills schools) | P1 | [features/P1-platform-billing.md](features/P1-platform-billing.md) |
+| Student fee profile, monthly invoices, fee settings (P2b) | P2 | [features/P2-student-fees.md](features/P2-student-fees.md) |
+| Invoice/receipt print designer, Bangla PDFs | P3 | [features/P3-print-designer.md](features/P3-print-designer.md) |
+| Dues grid, defaulter reminders, reports, restrictions | P4 | [features/P4-dues-reports.md](features/P4-dues-reports.md) |
+| SMS credits wallet | P5 | [features/P5-sms-credits.md](features/P5-sms-credits.md) |
+| Module switches (Settings > Modules) | T0 | [features/T0-module-switches.md](features/T0-module-switches.md) |
+| Donations, Zakat and Sadaqah | T1 | [features/T1-donations.md](features/T1-donations.md) |
+| Character (akhlaq) scoring and badges | T2 | [features/T2-character-badges.md](features/T2-character-badges.md) |
+| Family profile, pay all children | T3 | [features/T3-family-profile.md](features/T3-family-profile.md) |
+| Admissions CRM extras | T4 | [features/T4-crm.md](features/T4-crm.md) |
+| Trash and restore (30-day bin) | T5 | [features/T5-trash-restore.md](features/T5-trash-restore.md) |
+| Custom roles, permission editor, branch scoping | T6 | [features/T6-permissions-branches.md](features/T6-permissions-branches.md) |
+| General ledger, cash book, income vs expense | T8 | [features/T8-ledger.md](features/T8-ledger.md) |
+| Parent-teacher appointments | T9 | [features/T9-appointments.md](features/T9-appointments.md) |
+| Website builder (drag-and-drop, Liquid modules) | Features v4 | [plans/FEATURES_V4_PLAN.md](plans/FEATURES_V4_PLAN.md) |
+| Earlier work: redesign, Wave A/C, SaaS extras, auth upgrade | Launch | [LAUNCH_PLAN.md](LAUNCH_PLAN.md) |
+
+## In progress
+
+- **P1b** manual bKash/Nagad payments with TrxID verification, on branch `p1b-manual-pay` (no commits beyond Habib yet).
+
+## Parked branches
+
+- `wip/ai-attendance`: AI lesson builder + device (ZKTeco) attendance, unfinished (1 commit, 2026-10-16).
+- `wip/p3-p6`: leftover P3 print designer + P6 security work, unfinished (1 commit, 2026-11-28). P3 itself is done on Habib.
+- `wip/t6-permissions`: older T6 attempt (2026-10-30); superseded by the finished T6 on Habib.
+- `hotfix/users-tenant-isolation`: user-list tenant fix (2026-09-29); same fix already on Habib (`c2b1dd1`).
+- `private-with-env`: copy that includes backend/.env, private repo only. Never push to a public remote.
+- `dev`: shared deploy branch, last updated 2026-10-02; behind Habib.
+- `main`: stops at 2026-09-16; far behind Habib.
+- Remote only: many `dependabot/*` upgrade branches, `fix/ci-nagad-padding-and-deploy-preflight`, `saimon`. Not reviewed.
+
+## Next up
+
+1. Finish **P1b** (manual bKash/Nagad TrxID), then the bKash payment gateway.
+2. Remaining tracks from the Islamic/ops plan: T7 tutor payouts, T10 class discussions, T11 event RSVP, T12 shared mailbox, T13 report builder, T14 school groups.
+3. Later: online fee payment into each school's own merchant account.
+4. **P6 launch hardening (security, monitoring, backups, legal pages, live test payments) is LATER, per owner.**
+
+## Waiting on owner decisions
+
+- **P1 platform billing:** issuer address/phone/email on invoices; bKash merchant keys
+- **P5 SMS credits:** welcome credits, pack prices, backup SMS provider
+- **T6 permissions:** who sees unassigned enquiries; lock billing & SMS purchase to admin only; approvals screen
+- **T8 ledger:** stock-purchase double counting; attachment storage
+- **T9 appointments:** SMS on/off default, Bangla SMS, booking cut-off and window defaults, walk-in booking
+- **Payments:** SSLCommerz needs ~25,000 BDT, so start with manual bKash/Nagad TrxID (P1b) then bKash PGW
+
+## Deploy status
+
+- Local preview works (`sms_preview`).
+- Render dev service is waiting on the owner: a separate Neon database, Redis, and env vars. After that, merge Habib -> dev.
+- Nothing goes to GitHub until the owner says so.
