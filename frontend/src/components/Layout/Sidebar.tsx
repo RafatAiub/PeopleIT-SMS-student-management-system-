@@ -7,7 +7,7 @@ import {
   LogOut, Receipt, ShieldCheck, Library, Briefcase, X, Search,
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
-  Settings, CloudDownload, HandHeart, Star,
+  Settings, CloudDownload, HandHeart, Star, BookOpenCheck,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -249,6 +249,17 @@ const NAV_ENTRIES: NavEntry[] = [
       // P4: paid/unpaid grid, defaulters + reminders, restricted students; fee reports with export
       { to: '/fees/dues', label: 'Dues', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
       { to: '/fees/reports', label: 'Fee Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
+    ],
+  },
+  {
+    // T8: general ledger — every school, ADMIN / ACCOUNTANT.
+    kind: 'category',
+    label: 'Accounts',
+    icon: <BookOpenCheck className="w-4.5 h-4.5" />,
+    children: [
+      { to: '/ledger', label: 'Ledger overview', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
+      { to: '/ledger?tab=expenses', label: 'Expenses', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
+      { to: '/ledger?tab=reports', label: 'Cash book & reports', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
     ],
   },
   {
