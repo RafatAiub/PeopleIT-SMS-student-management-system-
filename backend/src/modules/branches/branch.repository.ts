@@ -16,11 +16,13 @@ const BASE_SELECT = {
   createdAt: true,
 } as const;
 
-const FULL_SELECT = { ...BASE_SELECT, phone: true, email: true } as const;
+const FULL_SELECT = { ...BASE_SELECT, phone: true, email: true, nameBn: true } as const;
 
 export interface BranchRow {
   id: string;
   name: string;
+  /** T6: Bangla name (optional). */
+  nameBn: string | null;
   address: string | null;
   phone: string | null;
   email: string | null;
@@ -35,8 +37,8 @@ export interface BranchCounts {
   staff: number | null;
 }
 
-function withContactDefaults(row: Omit<BranchRow, 'phone' | 'email'> & Partial<BranchRow>): BranchRow {
-  return { ...row, phone: row.phone ?? null, email: row.email ?? null };
+function withContactDefaults(row: Omit<BranchRow, 'phone' | 'email' | 'nameBn'> & Partial<BranchRow>): BranchRow {
+  return { ...row, phone: row.phone ?? null, email: row.email ?? null, nameBn: row.nameBn ?? null };
 }
 
 export async function findMany(where: Prisma.BranchWhereInput, skip: number, take: number) {
@@ -107,18 +109,21 @@ export async function countsFor(institutionId: string, branchIds: string[]): Pro
 /** Records that would block a hard delete (FKs are ON DELETE RESTRICT). */
 export async function dependentCount(institutionId: string, id: string): Promise<number> {
   const where = { branchId: id };
-  const [students, classes, slots, lectures, assignments, users] = await Promise.all([
+  const [students, classes, slots, lectures, assignments, users, scopedUsers] = await Promise.all([
     prisma.student.count({ where: { ...where, institutionId } }),
     prisma.class.count({ where }),
     prisma.timetableSlot.count({ where }),
     prisma.lectureMaterial.count({ where }),
     prisma.assignment.count({ where }),
     withSchemaFallback('user.branchId', () => prisma.user.count({ where: { ...where, institutionId } }), 0),
+    // T6: staff limited to this branch — deleting it would silently widen
+    // their access to every branch, so it blocks the delete too.
+    prisma.userBranch.count({ where: { ...where, institutionId } }),
   ]);
-  return students + classes + slots + lectures + assignments + users;
+  return students + classes + slots + lectures + assignments + users + scopedUsers;
 }
 
-export function create(institutionId: string, data: { name: string; address: string | null; phone: string | null; email: string | null }) {
+export function create(institutionId: string, data: { name: string; nameBn: string | null; address: string | null; phone: string | null; email: string | null }) {
   return prisma.branch.create({ data: { institutionId, ...data }, select: FULL_SELECT });
 }
 

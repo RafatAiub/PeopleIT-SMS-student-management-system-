@@ -5,6 +5,8 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
+import { rebindRequestContext } from '../../config/requestContext';
 import { UserRole } from '@prisma/client';
 import {
   CreateStudentDto,
@@ -43,7 +45,21 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 *
 const router = Router();
 
 // Apply auth + tenant to all student routes
-router.use(authenticate, setTenant, auditLog);
+router.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (students). /me is self-service and never gated.
+  rights('students', {
+    skip: [{ path: /^\/me$/ }],
+    rules: [
+      { method: 'POST', path: /\/approve$/, action: 'approve' },
+      { method: 'POST', path: /^\/bulk-assign-class$/, action: 'edit' },
+      { method: 'POST', path: /\/reset-password$/, action: 'edit' },
+      { method: 'POST', path: /\/documents$/, action: 'edit' },
+    ],
+  }),
+);
 
 router.get('/', requireRole(...READ_ROLES), validate({ query: StudentQueryDto }), studentController.listStudents);
 
@@ -74,6 +90,8 @@ router.post(
   '/bulk-import',
   requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   upload.single('file'),
+  // T6: multer resumes outside the request context — re-open it so branch scoping applies.
+  rebindRequestContext,
   studentController.bulkImportStudents,
 );
 

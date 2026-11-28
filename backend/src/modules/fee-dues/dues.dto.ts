@@ -9,6 +9,8 @@ const intQ = (min: number, max: number) => z.coerce.number().int().min(min).max(
 const studentFilter = {
   classId: optId,
   sectionId: optId,
+  /** T6 branch filter (a branch-limited user's own limit still applies). */
+  branchId: optId,
   search: z.string().trim().max(100).optional(),
   studentStatus: z.enum(['ACTIVE', 'ALL']).optional(),
 };

@@ -5,6 +5,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { checkLimit, requireFeature } from '../saas/entitlements.middleware';
 import { BranchIdParamDto, BranchQueryDto, CreateBranchDto, UpdateBranchDto } from './branch.dto';
 import * as controller from './branch.controller';
@@ -22,7 +23,7 @@ import * as controller from './branch.controller';
 
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('settings'));
 
 const ADMINS = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 

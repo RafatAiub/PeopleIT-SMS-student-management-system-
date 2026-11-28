@@ -2,6 +2,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { UserRole } from '@prisma/client';
 import { requireRole } from '../../../middleware/rbac.middleware';
+import { requireRight } from '../../../middleware/permission.middleware';
 import { validate } from '../../../middleware/validate.middleware';
 import { successResponse } from '../../../utils/response';
 import {
@@ -41,6 +42,11 @@ const router = Router();
 
 const STAFF = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);
 const ADMIN = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
+// T6: discounts, refunds, reversals and fine waivers have their own grid row
+// (the fees router skips these paths, see fee.routes.ts).
+const ADJ_VIEW = requireRight('feeAdjustments', 'view');
+const ADJ_CREATE = requireRight('feeAdjustments', 'create');
+const ADJ_APPROVE = requireRight('feeAdjustments', 'approve');
 
 const ctxOf = (req: Request): FeeCtx => ({ institutionId: req.tenantId!, userId: req.user!.sub, role: req.user!.role });
 
@@ -162,25 +168,25 @@ router.post(
 // ── P2b: counter discounts above the limit, approved by an ADMIN ──
 router.get(
   '/discount-requests',
-  STAFF,
+  ADJ_VIEW, STAFF,
   validate({ query: DiscountRequestListQueryDto }),
   wrap(async (req, res) => successResponse(res, await discountRequests.listDiscountRequests(req.tenantId!, (req.query.status as never) ?? 'PENDING'))),
 );
 router.post(
   '/discount-requests',
-  STAFF,
+  ADJ_CREATE, STAFF,
   validate({ body: DiscountRequestDto }),
   wrap(async (req, res) => successResponse(res, await discountRequests.createDiscountRequests(ctxOf(req), req.body), 'Sent to an admin for approval', 201)),
 );
 router.post(
   '/discount-requests/:id/approve',
-  ADMIN,
+  ADJ_APPROVE, ADMIN,
   validate({ params: IdParamDto, body: DiscountDecisionDto }),
   wrap(async (req, res) => successResponse(res, await discountRequests.approveDiscountRequest(ctxOf(req), req.params.id, req.body.note), 'Discount approved')),
 );
 router.post(
   '/discount-requests/:id/reject',
-  ADMIN,
+  ADJ_APPROVE, ADMIN,
   validate({ params: IdParamDto, body: DiscountDecisionDto }),
   wrap(async (req, res) => successResponse(res, await discountRequests.rejectDiscountRequest(ctxOf(req), req.params.id, req.body.note), 'Discount rejected')),
 );
@@ -200,25 +206,25 @@ router.get(
 );
 router.post(
   '/invoices/:id/fines/:fineId/waive',
-  ADMIN,
+  ADJ_APPROVE, ADMIN,
   validate({ params: FineParamDto, body: WaiveFineDto }),
   wrap(async (req, res) => successResponse(res, await adjust.waiveFine(ctxOf(req), req.params.id, req.params.fineId, req.body), 'Fine waived')),
 );
 router.post(
   '/payments/:paymentId/reverse',
-  ADMIN,
+  ADJ_APPROVE, ADMIN,
   validate({ params: PaymentIdParamDto, body: ReversePaymentDto }),
   wrap(async (req, res) => successResponse(res, await adjust.reversePayment(ctxOf(req), req.params.paymentId, req.body.reason), 'Payment reversed')),
 );
 router.get(
   '/payments/:paymentId/refunds',
-  STAFF,
+  ADJ_VIEW, STAFF,
   validate({ params: PaymentIdParamDto }),
   wrap(async (req, res) => successResponse(res, await adjust.refundInfo(req.tenantId!, req.params.paymentId))),
 );
 router.post(
   '/payments/:paymentId/refunds',
-  STAFF,
+  ADJ_CREATE, STAFF,
   validate({ params: PaymentIdParamDto, body: RefundDto }),
   wrap(async (req, res) => successResponse(res, await adjust.recordRefund(ctxOf(req), req.params.paymentId, req.body), 'Refund recorded', 201)),
 );

@@ -184,6 +184,8 @@ export function useUpdateOnboarding() {
 export interface Branch {
   id: string;
   name: string;
+  /** T6: Bangla name (optional). */
+  nameBn?: string | null;
   address: string | null;
   phone: string | null;
   email: string | null;
@@ -194,6 +196,7 @@ export interface Branch {
 
 export interface BranchInput {
   name: string;
+  nameBn?: string;
   address?: string;
   phone?: string;
   email?: string;

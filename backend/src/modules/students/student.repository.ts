@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { studentScope } from '../../config/branchScope';
 import type {
   CreateStudentDtoType,
   UpdateStudentDtoType,
@@ -121,7 +122,8 @@ export async function findAll(
     institutionId,
     ...(classId ? { classId } : {}),
     ...(sectionId ? { sectionId } : {}),
-    ...(branchId ? { branchId } : {}),
+    // T6: a student's branch is its class's branch (see config/branchScope.ts).
+    ...(branchId ? { AND: [studentScope([branchId])] } : {}),
     ...(academicYearId ? { academicYearId } : {}),
     ...(status ? { status } : {}),
     ...(search

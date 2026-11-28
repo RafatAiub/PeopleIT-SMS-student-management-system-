@@ -21,12 +21,13 @@ import {
 interface FormState {
   id?: string;
   name: string;
+  nameBn: string;
   address: string;
   phone: string;
   email: string;
 }
 
-const EMPTY: FormState = { name: '', address: '', phone: '', email: '' };
+const EMPTY: FormState = { name: '', nameBn: '', address: '', phone: '', email: '' };
 
 function validate(f: FormState): Partial<Record<keyof FormState, string>> {
   const errors: Partial<Record<keyof FormState, string>> = {};
@@ -58,7 +59,7 @@ const BranchesTab: React.FC = () => {
   };
   const openEdit = (b: Branch) => {
     setTouched(false);
-    setForm({ id: b.id, name: b.name, address: b.address ?? '', phone: b.phone ?? '', email: b.email ?? '' });
+    setForm({ id: b.id, name: b.name, nameBn: b.nameBn ?? '', address: b.address ?? '', phone: b.phone ?? '', email: b.email ?? '' });
   };
 
   const submit = (e: React.FormEvent) => {
@@ -66,7 +67,7 @@ const BranchesTab: React.FC = () => {
     setTouched(true);
     if (!form || Object.keys(validate(form)).length > 0) return;
     save.mutate(
-      { id: form.id, name: form.name.trim(), address: form.address.trim(), phone: form.phone.trim(), email: form.email.trim() },
+      { id: form.id, name: form.name.trim(), nameBn: form.nameBn.trim(), address: form.address.trim(), phone: form.phone.trim(), email: form.email.trim() },
       {
         onSuccess: () => {
           toast.success(form.id ? t('Branch updated') : t('Branch created'));
@@ -101,6 +102,7 @@ const BranchesTab: React.FC = () => {
       render: (b) => (
         <div className="min-w-0">
           <div className="font-medium text-slate-900 dark:text-white truncate">{b.name}</div>
+          {b.nameBn && <div className="text-xs text-slate-600 dark:text-slate-300 truncate" lang="bn">{b.nameBn}</div>}
           {b.address && <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{b.address}</div>}
         </div>
       ),
@@ -206,6 +208,14 @@ const BranchesTab: React.FC = () => {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               error={touched && errors.name ? t(errors.name) : undefined}
+            />
+            <Input
+              id="branch-name-bn"
+              label={t('Branch name (Bangla)')}
+              lang="bn"
+              maxLength={150}
+              value={form.nameBn}
+              onChange={(e) => setForm({ ...form, nameBn: e.target.value })}
             />
             <Textarea
               id="branch-address"

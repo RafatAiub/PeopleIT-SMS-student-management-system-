@@ -1,6 +1,8 @@
 import { PrismaClient } from '@prisma/client';
 import { env } from './env';
 import { softDeleteMiddleware } from './softDelete';
+import { makeBranchScopeMiddleware } from './branchScope';
+import { withoutBranchScope } from './requestContext';
 
 // =============================================================================
 // Prisma Singleton — Connection pooling, query logging in dev only
@@ -28,10 +30,26 @@ if (env.NODE_ENV !== 'production') {
 
 // T5: hide trashed rows from every read (see softDelete.ts). Registered once
 // even when the dev server reuses the global client across reloads.
-const registered = globalThis as unknown as { __softDeleteRegistered?: boolean };
+const registered = globalThis as unknown as { __softDeleteRegistered?: boolean; __branchScopeRegistered?: boolean };
 if (!registered.__softDeleteRegistered) {
   prisma.$use(softDeleteMiddleware);
   registered.__softDeleteRegistered = true;
+}
+
+// T6: limit branch-scoped staff to their branches (see branchScope.ts). Runs
+// after the soft-delete layer; a no-op outside a branch-limited request.
+if (!registered.__branchScopeRegistered) {
+  prisma.$use(
+    makeBranchScopeMiddleware({
+      classBranch: (id) =>
+        withoutBranchScope(() => prisma.class.findUnique({ where: { id }, select: { branchId: true } })).then((c) => c?.branchId ?? null),
+      sectionBranch: (id) =>
+        withoutBranchScope(() => prisma.section.findUnique({ where: { id }, select: { class: { select: { branchId: true } } } })).then(
+          (s) => s?.class.branchId ?? null,
+        ),
+    }),
+  );
+  registered.__branchScopeRegistered = true;
 }
 
 // Attach query timing logger in development

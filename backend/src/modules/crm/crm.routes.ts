@@ -4,6 +4,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import * as c from './crm.controller';
@@ -32,7 +33,26 @@ import {
 // =============================================================================
 
 export const crmRouter = Router();
-crmRouter.use(authenticate, setTenant, requireTenant, auditLog);
+crmRouter.use(
+  authenticate,
+  setTenant,
+  requireTenant,
+  auditLog,
+  // T6 role grid (admissions & CRM).
+  rights('admissions', {
+    // "My tasks" (any staff member a task is assigned to) is self-service.
+    skip: [
+      { method: 'GET', path: /^\/tasks(\/summary)?$/ },
+      { method: 'PATCH', path: /^\/tasks\/[^/]+$/ },
+    ],
+    rules: [
+      { method: 'GET', path: /\.csv$/, action: 'export' },
+      { method: 'POST', path: /^\/duplicates\/check$/, action: 'view' },
+      { method: 'POST', path: /^\/merge$/, action: 'edit' },
+      { method: 'POST', path: /\/(activities|link-donor)$/, action: 'edit' },
+    ],
+  }),
+);
 
 const SA = UserRole.SUPER_ADMIN;
 const MANAGERS = requireRole(SA, UserRole.ADMIN);

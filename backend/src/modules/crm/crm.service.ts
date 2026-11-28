@@ -97,6 +97,7 @@ export async function getBoard(ctx: CrmCtx, f: BoardFiltersDtoType) {
     source: f.source,
     classInterested: f.classInterested,
     priority: f.priority,
+    branchId: f.branchId,
   });
   // `due` constrains status to open stages; on the board that just empties the won/lost columns.
   const [cards, counts] = await Promise.all([

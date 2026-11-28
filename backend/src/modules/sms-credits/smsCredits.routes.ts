@@ -3,6 +3,7 @@ import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { successResponse } from '../../utils/response';
 import { logger } from '../../utils/logger';
@@ -50,7 +51,20 @@ function sendFile(res: Response, file: { buffer: Buffer; filename: string; conte
 // ── School ADMIN ────────────────────────────────────────────────────────────
 
 export const smsCreditsRouter = Router();
-const admin = [authenticate, setTenant, requireRole(UserRole.ADMIN)];
+// T6 role grid (smsCredits) sits between setTenant and the ADMIN check; a
+// right ticked beyond a staff role's default opens these ADMIN routes.
+const admin = [
+  authenticate,
+  setTenant,
+  rights('smsCredits', {
+    rules: [
+      { method: 'GET', path: /^\/messages\/export$/, action: 'export' },
+      { method: 'POST', path: /^\/checkout$/, action: 'approve' },
+      { method: 'POST', path: /\/demo-confirm$/, action: 'approve' },
+    ],
+  }),
+  requireRole(UserRole.ADMIN),
+];
 
 smsCreditsRouter.get('/overview', ...admin, h(async (req, res) => successResponse(res, await service.getMyOverview(req.tenantId!))));
 smsCreditsRouter.put(

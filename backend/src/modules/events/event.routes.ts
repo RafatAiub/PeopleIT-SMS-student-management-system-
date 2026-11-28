@@ -4,13 +4,14 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import { CreateEventDto, UpdateEventDto, EventQueryDto, UpcomingEventQueryDto, EventIdParamDto } from './event.dto';
 import * as eventController from './event.controller';
 
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('events'));
 
 const ADMIN_ONLY = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 

@@ -4,6 +4,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import { CreateInstitutionDto, UpdateWebsiteConfigDto, UpdateInstitutionAdminDto, SetInstitutionStatusDto, StartSupportSessionDto, AdminUserActionDto } from './institution.dto';
 import * as institutionController from './institution.controller';
@@ -117,7 +118,8 @@ router.delete(
 );
 
 // Apply auth + tenant + audit logging to other institution routes
-router.use(authenticate, setTenant, auditLog);
+// T6: writes follow the settings grid; reads stay open (every role needs them).
+router.use(authenticate, setTenant, auditLog, rights('settings', { methods: ['POST', 'PUT', 'PATCH', 'DELETE'] }));
 
 const WRITE_ROLES = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 

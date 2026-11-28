@@ -18,6 +18,8 @@ import { cn } from '@/lib/cn';
 import { Avatar } from '@/components/ui/Display';
 import { useModules } from '@/hooks/useModules';
 import { filterNavEntries } from '@/lib/modules';
+import { applyNavPermissions, type MyPermissions } from '@/lib/permissions';
+import { useMyPermissions } from '@/hooks/usePermissions';
 
 type Role = User['role'];
 
@@ -155,7 +157,9 @@ const NAV_ENTRIES: NavEntry[] = [
     label: 'Staff Management',
     icon: <UserCog className="w-4.5 h-4.5" />,
     children: [
-      { to: '/staff/roles', label: 'Roles & Permissions', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/staff/roles', label: 'Staff designations', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // T6: who can do what (role grids, custom roles) and branch limits.
+      { to: '/settings?tab=permissions', label: 'Roles & permissions', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/staff', label: 'Staff', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/id-cards/generate', label: 'Generate Id Card', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
@@ -412,8 +416,9 @@ export const getPageLabel = (pathname: string, role?: Role): string => {
  *  sidebar — used by the command palette so it never offers a page the
  *  sidebar (and route guards) would not. Duplicate routes are collapsed. */
 export interface NavTarget { to: string; label: string; group: string }
-export const getNavTargets = (role?: Role, enabledModules?: Record<string, boolean>): NavTarget[] => {
-  const entries = filterNavEntries(role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, enabledModules);
+export const getNavTargets = (role?: Role, enabledModules?: Record<string, boolean>, perms?: MyPermissions | null): NavTarget[] => {
+  // T6: the role grid narrows (or, for ticked extras, widens) what is offered.
+  const entries = applyNavPermissions(filterNavEntries(role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, enabledModules), role, perms);
   const out: NavTarget[] = [];
   const seen = new Set<string>();
   for (const entry of entries) {
@@ -458,9 +463,11 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
 
   // T0: items bound to a switched-off module are dropped (empty categories too).
   const { data: modulesData } = useModules();
+  // T6: items the role grid doesn't allow are hidden too (backend still enforces).
+  const { data: perms } = useMyPermissions();
   const entries = React.useMemo(
-    () => filterNavEntries(user?.role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, modulesData?.enabled),
-    [user?.role, modulesData?.enabled],
+    () => applyNavPermissions(filterNavEntries(user?.role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, modulesData?.enabled), user?.role, perms),
+    [user?.role, modulesData?.enabled, perms],
   );
 
   // Several entries open the same page on different tabs (e.g.

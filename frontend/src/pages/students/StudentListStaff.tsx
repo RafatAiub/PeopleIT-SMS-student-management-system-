@@ -16,6 +16,8 @@ import { ClassMeta } from './studentFormUtils';
 import { useOpenFamily } from '../families/useOpenFamily';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
+import { useCan, useCanOpen, useMyPermissions } from '@/hooks/usePermissions';
+import { useBranches } from '@/components/saas/saas.api';
 
 const STATUS_OPTIONS = [
   { value: 'ACTIVE', label: 'Active' },
@@ -27,7 +29,16 @@ const STATUS_OPTIONS = [
 const StudentListStaff = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
-  const canAdmit = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN';
+  // T6: the role grid decides (admins, or staff given "Students: create").
+  const canOpenPage = useCanOpen();
+  const canAdmit = canOpenPage('/students/admission', ['SUPER_ADMIN', 'ADMIN']);
+  const canEdit = useCan('students', 'edit');
+  const canDelete = useCan('students', 'delete');
+  // T6 branch filter: admins pick any branch; a branch-limited user picks among theirs.
+  const isAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN';
+  const { data: myPerms } = useMyPermissions();
+  const { data: allBranches } = useBranches({ status: 'all', enabled: isAdmin });
+  const branchOptions = (isAdmin ? allBranches?.items ?? [] : myPerms?.branches ?? []).map((b) => ({ value: b.id, label: b.name }));
   // T3: family lookup is open to staff that can read families (teachers: own sections, server-checked).
   const canOpenFamily = ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT', 'TEACHER'].includes(user?.role ?? '');
   const openFamily = useOpenFamily();
@@ -56,6 +67,7 @@ const StudentListStaff = () => {
       if (debouncedSearch) queryParams.append('search', debouncedSearch);
       if (params.filters.classId) queryParams.append('classId', params.filters.classId);
       if (params.filters.status) queryParams.append('status', params.filters.status);
+      if (params.filters.branchId) queryParams.append('branchId', params.filters.branchId);
 
       const response = await apiClient.get(`/students?${queryParams.toString()}`);
       setStudents(response.data.data || []);
@@ -82,7 +94,7 @@ const StudentListStaff = () => {
   useEffect(() => {
     fetchStudents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.page, params.pageSize, debouncedSearch, params.filters.classId, params.filters.status]);
+  }, [params.page, params.pageSize, debouncedSearch, params.filters.classId, params.filters.status, params.filters.branchId]);
 
   useEffect(() => {
     fetchClasses();
@@ -170,12 +182,22 @@ const StudentListStaff = () => {
     { label: 'View profile', icon: 'view', onClick: (student) => navigate(`/students/${student.id}`) },
     // T3: open the student's family (siblings, guardians, combined fees)
     ...(canOpenFamily ? [{ label: 'Family', icon: 'view' as const, onClick: (student: { id: string }) => { void openFamily({ studentId: student.id }); } }] : []),
-    { label: 'Edit student', icon: 'edit', onClick: handleOpenEdit },
-    { label: 'Delete student', icon: 'delete', variant: 'danger', onClick: (student) => setStudentToDelete(student) },
+    ...(canEdit ? [{ label: 'Edit student', icon: 'edit' as const, onClick: handleOpenEdit }] : []),
+    ...(canDelete ? [{ label: 'Delete student', icon: 'delete' as const, variant: 'danger' as const, onClick: (student: any) => setStudentToDelete(student) }] : []),
   ];
 
   const toolbar = (
     <>
+      {branchOptions.length > 1 && (
+        <Select
+          aria-label={translate('Filter by branch')}
+          value={params.filters.branchId || ''}
+          onChange={(e) => setFilter('branchId', e.target.value)}
+          className="w-auto min-w-40"
+          placeholder={translate('All branches')}
+          options={branchOptions}
+        />
+      )}
       <Select
         aria-label="Filter by class"
         value={params.filters.classId || ''}

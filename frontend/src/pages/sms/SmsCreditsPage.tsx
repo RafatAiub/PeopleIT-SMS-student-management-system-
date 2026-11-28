@@ -27,6 +27,7 @@ import {
 } from '@/components/ui';
 import { formatCurrency, formatDate, formatNumber, useLocale } from '@/i18n';
 import { useSmsT } from './sms.i18n';
+import { useCan } from '@/hooks/usePermissions';
 import {
   downloadLogCsv,
   errorMessage,
@@ -108,6 +109,7 @@ const OverviewTab: React.FC<{ o: Overview }> = ({ o }) => {
   const { lang } = useLocale();
   const navigate = useNavigate();
   const checkout = useCheckout();
+  const canBuy = useCan('smsCredits', 'approve'); // T6 grid: "Buy credits"
   const [gateway, setGateway] = React.useState<'BKASH' | 'SSLCOMMERZ'>(o.gateways.find((g) => g.available)?.gateway ?? 'BKASH');
   const [draft, setDraft] = React.useState('');
   const level = balanceLevel(o.balance, o.lowBalanceThreshold);
@@ -162,7 +164,7 @@ const OverviewTab: React.FC<{ o: Overview }> = ({ o }) => {
                   <div className="font-semibold text-slate-900 dark:text-white">{lang === 'bn' && p.nameBn ? p.nameBn : p.name}</div>
                   <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatNumber(p.units)} <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{t('SMS')}</span></div>
                   <div className="text-sm text-slate-600 dark:text-slate-300">{formatCurrency(p.priceBdt)} · {t('{p} per SMS', { p: formatCurrency(perSms(p.priceBdt, p.units), { decimals: 2 }) })}</div>
-                  <Button className="mt-2" leftIcon={<CreditCard className="w-4 h-4" />} isLoading={checkout.isPending && checkout.variables?.packId === p.id} disabled={!o.gateways.some((g) => g.available)} onClick={() => buy(p.id)}>
+                  <Button className="mt-2" leftIcon={<CreditCard className="w-4 h-4" />} isLoading={checkout.isPending && checkout.variables?.packId === p.id} disabled={!canBuy || !o.gateways.some((g) => g.available)} onClick={() => buy(p.id)}>
                     {t('Buy')}
                   </Button>
                 </div>

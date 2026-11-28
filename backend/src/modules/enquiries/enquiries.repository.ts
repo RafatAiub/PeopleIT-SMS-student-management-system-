@@ -32,6 +32,9 @@ export const enquirySelect = {
   lostReason: true,
   stageChangedAt: true,
   wonAt: true,
+  // T6
+  branchId: true,
+  branch: { select: { id: true, name: true, nameBn: true } },
   _count: { select: { tasks: { where: { done: false } } } },
 } as const;
 
@@ -55,6 +58,7 @@ export function buildWhere(
     ...(query.ownerUserId ? { assignedToUserId: query.ownerUserId } : {}),
     ...(query.stageId ? { stageId: query.stageId } : {}),
     ...(query.priority ? { priority: query.priority } : {}),
+    ...(query.branchId ? { branchId: query.branchId } : {}),
     ...(query.classInterested ? { classInterested: { equals: query.classInterested, mode: 'insensitive' } } : {}),
     ...(query.source ? { source: { equals: query.source, mode: 'insensitive' } } : {}),
     ...(query.search

@@ -42,6 +42,8 @@ export const BoardFiltersDto = z.object({
   source: z.string().trim().max(60).optional(),
   classInterested: z.string().trim().max(100).optional(),
   priority: z.enum(['LOW', 'NORMAL', 'HIGH']).optional(),
+  /** T6: only enquiries filed under this branch. */
+  branchId: z.string().min(1).max(60).optional(),
   limit: z.coerce.number().int().positive().max(100).default(50),
 });
 

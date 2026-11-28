@@ -42,9 +42,9 @@ export const DuesGridTab: React.FC<{ options?: FilterOptions }> = ({ options }) 
     return yearRange(Number(period.slice(1)) || thisYear);
   }, [period, options, thisYear]);
 
-  React.useEffect(() => setPage(1), [range.from, range.to, cls.classId, cls.sectionId, feeCategoryId, status, search]);
+  React.useEffect(() => setPage(1), [range.from, range.to, cls.classId, cls.sectionId, cls.branchId, feeCategoryId, status, search]);
 
-  const q = useDuesGrid({ ...range, classId: cls.classId, sectionId: cls.sectionId, feeCategoryId, status, search, page, pageSize: 50 });
+  const q = useDuesGrid({ ...range, classId: cls.classId, sectionId: cls.sectionId, branchId: cls.branchId || undefined, feeCategoryId, status, search, page, pageSize: 50 });
   const d = q.data;
 
   const periodOptions = [
@@ -56,7 +56,7 @@ export const DuesGridTab: React.FC<{ options?: FilterOptions }> = ({ options }) 
     <div className="space-y-4">
       <Card className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <Select id="dues-period" label={t('Session / year')} value={period} onChange={(e) => setPeriod(e.target.value)} options={periodOptions} />
-        <ClassSectionSearch idPrefix="dues" options={options} value={cls} onChange={setCls} />
+        <ClassSectionSearch idPrefix="dues" options={options} value={cls} onChange={setCls} showBranch />
         <Select
           id="dues-category"
           label={t('Fee category')}

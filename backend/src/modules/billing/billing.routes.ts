@@ -3,6 +3,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { requireRight } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import {
   CreatePlanDto,
@@ -34,6 +35,7 @@ tenantBillingRouter.get(
   '/subscription',
   authenticate,
   setTenant,
+  requireRight('billing', 'view'), // T6
   requireRole(UserRole.ADMIN),
   billingController.getMySubscription,
 );
@@ -42,6 +44,7 @@ tenantBillingRouter.post(
   '/checkout',
   authenticate,
   setTenant,
+  requireRight('billing', 'approve'), // T6
   requireRole(UserRole.ADMIN),
   validate({ body: InitiateCheckoutDto }),
   billingController.initiateCheckout,
@@ -51,6 +54,7 @@ tenantBillingRouter.get(
   '/my-payments',
   authenticate,
   setTenant,
+  requireRight('billing', 'view'), // T6
   requireRole(UserRole.ADMIN),
   billingController.getMyPayments,
 );
@@ -59,6 +63,7 @@ tenantBillingRouter.get(
   '/payments/:paymentId',
   authenticate,
   setTenant,
+  requireRight('billing', 'view'), // T6
   requireRole(UserRole.ADMIN),
   billingController.getPaymentReceipt,
 );

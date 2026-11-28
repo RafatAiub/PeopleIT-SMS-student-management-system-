@@ -3,7 +3,7 @@ import { MessageSquare, Phone } from 'lucide-react';
 import { Alert, Button, Card, ErrorState, Input, SkeletonText } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { formatCurrency, formatDate, formatNumber, useLocale, useT } from '@/i18n';
-import { useAuthStore } from '@/store/authStore';
+import { useAllowed } from '@/hooks/usePermissions';
 import { useDefaulters, type FilterOptions } from './dues.api';
 import { shortMonth } from './dues.logic';
 import { ClassSectionSearch, Pager, useDebounced, type ClassFilterValue } from './DuesFilters';
@@ -20,8 +20,7 @@ const ACT_ROLES = new Set(['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT']);
 export const DefaultersTab: React.FC<{ options?: FilterOptions; ledgerRange: { from: string; to: string } }> = ({ options, ledgerRange }) => {
   const t = useT();
   const { lang } = useLocale();
-  const role = useAuthStore((s) => s.user?.role);
-  const canSend = !!role && ACT_ROLES.has(role);
+  const canSend = useAllowed(ACT_ROLES, 'feeDues', 'create'); // T6 grid
   const [cls, setCls] = React.useState<ClassFilterValue>({ classId: '', sectionId: '', search: '' });
   const [minMonths, setMinMonths] = React.useState('1');
   const [minAmount, setMinAmount] = React.useState('');
@@ -32,12 +31,12 @@ export const DefaultersTab: React.FC<{ options?: FilterOptions; ledgerRange: { f
   const search = useDebounced(cls.search.trim());
   const months = Number(minMonths) || undefined;
   const amount = Number(minAmount) || undefined;
-  const filter = { classId: cls.classId || undefined, sectionId: cls.sectionId || undefined, search: search || undefined, minMonths: months, minAmount: amount };
+  const filter = { classId: cls.classId || undefined, sectionId: cls.sectionId || undefined, branchId: cls.branchId || undefined, search: search || undefined, minMonths: months, minAmount: amount };
 
   React.useEffect(() => {
     setPage(1);
     setSelected(new Set());
-  }, [cls.classId, cls.sectionId, search, minMonths, minAmount]);
+  }, [cls.classId, cls.sectionId, cls.branchId, search, minMonths, minAmount]);
 
   const q = useDefaulters({ ...filter, page, pageSize: 50 });
   const items = q.data?.items ?? [];
@@ -52,7 +51,7 @@ export const DefaultersTab: React.FC<{ options?: FilterOptions; ledgerRange: { f
   return (
     <div className="space-y-4">
       <Card className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <ClassSectionSearch idPrefix="def" options={options} value={cls} onChange={setCls} />
+        <ClassSectionSearch idPrefix="def" options={options} value={cls} onChange={setCls} showBranch />
         <Input id="def-months" type="number" min={0} max={120} inputMode="numeric" label={t('Dues of at least (months)')} value={minMonths} onChange={(e) => setMinMonths(e.target.value)} />
         <Input id="def-amount" type="number" min={0} inputMode="decimal" label={t('…or at least (৳)')} value={minAmount} onChange={(e) => setMinAmount(e.target.value)} helperText={t('A student matching either is listed.')} />
       </Card>

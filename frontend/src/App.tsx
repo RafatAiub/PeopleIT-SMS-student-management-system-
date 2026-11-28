@@ -18,6 +18,8 @@ import { PlatformBillingBanner } from './pages/billing/platform/PlatformBillingB
 import { shouldShowDisabledScreen } from './pages/billing/platform/platformBilling.logic';
 import apiClient from './api/client';
 import { ModuleGate } from './components/common/ModuleGate';
+import { useMyPermissions } from './hooks/usePermissions';
+import { canOpen } from './lib/permissions';
 
 // Helper wrapper for React.lazy to auto-recover when deployment chunk filenames change
 const lazyWithRetry = (importFn: () => Promise<any>) =>
@@ -210,6 +212,7 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
   const { data: subscription } = useMySubscription();
   // P1: platform billing status (every school role) — DISABLED gate below.
   const { data: platformStatus } = usePlatformBillingStatus();
+  const { data: perms } = useMyPermissions();
 
   // The auth store hydrates from sessionStorage asynchronously — on a hard
   // refresh, isAuthenticated is briefly false before hydration completes.
@@ -227,7 +230,10 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+  // T6: the role grid narrows a page (a right removed from the role), and a
+  // right ticked beyond the role's default opens pages ADMIN may use — the
+  // same rule the API applies. While /me/permissions loads, roles decide.
+  if (user && !canOpen(location.pathname, allowedRoles, user.role, perms)) {
     return <Navigate to="/" replace />;
   }
 

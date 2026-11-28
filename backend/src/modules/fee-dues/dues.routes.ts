@@ -5,6 +5,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import * as c from './dues.controller';
 import {
   BatchParamDto, DefaulterQueryDto, ExemptDto, GridQueryDto, LedgerQueryDto, ManualStateDto, ReminderDto, ReminderLogQueryDto,
@@ -24,7 +25,21 @@ const ACT = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTAN
 const ADMIN = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 
 export const feeDuesRouter = Router();
-feeDuesRouter.use(authenticate, setTenant, auditLog);
+feeDuesRouter.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (feeDues): reminders = create, block/exempt/refresh/settings
+  // = edit, fee reports = export; the student/guardian /me/status is not gated.
+  rights('feeDues', {
+    skip: [{ path: /^\/me\/status$/ }],
+    rules: [
+      { method: 'GET', path: /^\/reports(\/|$)/, action: 'export' },
+      { method: 'POST', path: /^\/reminders\//, action: 'create' },
+      { method: 'POST', path: /^\/restricted\/refresh$/, action: 'edit' },
+    ],
+  }),
+);
 
 feeDuesRouter.get('/me/status', requireRole(UserRole.STUDENT, UserRole.GUARDIAN), c.myStatus);
 

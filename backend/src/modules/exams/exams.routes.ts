@@ -4,6 +4,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import {
   CreateExamDto,
@@ -22,7 +23,7 @@ import * as examsController from './exams.controller';
 // bands live in the grading module; marks entry and report cards in results.
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('exams', { rules: [{ method: 'PATCH', path: /\/publish$/, action: 'approve' }] }));
 
 // Admin manages exams, timetables and grades; teachers can read them and
 // view class results (they already enter marks via /results).

@@ -93,6 +93,19 @@ export class ModuleDisabledError extends AppError {
   }
 }
 
+/** T6: the user's role grid does not grant this feature/action. */
+export class PermissionDeniedError extends AppError {
+  public readonly code = 'PERMISSION_DENIED' as const;
+  public readonly feature: string;
+  public readonly action: string;
+
+  constructor(feature: string, action: string, message = 'You do not have permission to do this.') {
+    super(message, 403);
+    this.feature = feature;
+    this.action = action;
+  }
+}
+
 export class ConflictError extends AppError {
   constructor(message = 'Resource already exists') {
     super(message, 409);

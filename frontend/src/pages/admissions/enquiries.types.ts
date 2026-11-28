@@ -85,6 +85,9 @@ export interface Enquiry {
   stageChangedAt?: string | null;
   wonAt?: string | null;
   _count?: { tasks: number };
+  // ── T6 branch ──
+  branchId?: string | null;
+  branch?: { id: string; name: string; nameBn: string | null } | null;
 }
 
 export type Priority = 'LOW' | 'NORMAL' | 'HIGH';
@@ -150,6 +153,8 @@ export interface EnquiryFormValues {
   stageId: string;
   nextStep: string;
   priority: Priority;
+  /** T6: branch ('' = not chosen; a single-branch user's new enquiry is filed under their branch). */
+  branchId: string;
 }
 
 export const EMPTY_ENQUIRY_FORM: EnquiryFormValues = {
@@ -166,6 +171,7 @@ export const EMPTY_ENQUIRY_FORM: EnquiryFormValues = {
   stageId: '',
   nextStep: '',
   priority: 'NORMAL',
+  branchId: '',
 };
 
 /** Wire shape sent to POST/PUT /enquiries. */
@@ -183,6 +189,7 @@ export interface EnquiryPayload {
   stageId?: string | null;
   nextStep: string | null;
   priority: Priority;
+  branchId?: string;
 }
 
 /** ISO -> value for <input type="datetime-local"> in the browser's local time. */
@@ -215,6 +222,7 @@ export function toEnquiryPayload(values: EnquiryFormValues): EnquiryPayload {
     ...(values.stageId ? { stageId: values.stageId } : {}),
     nextStep: values.nextStep.trim() || null,
     priority: values.priority,
+    ...(values.branchId ? { branchId: values.branchId } : {}),
   };
 }
 
@@ -233,6 +241,7 @@ export function enquiryToFormValues(enquiry: Enquiry): EnquiryFormValues {
     stageId: enquiry.stageId ?? '',
     nextStep: enquiry.nextStep ?? '',
     priority: enquiry.priority ?? 'NORMAL',
+    branchId: enquiry.branchId ?? '',
   };
 }
 

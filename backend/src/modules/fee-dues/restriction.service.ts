@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { studentBranchSql } from '../../config/branchScope';
 import { NotFoundError } from '../../utils/AppError';
 import { logger } from '../../utils/logger';
 import {
@@ -341,7 +342,7 @@ export async function listRestricted(institutionId: string, q: { view?: Restrict
     JOIN "Student" st ON st.id = f."studentId"
     LEFT JOIN "Class" c ON c.id = st."classId"
     LEFT JOIN "Section" sec ON sec.id = st."sectionId"
-    WHERE ${Prisma.join(conds, ' AND ')}
+    WHERE ${Prisma.join(conds, ' AND ')} AND ${studentBranchSql('st')}
     ORDER BY f."amountDue" DESC, st."firstName"
     LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`;
 

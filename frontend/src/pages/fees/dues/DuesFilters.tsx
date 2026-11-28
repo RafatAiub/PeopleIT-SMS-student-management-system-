@@ -1,8 +1,11 @@
 import React from 'react';
 import { Search } from 'lucide-react';
 import { Input, Select } from '@/components/ui';
-import { useT } from '@/i18n';
+import { useLocale, useT } from '@/i18n';
 import type { FilterOptions } from './dues.api';
+import { useBranches } from '@/components/saas/saas.api';
+import { useMyPermissions } from '@/hooks/usePermissions';
+import { useAuthStore } from '@/store/authStore';
 
 // Shared class / section / search filters for the dues screens.
 
@@ -10,6 +13,18 @@ export interface ClassFilterValue {
   classId: string;
   sectionId: string;
   search: string;
+  /** T6 branch filter ('' = every branch the user may see). */
+  branchId?: string;
+}
+
+/** T6: branches the user may filter by — every branch for admins, their own for a branch-limited user. */
+export function useBranchFilterOptions(): { value: string; label: string }[] {
+  const { lang } = useLocale();
+  const role = useAuthStore((s) => s.user?.role);
+  const isAdmin = role === 'ADMIN' || role === 'SUPER_ADMIN';
+  const { data: allBranches } = useBranches({ status: 'all', enabled: isAdmin });
+  const { data: myPerms } = useMyPermissions();
+  return (isAdmin ? allBranches?.items ?? [] : myPerms?.branches ?? []).map((b) => ({ value: b.id, label: lang === 'bn' && b.nameBn ? b.nameBn : b.name }));
 }
 
 export const ClassSectionSearch: React.FC<{
@@ -18,11 +33,23 @@ export const ClassSectionSearch: React.FC<{
   onChange: (v: ClassFilterValue) => void;
   idPrefix: string;
   hideSearch?: boolean;
-}> = ({ options, value, onChange, idPrefix, hideSearch }) => {
+  /** T6: show the branch select (only when the user can see 2+ branches). */
+  showBranch?: boolean;
+}> = ({ options, value, onChange, idPrefix, hideSearch, showBranch }) => {
   const t = useT();
+  const branches = useBranchFilterOptions();
   const sections = options?.classes.find((c) => c.id === value.classId)?.sections ?? [];
   return (
     <>
+      {showBranch && branches.length > 1 && (
+        <Select
+          id={`${idPrefix}-branch`}
+          label={t('Branch')}
+          value={value.branchId ?? ''}
+          onChange={(e) => onChange({ ...value, branchId: e.target.value })}
+          options={[{ value: '', label: t('All branches') }, ...branches]}
+        />
+      )}
       <Select
         id={`${idPrefix}-class`}
         label={t('Class')}

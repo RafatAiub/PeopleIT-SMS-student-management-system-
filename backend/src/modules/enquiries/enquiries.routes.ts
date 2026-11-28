@@ -6,6 +6,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { env } from '../../config/env';
 import {
   ApplicationStatusQueryDto,
@@ -28,7 +29,7 @@ import * as controller from './enquiries.controller';
 const MANAGERS = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 
 export const enquiriesRouter = Router();
-enquiriesRouter.use(authenticate, setTenant, auditLog);
+enquiriesRouter.use(authenticate, setTenant, auditLog, rights('admissions', { rules: [{ method: 'POST', path: /\/convert$/, action: 'approve' }] }));
 
 // Literal paths first so they never match '/:id'.
 enquiriesRouter.get('/board', MANAGERS, validate({ query: BoardQueryDto }), controller.board);

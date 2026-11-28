@@ -27,6 +27,8 @@ export interface CrmFilters {
   classInterested?: string;
   priority?: string;
   stageId?: string;
+  /** T6 branch filter. */
+  branchId?: string;
 }
 
 export function filtersToQuery(f: CrmFilters): URLSearchParams {
@@ -39,6 +41,7 @@ export function filtersToQuery(f: CrmFilters): URLSearchParams {
   if (f.classInterested) q.set('classInterested', f.classInterested);
   if (f.priority) q.set('priority', f.priority);
   if (f.stageId) q.set('stageId', f.stageId);
+  if (f.branchId) q.set('branchId', f.branchId);
   return q;
 }
 

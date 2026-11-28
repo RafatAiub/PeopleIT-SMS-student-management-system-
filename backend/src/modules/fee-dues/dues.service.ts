@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { studentBranchSql } from '../../config/branchScope';
 import { NotFoundError } from '../../utils/AppError';
 import {
   classifyCell, collectionRate, fromPaisa, monthKeyOf, monthRange, toPaisa,
@@ -407,7 +408,8 @@ export async function getWidget(institutionId: string, now = new Date()) {
   // Collected THIS month (cash received, whatever month it paid for).
   const collectedRows = await prisma.$queryRaw<Array<{ amount: unknown }>>`
     SELECT SUM(p.amount) AS amount FROM "Payment" p JOIN "Invoice" i ON i.id = p."invoiceId"
-    WHERE i."institutionId" = ${institutionId} AND p.status = 'COMPLETED'
+    JOIN "Student" st ON st.id = i."studentId"
+    WHERE i."institutionId" = ${institutionId} AND p.status = 'COMPLETED' AND ${studentBranchSql('st')}
       AND to_char((p."paidAt" AT TIME ZONE 'UTC') AT TIME ZONE ${tz}, 'YYYY-MM') = ${month}`;
   const topClasses = await prisma.$queryRaw<Array<{ id: string | null; name: string | null; due: unknown; students: bigint }>>`
     SELECT c.id, c.name, SUM(i."dueAmount") AS due, COUNT(DISTINCT i."studentId") AS students
@@ -415,7 +417,7 @@ export async function getWidget(institutionId: string, now = new Date()) {
     JOIN "Student" st ON st.id = i."studentId" AND st."deletedAt" IS NULL
     LEFT JOIN "Class" c ON c.id = st."classId"
     WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND i.status <> 'CANCELLED'
-      AND i."dueAmount" > 0 AND i."dueDate" <= now()
+      AND i."dueAmount" > 0 AND i."dueDate" <= now() AND ${studentBranchSql('st')}
     GROUP BY c.id, c.name
     ORDER BY due DESC
     LIMIT 5`;

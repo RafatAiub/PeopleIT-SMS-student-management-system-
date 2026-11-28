@@ -4,6 +4,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import {
   CreateExamDto,
@@ -24,7 +25,7 @@ import { requireFeeClearance } from '../fee-dues/restriction.middleware'; // P4
 const router = Router();
 
 // Apply auth + tenant to all results routes
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('exams'));
 
 const STAFF_ROLES = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER);
 

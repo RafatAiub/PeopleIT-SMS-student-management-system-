@@ -3,6 +3,7 @@ import { reportsController } from './reports.controller';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { UserRole } from '@prisma/client';
@@ -30,7 +31,19 @@ const router = Router();
 
 // auditLog only records POST/PUT/PATCH/DELETE, so the existing GET endpoints
 // below behave exactly as before.
-router.use(authenticate, setTenant, auditLog);
+router.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (reports): CSV downloads are "export"; everything else here,
+  // including saved views and schedules, is "view".
+  rights('reports', {
+    rules: [
+      { method: 'GET', path: /\.csv$/, action: 'export' },
+      { path: /./, action: 'view' },
+    ],
+  }),
+);
 
 router.get(
   '/dashboard',

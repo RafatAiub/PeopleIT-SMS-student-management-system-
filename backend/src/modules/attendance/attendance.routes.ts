@@ -4,6 +4,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import { BulkSubmitAttendanceDto, AttendanceQueryDto, AttendanceSummaryQueryDto } from './attendance.dto';
 import * as attendanceController from './attendance.controller';
@@ -11,7 +12,7 @@ import * as attendanceController from './attendance.controller';
 const router = Router();
 
 // Apply auth + tenant to all attendance routes
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('attendance', { rules: [{ method: 'POST', path: /^\/assign-teacher$/, action: 'edit' }] }));
 
 // 1. Mark sheet retrieval & bulk submits (Teacher/Admin)
 router.post(

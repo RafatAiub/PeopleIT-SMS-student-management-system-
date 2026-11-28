@@ -5,6 +5,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { paginatedResponse, successResponse } from '../../utils/response';
@@ -45,7 +46,19 @@ const ADMINS = requireRole(SA, UserRole.ADMIN);
 const DELETERS = requireRole(SA, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.TEACHER, UserRole.MANAGEMENT, UserRole.LIBRARIAN, UserRole.TRANSPORT_OFFICER);
 
 export const trashRouter = Router();
-trashRouter.use(authenticate, setTenant, requireTenant, auditLog);
+trashRouter.use(
+  authenticate,
+  setTenant,
+  requireTenant,
+  auditLog,
+  // T6 role grid (trash): restore = edit, permanent delete = delete.
+  rights('trash', {
+    rules: [
+      { method: 'POST', path: /^\/restore$/, action: 'edit' },
+      { method: 'POST', path: /^\/purge$/, action: 'delete' },
+    ],
+  }),
+);
 
 trashRouter.get('/summary', ADMINS, wrap(async (req, res) => successResponse(res, await svc.summary(ctxOf(req)))));
 trashRouter.get(

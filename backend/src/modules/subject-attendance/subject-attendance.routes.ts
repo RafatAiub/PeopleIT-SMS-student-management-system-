@@ -5,6 +5,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import {
   SubjectOptionsQueryDto,
   SubjectSheetQueryDto,
@@ -16,7 +17,7 @@ import {
 import * as controller from './subject-attendance.controller';
 
 const router = Router();
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('attendance'));
 
 // TEACHER is further scoped in the service to subjects they teach (timetable)
 // or every subject of a section they are class teacher of.

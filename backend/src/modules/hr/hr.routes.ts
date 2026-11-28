@@ -4,6 +4,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
 import {
   CreateStaffDto,
@@ -21,7 +22,7 @@ import * as hrController from './hr.controller';
 const router = Router();
 
 // Apply auth + tenant + audit logging to all HR routes
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('staff', { rules: [{ method: 'POST', path: /\/pay$/, action: 'approve' }] }));
 
 const ADMIN_ONLY = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const ADMIN_AND_ACCOUNTANT_READ = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);

@@ -82,13 +82,22 @@ export function requirePermission(resource: string, action: string) {
  * Simpler than permission table check — use for coarse-grained role gates.
  */
 export function requireRole(...roles: UserRole[]) {
-  return (req: Request, _res: Response, next: NextFunction): void => {
+  const handler = (req: Request, _res: Response, next: NextFunction): void => {
     try {
       if (!req.user) {
         throw new UnauthorizedError('Authentication required');
       }
 
       const { role, sub: userId } = req.user;
+
+      // T6 elevation: an ADMIN ticked a right beyond this staff role's system
+      // default (see permission.middleware.ts), so the user may use routes an
+      // ADMIN may use. Never opens SUPER_ADMIN-only or student/guardian-only
+      // routes (they don't list ADMIN).
+      if (!roles.includes(role as UserRole) && req.rightElevation && roles.includes(UserRole.ADMIN)) {
+        logger.info('RBAC: allowed by role-grid elevation', { userId, currentRole: role, ...req.rightElevation });
+        return next();
+      }
 
       if (!roles.includes(role as UserRole)) {
         logger.warn('RBAC: role check failed', {
@@ -106,4 +115,6 @@ export function requireRole(...roles: UserRole[]) {
       next(error);
     }
   };
+  // T6: the route walker (permissions-logic test) reads the allowed roles.
+  return Object.assign(handler, { __roles: roles });
 }

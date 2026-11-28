@@ -4,6 +4,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { UserRole } from '@prisma/client';
 import {
@@ -16,7 +17,19 @@ import {
 const router = Router();
 
 // Secure all routes
-router.use(authenticate, setTenant, auditLog);
+router.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (guardians). Linking/unlinking a child edits the guardian.
+  rights('guardians', {
+    skip: [{ path: /^\/me\// }],
+    rules: [
+      { method: 'POST', path: /\/link$/, action: 'edit' },
+      { method: 'DELETE', path: /\/unlink\//, action: 'edit' },
+    ],
+  }),
+);
 
 // CRUD
 router.post(

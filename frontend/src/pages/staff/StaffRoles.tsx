@@ -6,6 +6,9 @@ import { DataTable, Column, RowAction } from '../../components/DataTable/DataTab
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { Alert } from '../../components/ui';
+import { Link } from 'react-router-dom';
+import { translate } from '@/i18n';
 
 interface RoleRow {
   id: string;
@@ -156,6 +159,13 @@ const StaffRoles = () => {
 
   return (
     <div className="space-y-6">
+      {/* T6: these designations label staff; access itself is set per role in Settings. */}
+      <Alert tone="info" title={translate('Access rights live in Settings → Roles & permissions')}>
+        {translate('The ticks on this page describe a designation; they do not change what anyone can open. To control access, use Settings → Roles & permissions.')}{' '}
+        <Link to="/settings?tab=permissions" className="font-semibold text-primary-700 underline dark:text-primary-300">
+          {translate('Open Roles & permissions')}
+        </Link>
+      </Alert>
       <div className="glass-card p-6 rounded-2xl flex flex-wrap items-center gap-4 justify-between">
         <div className="flex items-center gap-4">
           <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0">

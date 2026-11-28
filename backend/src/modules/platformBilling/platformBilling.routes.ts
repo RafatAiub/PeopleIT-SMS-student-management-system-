@@ -3,6 +3,7 @@ import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { successResponse } from '../../utils/response';
 import { logger } from '../../utils/logger';
@@ -57,7 +58,14 @@ function sendPdf(res: Response, file: { pdf: Buffer; filename: string }, inline:
 
 export const tenantPlatformBillingRouter = Router();
 const tenant = [authenticate, setTenant];
-const schoolAdmin = [authenticate, setTenant, requireRole(UserRole.ADMIN)];
+// T6 role grid (billing): reads = view, checkout/demo-confirm = approve
+// ("Pay bills"). /status below stays open to every role.
+const schoolAdmin = [
+  authenticate,
+  setTenant,
+  rights('billing', { rules: [{ method: 'POST', path: /./, action: 'approve' }] }),
+  requireRole(UserRole.ADMIN),
+];
 
 // Every role: drives the app-wide banner and the "account disabled" screen.
 tenantPlatformBillingRouter.get(

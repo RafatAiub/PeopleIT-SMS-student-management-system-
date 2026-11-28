@@ -78,8 +78,16 @@ async function resolveStage(
   return null;
 }
 
+/** T6: a branch id from the client must be one of this school's branches. */
+async function assertBranch(institutionId: string, branchId: string | null | undefined) {
+  if (!branchId) return;
+  const b = await prisma.branch.findFirst({ where: { id: branchId, institutionId }, select: { id: true } });
+  if (!b) throw new ValidationError('Unknown branch');
+}
+
 export async function createEnquiry(institutionId: string, data: CreateEnquiryDtoType, actor?: Actor) {
   await assertAssignee(institutionId, data.assignedToUserId);
+  await assertBranch(institutionId, data.branchId);
   const stage = await resolveStage(institutionId, { stageId: data.stageId, status: data.status });
   const stagePatch = stage ? stageTransitionPatch({ stageId: null, wonAt: null }, stage, { lostReason: data.lostReason ?? null }) : {};
   const enquiry = await prisma.$transaction(async (tx) => {
@@ -99,6 +107,8 @@ export async function createEnquiry(institutionId: string, data: CreateEnquiryDt
         nextStep: data.nextStep ?? null,
         priority: data.priority ?? 'NORMAL',
         lostReason: data.lostReason ?? null,
+        // T6: undefined lets a single-branch user's enquiry be filed under their branch.
+        branchId: data.branchId ?? undefined,
         ...(stagePatch as Record<string, never>),
       },
       select: { id: true },
@@ -134,6 +144,7 @@ const sameTime = (a: Date | string | null | undefined, b: Date | string | null |
 export async function updateEnquiry(institutionId: string, id: string, data: UpdateEnquiryDtoType, actor?: Actor) {
   const existing = await getOrThrow(institutionId, id);
   await assertAssignee(institutionId, data.assignedToUserId);
+  await assertBranch(institutionId, data.branchId);
 
   const patch: Prisma.AdmissionEnquiryUncheckedUpdateManyInput = {};
   const keys = [
@@ -150,6 +161,7 @@ export async function updateEnquiry(institutionId: string, id: string, data: Upd
     'nextStep',
     'priority',
     'lostReason',
+    'branchId',
   ] as const;
   for (const key of keys) {
     if (data[key] !== undefined) (patch as Record<string, unknown>)[key] = data[key];

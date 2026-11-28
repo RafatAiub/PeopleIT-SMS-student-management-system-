@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { useBranches } from '@/components/saas/saas.api';
+import { useMyPermissions } from '@/hooks/usePermissions';
+import { useAuthStore } from '@/store/authStore';
 import { Modal, Input, Textarea, Select, Button, Alert } from '@/components/ui';
 import { useLocale, useT } from '@/i18n';
 import { useEnquiryAssignees } from './enquiries.queries';
@@ -82,6 +85,13 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
     if (Object.keys(nextErrors).length > 0) return;
     onSubmit(values);
   };
+
+  // T6: file the enquiry under a branch (shown when there is more than one to choose).
+  const role = useAuthStore((st) => st.user?.role);
+  const isAdmin = role === 'ADMIN' || role === 'SUPER_ADMIN';
+  const { data: allBranches } = useBranches({ status: 'active', enabled: isAdmin && isOpen });
+  const { data: myPerms } = useMyPermissions();
+  const branchChoices = (isAdmin ? allBranches?.items ?? [] : myPerms?.branches ?? []).map((b) => ({ value: b.id, label: b.name }));
 
   const assigneeOptions = [
     { value: '', label: t('Unassigned') },
@@ -209,6 +219,16 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
             options={PRIORITY_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
           />
         </div>
+
+        {branchChoices.length > 1 && (
+          <Select
+            label={t('Branch')}
+            value={values.branchId}
+            onChange={(e) => setValues((p) => ({ ...p, branchId: e.target.value }))}
+            placeholder={t('Not filed under a branch')}
+            options={branchChoices}
+          />
+        )}
 
         <Input
           label={t('Next step due')}

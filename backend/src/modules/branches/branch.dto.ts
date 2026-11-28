@@ -4,6 +4,8 @@ const optionalText = (max: number) => z.string().trim().max(max).optional().null
 
 export const CreateBranchDto = z.object({
   name: z.string().trim().min(2, 'Branch name is too short').max(150),
+  // T6: Bangla name shown when the UI is in Bangla.
+  nameBn: optionalText(150),
   address: optionalText(500),
   phone: z
     .string()

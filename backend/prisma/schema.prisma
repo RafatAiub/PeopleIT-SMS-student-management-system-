@@ -167,15 +167,15 @@ model Institution {
   crmContacts   CrmContact[]
 
   // ── T5: Trash & restore ──────────────────────────────────────────────
-  trashEntries TrashEntry[]
+  trashEntries       TrashEntry[]
   // P2: student fees
-  p2FeeSettings  StudentFeeSettings?
-  lateFineRules  LateFineRule[]
-  feeRefunds     FeeRefund[]
-  feeAdjustments FeeAdjustment[]
-  p4DuesSettings      FeeDuesSettings? // P4
-  p4StudentFeeStatus  StudentFeeStatus[] // P4
-  p4DuesReminderLogs  FeeDuesReminderLog[] // P4
+  p2FeeSettings      StudentFeeSettings?
+  lateFineRules      LateFineRule[]
+  feeRefunds         FeeRefund[]
+  feeAdjustments     FeeAdjustment[]
+  p4DuesSettings     FeeDuesSettings? // P4
+  p4StudentFeeStatus StudentFeeStatus[] // P4
+  p4DuesReminderLogs FeeDuesReminderLog[] // P4
 
   // ── P1: Platform billing (PeopleNIT bills the school monthly) ────────
   platformBillingProfile       InstitutionBillingProfile?
@@ -183,6 +183,11 @@ model Institution {
   platformPayments             PlatformPayment[]
   platformCollectionActivities PlatformCollectionActivity[]
   platformReminderLogs         PlatformReminderLog[]
+
+  // ── T6: Permission editor & branch scoping ───────────────────────────
+  customRoles    CustomRole[]
+  roleRightsSets RoleRights[]
+  userBranches   UserBranch[]
 
   // ── Website v3 — DSHE profile fields (Track B1) ─────────────────────
   // Additive nullable columns directly on Institution rather than a new
@@ -421,21 +426,25 @@ model SubscriptionPayment {
 
 // ── Branch / Campus ──────────────────────────────────────────────────
 model Branch {
-  id               String            @id @default(cuid())
+  id               String             @id @default(cuid())
   institutionId    String
-  institution      Institution       @relation(fields: [institutionId], references: [id])
+  institution      Institution        @relation(fields: [institutionId], references: [id])
   name             String
   address          String?
   phone            String?
   email            String?
-  isActive         Boolean           @default(true)
-  createdAt        DateTime          @default(now())
+  isActive         Boolean            @default(true)
+  createdAt        DateTime           @default(now())
   classes          Class[]
   students         Student[]
   TimetableSlot    TimetableSlot[]
   lectureMaterials LectureMaterial[]
   assignments      Assignment[]
   users            User[]
+  // T6: Bangla name, branch-limited staff and enquiries filed under it.
+  nameBn           String?
+  scopedUsers      UserBranch[]
+  enquiries        AdmissionEnquiry[]
 
   @@index([institutionId])
 }
@@ -765,6 +774,12 @@ model User {
   assignedCrmTasks                CrmTask[]               @relation("CrmTaskAssignee")
   ownedCrmContacts                CrmContact[]            @relation("CrmContactOwner")
 
+  // T6: optional custom role (its grid replaces the base role's grid) and
+  // the branches this staff user is limited to (none ⇒ every branch).
+  customRoleId   String?
+  customRole     CustomRole?  @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+  scopedBranches UserBranch[]
+
   // T5 trash: set while the row is in the recycle bin (hidden everywhere by
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
   deletedAt       DateTime?
@@ -772,6 +787,7 @@ model User {
 
   @@index([institutionId])
   @@index([branchId])
+  @@index([customRoleId])
   @@index([email])
   @@index([phone])
   @@index([status])
@@ -1043,15 +1059,15 @@ model Teacher {
 
 // ── Fee & Billing ────────────────────────────────────────────────────
 model FeeCategory {
-  id            String        @id @default(cuid())
+  id            String              @id @default(cuid())
   institutionId String
-  institution   Institution   @relation(fields: [institutionId], references: [id])
+  institution   Institution         @relation(fields: [institutionId], references: [id])
   name          String // e.g. "Tuition Fee", "Transport Fee"
   description   String?
-  amount        Decimal       @db.Decimal(12, 2)
+  amount        Decimal             @db.Decimal(12, 2)
   frequency     String // MONTHLY, TERM, ONE_TIME, ANNUAL
-  isActive      Boolean       @default(true)
-  createdAt     DateTime      @default(now())
+  isActive      Boolean             @default(true)
+  createdAt     DateTime            @default(now())
   invoiceItems  InvoiceItem[]
   classFees     ClassFee[]
   concessions   Concession[]
@@ -2477,7 +2493,13 @@ model AdmissionEnquiry {
   deletedAt       DateTime?
   deletedByUserId String?
 
+  // T6: branch this enquiry belongs to (null ⇒ not filed under a branch;
+  // visible to branch-limited staff as the shared pool).
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
   @@index([institutionId])
+  @@index([branchId])
   @@index([status])
   @@index([assignedToUserId])
   @@index([convertedStudentId])
@@ -4382,8 +4404,7 @@ model TrashEntry {
 // Money is Decimal(12,2) and computed in paisa (integers) in code.
 // Users referenced here (actor, assignee) are plain ids, no FK, so deleting
 // a staff account never touches billing history.
-// =============================================================================
-
+// ======================================================================
 enum PlatformPricingModel {
   FLAT
   PER_STUDENT
@@ -4732,28 +4753,28 @@ model FeeDiscountRequest {
 // so the history is kept. feeCategoryId null = the student's whole monthly
 // fee (spread over the monthly categories).
 model StudentFeeProfile {
-  id               String       @id @default(cuid())
-  institutionId    String
-  studentId        String
-  student          Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  feeCategoryId    String?
-  feeCategory      FeeCategory? @relation(fields: [feeCategoryId], references: [id], onDelete: Cascade)
+  id              String       @id @default(cuid())
+  institutionId   String
+  studentId       String
+  student         Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feeCategoryId   String?
+  feeCategory     FeeCategory? @relation(fields: [feeCategoryId], references: [id], onDelete: Cascade)
   // MONTHLY: monthlyAmount each month. YEARLY: yearlyAmount per 12 months,
   // spread (total/12, the 12th month absorbs rounding) or billed once.
-  kind             String       @default("MONTHLY")
-  monthlyAmount    Decimal?     @db.Decimal(12, 2)
-  yearlyAmount     Decimal?     @db.Decimal(12, 2)
-  yearlyMode       String       @default("SPREAD") // SPREAD | ONE_TIME
-  effectiveFrom    String // YYYY-MM (inclusive)
-  effectiveTo      String? // YYYY-MM (inclusive), null = open-ended
-  reason           String
-  createdByUserId  String?
+  kind            String       @default("MONTHLY")
+  monthlyAmount   Decimal?     @db.Decimal(12, 2)
+  yearlyAmount    Decimal?     @db.Decimal(12, 2)
+  yearlyMode      String       @default("SPREAD") // SPREAD | ONE_TIME
+  effectiveFrom   String // YYYY-MM (inclusive)
+  effectiveTo     String? // YYYY-MM (inclusive), null = open-ended
+  reason          String
+  createdByUserId String?
   // Set when staff remove the profile (kept for history).
-  endedAt          DateTime?
-  endedByUserId    String?
-  endReason        String?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  endedAt         DateTime?
+  endedByUserId   String?
+  endReason       String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   @@index([institutionId, studentId])
   @@index([studentId, feeCategoryId])
@@ -4921,29 +4942,29 @@ model FeeDuesSettings {
 // staff overrides. Thresholds are applied at check time, so changing the
 // settings never needs a recompute.
 model StudentFeeStatus {
-  id              String      @id @default(cuid())
-  institutionId   String
-  institution     Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  studentId       String      @unique
-  student         Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  monthsDue       Int         @default(0)
-  amountDue       Decimal     @default(0) @db.Decimal(12, 2)
-  oldestDueDate   DateTime?
-  lastPaymentAt   DateTime?
-  computedAt      DateTime    @default(now())
+  id             String      @id @default(cuid())
+  institutionId  String
+  institution    Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  studentId      String      @unique
+  student        Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  monthsDue      Int         @default(0)
+  amountDue      Decimal     @default(0) @db.Decimal(12, 2)
+  oldestDueDate  DateTime?
+  lastPaymentAt  DateTime?
+  computedAt     DateTime    @default(now())
   // Staff override: BLOCKED | UNBLOCKED | null (automatic).
-  manualState     String?
-  manualReason    String?
-  manualByUserId  String?
-  manualAt        DateTime?
+  manualState    String?
+  manualReason   String?
+  manualByUserId String?
+  manualAt       DateTime?
   // Exempt students are never restricted (scholarship, staff child, …).
-  exempt          Boolean     @default(false)
-  exemptReason    String?
-  exemptByUserId  String?
-  exemptAt        DateTime?
-  lastRemindedAt  DateTime?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  exempt         Boolean     @default(false)
+  exemptReason   String?
+  exemptByUserId String?
+  exemptAt       DateTime?
+  lastRemindedAt DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   @@index([institutionId, amountDue])
   @@index([institutionId, manualState])
@@ -5096,20 +5117,20 @@ model SmsMessage {
 }
 
 model SmsSenderIdRequest {
-  id             String            @id @default(cuid())
-  institutionId  String
-  institution    Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  requested      String // what the school asked for (≤ 11 chars)
-  approvedValue  String? // what the operator approved (may differ in case/spelling)
-  provider       String? // provider the mask was registered with
-  status         SmsSenderIdStatus @default(REQUESTED)
-  note           String?           @db.Text // school's note (organisation name, documents sent…)
-  reviewNote     String?           @db.Text // super-admin's approval / rejection reason
-  requestedById  String?
-  reviewedById   String?
-  reviewedAt     DateTime?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  id            String            @id @default(cuid())
+  institutionId String
+  institution   Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  requested     String // what the school asked for (≤ 11 chars)
+  approvedValue String? // what the operator approved (may differ in case/spelling)
+  provider      String? // provider the mask was registered with
+  status        SmsSenderIdStatus @default(REQUESTED)
+  note          String?           @db.Text // school's note (organisation name, documents sent…)
+  reviewNote    String?           @db.Text // super-admin's approval / rejection reason
+  requestedById String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
   @@index([status, createdAt])
   @@index([institutionId, createdAt])
@@ -5185,4 +5206,68 @@ model PrintTemplate {
   updatedAt       DateTime     @updatedAt
 
   @@index([institutionId, docType])
+}
+
+// =============================================================================
+// === TRACK T6: Permission editor & branch scoping (every school) ===
+// Rights are a grid feature × action (view/create/edit/delete/export/approve),
+// stored as JSON `{ "<feature>": ["view", "create", …] }`. The catalogue and
+// the "System default" grid per built-in role live in code
+// (src/modules/permissions/permissions.catalog.ts) — a role without a
+// RoleRights row uses its system default, so nothing changes until an ADMIN
+// edits a grid. ADMIN always has everything; SUPER_ADMIN, STUDENT and
+// GUARDIAN are not governed by grids. Every row is tenant-scoped.
+// =============================================================================
+
+// A school's override of one built-in staff role's grid (TEACHER,
+// ACCOUNTANT, LIBRARIAN, TRANSPORT_OFFICER, MANAGEMENT). Deleting the row
+// resets the role to its system default.
+model RoleRights {
+  id              String      @id @default(cuid())
+  institutionId   String
+  institution     Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  role            UserRole
+  rights          Json
+  updatedByUserId String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@unique([institutionId, role])
+}
+
+// A school-defined role such as "Exam controller", based on a built-in staff
+// role. Assigned to users of that base role (User.customRoleId); its grid
+// then replaces the base role's grid for them.
+model CustomRole {
+  id              String      @id @default(cuid())
+  institutionId   String
+  institution     Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  name            String
+  nameBn          String?
+  description     String?
+  baseRole        UserRole
+  rights          Json
+  createdByUserId String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  users           User[]
+
+  @@unique([institutionId, name])
+  @@index([institutionId])
+}
+
+// Branches a staff user is limited to. A user with no rows sees every
+// branch (today's behaviour).
+model UserBranch {
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branchId      String
+  branch        Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@id([userId, branchId])
+  @@index([institutionId])
+  @@index([branchId])
 }

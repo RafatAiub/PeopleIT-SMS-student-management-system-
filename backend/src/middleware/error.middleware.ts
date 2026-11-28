@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
-import { AppError, ValidationError, LockedError, AuthRequirementError, ModuleDisabledError } from '../utils/AppError';
+import { AppError, ValidationError, LockedError, AuthRequirementError, ModuleDisabledError, PermissionDeniedError } from '../utils/AppError';
 import { errorResponse } from '../utils/response';
 import { SubscriptionInactiveError } from '../modules/billing/accessLevel';
 import { logger } from '../utils/logger';
@@ -84,6 +84,18 @@ export function globalErrorHandler(
         accessLevel: err.accessLevel,
         reason: err.reason,
         errors: { code: err.code, accessLevel: err.accessLevel, reason: err.reason },
+      });
+    }
+
+    // T6: a role grid refused this feature/action — same shape as MODULE_DISABLED.
+    if (err instanceof PermissionDeniedError) {
+      return res.status(err.statusCode).json({
+        success: false,
+        message: err.message,
+        code: err.code,
+        feature: err.feature,
+        action: err.action,
+        errors: { code: err.code, feature: err.feature, action: err.action },
       });
     }
 

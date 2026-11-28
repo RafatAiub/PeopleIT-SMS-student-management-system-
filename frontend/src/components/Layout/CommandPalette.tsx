@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useLocaleStore, useT } from '@/i18n';
 import { getNavTargets } from './Sidebar';
 import { useModules } from '@/hooks/useModules';
+import { useMyPermissions } from '@/hooks/usePermissions';
 import { useFamilySearch } from '@/pages/families/families.api';
 import { useDialogBehaviour } from '@/components/ui/Modal';
 import { Modal } from '@/components/ui/Modal';
@@ -61,6 +62,7 @@ export const CommandPalette: React.FC = () => {
   const t = useT();
   const { user } = useAuthStore();
   const { data: modulesData } = useModules();
+  const { data: perms } = useMyPermissions();
   const { setTheme } = useUiStore();
   const { lang, setLang } = useLocaleStore();
   const { logout } = useAuth();
@@ -95,7 +97,7 @@ export const CommandPalette: React.FC = () => {
   }, [open]);
 
   const commands = React.useMemo<Command[]>(() => {
-    const pages: Command[] = getNavTargets(user?.role, modulesData?.enabled).map((n) => ({
+    const pages: Command[] = getNavTargets(user?.role, modulesData?.enabled, perms).map((n) => ({
       id: `nav:${n.to}`,
       label: t(n.label),
       group: t('Pages'),
@@ -125,7 +127,7 @@ export const CommandPalette: React.FC = () => {
       },
     ];
     return [...pages, ...actions];
-  }, [user?.role, modulesData?.enabled, t, navigate, setTheme, lang, setLang, logout]);
+  }, [user?.role, modulesData?.enabled, perms, t, navigate, setTheme, lang, setLang, logout]);
 
   // T3: staff can jump straight to a family (guardian, phone, child or family name).
   const canSearchFamilies = ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'].includes(user?.role ?? '') && Boolean(user?.institutionId);

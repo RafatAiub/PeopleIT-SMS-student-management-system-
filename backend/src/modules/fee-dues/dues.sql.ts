@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { studentBranchSql } from '../../config/branchScope';
 
 // =============================================================================
 // P4 dues — shared raw-SQL pieces.
@@ -49,6 +50,8 @@ export function andAll(parts: Array<Prisma.Sql | null | undefined | false>): Pri
 export interface StudentFilter {
   classId?: string;
   sectionId?: string;
+  /** T6: only students of this branch (class-based, like the student list). */
+  branchId?: string;
   search?: string;
   /** ACTIVE (default) or ALL. */
   studentStatus?: 'ACTIVE' | 'ALL';
@@ -57,9 +60,11 @@ export interface StudentFilter {
 
 /** WHERE conditions on Student alias `st` (tenant + trash always applied). */
 export function studentWhere(institutionId: string, f: StudentFilter): Prisma.Sql {
-  const conds: Prisma.Sql[] = [Prisma.sql`st."institutionId" = ${institutionId}`, Prisma.sql`st."deletedAt" IS NULL`];
+  // T6: a branch-limited staff user only sees their branches' students.
+  const conds: Prisma.Sql[] = [Prisma.sql`st."institutionId" = ${institutionId}`, Prisma.sql`st."deletedAt" IS NULL`, studentBranchSql('st')];
   if (f.classId) conds.push(Prisma.sql`st."classId" = ${f.classId}`);
   if (f.sectionId) conds.push(Prisma.sql`st."sectionId" = ${f.sectionId}`);
+  if (f.branchId) conds.push(studentBranchSql('st', [f.branchId]));
   if ((f.studentStatus ?? 'ACTIVE') === 'ACTIVE') conds.push(Prisma.sql`st.status = 'ACTIVE'`);
   if (f.studentIds) conds.push(f.studentIds.length ? Prisma.sql`st.id IN (${Prisma.join(f.studentIds)})` : Prisma.sql`FALSE`);
   const q = f.search?.trim();

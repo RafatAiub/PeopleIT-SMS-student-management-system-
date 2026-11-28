@@ -4,6 +4,7 @@ import { Ban, RotateCcw, Undo2 } from 'lucide-react';
 import { Alert, Button, Checkbox, Input, Modal, Select, Textarea } from '../../../components/ui';
 import { formatCurrency, formatDate, useT } from '../../../i18n';
 import { useAuthStore } from '../../../store/authStore';
+import { useAllowed } from '@/hooks/usePermissions';
 import type { InvoiceDetail, Payment } from '../types';
 import { useCancelInvoice, useInvoiceHistory, useRecordRefund, useRefundInfo, useReversePayment, useWaiveFine } from './studentFees.api';
 import { invoiceActions, METHOD_LABELS, parseAmount } from './studentFees.logic';
@@ -17,8 +18,21 @@ const REFUND_METHODS = ['CASH', 'BANK', 'BKASH_PERSONAL', 'NAGAD_PERSONAL', 'CHE
 export const InvoiceAdjustments: React.FC<{ invoice: InvoiceDetail; onCancelled?: () => void }> = ({ invoice, onCancelled }) => {
   const t = useT();
   const role = useAuthStore((s) => s.user?.role);
-  const can = invoiceActions(role, invoice);
-  const staff = can.refund;
+  const base = invoiceActions(role, invoice);
+  // T6 grid: cancel = Fees/Delete; refunds = Discounts…/Create; reverse and
+  // waive = Discounts…/Approve (elevation opens the ADMIN-only ones).
+  const STAFF_ROLES = ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'];
+  const gridCancel = useAllowed(STAFF_ROLES, 'fees', 'delete');
+  const gridRefund = useAllowed(STAFF_ROLES, 'feeAdjustments', 'create');
+  const gridApprove = useAllowed(['SUPER_ADMIN', 'ADMIN'], 'feeAdjustments', 'approve');
+  const elevatedApprove = gridApprove && !base.reverse;
+  const can = {
+    cancel: base.cancel && gridCancel,
+    refund: base.refund && gridRefund,
+    reverse: (base.reverse || elevatedApprove) && gridApprove,
+    waive: (base.waive || elevatedApprove) && gridApprove,
+  };
+  const staff = can.refund || can.reverse || can.waive || can.cancel;
   const { data: history } = useInvoiceHistory(invoice.id, staff);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reverseOf, setReverseOf] = useState<Payment | null>(null);

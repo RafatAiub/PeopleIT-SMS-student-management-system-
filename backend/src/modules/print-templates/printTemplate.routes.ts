@@ -5,6 +5,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
+import { rights, requireRight } from '../../middleware/permission.middleware';
 import * as c from './printTemplate.controller';
 import {
   BulkPdfDto, CreateTemplateDto, ExportQueryDto, IdParamDto, ListQueryDto, PaymentParamDto, PreviewDto, SingleDocQueryDto,
@@ -26,15 +27,31 @@ const STAFF = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNT
 const ALL = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.GUARDIAN, UserRole.STUDENT);
 
 export const printTemplatesRouter = Router();
-printTemplatesRouter.use(authenticate, setTenant, auditLog);
+printTemplatesRouter.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (printDesigns). One invoice / receipt PDF is part of "Fees:
+  // View" instead (gated per route below), so it is skipped here.
+  rights('printDesigns', {
+    skip: [{ method: 'GET', path: /^\/(invoices|receipts)\/[^/]+\/pdf$/ }],
+    rules: [
+      { method: 'GET', path: /^\/invoices\/export$/, action: 'export' },
+      { method: 'POST', path: /^\/invoices\/bulk-pdf$/, action: 'export' },
+      { method: 'POST', path: /^\/preview$/, action: 'edit' },
+      { method: 'POST', path: /^\/[^/]+\/(default|reset)$/, action: 'edit' },
+    ],
+  }),
+);
+const FEES_VIEW = requireRight('fees', 'view');
 
 // Literal paths first so they are never captured as :id.
 printTemplatesRouter.post('/preview', ADMIN, validate({ body: PreviewDto }), c.preview);
 printTemplatesRouter.post('/use-built-in', ADMIN, validate({ body: UseBuiltInDto }), c.useBuiltIn);
 printTemplatesRouter.get('/invoices/export', STAFF, validate({ query: ExportQueryDto }), c.exportInvoices);
 printTemplatesRouter.post('/invoices/bulk-pdf', STAFF, validate({ body: BulkPdfDto }), c.bulkInvoicePdf);
-printTemplatesRouter.get('/invoices/:id/pdf', ALL, validate({ params: IdParamDto, query: SingleDocQueryDto }), c.invoicePdf);
-printTemplatesRouter.get('/receipts/:paymentId/pdf', ALL, validate({ params: PaymentParamDto, query: SingleDocQueryDto }), c.receiptPdf);
+printTemplatesRouter.get('/invoices/:id/pdf', FEES_VIEW, ALL, validate({ params: IdParamDto, query: SingleDocQueryDto }), c.invoicePdf);
+printTemplatesRouter.get('/receipts/:paymentId/pdf', FEES_VIEW, ALL, validate({ params: PaymentParamDto, query: SingleDocQueryDto }), c.receiptPdf);
 
 printTemplatesRouter.get('/', STAFF, validate({ query: ListQueryDto }), c.list);
 printTemplatesRouter.post('/', ADMIN, validate({ body: CreateTemplateDto }), c.create);

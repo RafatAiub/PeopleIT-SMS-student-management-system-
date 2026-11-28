@@ -23,6 +23,8 @@ export interface GridData {
   page: number; pageSize: number; total: number;
 }
 export interface GridParams {
+  /** T6 branch filter. */
+  branchId?: string;
   from: string; to: string; classId?: string; sectionId?: string; feeCategoryId?: string; status?: string; search?: string; studentStatus?: string; page?: number; pageSize?: number;
 }
 
@@ -31,7 +33,7 @@ export interface DefaulterRow {
   monthsDue: number; months: string[]; amountDue: number; oldestDueDate: string | null; lastPaymentAt: string | null; lastRemindedAt: string | null;
   guardianName: string | null; guardianPhone: string | null; guardianEmail: string | null;
 }
-export interface DefaulterParams { classId?: string; sectionId?: string; search?: string; minMonths?: number; minAmount?: number; page?: number; pageSize?: number }
+export interface DefaulterParams { classId?: string; sectionId?: string; branchId?: string; search?: string; minMonths?: number; minAmount?: number; page?: number; pageSize?: number }
 
 export interface FilterOptions {
   timeZone: string;

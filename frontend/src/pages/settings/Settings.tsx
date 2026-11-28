@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Building, Palette, GraduationCap, ShieldCheck, Bell, Globe2, User, Scale, Gauge, Building2, Mail, Puzzle, Trash2, Receipt, Printer } from 'lucide-react';
+import { Building, Palette, GraduationCap, ShieldCheck, Bell, Globe2, User, Scale, Gauge, Building2, Mail, Puzzle, Trash2, Receipt, Printer, KeyRound } from 'lucide-react';
 import { PageHeader } from '@/components/ui';
 import { useAuthStore } from '@/store/authStore';
 import { SettingsTabNav, type SettingsNavItem } from './tabs/SettingsTabNav';
@@ -19,10 +19,13 @@ import ModulesTab from './tabs/ModulesTab';
 import { FeeSettingsPanel } from '../fees/studentFees/FeeSettingsPanel'; // P2
 import PrintDesignsTab from './print/PrintDesignsTab'; // P3
 import { TrashPanel } from './trash/TrashPage';
+import PermissionsTab from './permissions/PermissionsTab';
+import { useT } from '@/i18n';
 
-type TabId = 'profile' | 'branding' | 'exams' | 'grading' | 'security' | 'notifications' | 'email-templates' | 'locale' | 'plan' | 'branches' | 'modules' | 'trash' | 'fees' | 'print';
+type TabId = 'profile' | 'branding' | 'exams' | 'grading' | 'security' | 'notifications' | 'email-templates' | 'locale' | 'plan' | 'branches' | 'modules' | 'trash' | 'fees' | 'print' | 'permissions';
 
 const Settings = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
   // Plan & branches are tenant-scoped — hidden for a Super Admin with no institution selected.
@@ -40,7 +43,8 @@ const Settings = () => {
         { id: 'locale', label: 'Language & Region', icon: <Globe2 className="w-5 h-5" /> },
         ...(hasTenant
           ? [
-              { id: 'branches', label: 'Branches', icon: <Building2 className="w-5 h-5" /> },
+              { id: 'branches', label: t('Branches'), icon: <Building2 className="w-5 h-5" /> },
+              { id: 'permissions', label: t('Roles & permissions'), icon: <KeyRound className="w-5 h-5" /> },
               { id: 'modules', label: 'Modules', icon: <Puzzle className="w-5 h-5" /> },
               { id: 'fees', label: 'Fees', icon: <Receipt className="w-5 h-5" /> },
               { id: 'print', label: 'Print designs', icon: <Printer className="w-5 h-5" /> }, // P3
@@ -62,6 +66,11 @@ const Settings = () => {
   const [activeTab, setActiveTab] = useState<TabId>(
     items.some((i) => i.id === requestedTab) ? (requestedTab as TabId) : 'profile'
   );
+  // Follow later ?tab= changes too (e.g. the sidebar's "Roles & permissions" link while already here).
+  React.useEffect(() => {
+    if (requestedTab && items.some((i) => i.id === requestedTab)) setActiveTab(requestedTab as TabId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedTab]);
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -95,6 +104,7 @@ const Settings = () => {
             {activeTab === 'print' && hasTenant && <PrintDesignsTab />}
             {activeTab === 'fees' && hasTenant && <FeeSettingsPanel canEdit={user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'} />}
             {activeTab === 'trash' && hasTenant && <TrashPanel />}
+            {activeTab === 'permissions' && hasTenant && <PermissionsTab />}
           </div>
         </div>
       </div>

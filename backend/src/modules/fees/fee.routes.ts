@@ -5,6 +5,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { UserRole } from '@prisma/client';
 import {
@@ -29,7 +30,32 @@ const STAFF_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTA
 const router = Router();
 
 // Secure all routes with authentication and tenant resolution
-router.use(authenticate, setTenant, auditLog);
+router.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (fees). Taking a payment is the "approve" (collect) right.
+  rights('fees', {
+    // P2/P2b discounts, refunds, reversals and fine waivers are gated per
+    // route by the 'feeAdjustments' row (student-fees/studentFees.routes.ts).
+    skip: [
+      { path: /^\/discount-requests(\/|$)/ },
+      { path: /^\/payments\/[^/]+\/(refunds|reverse)$/ },
+      { path: /^\/invoices\/[^/]+\/fines\/[^/]+\/waive$/ },
+    ],
+    rules: [
+      { method: 'POST', path: /\/payments\/(offline|online)$/, action: 'approve' },
+      { method: 'POST', path: /\/demo-confirm$/, action: 'approve' },
+      { method: 'POST', path: /^\/invoices\/mark-overdue$/, action: 'edit' },
+      // P2 collect-fee counter: taking money is the "Collect payments" right.
+      { method: 'POST', path: /^\/counter\/collect$/, action: 'approve' },
+      // P2 cancelling an invoice takes it out of the books.
+      { method: 'POST', path: /^\/invoices\/[^/]+\/cancel$/, action: 'delete' },
+      { method: 'POST', path: /^\/profiles\/[^/]+\/end$/, action: 'edit' },
+      { method: 'POST', path: /^\/monthly\/preview$/, action: 'view' },
+    ],
+  }),
+);
 
 // Fee Categories CRUD
 router.post(

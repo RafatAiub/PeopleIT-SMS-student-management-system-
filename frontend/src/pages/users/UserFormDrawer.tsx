@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Drawer, Button, Alert } from '@/components/ui';
 import { compressImage } from './imageCompression';
+import UserAccessSection from '@/pages/settings/permissions/UserAccessSection';
 import UserFormFields, { type UserFormValuesShape } from './UserFormFields';
 import {
   useClassesMeta,
@@ -254,6 +255,12 @@ export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUse
             onGuardianChildrenChange={setGuardianChildren}
           />
         </form>
+      )}
+      {/* T6: custom role + branch limit (admins only; saved separately). */}
+      {!blockedBySuperAdminGuard && mode === 'edit' && user && (currentUserRole === 'ADMIN' || currentUserRole === 'SUPER_ADMIN') && (
+        <div className="mt-6">
+          <UserAccessSection userId={user.id} role={user.role} />
+        </div>
       )}
     </Drawer>
   );

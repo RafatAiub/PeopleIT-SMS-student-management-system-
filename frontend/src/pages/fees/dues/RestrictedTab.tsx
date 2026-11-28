@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Card, ErrorState, Input, Modal, SkeletonText, Tab
 import { EmptyState } from '@/components/common/EmptyState';
 import { formatCurrency, formatDate, formatNumber, useT } from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
+import { useAllowed } from '@/hooks/usePermissions';
 import { apiErrorMessage, useRestricted, useSetBlock, useSetExempt, type FilterOptions, type RestrictedRow } from './dues.api';
 import { ClassSectionSearch, Pager, useDebounced, type ClassFilterValue } from './DuesFilters';
 
@@ -25,7 +26,7 @@ const REASON_LABEL: Record<string, string> = { MONTHS: 'months due', AMOUNT: 'am
 export const RestrictedTab: React.FC<{ options?: FilterOptions }> = ({ options }) => {
   const t = useT();
   const role = useAuthStore((s) => s.user?.role);
-  const canAct = !!role && ACT_ROLES.has(role);
+  const canAct = useAllowed(ACT_ROLES, 'feeDues', 'edit'); // T6 grid
   const [view, setView] = React.useState<'RESTRICTED' | 'OVERRIDES'>('RESTRICTED');
   const [cls, setCls] = React.useState<ClassFilterValue>({ classId: '', sectionId: '', search: '' });
   const [page, setPage] = React.useState(1);

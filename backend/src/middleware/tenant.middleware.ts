@@ -13,6 +13,8 @@ import { computeEffectiveSubscriptionState, applyHardSuspend } from '../modules/
 import { getAccessLevel, isRequestAllowedAt, SubscriptionInactiveError, type AccessReason } from '../modules/billing/accessLevel';
 import { getPlatformAccessState, type PlatformAccessState } from '../modules/platformBilling/platformBilling.access';
 import { isMissingSchemaError } from '../utils/schemaMissing';
+import { getAccess, defaultAccess } from '../modules/permissions/permissions.access';
+import { setBranchScope } from '../config/requestContext';
 
 /**
  * Extracts institutionId from the JWT payload set by authenticate middleware.
@@ -100,6 +102,20 @@ export async function setTenant(req: Request, _res: Response, next: NextFunction
     }
 
     req.tenantId = institutionId;
+
+    // T6: effective rights (cached) and the branch limit of a branch-scoped
+    // staff user; every Prisma query of this request is then scoped to those
+    // branches (config/branchScope.ts). A support session keeps the target
+    // user's own access.
+    try {
+      req.access = await getAccess(req.user.sub, institutionId, req.user.role);
+    } catch (error) {
+      // T6 migration not applied yet: every role keeps its system default and
+      // nobody is branch-limited (exactly the pre-T6 behaviour).
+      if (!isMissingSchemaError(error)) throw error;
+      req.access = defaultAccess(req.user.sub, institutionId, req.user.role);
+    }
+    setBranchScope(req.access.branchIds);
 
     logger.debug('Tenant middleware: institutionId attached', {
       tenantId: req.tenantId,

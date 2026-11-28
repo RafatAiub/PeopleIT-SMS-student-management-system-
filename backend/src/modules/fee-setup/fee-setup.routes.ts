@@ -6,6 +6,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { successResponse, paginatedResponse } from '../../utils/response';
 import * as service from './fee-setup.service';
 
@@ -15,7 +16,7 @@ import * as service from './fee-setup.service';
 // transaction log is read-only.
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, auditLog, rights('fees'));
 
 const ADMIN = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const FINANCE_READ = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);

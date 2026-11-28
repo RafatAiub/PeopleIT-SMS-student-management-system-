@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { studentBranchSql } from '../../config/branchScope';
 import { BadRequestError, NotFoundError } from '../../utils/AppError';
 import { fromPaisa, monthLabel, monthRange, toPaisa } from './dues.logic';
 import { institutionTz, invoiceMonthSql, tableExists } from './dues.sql';
@@ -91,7 +92,7 @@ async function cashBook(institutionId: string, p: ReportParams): Promise<ReportD
     LEFT JOIN "Class" c ON c.id = st."classId"
     LEFT JOIN "Section" sec ON sec.id = st."sectionId"
     LEFT JOIN "User" u ON u.id = p."recordedBy"
-    WHERE ${Prisma.join(conds, ' AND ')}
+    WHERE ${Prisma.join(conds, ' AND ')} AND ${studentBranchSql('st')}
     ORDER BY p."paidAt", p.id
     LIMIT ${ROW_CAP + 1}`;
   const truncated = rows.length > ROW_CAP;
@@ -162,20 +163,20 @@ async function monthlySummary(institutionId: string, p: ReportParams): Promise<R
     SELECT ${pm} AS m, c.id AS cid, c.name AS cname, c.level, SUM(p.amount) AS amount, COUNT(*) AS n
     FROM "Payment" p JOIN "Invoice" i ON i.id = p."invoiceId" JOIN "Student" st ON st.id = i."studentId"
     LEFT JOIN "Class" c ON c.id = st."classId"
-    WHERE i."institutionId" = ${institutionId} AND p.status = 'COMPLETED' AND ${pm} BETWEEN ${from} AND ${to} ${classCond}
+    WHERE i."institutionId" = ${institutionId} AND p.status = 'COMPLETED' AND ${pm} BETWEEN ${from} AND ${to} ${classCond} AND ${studentBranchSql('st')}
     GROUP BY 1, 2, 3, 4`;
   const byCat = await prisma.$queryRaw<Array<{ m: string; cname: string; amount: unknown }>>`
     SELECT ${pm} AS m, fc.name AS cname,
       SUM(CASE WHEN i."totalAmount" > 0 THEN p.amount * ii."netAmount" / i."totalAmount" ELSE 0 END) AS amount
     FROM "Payment" p JOIN "Invoice" i ON i.id = p."invoiceId" JOIN "Student" st ON st.id = i."studentId"
     JOIN "InvoiceItem" ii ON ii."invoiceId" = i.id JOIN "FeeCategory" fc ON fc.id = ii."feeCategoryId"
-    WHERE i."institutionId" = ${institutionId} AND p.status = 'COMPLETED' AND ${pm} BETWEEN ${from} AND ${to} ${classCond}
+    WHERE i."institutionId" = ${institutionId} AND p.status = 'COMPLETED' AND ${pm} BETWEEN ${from} AND ${to} ${classCond} AND ${studentBranchSql('st')}
     GROUP BY 1, 2`;
   const { join, month } = await invoiceMonthSql(tz);
   const billed = await prisma.$queryRaw<Array<{ m: string; billed: unknown; due: unknown }>>`
     SELECT ${month} AS m, SUM(i."totalAmount") AS billed, SUM(i."dueAmount") AS due
     FROM "Invoice" i ${join} JOIN "Student" st ON st.id = i."studentId"
-    WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND st."deletedAt" IS NULL AND i.status <> 'CANCELLED' ${classCond}
+    WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND st."deletedAt" IS NULL AND i.status <> 'CANCELLED' ${classCond} AND ${studentBranchSql('st')}
       AND ${month} BETWEEN ${from} AND ${to}
     GROUP BY 1`;
 
@@ -257,7 +258,7 @@ async function outstanding(institutionId: string, p: ReportParams): Promise<Repo
     LEFT JOIN inv ON inv."studentId" = st.id
     LEFT JOIN "Class" c ON c.id = st."classId"
     LEFT JOIN "Section" sec ON sec.id = st."sectionId"
-    WHERE st."institutionId" = ${institutionId} AND st."deletedAt" IS NULL AND st.status = 'ACTIVE' ${classCond}
+    WHERE st."institutionId" = ${institutionId} AND st."deletedAt" IS NULL AND st.status = 'ACTIVE' ${classCond} AND ${studentBranchSql('st')}
     GROUP BY c.id, c.name, c.level, sec.id, sec.name
     ORDER BY c.level NULLS LAST, c.name NULLS LAST, sec.name NULLS LAST`;
   const list = rows.map((r) => ({
@@ -307,7 +308,7 @@ async function concessions(institutionId: string, p: ReportParams): Promise<Repo
     FROM "InvoiceItem" ii JOIN "Invoice" i ON i.id = ii."invoiceId" JOIN "Student" st ON st.id = i."studentId"
     JOIN "FeeCategory" fc ON fc.id = ii."feeCategoryId"
     LEFT JOIN "Class" c ON c.id = st."classId" LEFT JOIN "Section" sec ON sec.id = st."sectionId"
-    WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND ii.discount > 0
+    WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND ii.discount > 0 AND ${studentBranchSql('st')}
       AND ${created} BETWEEN ${from}::date AND ${to}::date ${classCond}
     ORDER BY i."createdAt" LIMIT ${ROW_CAP}`;
   const updated = localDate(Prisma.sql`i."updatedAt"`, tz);
@@ -316,7 +317,7 @@ async function concessions(institutionId: string, p: ReportParams): Promise<Repo
       i."totalAmount", i."paidAmount", i.notes
     FROM "Invoice" i JOIN "Student" st ON st.id = i."studentId"
     LEFT JOIN "Class" c ON c.id = st."classId" LEFT JOIN "Section" sec ON sec.id = st."sectionId"
-    WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND i.status = 'CANCELLED'
+    WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND i.status = 'CANCELLED' AND ${studentBranchSql('st')}
       AND ${updated} BETWEEN ${from}::date AND ${to}::date ${classCond}
     ORDER BY i."updatedAt" LIMIT ${ROW_CAP}`;
 
@@ -360,7 +361,7 @@ async function concessions(institutionId: string, p: ReportParams): Promise<Repo
       LEFT JOIN "Invoice" i ON i.id = a."invoiceId"
       LEFT JOIN "Student" st ON st.id = a."studentId"
       LEFT JOIN "User" u ON u.id = a."actorUserId"
-      WHERE a."institutionId" = ${institutionId} AND ${at} BETWEEN ${from}::date AND ${to}::date
+      WHERE a."institutionId" = ${institutionId} AND ${at} BETWEEN ${from}::date AND ${to}::date AND ${studentBranchSql('st')}
         ${p.classId ? Prisma.sql`AND st."classId" = ${p.classId}` : Prisma.empty} ${p.sectionId ? Prisma.sql`AND st."sectionId" = ${p.sectionId}` : Prisma.empty}
       ORDER BY a."createdAt" LIMIT ${ROW_CAP}`;
     const aRows = adj.map((r) => ({
@@ -481,7 +482,7 @@ async function lateFines(institutionId: string, p: ReportParams): Promise<Report
         st."firstName", st."lastName", c.name AS cls, sec.name AS sec
       FROM "InvoiceFine" f JOIN "Invoice" i ON i.id = f."invoiceId" JOIN "Student" st ON st.id = i."studentId"
       LEFT JOIN "Class" c ON c.id = st."classId" LEFT JOIN "Section" sec ON sec.id = st."sectionId"
-      WHERE f."institutionId" = ${institutionId} AND f."fineKey" <> 'STOP' AND i."deletedAt" IS NULL
+      WHERE f."institutionId" = ${institutionId} AND f."fineKey" <> 'STOP' AND i."deletedAt" IS NULL AND ${studentBranchSql('st')}
         AND ${at} BETWEEN ${from}::date AND ${to}::date ${classCond}
       ORDER BY f."createdAt" LIMIT ${ROW_CAP}`;
     rows = raw.map((r) => fineRow(r, toPaisa(r.amount), toPaisa(r.waivedAmount)));
@@ -494,7 +495,7 @@ async function lateFines(institutionId: string, p: ReportParams): Promise<Report
       FROM "InvoiceItem" ii JOIN "FeeCategory" fc ON fc.id = ii."feeCategoryId" JOIN "Invoice" i ON i.id = ii."invoiceId"
       JOIN "Student" st ON st.id = i."studentId"
       LEFT JOIN "Class" c ON c.id = st."classId" LEFT JOIN "Section" sec ON sec.id = st."sectionId"
-      WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL
+      WHERE i."institutionId" = ${institutionId} AND i."deletedAt" IS NULL AND ${studentBranchSql('st')}
         AND (fc.name ~* '(late|fine|জরিমানা)' OR ii.description ~* '(late fee|late fine|জরিমানা)')
         AND ${created} BETWEEN ${from}::date AND ${to}::date ${classCond}
       ORDER BY i."createdAt" LIMIT ${ROW_CAP}`;
@@ -534,7 +535,7 @@ async function refunds(institutionId: string, p: ReportParams): Promise<ReportDo
         st."firstName", st."lastName", st."studentId" AS code, u."firstName" AS uf, u."lastName" AS ul
       FROM "PaymentReversal" r JOIN "Payment" p ON p.id = r."paymentId" JOIN "Invoice" i ON i.id = r."invoiceId"
       LEFT JOIN "Student" st ON st.id = r."studentId" LEFT JOIN "User" u ON u.id = r."reversedByUserId"
-      WHERE r."institutionId" = ${institutionId} AND ${at} BETWEEN ${from}::date AND ${to}::date
+      WHERE r."institutionId" = ${institutionId} AND ${at} BETWEEN ${from}::date AND ${to}::date AND ${studentBranchSql('st')}
       ORDER BY r."createdAt" LIMIT ${ROW_CAP}`;
     const rows = raw.map((r) => ({
       date: r.day, receiptNo: r.receiptNo ?? '', invoiceNo: r.invoiceNo, student: nameOf(r.firstName as string, r.lastName as string), method: r.method,
@@ -557,7 +558,7 @@ async function refunds(institutionId: string, p: ReportParams): Promise<ReportDo
       SELECT to_char(${at}, 'YYYY-MM-DD') AS day, f.source, f.amount, f.method, f.reference, f.reason, st."firstName", st."lastName",
         u."firstName" AS uf, u."lastName" AS ul
       FROM "FeeRefund" f LEFT JOIN "Student" st ON st.id = f."studentId" LEFT JOIN "User" u ON u.id = f."recordedByUserId"
-      WHERE f."institutionId" = ${institutionId} AND ${at} BETWEEN ${from}::date AND ${to}::date
+      WHERE f."institutionId" = ${institutionId} AND ${at} BETWEEN ${from}::date AND ${to}::date AND ${studentBranchSql('st')}
       ORDER BY f."createdAt" LIMIT ${ROW_CAP}`;
     const rows = raw.map((r) => ({
       date: r.day, student: nameOf(r.firstName as string, r.lastName as string), source: r.source, method: r.method, reference: r.reference ?? '',
@@ -578,7 +579,7 @@ async function refunds(institutionId: string, p: ReportParams): Promise<ReportDo
   const legacy = await prisma.$queryRaw<Array<Record<string, unknown>>>`
     SELECT to_char(${paid}, 'YYYY-MM-DD') AS day, p."receiptNo", p.method, p.amount, p.status, i."invoiceNo", st."firstName", st."lastName"
     FROM "Payment" p JOIN "Invoice" i ON i.id = p."invoiceId" JOIN "Student" st ON st.id = i."studentId"
-    WHERE i."institutionId" = ${institutionId} AND p.status IN ('REFUNDED', 'REVERSED')
+    WHERE i."institutionId" = ${institutionId} AND p.status IN ('REFUNDED', 'REVERSED') AND ${studentBranchSql('st')}
       ${hasRev ? Prisma.sql`AND NOT EXISTS (SELECT 1 FROM "PaymentReversal" r WHERE r."paymentId" = p.id)` : Prisma.empty}
       AND ${paid} BETWEEN ${from}::date AND ${to}::date
     ORDER BY p."paidAt" LIMIT ${ROW_CAP}`;

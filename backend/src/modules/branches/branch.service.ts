@@ -38,6 +38,7 @@ export async function getCurrentBranch(institutionId: string, selectedBranchId: 
 export async function createBranch(institutionId: string, data: CreateBranchDtoType) {
   const created = await repo.create(institutionId, {
     name: data.name.trim(),
+    nameBn: emptyToNull(data.nameBn) ?? null,
     address: emptyToNull(data.address) ?? null,
     phone: emptyToNull(data.phone) ?? null,
     email: emptyToNull(data.email) ?? null,
@@ -65,6 +66,7 @@ export async function updateBranch(institutionId: string, id: string, data: Upda
 
   const patch: Prisma.BranchUpdateManyMutationInput = {};
   if (data.name !== undefined) patch.name = data.name.trim();
+  if (data.nameBn !== undefined) patch.nameBn = emptyToNull(data.nameBn);
   if (data.address !== undefined) patch.address = emptyToNull(data.address);
   if (data.phone !== undefined) patch.phone = emptyToNull(data.phone);
   if (data.email !== undefined) patch.email = emptyToNull(data.email);
@@ -84,7 +86,7 @@ export async function deleteBranch(institutionId: string, id: string) {
   const dependents = await repo.dependentCount(institutionId, id);
   if (dependents > 0) {
     throw new AppError(
-      'This branch still has students, classes, staff or timetable records. Deactivate it instead, or move those records first.',
+      'This branch still has students, classes, staff (including staff limited to it) or timetable records. Deactivate it instead, or move those records first.',
       409,
     );
   }

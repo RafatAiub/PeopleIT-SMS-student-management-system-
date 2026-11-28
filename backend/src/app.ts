@@ -74,6 +74,8 @@ import { feeDuesRouter } from './modules/fee-dues/dues.routes'; // P4
 import { printTemplatesRouter } from './modules/print-templates/printTemplate.routes'; // P3
 import { smsCreditsRouter, smsCreditsAdminRouter, smsCreditsGatewayRouter, smsDlrRouter } from './modules/sms-credits/smsCredits.routes';
 import { errorTrackingHandler } from './config/errorTracking';
+import { requestContextMiddleware } from './config/requestContext';
+import { meRouter, permissionsRouter } from './modules/permissions/permissions.routes';
 
 const app = express();
 
@@ -152,6 +154,10 @@ app.use(
 // Body parser
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// T6: per-request context (branch scoping). After the body parsers on purpose:
+// their stream callbacks would otherwise run outside the context.
+app.use(requestContextMiddleware);
 
 // Log requests
 if (env.NODE_ENV === 'development') {
@@ -369,6 +375,9 @@ app.use('/api/v1/sms-credits/gateway', smsCreditsGatewayRouter);
 app.use('/api/v1/sms-credits/dlr', smsDlrRouter);
 app.use('/api/v1/sms-credits/admin', smsCreditsAdminRouter);
 app.use('/api/v1/sms-credits', smsCreditsRouter);
+// T6 permission editor & branch scoping: role grids, custom roles, user access; GET /me/permissions.
+app.use('/api/v1/permissions', permissionsRouter);
+app.use('/api/v1/me', meRouter);
 app.use('/api/v1/institution-applications', institutionApplicationRouter);
 app.use('/api/v1/authorized-emails', authorizedEmailRouter);
 app.use('/api/v1/leads', leadRouter);

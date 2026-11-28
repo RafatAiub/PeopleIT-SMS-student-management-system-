@@ -4,6 +4,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import * as c from './families.controller';
@@ -36,7 +37,20 @@ import {
 // =============================================================================
 
 export const familiesRouter = Router();
-familiesRouter.use(authenticate, setTenant, requireTenant, auditLog);
+familiesRouter.use(
+  authenticate,
+  setTenant,
+  requireTenant,
+  auditLog,
+  // T6 role grid (families). Members, notes and merges edit the family.
+  rights('families', {
+    rules: [
+      { method: 'POST', path: /\/payments\/offline$/, action: 'approve' },
+      { method: 'POST', path: /\/(members|merge|notes|sibling-concession)$/, action: 'edit' },
+      { method: 'DELETE', path: /\/(students|guardians|notes)\/[^/]+$/, action: 'edit' },
+    ],
+  }),
+);
 
 const SA = UserRole.SUPER_ADMIN;
 const STAFF = requireRole(SA, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.MANAGEMENT);

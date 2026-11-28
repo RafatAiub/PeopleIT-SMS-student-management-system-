@@ -5,6 +5,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { UserRole } from '@prisma/client';
 import { CreateUserSchema, UpdateUserSchema, ChangePasswordSchema } from './user.dto';
@@ -22,7 +23,16 @@ const ApproveRegistrationSchema = z.object({
 });
 
 // Secure all endpoints
-router.use(authenticate, setTenant, auditLog);
+router.use(
+  authenticate,
+  setTenant,
+  auditLog,
+  // T6 role grid (staff & users). Search and change-password are self-service.
+  rights('staff', {
+    skip: [{ path: /^\/search$/ }, { path: /^\/change-password$/ }],
+    rules: [{ method: 'POST', path: /\/(approve|reject)$/, action: 'approve' }],
+  }),
+);
 
 // Search users (available to any authenticated user)
 router.get(

@@ -8,6 +8,7 @@ import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import * as c from './sites.controller';
 import { donationsPublicRouter } from '../donations/donations.routes';
 import {
@@ -151,7 +152,22 @@ import {
 // =============================================================================
 
 export const sitesRouter = Router();
-sitesRouter.use(authenticate, setTenant, requireTenant, auditLog);
+sitesRouter.use(
+  authenticate,
+  setTenant,
+  requireTenant,
+  auditLog,
+  // T6 role grid (website). The module-developer area keeps its own gate.
+  rights('website', {
+    skip: [{ path: /^\/modules(\/|$)/ }],
+    rules: [
+      { method: 'POST', path: /\/(publish|unpublish)$/, action: 'approve' },
+      { method: 'POST', path: /^\/me\/preview-token$/, action: 'view' },
+      { method: 'POST', path: /^\/me\/(apply-template|generate)$/, action: 'edit' },
+      { method: 'POST', path: /\/restore$/, action: 'edit' },
+    ],
+  }),
+);
 
 const MANAGE = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const POSTS = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER);

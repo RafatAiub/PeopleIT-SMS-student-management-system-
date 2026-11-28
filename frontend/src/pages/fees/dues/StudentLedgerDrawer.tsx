@@ -2,7 +2,7 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import { Badge, Button, Drawer, ErrorState, SkeletonText, Textarea } from '@/components/ui';
 import { formatCurrency, formatDate, useLocale, useT } from '@/i18n';
-import { useAuthStore } from '@/store/authStore';
+import { useAllowed } from '@/hooks/usePermissions';
 import { apiErrorMessage, useSetBlock, useSetExempt, useStudentLedger } from './dues.api';
 import { CELL_STYLE, shortMonth, type CellStatus } from './dues.logic';
 
@@ -101,8 +101,7 @@ export const StudentLedgerDrawer: React.FC<{ studentId: string | null; range: { 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const RestrictionPanel: React.FC<{ studentId: string; r: any }> = ({ studentId, r }) => {
   const t = useT();
-  const role = useAuthStore((s) => s.user?.role);
-  const canAct = !!role && ACT_ROLES.has(role);
+  const canAct = useAllowed(ACT_ROLES, 'feeDues', 'edit'); // T6 grid
   const block = useSetBlock();
   const exempt = useSetExempt();
   const [reason, setReason] = React.useState('');

@@ -7,6 +7,7 @@ import { setTenant } from '../../middleware/tenant.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { requireModule } from '../../middleware/requireModule.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
+import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import * as c from './donations.controller';
@@ -45,7 +46,21 @@ import {
 // =============================================================================
 
 export const donationsRouter = Router();
-donationsRouter.use(authenticate, setTenant, requireTenant, requireModule('islamic.donations'), auditLog);
+donationsRouter.use(
+  authenticate,
+  setTenant,
+  requireTenant,
+  requireModule('islamic.donations'),
+  auditLog,
+  // T6 role grid (donations). A donor's own /mine pages are self-service.
+  rights('donations', {
+    skip: [{ path: /^\/mine(\/|$)/ }],
+    rules: [
+      { method: 'GET', path: /\.csv$/, action: 'export' },
+      { method: 'POST', path: /^\/recurring\/remind$/, action: 'edit' },
+    ],
+  }),
+);
 
 // Guardian / any signed-in user: own donations (donor profile linked to the user).
 donationsRouter.get('/mine', c.myDonations);

@@ -7,6 +7,9 @@ import { useFilterOptions, useStages, type CrmFilters } from './crm.api';
 import { useEnquiryAssignees } from './enquiries.queries';
 import { stageLabel } from './crm.logic';
 import { PRIORITY_OPTIONS, SOURCE_OPTIONS } from './enquiries.types';
+import { useBranches } from '@/components/saas/saas.api';
+import { useMyPermissions } from '@/hooks/usePermissions';
+import { useAuthStore } from '@/store/authStore';
 
 interface Props {
   value: CrmFilters;
@@ -23,6 +26,12 @@ export default function CrmFilterBar({ value, onChange, showStage = true }: Prop
   const { data: stages = [] } = useStages();
   const { data: assignees = [] } = useEnquiryAssignees();
   const set = (patch: Partial<CrmFilters>) => onChange({ ...value, ...patch });
+  // T6 branch filter: admins see every branch, a branch-limited user only theirs.
+  const role = useAuthStore((s) => s.user?.role);
+  const isAdmin = role === 'ADMIN' || role === 'SUPER_ADMIN';
+  const { data: allBranches } = useBranches({ status: 'all', enabled: isAdmin });
+  const { data: myPerms } = useMyPermissions();
+  const branches = (isAdmin ? allBranches?.items ?? [] : myPerms?.branches ?? []).map((b) => ({ value: b.id, label: lang === 'bn' && b.nameBn ? b.nameBn : b.name }));
   const active = Object.entries(value).some(([, v]) => !!v);
 
   const sources = [...new Set([...SOURCE_OPTIONS.map((s) => s.value), ...(options?.sources ?? [])])];
@@ -70,6 +79,16 @@ export default function CrmFilterBar({ value, onChange, showStage = true }: Prop
         )}
       </div>
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+        {branches.length > 1 && (
+          <Select
+            aria-label={t('Filter by branch')}
+            value={value.branchId ?? ''}
+            onChange={(e) => set({ branchId: e.target.value })}
+            className="sm:w-auto sm:min-w-36"
+            placeholder={t('All branches')}
+            options={branches}
+          />
+        )}
         {showStage && (
           <Select
             aria-label={t('Filter by stage')}
