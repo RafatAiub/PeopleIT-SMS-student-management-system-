@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '../api/client';
+import { ConsentCheckbox, LegalFooterLinks } from './legal/LegalLinks';
 import { AuthShell, ButtonSpinner } from '../components/auth/AuthShell';
 import { InstitutionCombobox, type InstitutionOption } from '../components/auth/InstitutionCombobox';
 import { PasswordStrengthMeter } from '../components/auth/PasswordStrengthMeter';
@@ -48,6 +49,7 @@ const Register = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isRateLimited, setIsRateLimited] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   // Which fields the user has left, so errors appear on blur rather than
   // scolding them mid-typing.
@@ -131,6 +133,7 @@ const Register = () => {
     e.preventDefault();
     setErrorMessage(null);
     setIsRateLimited(false);
+    if (!consent) return;
 
     // Reveal every outstanding problem at once rather than one per submit.
     setTouched({ firstName: true, lastName: true, email: true, phone: true, password: true });
@@ -382,9 +385,11 @@ const Register = () => {
           <PasswordStrengthMeter password={password} checks={passwordChecks} />
         </Field>
 
+        <ConsentCheckbox checked={consent} onChange={setConsent} id="reg-consent" />
+
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !consent}
           className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {submitting ? <ButtonSpinner /> : 'Create account'}
@@ -404,6 +409,8 @@ const Register = () => {
           Apply here
         </Link>
       </p>
+
+      <LegalFooterLinks className="mt-4" />
     </AuthShell>
   );
 };

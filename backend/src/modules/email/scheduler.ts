@@ -2,6 +2,7 @@ import { logger } from '../../utils/logger';
 import * as repo from './repository';
 import { loadDeferred } from './deferredStore';
 import { sendEmail } from './sender';
+import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 
 // =============================================================================
 // Retries EmailLog rows left DEFERRED once their `notBefore` (next UTC
@@ -43,8 +44,9 @@ export async function runDeferredRetrySweep(): Promise<{ attempted: number; sent
 }
 
 export function startEmailDeferredRetryJob(): void {
+  // P6: one instance at a time, or two would resend the same deferred mail.
   const run = () =>
-    runDeferredRetrySweep().catch((error) => {
+    withAdvisoryLock('email-deferred-retry', runDeferredRetrySweep).catch((error) => {
       logger.error('Deferred email retry sweep crashed', { error: error instanceof Error ? error.message : String(error) });
     });
 

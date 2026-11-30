@@ -1,5 +1,6 @@
 import { logger } from '../../utils/logger';
 import { pollDeliveryStatus } from './smsCredits.delivery';
+import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 
 // =============================================================================
 // P5 delivery-status poll — in-process timer (same pattern as
@@ -18,9 +19,10 @@ export function startSmsStatusPollJob() {
   const tick = () => {
     if (running) return;
     running = true;
-    pollDeliveryStatus()
-      .then((r) => {
-        if (r.checked) logger.info('SMS delivery status poll', r);
+    withAdvisoryLock('sms-status-poll', pollDeliveryStatus) // P6
+      .then((out) => {
+        const r = out.ran ? out.result : null;
+        if (r?.checked) logger.info('SMS delivery status poll', r);
       })
       .catch((error) => logger.error('SMS delivery status poll crashed', { error: error instanceof Error ? error.message : String(error) }))
       .finally(() => {

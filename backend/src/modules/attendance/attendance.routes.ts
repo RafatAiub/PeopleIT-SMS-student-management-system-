@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -12,7 +13,7 @@ import * as attendanceController from './attendance.controller';
 const router = Router();
 
 // Apply auth + tenant to all attendance routes
-router.use(authenticate, setTenant, auditLog, rights('attendance', { rules: [{ method: 'POST', path: /^\/assign-teacher$/, action: 'edit' }] }));
+router.use(authenticate, setTenant, requireTenant, auditLog, rights('attendance', { rules: [{ method: 'POST', path: /^\/assign-teacher$/, action: 'edit' }] }));
 
 // 1. Mark sheet retrieval & bulk submits (Teacher/Admin)
 router.post(

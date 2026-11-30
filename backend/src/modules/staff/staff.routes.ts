@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -12,7 +13,7 @@ import * as staffController from './staff.controller';
 // Staff Management — Roles & Permissions + Staff. Mounted at /api/v1/staff-management.
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog, rights('staff'), requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
+router.use(authenticate, setTenant, requireTenant, auditLog, rights('staff'), requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
 
 router.get('/roles', staffController.listRoles);
 router.get('/roles/:id', validate({ params: IdParamDto }), staffController.getRole);

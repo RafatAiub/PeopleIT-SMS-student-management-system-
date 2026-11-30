@@ -103,15 +103,23 @@ export class UserController {
         return successResponse(res, [], 'Search query must be at least 2 characters');
       }
       
+      // P6 (B8): never run with an undefined tenant (SUPER_ADMIN without X-Institution-Id).
+      if (!req.tenantId) {
+        return successResponse(res, [], 'Select an institution first');
+      }
+      // P6 (B8): students and guardians may only find staff (to message a
+      // teacher) and never by email — the school directory is staff-only.
+      const isStaffCaller = !['STUDENT', 'GUARDIAN'].includes(req.user!.role);
       const { prisma } = require('../../config/prisma');
       const users = await prisma.user.findMany({
         where: {
-          institutionId: req.tenantId!,
+          institutionId: req.tenantId,
           isActive: true,
+          ...(isStaffCaller ? {} : { role: { notIn: ['STUDENT', 'GUARDIAN', 'SUPER_ADMIN'] } }),
           OR: [
             { firstName: { contains: q, mode: 'insensitive' } },
             { lastName: { contains: q, mode: 'insensitive' } },
-            { email: { contains: q, mode: 'insensitive' } },
+            ...(isStaffCaller ? [{ email: { contains: q, mode: 'insensitive' } }] : []),
           ],
         },
         select: {

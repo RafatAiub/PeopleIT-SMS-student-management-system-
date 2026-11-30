@@ -1,6 +1,7 @@
 import { logger } from '../../utils/logger';
 import { dateKeyOf } from './dues.logic';
 import { refreshAllInstitutions } from './restriction.service';
+import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 
 // =============================================================================
 // P4 nightly refresh of the cached dues figures (StudentFeeStatus) at about
@@ -21,8 +22,8 @@ export function startFeeDuesRefreshJob() {
     const day = dateKeyOf(now);
     if (hour !== 2 || lastRunDay === day) return;
     lastRunDay = day;
-    refreshAllInstitutions()
-      .then((r) => logger.info('P4 nightly dues refresh done', r))
+    withAdvisoryLock('fee-dues-nightly-refresh', refreshAllInstitutions) // P6
+      .then((r) => r.ran && logger.info('P4 nightly dues refresh done', r.result))
       .catch((error) => logger.error('P4 nightly dues refresh crashed', { error: error instanceof Error ? error.message : String(error) }));
   };
   timer = setInterval(tick, CHECK_MS);

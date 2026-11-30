@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -16,7 +17,7 @@ import * as timetablesController from './timetables.controller';
 const router = Router();
 
 // Apply auth + tenant to all timetable routes
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, requireTenant, auditLog);
 
 const WRITE_ROLES = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 

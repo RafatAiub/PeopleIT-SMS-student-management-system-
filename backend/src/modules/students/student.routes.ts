@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -48,6 +49,7 @@ const router = Router();
 router.use(
   authenticate,
   setTenant,
+  requireTenant, // P6 (B8)
   auditLog,
   // T6 role grid (students). /me is self-service and never gated.
   rights('students', {

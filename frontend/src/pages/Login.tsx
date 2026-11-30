@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '../api/client';
+import { LegalFooterLinks } from './legal/LegalLinks';
 import { REMEMBER_ME_KEY } from '../store/authStore';
 import { Modal } from '../components/ui/Modal';
 import { Button } from '../components/ui/Button';
@@ -556,6 +557,8 @@ const Login = () => {
                   Create an account
                 </Link>
               </p>
+
+              <LegalFooterLinks className="mt-4" />
 
               {/* Demo Accounts — local development only, never rendered in a production build */}
               {import.meta.env.DEV && (

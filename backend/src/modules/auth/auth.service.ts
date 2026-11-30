@@ -19,8 +19,17 @@ import {
   generateNumericCode,
   normalizeBackupCode,
   decryptSecret,
-  verifyTotp,
+  totpStepFor,
 } from './auth.crypto';
+import {
+  refreshTokenExpiry,
+  handleRevokedTokenPresented,
+  newChallengeId,
+  createMfaChallenge,
+  spendChallengeAttempt,
+  consumeChallenge,
+  claimTotpStep,
+} from './auth.security'; // P6
 import { sendTwoFactorCodeEmail } from './auth.mail';
 import type { LoginDtoType, RefreshDtoType, VerifyTwoFactorDtoType } from './auth.dto';
 import type { JwtPayload } from '../../middleware/auth.middleware';
@@ -289,14 +298,15 @@ async function issueSession(
   const refreshToken = generateRefreshToken();
   const refreshTokenHash = hashToken(refreshToken);
 
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
+  // P6: honours JWT_REFRESH_EXPIRES_IN (default 7d).
+  const expiresAt = refreshTokenExpiry();
 
   // Narrow `select`s: RETURNING only pre-existing columns keeps login working
   // even before the Wave C migration adds RefreshToken/User columns.
   await prisma.$transaction([
     prisma.refreshToken.create({
-      data: { id: sessionId, userId: user.id, token: refreshTokenHash, expiresAt },
+      // P6: a login starts a new token family named after its first token.
+      data: { id: sessionId, userId: user.id, token: refreshTokenHash, expiresAt, familyId: sessionId },
       select: { id: true },
     }),
     prisma.user.update({
@@ -333,16 +343,24 @@ async function issueSession(
 interface MfaChallengePayload {
   sub: string;
   purpose: 'MFA_CHALLENGE';
+  /** P6: id of the MfaChallenge row that counts attempts and makes it single-use. */
+  jti?: string;
 }
 
-function signChallengeToken(userId: string): string {
-  const payload: MfaChallengePayload = { sub: userId, purpose: 'MFA_CHALLENGE' };
-  return jwt.sign(payload, env.JWT_REFRESH_SECRET, {
+async function signChallengeToken(userId: string): Promise<string> {
+  // P6: every challenge gets a server-side row (attempt cap + single use).
+  const jti = newChallengeId();
+  const token = jwt.sign({ sub: userId, purpose: 'MFA_CHALLENGE' }, env.JWT_REFRESH_SECRET, {
     expiresIn: env.MFA_CHALLENGE_EXPIRES_IN as any,
+    jwtid: jti,
   });
+  const decoded = jwt.decode(token) as { exp?: number } | null;
+  const expiresAt = new Date((decoded?.exp ?? Math.floor(Date.now() / 1000) + OTP_TTL_MINUTES * 60) * 1000);
+  await createMfaChallenge(jti, userId, expiresAt);
+  return token;
 }
 
-function verifyChallengeToken(token: string): string {
+function verifyChallengeToken(token: string): { userId: string; challengeId: string } {
   let decoded: MfaChallengePayload;
   try {
     decoded = jwt.verify(token, env.JWT_REFRESH_SECRET) as MfaChallengePayload;
@@ -352,7 +370,12 @@ function verifyChallengeToken(token: string): string {
   if (decoded.purpose !== 'MFA_CHALLENGE' || !decoded.sub) {
     throw new UnauthorizedError('Invalid sign-in session');
   }
-  return decoded.sub;
+  // Challenge tokens minted before P6 carry no jti; they expire within
+  // minutes anyway, so asking for a fresh sign-in is safe.
+  if (!decoded.jti) {
+    throw new UnauthorizedError('Your sign-in session expired. Please sign in again.');
+  }
+  return { userId: decoded.sub, challengeId: decoded.jti };
 }
 
 /** `ha****@example.com` — enough to recognise, not enough to harvest. */
@@ -371,7 +394,7 @@ async function startTwoFactorChallenge(user: {
   institutionId: string | null;
 }): Promise<TwoFactorChallenge> {
   const method = user.twoFactorMethod === 'TOTP' ? 'TOTP' : 'EMAIL';
-  const challengeToken = signChallengeToken(user.id);
+  const challengeToken = await signChallengeToken(user.id);
   const expiresInSeconds = OTP_TTL_MINUTES * 60;
 
   if (method === 'TOTP') {
@@ -423,7 +446,7 @@ async function startTwoFactorChallenge(user: {
  * Accepts an emailed OTP, a TOTP code, or a one-time backup code.
  */
 export async function verifyTwoFactor(dto: VerifyTwoFactorDtoType, ctx?: SessionContext): Promise<AuthResult> {
-  const userId = verifyChallengeToken(dto.challengeToken);
+  const { userId, challengeId } = verifyChallengeToken(dto.challengeToken);
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -438,6 +461,13 @@ export async function verifyTwoFactor(dto: VerifyTwoFactorDtoType, ctx?: Session
   // few minutes between the password step and this one.
   assertAccountUsable(user);
 
+  // P6: at most MAX_CHALLENGE_ATTEMPTS codes per challenge, for every method
+  // (TOTP and backup codes have no per-code counter of their own).
+  if (!(await spendChallengeAttempt(challengeId, user.id))) {
+    logger.warn('2FA challenge exhausted, expired or already used', { userId: user.id });
+    throw new UnauthorizedError('Too many attempts or this sign-in has expired. Please sign in again.');
+  }
+
   const code = dto.code.trim();
   const accepted =
     (await tryBackupCode(user.id, code)) ||
@@ -448,6 +478,11 @@ export async function verifyTwoFactor(dto: VerifyTwoFactorDtoType, ctx?: Session
   if (!accepted) {
     logger.warn('2FA verification failed', { userId: user.id, method: user.twoFactorMethod });
     throw new UnauthorizedError('That code is not valid or has expired. Please try again.');
+  }
+
+  // P6: a challenge mints one session only, even if two requests race.
+  if (!(await consumeChallenge(challengeId))) {
+    throw new UnauthorizedError('This sign-in was already completed. Please sign in again.');
   }
 
   logger.info('2FA verification succeeded', { userId: user.id, method: user.twoFactorMethod });
@@ -473,8 +508,12 @@ async function tryEmailOtp(userId: string, code: string): Promise<boolean> {
     return false;
   }
 
-  await prisma.otpCode.update({ where: { id: otp.id }, data: { consumedAt: new Date() } });
-  return true;
+  // P6: atomic — a code can be redeemed by one request only.
+  const used = await prisma.otpCode.updateMany({
+    where: { id: otp.id, consumedAt: null },
+    data: { consumedAt: new Date() },
+  });
+  return used.count === 1;
 }
 
 async function tryTotpCode(userId: string, code: string): Promise<boolean> {
@@ -484,14 +523,21 @@ async function tryTotpCode(userId: string, code: string): Promise<boolean> {
   });
   if (!row?.twoFactorSecret) return false;
 
+  let secret: string;
   try {
-    return verifyTotp(decryptSecret(row.twoFactorSecret), code);
-  } catch (error) {
+    secret = decryptSecret(row.twoFactorSecret);
+  } catch {
     // A secret that will not decrypt means ENCRYPTION_KEY changed under us.
     // Log loudly: every TOTP user is locked out until it is restored.
     logger.error('Could not decrypt TOTP secret — check ENCRYPTION_KEY', { userId });
     return false;
   }
+  // P6: replay block — each 30-second code is accepted once.
+  const step = totpStepFor(secret, code);
+  if (step === null) return false;
+  const fresh = await claimTotpStep(userId, step);
+  if (!fresh) logger.warn('TOTP code replay rejected', { userId });
+  return fresh;
 }
 
 /**
@@ -507,7 +553,12 @@ async function tryBackupCode(userId: string, code: string): Promise<boolean> {
   });
   if (!candidate) return false;
 
-  await prisma.backupCode.update({ where: { id: candidate.id }, data: { usedAt: new Date() } });
+  // P6: atomic single use.
+  const used = await prisma.backupCode.updateMany({
+    where: { id: candidate.id, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+  if (used.count !== 1) return false;
   logger.warn('Backup code consumed for sign-in', { userId });
   return true;
 }
@@ -524,6 +575,8 @@ export async function refreshToken(dto: RefreshDtoType, ctx?: SessionContext): P
       userId: true,
       expiresAt: true,
       isRevoked: true,
+      familyId: true,
+      rotatedAt: true,
       user: {
         select: {
           id: true,
@@ -536,7 +589,13 @@ export async function refreshToken(dto: RefreshDtoType, ctx?: SessionContext): P
     },
   });
 
-  if (!stored || stored.isRevoked) {
+  if (!stored) {
+    throw new UnauthorizedError('Invalid or revoked refresh token');
+  }
+  if (stored.isRevoked) {
+    // P6: a rotated token coming back means two parties hold the same login
+    // — revoke the whole family so the thief's copy dies too.
+    await handleRevokedTokenPresented(stored);
     throw new UnauthorizedError('Invalid or revoked refresh token');
   }
 
@@ -555,26 +614,33 @@ export async function refreshToken(dto: RefreshDtoType, ctx?: SessionContext): P
   // Rotate refresh token (revoke old, issue new)
   const newRefreshToken = generateRefreshToken();
   const newRefreshTokenHash = hashToken(newRefreshToken);
-  const newExpiresAt = new Date();
-  newExpiresAt.setDate(newExpiresAt.getDate() + 7);
+  const newExpiresAt = refreshTokenExpiry(); // P6: JWT_REFRESH_EXPIRES_IN
   const newSessionId = crypto.randomUUID();
+  const familyId = stored.familyId ?? stored.id;
 
-  await prisma.$transaction([
-    prisma.refreshToken.update({
-      where: { id: stored.id },
-      data: { isRevoked: true },
-      select: { id: true },
-    }),
-    prisma.refreshToken.create({
+  // P6: atomic revoke — only the request that flips isRevoked false→true may
+  // mint the successor. A concurrent second request gets 401, never a twin.
+  const rotated = await prisma.$transaction(async (tx) => {
+    const claim = await tx.refreshToken.updateMany({
+      where: { id: stored.id, isRevoked: false },
+      data: { isRevoked: true, rotatedAt: new Date() },
+    });
+    if (claim.count !== 1) return false;
+    await tx.refreshToken.create({
       data: {
         id: newSessionId,
         userId: stored.userId,
         token: newRefreshTokenHash,
         expiresAt: newExpiresAt,
+        familyId,
       },
       select: { id: true },
-    }),
-  ]);
+    });
+    return true;
+  });
+  if (!rotated) {
+    throw new UnauthorizedError('Invalid or revoked refresh token');
+  }
   await recordSessionMeta(newSessionId, ctx);
 
   const jwtPayload: Omit<JwtPayload, 'iat' | 'exp'> = {
@@ -600,17 +666,12 @@ export async function refreshToken(dto: RefreshDtoType, ctx?: SessionContext): P
 export async function logout(refreshTokenValue: string): Promise<void> {
   const tokenHash = hashToken(refreshTokenValue);
 
-  const stored = await prisma.refreshToken.findUnique({
-    where: { token: tokenHash },
-    select: { id: true },
+  // P6: single atomic statement (no read-then-write window).
+  const res = await prisma.refreshToken.updateMany({
+    where: { token: tokenHash, isRevoked: false },
+    data: { isRevoked: true },
   });
-
-  if (stored) {
-    await prisma.refreshToken.update({
-      where: { id: stored.id },
-      data: { isRevoked: true },
-      select: { id: true },
-    });
+  if (res.count > 0) {
     logger.info('Refresh token revoked on logout');
   }
   // Silently succeed even if token not found (idempotent)

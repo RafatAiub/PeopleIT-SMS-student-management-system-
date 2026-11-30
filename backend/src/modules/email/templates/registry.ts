@@ -98,13 +98,14 @@ export const EMAIL_TEMPLATE_REGISTRY: RegisteredTemplate[] = [
   },
   {
     key: 'institution-application.approved',
-    description: 'Delivers the generated admin password when a new school application is approved.',
+    description: 'Sends the one-time set-your-password link when a new school application is approved.',
     render: () =>
       institutionApprovedEmail({
         institutionName: SAMPLE_INSTITUTION.name,
         adminFirstName: 'Shahidul',
         adminEmail: 'admin@greenvalley.example',
-        adminPassword: 'Tr7#kLm2pQ9x',
+        setPasswordUrl: 'https://app.example.com/reset-password?token=sample',
+        expiresInHours: 72,
         loginUrl: 'https://app.example.com/login',
       }),
   },

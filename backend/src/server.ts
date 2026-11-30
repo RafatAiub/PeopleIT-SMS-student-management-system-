@@ -1,5 +1,5 @@
 import './config/blockProdDotenv'; // must stay first: runs before @prisma/client loads
-import { initErrorTracking } from './config/errorTracking';
+import { initErrorTracking, captureError, flushErrorTracking } from './config/errorTracking';
 initErrorTracking();
 import http from 'http';
 import { app } from './app';
@@ -149,7 +149,10 @@ async function startServer() {
 }
 
 // Graceful shutdown helper
-async function gracefulShutdown(signal: string) {
+let shuttingDown = false;
+async function gracefulShutdown(signal: string, exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
   logger.info(`Received ${signal}. Shutting down server gracefully...`);
 
   stopHolidaySyncJob();
@@ -182,7 +185,8 @@ async function gracefulShutdown(signal: string) {
       await prisma.$disconnect();
       logger.info('Prisma disconnected gracefully');
 
-      process.exit(0);
+      await flushErrorTracking();
+      process.exit(exitCode);
     } catch (err) {
       logger.error('Error during graceful shutdown', {
         error: err instanceof Error ? err.message : String(err),
@@ -200,5 +204,21 @@ async function gracefulShutdown(signal: string) {
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+// P6 (C1): a stray rejection or exception leaves the process in an unknown
+// state — log it, report it (Sentry, when SENTRY_DSN is set), then drain and
+// exit non-zero so the supervisor (Docker/Render) starts a clean instance.
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled promise rejection — shutting down', {
+    error: reason instanceof Error ? reason.stack ?? reason.message : String(reason),
+  });
+  captureError(reason, { kind: 'unhandledRejection' });
+  void gracefulShutdown('unhandledRejection', 1);
+});
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught exception — shutting down', { error: error.stack ?? error.message });
+  captureError(error, { kind: 'uncaughtException' });
+  void gracefulShutdown('uncaughtException', 1);
+});
 
 startServer();

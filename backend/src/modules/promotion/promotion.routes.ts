@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -17,7 +18,7 @@ import * as promotionController from './promotion.controller';
 // Mount: app.use('/api/v1/promotion', promotionRouter)
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, requireTenant, auditLog);
 
 const MANAGE = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 

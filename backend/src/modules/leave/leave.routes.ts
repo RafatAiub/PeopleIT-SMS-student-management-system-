@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -22,7 +23,7 @@ import * as leaveController from './leave.controller';
 const router = Router();
 
 // Apply auth + tenant + audit logging to all leave routes
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, requireTenant, auditLog);
 
 const ADMIN_ONLY = requireRole(UserRole.ADMIN);
 // Self-service: submit/view/cancel one's own leave requests. Includes

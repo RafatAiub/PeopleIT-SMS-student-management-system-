@@ -11,6 +11,7 @@ if (process.env.SKIP_DOTENV !== 'true') {
 }
 
 import { z } from 'zod';
+import { productionEnvIssues } from './envChecks'; // P6 (B4)
 
 
 // =============================================================================
@@ -172,6 +173,14 @@ const envSchema = z.object({
   // actually in use — see modules/email/email.public.routes.ts.
   EMAIL_WEBHOOK_TOKEN: z.string().optional(),
 
+  // P6: signs check-in QR codes (required in production — see envChecks.ts).
+  QR_SECRET: z.string().optional(),
+  // P7: Cloudflare Turnstile on the public institution application form.
+  // Unset = verification skipped (graceful); once TURNSTILE_SECRET_KEY is set
+  // the form must send a valid widget token (institution-application/turnstile.ts).
+  TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+
   // Logging
   LOG_LEVEL: z.enum(['error', 'warn', 'info', 'http', 'debug']).default('info'),
   LOG_FORMAT: z.enum(['pretty', 'json']).default('json'),
@@ -231,6 +240,10 @@ const envSchema = z.object({
   // renewal test, so it now fails startup instead of just warning — a bad
   // value here is exactly as fatal as a missing DB/JWT secret.
   if (data.NODE_ENV === 'production') {
+    // P6 (B4): real, distinct secrets; ENCRYPTION_KEY, QR_SECRET; webhook token with Brevo.
+    for (const issue of productionEnvIssues(data)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue.message, path: [issue.key] });
+    }
     for (const key of ['APP_URL', 'FRONTEND_URL'] as const) {
       const value = data[key];
       if (!value.startsWith('https://')) {

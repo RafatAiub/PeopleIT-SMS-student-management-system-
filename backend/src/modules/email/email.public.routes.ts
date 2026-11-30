@@ -11,8 +11,9 @@ import { applyUnsubscribe, verifyUnsubscribeToken } from './unsubscribe';
 // and the global rate limiter (same treatment as the fee/billing gateway
 // callbacks — see feeGateway.routes.ts):
 //
-//   POST /api/v1/email/webhooks/brevo?token=<EMAIL_WEBHOOK_TOKEN>
-//        Brevo calls this directly; never a browser/XHR request.
+//   POST /api/v1/email/webhooks/brevo   Authorization: Bearer <EMAIL_WEBHOOK_TOKEN>
+//        (or X-Webhook-Token; ?token= is deprecated). Brevo calls this
+//        directly; never a browser/XHR request.
 //   GET  /api/v1/email/unsubscribe?token=...   simple confirmation page
 //   POST /api/v1/email/unsubscribe             one-click (RFC 8058
 //        List-Unsubscribe-Post) — mail clients POST here with no body beyond
@@ -28,6 +29,25 @@ function timingSafeEqualStrings(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+export function webhookTokenFrom(req: Request): { value: string; source: 'header' | 'query' | 'none' } {
+  const auth = req.headers.authorization;
+  if (typeof auth === 'string' && /^Bearer\s+/i.test(auth)) return { value: auth.replace(/^Bearer\s+/i, '').trim(), source: 'header' };
+  const custom = req.headers['x-webhook-token'];
+  if (typeof custom === 'string' && custom) return { value: custom, source: 'header' };
+  if (typeof req.query.token === 'string' && req.query.token) return { value: req.query.token, source: 'query' };
+  return { value: '', source: 'none' };
+}
+
+let lastQueryTokenWarning = 0;
+function warnQueryTokenDeprecated(): void {
+  if (Date.now() - lastQueryTokenWarning < 60 * 60 * 1000) return;
+  lastQueryTokenWarning = Date.now();
+  logger.warn(
+    'DEPRECATED: Brevo webhook authenticated with ?token= in the URL. In Brevo, switch the webhook to ' +
+      'Bearer auth with EMAIL_WEBHOOK_TOKEN and remove ?token= from the URL. Query tokens will stop working in a later release.',
+  );
+}
+
 emailPublicRouter.post('/webhooks/brevo', async (req: Request, res: Response) => {
   const configured = env.EMAIL_WEBHOOK_TOKEN;
   if (!configured) {
@@ -36,11 +56,15 @@ emailPublicRouter.post('/webhooks/brevo', async (req: Request, res: Response) =>
     return;
   }
 
-  const token = typeof req.query.token === 'string' ? req.query.token : '';
-  if (!timingSafeEqualStrings(token, configured)) {
+  // P6 (C5): the token travels in a header — Brevo's webhook "Bearer" auth
+  // (Authorization: Bearer <token>) or X-Webhook-Token — so it never lands in
+  // access logs. ?token= still works for now, with a deprecation warning.
+  const token = webhookTokenFrom(req);
+  if (!timingSafeEqualStrings(token.value, configured)) {
     res.status(401).json({ success: false, message: 'Invalid webhook token' });
     return;
   }
+  if (token.source === 'query') warnQueryTokenDeprecated();
 
   try {
     const events: BrevoWebhookEvent[] = Array.isArray(req.body) ? req.body : [req.body];

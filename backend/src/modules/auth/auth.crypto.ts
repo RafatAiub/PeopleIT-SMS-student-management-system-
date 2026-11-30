@@ -123,6 +123,21 @@ export function buildTotpUri(secret: string, accountLabel: string, issuer = 'Peo
   return authenticator.keyuri(accountLabel, issuer, secret);
 }
 
+/**
+ * P6: like verifyTotp, but returns the absolute 30-second time step the code
+ * belongs to (or null). The caller stores the last accepted step so the same
+ * code cannot be replayed inside its validity window.
+ */
+export function totpStepFor(secret: string, token: string, nowMs = Date.now()): number | null {
+  try {
+    const delta = authenticator.checkDelta(token.replace(/\s/g, ''), secret);
+    if (delta === null) return null;
+    return Math.floor(nowMs / 1000 / 30) + delta;
+  } catch {
+    return null;
+  }
+}
+
 export function verifyTotp(secret: string, token: string): boolean {
   try {
     return authenticator.verify({ secret, token: token.replace(/\s/g, '') });

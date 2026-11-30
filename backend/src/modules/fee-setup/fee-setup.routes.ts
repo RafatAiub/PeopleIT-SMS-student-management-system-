@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -16,7 +17,7 @@ import * as service from './fee-setup.service';
 // transaction log is read-only.
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog, rights('fees'));
+router.use(authenticate, setTenant, requireTenant, auditLog, rights('fees'));
 
 const ADMIN = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const FINANCE_READ = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);

@@ -9,6 +9,7 @@ import { provisionInstitutionAndAdmin } from '../institution/institution.service
 import { checkEmailAuthorized } from '../authorized-email/authorized-email.service';
 import type { SubmitApplicationDtoType } from './institution-application.dto';
 import { sendEmail } from '../email/sender';
+import { issuePasswordSetupToken } from '../auth/auth.registration.service'; // P7
 import { institutionApprovedEmail, institutionRejectedEmail } from '../email/templates/institution-application.templates';
 
 export async function submitApplication(data: SubmitApplicationDtoType) {
@@ -62,6 +63,9 @@ function generatePassword(): string {
   return pwd;
 }
 
+// P7: how long the admin has to follow the emailed set-password link.
+const SETUP_LINK_TTL_HOURS = 72;
+
 export async function approveApplication(id: string, actorUserId: string) {
   const application = await applicationRepository.findById(id);
   if (!application) {
@@ -71,12 +75,11 @@ export async function approveApplication(id: string, actorUserId: string) {
     throw new BadRequestError(`Application has already been ${application.status.toLowerCase()}`);
   }
 
+  // P7: nobody ever sees a password for this account. It is created with a
+  // random throw-away one that is never emailed, returned or logged; the admin
+  // chooses their own through the emailed one-time set-password link.
   const adminPassword = generatePassword();
 
-  // TODO: provisionInstitutionAndAdmin returns/handles the admin password the
-  // same way institution.service.createInstitution already did (plaintext
-  // alongside the bcrypt hash for the one-time reveal) — pre-existing pattern
-  // from that module, not introduced here.
   const result = await provisionInstitutionAndAdmin({
     name: application.institutionName,
     slug: application.slug,
@@ -106,17 +109,28 @@ export async function approveApplication(id: string, actorUserId: string) {
       });
     });
 
-  // Fire-and-forget, P0 (security/credentials): this is the ONLY delivery of
-  // the generated password (rule: never write plaintext passwords to logs —
-  // email is the delivery channel, not a log). A failure here must not fail
-  // the approval itself (the institution is already provisioned) — it is
-  // logged so the approver can hand the still-visible API response password
-  // to the admin some other way.
+  // Fire-and-forget, P0 (security/credentials): the set-password link. A
+  // failure here must not fail the approval itself (the institution is already
+  // provisioned); the approver can re-send it with the admin's own "Forgot
+  // password" flow.
+  let setupToken: string | null = null;
+  try {
+    setupToken = await issuePasswordSetupToken(result.admin.id, result.admin.email, SETUP_LINK_TTL_HOURS * 60);
+  } catch (error) {
+    logger.error('Failed to create set-password link for new school admin', {
+      institutionId: result.institution.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
   const approvalMail = institutionApprovedEmail({
     institutionName: result.institution.name,
     adminFirstName: application.applicantFirstName,
     adminEmail: result.admin.email,
-    adminPassword,
+    // No token (DB hiccup) -> sign-in page, where "Forgot password" mints a fresh link.
+    setPasswordUrl: setupToken
+      ? `${env.FRONTEND_URL}/reset-password?token=${encodeURIComponent(setupToken)}`
+      : `${env.FRONTEND_URL}/login`,
+    expiresInHours: SETUP_LINK_TTL_HOURS,
     loginUrl: `${env.FRONTEND_URL}/login`,
   });
   sendEmail({
@@ -128,13 +142,13 @@ export async function approveApplication(id: string, actorUserId: string) {
     priority: EmailPriority.P0_SECURITY,
     institutionId: result.institution.id,
   }).catch((error) => {
-    logger.error('Failed to send institution-approved credentials email', {
+    logger.error('Failed to send institution-approved set-password email', {
       institutionId: result.institution.id,
       error: error instanceof Error ? error.message : String(error),
     });
   });
 
-  return { institution: result.institution, admin: result.admin, adminPassword };
+  return { institution: result.institution, admin: result.admin, passwordSetupEmailed: true };
 }
 
 export async function rejectApplication(id: string, reason: string, actorUserId: string) {

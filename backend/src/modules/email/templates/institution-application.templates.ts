@@ -5,8 +5,9 @@ import type { EmailContent } from './auth.templates';
 
 // =============================================================================
 // Institution-application decision emails. Not tenant-overridable (same
-// reasoning as auth.templates.ts): this is the one-time delivery of a
-// generated admin password, sent before the institution has any admin-editable
+// reasoning as auth.templates.ts): this is the one-time
+// "set your password" link for a new school admin (P7: never a plaintext
+// password), sent before the institution has any admin-editable
 // template store of its own.
 // =============================================================================
 
@@ -14,27 +15,27 @@ export function institutionApprovedEmail(opts: {
   institutionName: string;
   adminFirstName: string;
   adminEmail: string;
-  adminPassword: string;
+  /** One-time "set your password" link (P7): no password is ever emailed. */
+  setPasswordUrl: string;
+  expiresInHours: number;
   loginUrl: string;
 }): EmailContent {
-  const subject = `${opts.institutionName} is approved — your admin login`;
+  const subject = `${opts.institutionName} is approved — set your admin password`;
   const bodyHtml =
     paragraph(`Hi ${opts.adminFirstName}, your institution "${opts.institutionName}" has been approved on ${PLATFORM_BRAND.name}.`) +
-    infoTable([
-      { label: 'Login email', value: opts.adminEmail },
-      { label: 'Temporary password', value: opts.adminPassword },
-    ]) +
-    paragraph('Sign in and change this password immediately — it is shown to you only this once and is not stored anywhere in plain text.') +
-    button(opts.loginUrl, 'Sign in now') +
-    fallbackLink(opts.loginUrl) +
+    infoTable([{ label: 'Login email', value: opts.adminEmail }]) +
+    paragraph(`Choose your password with the button below. The link works once and expires in ${opts.expiresInHours} hours; after that, use "Forgot password" on the sign-in page.`) +
+    button(opts.setPasswordUrl, 'Set my password') +
+    fallbackLink(opts.setPasswordUrl) +
+    paragraph(`Already set it? Sign in at ${opts.loginUrl}`) +
     bnParagraph(
-      `আপনার প্রতিষ্ঠান "${opts.institutionName}" ${PLATFORM_BRAND.name}-এ অনুমোদিত হয়েছে। উপরের ইমেইল ও অস্থায়ী পাসওয়ার্ড দিয়ে লগইন করুন এবং অবিলম্বে পাসওয়ার্ড পরিবর্তন করুন।`,
+      `আপনার প্রতিষ্ঠান "${opts.institutionName}" ${PLATFORM_BRAND.name}-এ অনুমোদিত হয়েছে। উপরের বোতামে ক্লিক করে নিজের পাসওয়ার্ড সেট করুন; লিঙ্কটি একবারই কাজ করবে এবং ${opts.expiresInHours} ঘণ্টা পর মেয়াদ শেষ হবে।`,
     );
 
   return {
     subject,
     html: buildEmailLayout({
-      preheader: `Your ${opts.institutionName} account is ready — sign in and change your password.`,
+      preheader: `Your ${opts.institutionName} account is ready — set your password.`,
       heading: 'Application approved',
       bodyHtml,
     }),
@@ -44,12 +45,13 @@ export function institutionApprovedEmail(opts: {
       `Your institution "${opts.institutionName}" has been approved on ${PLATFORM_BRAND.name}.`,
       '',
       `Login email: ${opts.adminEmail}`,
-      `Temporary password: ${opts.adminPassword}`,
       '',
-      'Sign in and change this password immediately:',
-      opts.loginUrl,
+      `Set your password (one-time link, expires in ${opts.expiresInHours} hours):`,
+      opts.setPasswordUrl,
       '',
-      `[বাংলা] আপনার প্রতিষ্ঠান "${opts.institutionName}" অনুমোদিত হয়েছে। উপরের তথ্য দিয়ে লগইন করে পাসওয়ার্ড পরিবর্তন করুন।`,
+      `After that, sign in at ${opts.loginUrl}`,
+      '',
+      `[বাংলা] আপনার প্রতিষ্ঠান "${opts.institutionName}" অনুমোদিত হয়েছে। উপরের লিঙ্কে গিয়ে পাসওয়ার্ড সেট করুন।`,
     ].join('\n'),
   };
 }

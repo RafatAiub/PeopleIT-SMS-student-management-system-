@@ -709,6 +709,8 @@ model User {
   twoFactorSecret     String?
   twoFactorVerifiedAt DateTime?
   backupCodes         BackupCode[]
+  mfaChallenges       MfaChallenge[] // P6
+  totpReplayGuard     TotpReplayGuard? // P6
 
   // Self-registered users wait here until an admin approves them; accounts
   // created by an admin or by application approval start out ACTIVE.
@@ -1200,9 +1202,12 @@ model RefreshToken {
   userAgent  String?
   ipAddress  String?
   lastUsedAt DateTime?
+  familyId   String? // P6: every rotation of one login shares the first token's id
+  rotatedAt  DateTime? // P6: set when this token was exchanged for a new one
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([familyId])
 }
 
 // ── Phase 2: Attendance ──────────────────────────────────────────────
@@ -5665,4 +5670,30 @@ model ManualPaymentSubmission {
   @@index([status, createdAt])
   @@index([institutionId, createdAt])
   @@index([invoiceId])
+}
+
+// ── P6 Security ──
+// One row per 2FA challenge (id = the challenge token's jti). Caps wrong
+// codes per challenge and makes a challenge single-use, so a stolen or
+// replayed challenge token cannot mint a second session.
+model MfaChallenge {
+  id         String    @id
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Last accepted TOTP time step per user. A code is accepted only for a step
+// greater than this, so the same authenticator code cannot be used twice.
+model TotpReplayGuard {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastStep  Int
+  updatedAt DateTime @updatedAt
 }

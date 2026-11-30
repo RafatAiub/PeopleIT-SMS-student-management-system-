@@ -7,7 +7,7 @@ import {
   LogOut, Receipt, ShieldCheck, Library, Briefcase, X, Search,
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
-  Settings, CloudDownload, HandHeart, Star, BookOpenCheck, Handshake,
+  Settings, CloudDownload, HandHeart, Star, BookOpenCheck, Handshake, Sun,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -100,6 +100,7 @@ const SUPER_ADMIN_NAV_ENTRIES: NavEntry[] = [
 
 const NAV_ENTRIES: NavEntry[] = [
   { kind: 'link', to: '/', icon: <LayoutDashboard className="w-4.5 h-4.5" />, label: 'Dashboard' },
+  { kind: 'link', to: '/today', icon: <Sun className="w-4.5 h-4.5" />, label: 'Today', roles: ['ADMIN'] },
   {
     kind: 'category',
     label: 'Academics',

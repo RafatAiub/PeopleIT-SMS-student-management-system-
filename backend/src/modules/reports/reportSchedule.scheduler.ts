@@ -1,5 +1,6 @@
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
+import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 import { isScheduleDue, tzOffsetMinutes } from './analytics.logic';
 import { executeSchedule, scheduleRunInclude } from './reportSchedule.runner';
 
@@ -62,8 +63,9 @@ export function startReportScheduleJob() {
     if (running) return;
     running = true;
     try {
-      const r = await runDueReportSchedules();
-      if (r.ran || r.failed) logger.info('Report schedule tick', r);
+      const out = await withAdvisoryLock('report-schedules', runDueReportSchedules); // P6
+      const r = out.ran ? out.result : null;
+      if (r && (r.ran || r.failed)) logger.info('Report schedule tick', r);
     } catch (error) {
       // e.g. before the Wave C migration creates the ReportSchedule table.
       logger.error('Report schedule tick crashed', {

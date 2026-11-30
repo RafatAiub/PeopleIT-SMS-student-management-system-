@@ -8,12 +8,13 @@ import {
   hashToken,
   generateTotpSecret,
   buildTotpUri,
-  verifyTotp,
+  totpStepFor,
   encryptSecret,
   decryptSecret,
   generateBackupCode,
   normalizeBackupCode,
 } from './auth.crypto';
+import { claimTotpStep } from './auth.security'; // P6
 
 // =============================================================================
 // Two-step verification — enrolment and management (Settings → Security)
@@ -130,7 +131,9 @@ export async function confirmTotpSetup(userId: string, code: string): Promise<En
     throw new BadRequestError('Setup could not be completed. Please start again.');
   }
 
-  if (!verifyTotp(secret, code)) {
+  // P6: the enrolment code is spent too, so it cannot be replayed at login.
+  const step = totpStepFor(secret, code);
+  if (step === null || !(await claimTotpStep(userId, step))) {
     throw new BadRequestError(
       'That code did not match. Check your authenticator app and make sure your phone clock is correct.',
     );

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as guardianController from './guardian.controller';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
@@ -20,6 +21,7 @@ const router = Router();
 router.use(
   authenticate,
   setTenant,
+  requireTenant, // P6 (B8)
   auditLog,
   // T6 role grid (guardians). Linking/unlinking a child edits the guardian.
   rights('guardians', {

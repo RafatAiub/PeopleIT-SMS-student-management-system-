@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { leadApi } from '../../api/lead.api';
 import { LogoMark } from '../../components/common/LogoMark';
 import { LanguageToggle } from './LanguageToggle';
+import { LegalFooterLinks } from '../legal/LegalLinks';
 import { useT } from '@/i18n';
 
 const PHONE_PATTERN = /^[0-9+\-\s()]{7,20}$/;
@@ -236,6 +237,7 @@ const RequestDemo = () => {
             </form>
           )}
         </div>
+        <LegalFooterLinks className="mt-5" />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
@@ -37,7 +38,7 @@ import * as c from './inventory.controller';
 // UserRole — if one is added later, grant it MANAGE here.
 const router = Router();
 
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, requireTenant, auditLog);
 
 const MANAGE = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const READ = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);

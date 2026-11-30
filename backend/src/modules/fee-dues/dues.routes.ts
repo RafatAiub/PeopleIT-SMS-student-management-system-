@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { requireRole } from '../../middleware/rbac.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
@@ -28,6 +29,7 @@ export const feeDuesRouter = Router();
 feeDuesRouter.use(
   authenticate,
   setTenant,
+  requireTenant, // P6 (B8)
   auditLog,
   // T6 role grid (feeDues): reminders = create, block/exempt/refresh/settings
   // = edit, fee reports = export; the student/guardian /me/status is not gated.

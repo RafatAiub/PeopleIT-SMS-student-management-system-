@@ -1,6 +1,7 @@
 import { logger } from '../../../utils/logger';
 import { dhakaParts } from './studentFees.logic';
 import { runScheduledMonthly } from './studentFees.monthly';
+import { withAdvisoryLock } from '../../../utils/advisoryLock'; // P6 (C2)
 
 // =============================================================================
 // P2 monthly auto-invoice scheduler — an in-process hourly timer (same
@@ -28,7 +29,8 @@ export async function monthlyInvoiceTick(now: Date = new Date()): Promise<void> 
   if (p.hour < MONTHLY_RUN_HOUR || lastDay === day) return;
   lastDay = day;
   try {
-    const res = await runScheduledMonthly(now);
+    const out = await withAdvisoryLock('fee-monthly-invoices', () => runScheduledMonthly(now)); // P6
+    const res = out.ran ? out.result : { period: '', schools: [] as unknown[] };
     if (res.schools.length > 0) logger.info('Monthly fee invoices — scheduled run', { period: res.period, schools: res.schools.length });
   } catch (error) {
     lastDay = null; // retry next hour

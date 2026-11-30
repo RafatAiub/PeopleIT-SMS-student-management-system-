@@ -2,6 +2,7 @@ import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
 import { isMissingSchemaError } from '../../utils/schemaMissing';
 import { cleanupDataExports, scheduleDataExportJob } from './dataExport.runner';
+import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 
 // =============================================================================
 // Hourly in-process maintenance for data exports (Redis-independent):
@@ -29,8 +30,9 @@ async function recoverOnBoot(): Promise<void> {
 
 async function tick(): Promise<void> {
   try {
-    const result = await cleanupDataExports();
-    if (result.expired || result.failed) logger.info('Data export cleanup', result);
+    const out = await withAdvisoryLock('data-export-cleanup', cleanupDataExports); // P6
+    const result = out.ran ? out.result : null;
+    if (result && (result.expired || result.failed)) logger.info('Data export cleanup', result);
   } catch (error) {
     if (isMissingSchemaError(error)) return; // migration not applied yet
     logger.error('Data export cleanup failed', { error: error instanceof Error ? error.message : String(error) });
@@ -40,7 +42,7 @@ async function tick(): Promise<void> {
 export function startDataExportJob(): void {
   if (timer) return;
   bootTimer = setTimeout(() => {
-    recoverOnBoot()
+    withAdvisoryLock('data-export-boot-recovery', recoverOnBoot) // P6
       .catch((error) => {
         if (!isMissingSchemaError(error)) {
           logger.error('Data export boot recovery failed', { error: error instanceof Error ? error.message : String(error) });

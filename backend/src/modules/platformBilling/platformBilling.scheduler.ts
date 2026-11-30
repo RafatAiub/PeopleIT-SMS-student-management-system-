@@ -2,6 +2,7 @@ import { logger } from '../../utils/logger';
 import { dhakaDayKey, dhakaParts, periodOf } from './platformBilling.logic';
 import { generateForAll, markOverdue } from './platformBilling.service';
 import { runDailyReminders } from './platformBilling.reminders';
+import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 
 // =============================================================================
 // P1 platform billing scheduler — in-process hourly timer (same pattern as
@@ -40,7 +41,7 @@ export function platformBillingTick(now: Date = new Date()): Promise<void>[] {
   if (lastCycleDay !== day) {
     lastCycleDay = day;
     jobs.push(
-      runBillingCycle(now)
+      withAdvisoryLock('platform-billing-cycle', () => runBillingCycle(now)) // P6
         .then(() => undefined)
         .catch((error) => {
           lastCycleDay = null; // retry next hour
@@ -53,7 +54,7 @@ export function platformBillingTick(now: Date = new Date()): Promise<void>[] {
     jobs.push(
       // Wait for today's generation/overdue pass first so reminders see it.
       Promise.all(jobs.slice())
-        .then(() => runDailyReminders(now))
+        .then(() => withAdvisoryLock('platform-billing-reminders', () => runDailyReminders(now))) // P6
         .then(() => undefined)
         .catch((error) => {
           lastReminderDay = null;

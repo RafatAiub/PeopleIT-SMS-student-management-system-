@@ -1,9 +1,7 @@
 import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
-import { rateLimit } from 'express-rate-limit';
-import { env } from './config/env';
+import { helmetMiddleware, corsMiddleware, requestLogger, readyHandler, cspReportRouter } from './config/httpSecurity'; // P6
+import { applyRateLimits } from './middleware/rateLimits'; // P6
+import { enforceReadOnly } from './middleware/readonly.middleware';
 import { globalErrorHandler } from './middleware/error.middleware';
 
 // Routes
@@ -90,68 +88,10 @@ if (process.env.TRUST_PROXY) {
   app.set('trust proxy', /^\d+$/.test(tp) ? Number(tp) : tp === 'true' ? true : tp);
 }
 
-// Apply security headers with relaxed cross-origin policies for frontend integration
-app.use(
-  helmet({
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
-    referrerPolicy: { policy: 'no-referrer-when-downgrade' },
-  })
-);
-
-// Explicit allow-list only — no wildcard domain suffix matching. Any additional
-// origin (e.g. a Vercel preview URL) must be added via ALLOWED_ORIGINS, not inferred.
-const allowedOrigins = [
-  env.FRONTEND_URL,
-  'https://peopleitsms.vercel.app',
-  'https://people-it-sms-student-management-sy.vercel.app',
-  'https://people-it-sms-student-management-system-git-dev-saimon7.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:3000',
-  ...(env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean) : []),
-];
-
-app.use(
-  cors((req, callback) => {
-    // The SSLCommerz gateway callback routes (IPN + success/fail/cancel
-    // redirects) are hit directly by SSLCommerz's servers/hosted checkout
-    // page, not by our own frontend via fetch/XHR — they carry a foreign
-    // Origin header (e.g. sandbox.sslcommerz.com) by design and must not be
-    // subject to the frontend origin allow-list, or every payment callback
-    // gets silently blocked before it reaches the controller.
-    if (
-      req.path.startsWith('/api/v1/billing/gateway/') ||
-      req.path.startsWith('/api/v1/fees/gateway/') ||
-      // P5: SMS credit pack payment callbacks + provider delivery reports
-      req.path.startsWith('/api/v1/sms-credits/gateway/') ||
-      req.path.startsWith('/api/v1/sms-credits/dlr/')
-    ) {
-      callback(null, { origin: true, credentials: false });
-      return;
-    }
-
-    // Brevo's webhook server and mail-client one-click unsubscribe POSTs are
-    // not our frontend and carry no credentials — same treatment as the
-    // payment gateway callbacks above.
-    if (req.path.startsWith('/api/v1/email/webhooks/') || req.path.startsWith('/api/v1/email/unsubscribe')) {
-      callback(null, { origin: true, credentials: false });
-      return;
-    }
-
-    // Public school websites are served from any custom domain; these routes
-    // are read-only (plus rate-limited form submit) and never use credentials.
-    if (req.path.startsWith('/api/v1/public/sites/')) {
-      callback(null, { origin: true, credentials: false });
-      return;
-    }
-
-    const origin = req.headers.origin;
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, { origin: true, credentials: true });
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  })
-);
+// P6: security headers + CORS (unknown origin -> 403, localhost only outside
+// production) live in config/httpSecurity.ts.
+app.use(helmetMiddleware());
+app.use(corsMiddleware());
 
 // Body parser
 app.use(express.json({ limit: '10mb' }));
@@ -161,147 +101,12 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 // their stream callbacks would otherwise run outside the context.
 app.use(requestContextMiddleware);
 
-// Log requests
-if (env.NODE_ENV === 'development') {
-  app.use(morgan('dev'));
-} else {
-  app.use(morgan('combined'));
-}
+// Log requests (secret query values such as ?token= are redacted)
+app.use(requestLogger()); // P6
 
-// Global rate limiting — skipped in the automated test environment, where a
-// single authorization-matrix test run legitimately fires far more than
-// 100 requests/minute against one process; the limiter itself is exercised
-// by real traffic, not by this suite.
-const globalLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 100, // Limit each IP to 100 requests per windowMs
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many requests from this IP, please try again after a minute' },
-  // Payment gateway callbacks come from a few gateway IPs in bursts; they are
-  // verified with the gateway before crediting, so they skip the IP limiter.
-  skip: (req) =>
-    env.NODE_ENV === 'test' ||
-    req.originalUrl.startsWith('/api/v1/billing/gateway/') ||
-    req.originalUrl.startsWith('/api/v1/fees/gateway/') ||
-    req.originalUrl.startsWith('/api/v1/public/sites/pay/') ||
-    req.originalUrl.startsWith('/api/v1/email/webhooks/') ||
-    req.originalUrl.startsWith('/api/v1/email/unsubscribe') ||
-    req.originalUrl.startsWith('/api/v1/sms-credits/gateway/') ||
-    req.originalUrl.startsWith('/api/v1/sms-credits/dlr/'),
-});
-app.use('/api/', globalLimiter);
-
-import { enforceReadOnly } from './middleware/readonly.middleware';
-
-// Strict rate limit for auth endpoints
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: env.NODE_ENV === 'development' ? 100 : 10, // Increased for dev testing
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many login attempts from this IP, please try again after 15 minutes' },
-  skip: () => env.NODE_ENV === 'test',
-});
-app.use('/api/v1/auth/login', authLimiter);
-app.use('/api/v1/auth/refresh', authLimiter);
-
-// Two-step verification is a code-guessing surface of its own. The per-code
-// attempt cap (MAX_OTP_ATTEMPTS in auth.service.ts) stops a single code being
-// brute-forced; this stops an attacker cycling through fresh challenges to get
-// a new attempt budget each time. Slightly roomier than the login cap because
-// a legitimate user mistyping a 6-digit code is common.
-const twoFactorLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: env.NODE_ENV === 'development' ? 100 : 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many verification attempts from this IP, please try again after 15 minutes',
-  },
-  skip: () => env.NODE_ENV === 'test',
-});
-app.use('/api/v1/auth/login/verify-2fa', twoFactorLimiter);
-
-// Email-bearing auth endpoints (verification resend, password reset) are both
-// a mail-sending amplifier and an account-enumeration oracle, so they get the
-// tightest public cap in the app.
-const authEmailLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: env.NODE_ENV === 'development' ? 1000 : 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many requests from this IP, please try again later',
-  },
-  skip: () => env.NODE_ENV === 'test',
-});
-app.use('/api/v1/auth/resend-verification', authEmailLimiter);
-app.use('/api/v1/auth/forgot-password', authEmailLimiter);
-app.use('/api/v1/auth/register', authEmailLimiter);
-
-// Strict rate limit for the public, unauthenticated institute application form
-const applicationLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: env.NODE_ENV === 'development' ? 1000 : 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many applications submitted from this IP, please try again later' },
-  skip: () => env.NODE_ENV === 'test',
-});
-app.use('/api/v1/institution-applications/apply', applicationLimiter);
-
-// Separate, stricter limiter counting ONLY 401 (unauthorized-email) responses
-// on the application endpoint — independent of applicationLimiter above.
-// Without this, 401-vs-201 is an email-enumeration oracle: an attacker can
-// probe arbitrary addresses against the AuthorizedEmail allowlist as fast as
-// applicationLimiter's general cap allows. skipSuccessfulRequests plus a
-// requestWasSuccessful override that only treats non-401 as "successful"
-// means only 401s increment this counter — a 201, 409, 422, etc. never count
-// against it, so legitimate/authorized traffic is unaffected.
-const unauthorizedApplicationEmailLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: env.NODE_ENV === 'development' ? 1000 : 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skipSuccessfulRequests: true,
-  requestWasSuccessful: (_req, res) => res.statusCode !== 401,
-  message: {
-    success: false,
-    message: 'Too many unauthorized registration attempts from this IP, please try again later',
-  },
-  skip: () => env.NODE_ENV === 'test',
-});
-app.use('/api/v1/institution-applications/apply', unauthorizedApplicationEmailLimiter);
-
-// Strict rate limit for the public, unauthenticated lead-capture form. The
-// same router path also serves Super Admin's authenticated GET/PATCH
-// management calls, so this only throttles unauthenticated traffic (no
-// Bearer token) rather than the whole path — an admin session is never
-// counted against a public-traffic cap.
-const leadCaptureLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: env.NODE_ENV === 'development' ? 100 : 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many requests submitted from this IP, please try again later' },
-  skip: (req) => env.NODE_ENV === 'test' || Boolean(req.headers.authorization),
-});
-app.use('/api/v1/leads', leadCaptureLimiter);
-
-// Strict rate limit for the public, unauthenticated Online Registration
-// (Student Application) form — same tier as institution-applications/apply.
-const studentApplicationLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: env.NODE_ENV === 'development' ? 1000 : 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many applications submitted from this IP, please try again later' },
-  skip: () => env.NODE_ENV === 'test',
-});
-app.use('/api/v1/student-applications/apply', studentApplicationLimiter);
+// Rate limits: Redis-backed, keyed by account/user, with a per-IP ceiling. Payment
+// callbacks / provider webhooks stay exempt. See docs/features/P6-security.md.
+applyRateLimits(app); // P6
 
 // Enforce read-only mode for active support access sessions
 app.use('/api/', enforceReadOnly);
@@ -314,6 +119,7 @@ app.use('/api/v1/email', emailPublicRouter);
 app.use('/api/v1/email/admin', emailAdminRouter);
 
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/security/csp-report', cspReportRouter); // P6: CSP report-only violations
 app.use('/api/v1/students', studentRouter);
 app.use('/api/v1/student-applications', studentPublicRouter);
 app.use('/api/v1/guardians', guardianRouter);
@@ -416,6 +222,8 @@ app.use('/api/v1/billing/super-admin', superAdminBillingRouter);
 app.use('/api/v1/billing', tenantBillingRouter);
 
 // Base route health check
+// P6 (C1): readiness — 200 only when the database and Redis both answer.
+app.get('/ready', readyHandler);
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date() });
 });

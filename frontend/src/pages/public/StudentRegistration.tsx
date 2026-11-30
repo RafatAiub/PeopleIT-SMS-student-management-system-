@@ -6,6 +6,7 @@ import apiClient from '../../api/client';
 import { studentApplicationApi } from '../../api/studentApplication.api';
 import { LogoMark } from '../../components/common/LogoMark';
 import { LanguageToggle } from './LanguageToggle';
+import { LegalFooterLinks } from '../legal/LegalLinks';
 import { useT } from '@/i18n';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -341,6 +342,7 @@ const StudentRegistration = () => {
             </form>
           )}
         </div>
+        <LegalFooterLinks className="mt-5" />
       </div>
     </div>
   );

@@ -320,8 +320,16 @@ export async function resetPassword(dto: ResetPasswordDtoType): Promise<{ messag
 
   const passwordHash = await bcrypt.hash(dto.password, env.BCRYPT_ROUNDS);
 
-  await prisma.$transaction([
-    prisma.user.update({
+  // P6: the token is claimed atomically first, so a link (reset, or the
+  // "set your password" link from application approval) works exactly once
+  // even if it is submitted twice at the same moment.
+  const claimed = await prisma.$transaction(async (tx) => {
+    const claim = await tx.verificationToken.updateMany({
+      where: { id: record.id, consumedAt: null },
+      data: { consumedAt: new Date() },
+    });
+    if (claim.count !== 1) return false;
+    await tx.user.update({
       where: { id: record.userId },
       data: {
         passwordHash,
@@ -330,19 +338,55 @@ export async function resetPassword(dto: ResetPasswordDtoType): Promise<{ messag
         failedLoginAttempts: 0,
         lockedUntil: null,
       },
-    }),
-    prisma.verificationToken.update({
-      where: { id: record.id },
-      data: { consumedAt: new Date() },
-    }),
+      select: { id: true },
+    });
     // Revoke every existing session — the whole point of a reset is to evict
     // whoever might already be signed in.
-    prisma.refreshToken.updateMany({
+    await tx.refreshToken.updateMany({
       where: { userId: record.userId, isRevoked: false },
       data: { isRevoked: true },
-    }),
-  ]);
+    });
+    return true;
+  });
+  if (!claimed) {
+    throw new BadRequestError('That reset link is not valid or has already been used.');
+  }
 
   logger.info('Password reset completed', { userId: record.userId });
   return { message: 'Your password has been changed. You can now sign in.' };
+}
+
+// ── "Set your password" links (P7) ───────────────────────────────────────────
+
+/**
+ * Mint a one-time set-password link for an account that was created for
+ * someone else (e.g. the admin of a freshly approved school). It is the same
+ * PASSWORD_RESET token the /reset-password page already consumes, so no
+ * plaintext password ever has to be emailed or shown. Any earlier live link
+ * for the user is retired first. Returns the RAW token (only its hash is
+ * stored) — the caller puts it in the email and nowhere else.
+ */
+export async function issuePasswordSetupToken(
+  userId: string,
+  email: string,
+  ttlMinutes: number,
+): Promise<string> {
+  const rawToken = generateUrlToken();
+  await prisma.$transaction([
+    prisma.verificationToken.updateMany({
+      where: { userId, purpose: VerificationPurpose.PASSWORD_RESET, consumedAt: null },
+      data: { consumedAt: new Date() },
+    }),
+    prisma.verificationToken.create({
+      data: {
+        userId,
+        email,
+        purpose: VerificationPurpose.PASSWORD_RESET,
+        token: hashToken(rawToken),
+        expiresAt: new Date(Date.now() + ttlMinutes * 60 * 1000),
+      },
+      select: { id: true },
+    }),
+  ]);
+  return rawToken;
 }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // P6 (B8)
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -22,7 +23,7 @@ import * as hrController from './hr.controller';
 const router = Router();
 
 // Apply auth + tenant + audit logging to all HR routes
-router.use(authenticate, setTenant, auditLog, rights('staff', { rules: [{ method: 'POST', path: /\/pay$/, action: 'approve' }] }));
+router.use(authenticate, setTenant, requireTenant, auditLog, rights('staff', { rules: [{ method: 'POST', path: /\/pay$/, action: 'approve' }] }));
 
 const ADMIN_ONLY = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const ADMIN_AND_ACCOUNTANT_READ = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);

@@ -1,6 +1,6 @@
 import { LeaveStatus } from '@prisma/client';
 import * as leaveRepository from './leave.repository';
-import { NotFoundError, ConflictError, ValidationError } from '../../utils/AppError';
+import { NotFoundError, ConflictError, ValidationError, ForbiddenError } from '../../utils/AppError';
 import { logger } from '../../utils/logger';
 import { notifySafe } from '../notifications/notifications.service';
 import type {
@@ -290,6 +290,10 @@ export async function approveLeaveRequest(
   }
   if (leaveRequest.status !== LeaveStatus.PENDING) {
     throw new ConflictError('Only pending leave requests can be approved');
+  }
+  // P6 (B8): nobody approves their own leave — another admin must.
+  if (leaveRequest.applicantUserId === callerId) {
+    throw new ForbiddenError('You cannot approve your own leave request. Another administrator must review it.');
   }
 
   const updated = await leaveRepository.updateLeaveRequestStatus(institutionId, id, {

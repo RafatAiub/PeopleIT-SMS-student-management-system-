@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { institutionApplicationApi } from '../../api/institutionApplication.api';
 import { LogoMark } from '../../components/common/LogoMark';
 import { LanguageToggle } from './LanguageToggle';
+import { ConsentCheckbox, LegalFooterLinks } from '../legal/LegalLinks';
 import { useT } from '@/i18n';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -90,6 +91,7 @@ const ApplyInstitution = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [rateLimitMessage, setRateLimitMessage] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
   const [formData, setFormData] = useState({
     institutionName: '',
     slug: '',
@@ -134,6 +136,7 @@ const ApplyInstitution = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setRateLimitMessage(null);
+    if (!consent) return;
     if (!validate()) return;
 
     setSubmitting(true);
@@ -375,9 +378,11 @@ const ApplyInstitution = () => {
                 </div>
               </div>
 
+              <ConsentCheckbox checked={consent} onChange={setConsent} />
+
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !consent}
                 className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting ? t('Submitting…') : t('Submit Application')}
@@ -391,6 +396,7 @@ const ApplyInstitution = () => {
             </form>
           )}
         </div>
+        <LegalFooterLinks className="mt-5" />
       </div>
     </div>
   );

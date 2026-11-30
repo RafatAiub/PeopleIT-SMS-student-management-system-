@@ -41,6 +41,7 @@ const lazyWithRetry = (importFn: () => Promise<any>) =>
 // Lazy load pages for performance with auto chunk-reload retry
 const Login = lazyWithRetry(() => import('./pages/Login'));
 const AdminDashboard = lazyWithRetry(() => import('./pages/AdminDashboard'));
+const TodayPage = lazyWithRetry(() => import('./pages/today/TodayPage'));
 const TeacherDashboard = lazyWithRetry(() => import('./pages/TeacherDashboard'));
 const GuardianDashboard = lazyWithRetry(() => import('./pages/GuardianDashboard'));
 const StudentList = lazyWithRetry(() => import('./pages/students/StudentList'));
@@ -150,6 +151,9 @@ const AuthorizedEmails = lazyWithRetry(() => import('./pages/superadmin/Authoriz
 const ApplyInstitution = lazyWithRetry(() => import('./pages/public/ApplyInstitution'));
 const StudentRegistration = lazyWithRetry(() => import('./pages/public/StudentRegistration'));
 const RequestDemo = lazyWithRetry(() => import('./pages/public/RequestDemo'));
+const TermsPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.PrivacyPage })));
+const RefundPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
 const Register = lazyWithRetry(() => import('./pages/Register'));
 const VerifyEmail = lazyWithRetry(() => import('./pages/VerifyEmail'));
 // Distinct from the students/ResetPassword page above, which is an admin tool
@@ -545,12 +549,24 @@ const App = () => {
         {/* Public school website, path-based (works before a domain is connected) */}
         <Route path="/s/:subdomain/*" element={<PublicSiteRoutes />} />
         <Route path="/request-demo" element={<RequestDemo />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/refund" element={<RefundPage />} />
         {/* Self-service signup and the landing pages for the links sent by
             the confirmation / password-reset emails. All unauthenticated. */}
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<AuthResetPassword />} />
         <Route path="/verify/:token" element={<VerifyIdCard />} />
+
+        {/* Principal "Today" screen (also shown at the top of the ADMIN dashboard) */}
+        <Route path="/today" element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <DashboardLayout>
+              <TodayPage />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
 
         {/* Protected Dashboard Routes */}
         <Route path="/" element={

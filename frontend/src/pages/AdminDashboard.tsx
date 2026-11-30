@@ -5,6 +5,7 @@ import SchoolAdminDashboard from './dashboards/SchoolAdminDashboard';
 import AccountantDashboard from './dashboards/AccountantDashboard';
 import LibrarianDashboard from './dashboards/LibrarianDashboard';
 import TransportOfficerDashboard from './dashboards/TransportOfficerDashboard';
+import TodayPage from './today/TodayPage';
 
 /**
  * Entry point picking the right dashboard by role. Kept as the default export
@@ -23,7 +24,15 @@ const AdminDashboard: React.FC = () => {
       return <LibrarianDashboard />;
     case 'TRANSPORT_OFFICER':
       return <TransportOfficerDashboard />;
-    // ADMIN, MANAGEMENT, and any other staff role that falls through here.
+    // Principal: the "Today" action cards first, then the classic dashboard below.
+    case 'ADMIN':
+      return (
+        <div className="space-y-8">
+          <TodayPage embedded />
+          <SchoolAdminDashboard />
+        </div>
+      );
+    // MANAGEMENT, and any other staff role that falls through here.
     default:
       return <SchoolAdminDashboard />;
   }

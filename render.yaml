@@ -80,6 +80,9 @@ services:
         value: "12"
       - key: QR_SECRET
         generateValue: true
+      # Required in production since P6 (encrypts 2FA secrets); the server refuses to boot without it.
+      - key: ENCRYPTION_KEY
+        generateValue: true
       # This stack has its own Redis, so schedulers (monthly bills, reminders) may run.
       - key: BACKGROUND_JOBS
         value: "true"

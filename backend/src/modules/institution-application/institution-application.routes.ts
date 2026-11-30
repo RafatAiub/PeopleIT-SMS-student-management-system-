@@ -5,14 +5,16 @@ import { requireRole } from '../../middleware/rbac.middleware';
 import { UserRole } from '@prisma/client';
 import { SubmitApplicationDto, RejectApplicationDto } from './institution-application.dto';
 import * as applicationController from './institution-application.controller';
+import { requireTurnstile } from './turnstile'; // P7
 
 const router = Router();
 
 // Public self-service application form — the link Super Admin shares.
-// TODO: no CAPTCHA/bot-protection here beyond the IP rate limit applied in
-// app.ts (5 req/15min on this path) — known gap, acceptable for MVP.
+// Bot protection: IP rate limit (middleware/rateLimits.ts) plus Cloudflare
+// Turnstile when TURNSTILE_SECRET_KEY is set (skipped when unset).
 router.post(
   '/apply',
+  requireTurnstile,
   validate({ body: SubmitApplicationDto }),
   applicationController.submitApplication
 );
