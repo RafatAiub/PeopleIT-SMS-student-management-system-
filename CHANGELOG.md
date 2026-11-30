@@ -8,6 +8,14 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 - Nothing yet.
 
+## 2026-11-30
+
+- P6 Security hardening: rate limits, HTTP security headers, refresh-token rotation with reuse detection, 2FA attempt limits and replay guard, scheduler locks so two servers never run the same job, Brevo webhook token, no self-approved leave, and the server refuses to start in production on placeholder secrets. See [docs/features/P6-security.md](docs/features/P6-security.md). (`0743bea`)
+- P7 Approving a school application now emails a one-time set-password link instead of a plaintext password; optional Cloudflare Turnstile on the public form (skipped when no key is set). (`0743bea`)
+- Legal pages: Terms, Privacy and Refund at /terms, /privacy, /refund in English and Bangla (draft, needs lawyer review), footer links on public pages, required consent checkbox on /apply and /register. (`0743bea`)
+- Principal "Today" screen at /today and on top of the admin dashboard: money, attendance, admissions, approvals and AI risk cards with one-tap links. (`0743bea`)
+- Team agents (business analyst, competitive analyst, bizdev researcher, lead engineer, product-design engineer) and sourced research in docs/research/.
+
 ## 2026-11-28
 
 - P1b: schools can pay by bKash/Nagad/Rocket manually. They submit the TrxID, the super-admin approves it, and the bill is credited and the school unlocked automatically. Works for SMS packs too. (f91abf2)

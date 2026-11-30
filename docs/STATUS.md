@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-11-28. Update this file whenever a feature is merged, parked or decided.
+Last updated: 2026-11-30. Update this file whenever a feature is merged, parked or decided.
 
 To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history of changes, see [CHANGELOG.md](../CHANGELOG.md).
 
@@ -25,10 +25,19 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Parent-teacher appointments | T9 | [features/T9-appointments.md](features/T9-appointments.md) |
 | Website builder (drag-and-drop, Liquid modules) | Features v4 | [plans/FEATURES_V4_PLAN.md](plans/FEATURES_V4_PLAN.md) |
 | Earlier work: redesign, Wave A/C, SaaS extras, auth upgrade | Launch | [LAUNCH_PLAN.md](LAUNCH_PLAN.md) |
+| Security hardening + set-password link for approved schools | P6, P7 | [features/P6-security.md](features/P6-security.md) |
+| Legal pages (Terms, Privacy, Refund) + consent checkbox | P6 | `frontend/src/pages/legal/` |
+| Principal "Today" screen | Strategy | `frontend/src/pages/today/` |
 
 ## In progress
 
-- Nothing building right now. **P1b** (manual bKash/Nagad TrxID) was merged on 2026-11-28; see [P1-platform-billing.md §6b](features/P1-platform-billing.md).
+- Nothing building right now.
+
+## Strategy (2026-11-30)
+
+- Team brief: https://claude.ai/artifact/91DWAA9ed9gHYnEDnxyKAu. Research: [research/competitors-2026-11.md](research/competitors-2026-11.md), [research/market-gtm-2026-11.md](research/market-gtm-2026-11.md).
+- MVP has **no paid bKash merchant gateway and no WhatsApp API** (cost). Payments stay manual TrxID + approval.
+- Biggest product gaps vs local madrasa rivals: **Hifz tracker** and **offline use**.
 
 ## Parked branches
 
@@ -43,12 +52,17 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## Next up
 
-1. Check the P1b TrxID formats against real bKash/Nagad receipts, then the bKash payment gateway.
+0. Hifz tracker (madrasa module), then parent-side TrxID submission and the first acting AI skill (overdue fee recovery by SMS). Today screen follow-ups: endpoint for parent TrxID submissions pending approval, family-level overdue count, light `GET /today/summary`. Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
+1. Check the P1b TrxID formats against real bKash/Nagad receipts. (Paid bKash gateway deferred until after MVP.)
 2. Remaining tracks from the Islamic/ops plan: T7 tutor payouts, T10 class discussions, T11 event RSVP, T12 shared mailbox, T13 report builder, T14 school groups.
 3. Later: online fee payment into each school's own merchant account.
-4. **P6 launch hardening (security, monitoring, backups, legal pages, live test payments) is LATER, per owner.**
+4. Rest of launch hardening: error monitoring, tested backups, lawyer review of legal pages. (Security part of P6 done 2026-11-30.)
 
 ## Waiting on owner decisions
+
+- **Before next production deploy (P6):** distinct `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET`, `ENCRYPTION_KEY` (keep the current one if 2FA is in use), `QR_SECRET`, `EMAIL_WEBHOOK_TOKEN` if Brevo is on; the server will not start without them. Render test service: run a Blueprint sync so `ENCRYPTION_KEY` is generated.
+- **Legal pages:** fill company legal name, address, support phone/email, refund windows in `frontend/src/pages/legal/legalContent.*.ts`; lawyer review; then set `LEGAL_DRAFT=false`.
+- **Strategy:** flat tiers vs per-student pricing; iDEA grant; ask bKash about an Education Fee listing; next countries.
 
 - **P1 platform billing:** issuer address/phone/email on invoices; bKash merchant keys
 - **P5 SMS credits:** welcome credits, pack prices, backup SMS provider

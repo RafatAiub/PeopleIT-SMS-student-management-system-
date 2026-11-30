@@ -90,6 +90,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | ID cards (design templates, generate, my card, verify) | /id-cards/builder, /id-cards/designer, /id-cards/generate, /id-cards/mine, /verify/:token | [modules/idcards](../backend/src/modules/idcards) | [pages/idcards/IdCardTemplateBuilder.tsx](../frontend/src/pages/idcards/IdCardTemplateBuilder.tsx) |
 | QR check-in (kiosk scan, QR codes, my QR) | /qr/kiosk, /qr/codes, /qr/me | [modules/qr-checkin](../backend/src/modules/qr-checkin) | [pages/qr/QrKioskPage.tsx](../frontend/src/pages/qr/QrKioskPage.tsx) |
 | Dashboards (admin, teacher, guardian, student, accountant etc.) | / (DashboardRouter picks by role), /teacher | [modules/reports](../backend/src/modules/reports) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
+| Principal "Today" screen (money, attendance, admissions, approvals, AI risk cards; also on top of the ADMIN dashboard) | /today | - (existing endpoints only) | [pages/today/TodayPage.tsx](../frontend/src/pages/today/TodayPage.tsx) |
 | First-time setup wizard (onboarding checklist) | /onboarding/setup | [modules/saas](../backend/src/modules/saas) | [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx) |
 | **Communication & website** | | | |
 | Direct messages (one-to-one chat) | /messages | [modules/messages](../backend/src/modules/messages) | [pages/communication/Messages.tsx](../frontend/src/pages/communication/Messages.tsx) |
@@ -118,6 +119,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Outgoing webhooks (event notifications to other systems) | /developer (Webhooks tab) | [modules/webhooks](../backend/src/modules/webhooks) | [pages/developer/WebhooksTab.tsx](../frontend/src/pages/developer/WebhooksTab.tsx) |
 | Help center and What's new changelog | /help and /help/whats-new | - | [pages/help/HelpCenter.tsx](../frontend/src/pages/help/HelpCenter.tsx) |
 | Public sign-up pages (school application, student registration) | /apply and /apply-admission | [modules/institution-application](../backend/src/modules/institution-application) | [pages/public/ApplyInstitution.tsx](../frontend/src/pages/public/ApplyInstitution.tsx) |
+| Legal pages (Terms, Privacy, Refund) and consent checkbox | /terms, /privacy, /refund | - | [pages/legal/LegalPage.tsx](../frontend/src/pages/legal/LegalPage.tsx) |
 | Shared school mailbox | - | - | - |
 | **Operations** | | | |
 | Library: books, issue/return, fines, overdue | /library | [modules/library](../backend/src/modules/library) | [pages/library/LibraryManagement.tsx](../frontend/src/pages/library/LibraryManagement.tsx) |
@@ -137,6 +139,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Design system showcase page | /design-system | - | [pages/design-system/DesignSystem.tsx](../frontend/src/pages/design-system/DesignSystem.tsx) |
 | App-wide: backend env/config | - | [config](../backend/src/config) | - |
 | App-wide: auth, permission and module middleware | - | [middleware](../backend/src/middleware) | - |
+| App-wide: security (rate limits, HTTP headers, production env checks, scheduler locks, token rotation; see docs/features/P6-security.md) | - | [config/httpSecurity.ts](../backend/src/config/httpSecurity.ts), [middleware/rateLimits.ts](../backend/src/middleware/rateLimits.ts), [config/envChecks.ts](../backend/src/config/envChecks.ts), [utils/advisoryLock.ts](../backend/src/utils/advisoryLock.ts), [auth/auth.security.ts](../backend/src/modules/auth/auth.security.ts) | - |
 | App-wide: background jobs & queues (schedulers, BullMQ) | - | [queues](../backend/src/queues) | - |
 | App-wide: SMS sending | - | [utils](../backend/src/utils) | - |
 | App-wide: email sending | - | [modules/email](../backend/src/modules/email) | [pages/settings/tabs/EmailTemplatesTab.tsx](../frontend/src/pages/settings/tabs/EmailTemplatesTab.tsx) |
