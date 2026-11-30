@@ -28,16 +28,17 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Security hardening + set-password link for approved schools | P6, P7 | [features/P6-security.md](features/P6-security.md) |
 | Legal pages (Terms, Privacy, Refund) + consent checkbox | P6 | `frontend/src/pages/legal/` |
 | Principal "Today" screen | Strategy | `frontend/src/pages/today/` |
+| Hifz tracker + Madrasa mode switch | T15 | [features/T15-hifz.md](features/T15-hifz.md) |
 
 ## In progress
 
-- Nothing building right now.
+- **T16 File uploads and storage** (up to 25 MB, Cloudflare R2, S3-compatible): branch `feat/files`, worktree `../sms-files`. Spec: `docs/features/T16-file-storage.md` on that branch.
 
 ## Strategy (2026-11-30)
 
 - Team brief: https://claude.ai/artifact/91DWAA9ed9gHYnEDnxyKAu. Research: [research/competitors-2026-11.md](research/competitors-2026-11.md), [research/market-gtm-2026-11.md](research/market-gtm-2026-11.md).
 - MVP has **no paid bKash merchant gateway and no WhatsApp API** (cost). Payments stay manual TrxID + approval.
-- Biggest product gaps vs local madrasa rivals: **Hifz tracker** and **offline use**.
+- Biggest product gaps vs local madrasa rivals: ~~Hifz tracker~~ (done, T15) and **offline use**.
 
 ## Parked branches
 
@@ -52,7 +53,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## Next up
 
-0. Hifz tracker (madrasa module), then parent-side TrxID submission and the first acting AI skill (overdue fee recovery by SMS). Today screen follow-ups: endpoint for parent TrxID submissions pending approval, family-level overdue count, light `GET /today/summary`. Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
+0. Finish T16 file uploads; then parent-side TrxID submission and the first acting AI skill (overdue fee recovery by SMS). Today screen follow-ups: endpoint for parent TrxID submissions pending approval, family-level overdue count, light `GET /today/summary`. Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
 1. Check the P1b TrxID formats against real bKash/Nagad receipts. (Paid bKash gateway deferred until after MVP.)
 2. Remaining tracks from the Islamic/ops plan: T7 tutor payouts, T10 class discussions, T11 event RSVP, T12 shared mailbox, T13 report builder, T14 school groups.
 3. Later: online fee payment into each school's own merchant account.

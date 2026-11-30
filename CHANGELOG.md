@@ -10,6 +10,8 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## 2026-11-30
 
+- T15 Hifz tracker (Settings → Modules → Qur'an / Hifz): halaqas, daily sabaq/sabqi/manzil entry with Hijri date, 30-para progress and para tests, monthly report + CSV, student-profile tab and a parent/student view; guardians get an in-app notice when a para is completed. See [docs/features/T15-hifz.md](docs/features/T15-hifz.md). (`66d5e32`)
+- Madrasa mode: one switch in Settings → Modules turns every Islamic/madrasa feature on or off at once; the setup wizard asks "School / Madrasa / Both". (`66d5e32`)
 - P6 Security hardening: rate limits, HTTP security headers, refresh-token rotation with reuse detection, 2FA attempt limits and replay guard, scheduler locks so two servers never run the same job, Brevo webhook token, no self-approved leave, and the server refuses to start in production on placeholder secrets. See [docs/features/P6-security.md](docs/features/P6-security.md). (`0743bea`)
 - P7 Approving a school application now emails a one-time set-password link instead of a plaintext password; optional Cloudflare Turnstile on the public form (skipped when no key is set). (`0743bea`)
 - Legal pages: Terms, Privacy and Refund at /terms, /privacy, /refund in English and Bangla (draft, needs lawyer review), footer links on public pages, required consent checkbox on /apply and /register. (`0743bea`)
