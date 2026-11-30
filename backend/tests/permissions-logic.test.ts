@@ -18,6 +18,7 @@ import noticesRouter from '../src/modules/notices/notices.routes';
 import eventRouter from '../src/modules/events/event.routes';
 import { sitesRouter } from '../src/modules/sites/sites.routes';
 import { donationsRouter } from '../src/modules/donations/donations.routes';
+import { hifzRouter } from '../src/modules/hifz/hifz.routes';
 import { familiesRouter } from '../src/modules/families/families.routes';
 import { trashRouter } from '../src/modules/trash/trash.routes';
 import institutionRouter from '../src/modules/institution/institution.routes';
@@ -71,6 +72,7 @@ const ROUTERS: [string, Router][] = [
   ['events', eventRouter],
   ['sites', sitesRouter],
   ['donations', donationsRouter],
+  ['hifz', hifzRouter],
   ['families', familiesRouter],
   ['trash', trashRouter],
   ['institution', institutionRouter],

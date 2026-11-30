@@ -7,7 +7,7 @@ import {
   LogOut, Receipt, ShieldCheck, Library, Briefcase, X, Search,
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
-  Settings, CloudDownload, HandHeart, Star, BookOpenCheck, Handshake, Sun,
+  Settings, CloudDownload, HandHeart, Star, BookMarked, BookOpenCheck, Handshake, Sun,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -294,6 +294,17 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/character', label: 'Character (Akhlaq)', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER'] },
       { to: '/character?tab=awards', label: 'Badges & points', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER'] },
       { to: '/character/mine', label: 'My character', roles: ['STUDENT', 'GUARDIAN'] },
+    ],
+  },
+  {
+    // T15: whole category hidden while the school has the Hifz tracker switched off.
+    kind: 'category',
+    label: 'Hifz',
+    module: 'islamic.hifz',
+    icon: <BookMarked className="w-4.5 h-4.5" />,
+    children: [
+      { to: '/hifz', label: 'Hifz tracker', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER'] },
+      { to: '/hifz/mine', label: 'My Hifz', roles: ['STUDENT', 'GUARDIAN'] },
     ],
   },
   {

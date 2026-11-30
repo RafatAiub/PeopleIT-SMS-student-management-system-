@@ -43,6 +43,8 @@ export const NOTIFICATION_TYPES = [
   'DONATION_REMINDER',
   // T2 character: a badge was awarded to a student (guardians + the student)
   'BADGE_AWARDED',
+  // T15 hifz: a student memorised (or passed the test of) a whole para
+  'HIFZ_PARA_COMPLETED',
   // T4 admissions CRM: daily digest of a staff member's due/overdue tasks
   'CRM_TASK_DIGEST',
   // T9 parent-teacher appointments

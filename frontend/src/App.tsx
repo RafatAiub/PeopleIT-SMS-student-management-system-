@@ -188,6 +188,9 @@ const SuperAdminSmsPage = lazyWithRetry(() => import('./pages/sms/SuperAdminSmsP
 // T2 character (module islamic.character)
 const CharacterPage = lazyWithRetry(() => import('./pages/character/CharacterPage'));
 const MyCharacter = lazyWithRetry(() => import('./pages/character/MyCharacter'));
+// T15 hifz (module islamic.hifz)
+const HifzPage = lazyWithRetry(() => import('./pages/hifz/HifzPage'));
+const MyHifz = lazyWithRetry(() => import('./pages/hifz/MyHifz'));
 // T9 parent-teacher appointments (module appointments)
 const AppointmentsPage = lazyWithRetry(() => import('./pages/appointments/AppointmentsPage'));
 // T3 family profile (all schools)
@@ -1624,6 +1627,18 @@ const App = () => {
         <Route path="/character/mine" element={
           <ProtectedRoute allowedRoles={['STUDENT', 'GUARDIAN']} module="islamic.character">
             <DashboardLayout><MyCharacter /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* T15 hifz — every route redirects to the dashboard while the module is off */}
+        <Route path="/hifz" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER']} module="islamic.hifz">
+            <DashboardLayout><HifzPage /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/hifz/mine" element={
+          <ProtectedRoute allowedRoles={['STUDENT', 'GUARDIAN']} module="islamic.hifz">
+            <DashboardLayout><MyHifz /></DashboardLayout>
           </ProtectedRoute>
         } />
 

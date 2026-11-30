@@ -151,6 +151,11 @@ model Institution {
   characterComments     CharacterComment[]
   characterBadges       CharacterBadge[]
   characterAwards       CharacterAward[]
+  hifzSettings          HifzSettings?
+  hifzHalaqas           HifzHalaqa[]
+  hifzEnrollments       HifzEnrollment[]
+  hifzEntries           HifzEntry[]
+  hifzParaProgress      HifzParaProgress[]
   characterPointEntries CharacterPointEntry[]
 
   // ── T3: Family profile ───────────────────────────────────────────────
@@ -457,6 +462,7 @@ model Branch {
   nameBn           String?
   scopedUsers      UserBranch[]
   enquiries        AdmissionEnquiry[]
+  hifzHalaqas      HifzHalaqa[]
 
   @@index([institutionId])
 }
@@ -738,6 +744,9 @@ model User {
   studentProfile           Student?                 @relation("StudentUser")
   teacherProfile           Teacher?
   guardianProfile          Guardian?
+  hifzHalaqasTaught        HifzHalaqa[]             @relation("HifzHalaqaTeacher")
+  hifzEntriesRecorded      HifzEntry[]              @relation("HifzEntryRecorder")
+  hifzParasTested          HifzParaProgress[]       @relation("HifzParaTester")
   staffProfile             StaffProfile?            @relation("StaffUser")
   auditLogs                AuditLog[]
   refreshTokens            RefreshToken[]
@@ -966,6 +975,9 @@ model Student {
   characterScores       CharacterScore[]
   characterComments     CharacterComment[]
   characterAwards       CharacterAward[]
+  hifzEnrollments       HifzEnrollment[]
+  hifzEntries           HifzEntry[]
+  hifzParaProgress      HifzParaProgress[]
   characterPointEntries CharacterPointEntry[]
   // T3: family membership (at most one family)
   familyMember          FamilyStudent?
@@ -5696,4 +5708,139 @@ model TotpReplayGuard {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lastStep  Int
   updatedAt DateTime @updatedAt
+}
+
+// ── T15 Hifz ──
+// Qur'an memorisation tracker (module islamic.hifz, permission key hifz).
+// Every row carries institutionId; every query filters by it.
+enum HifzDirection {
+  FORWARD
+  BACKWARD
+}
+
+enum HifzEnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  LEFT
+}
+
+enum HifzEntryType {
+  SABAQ
+  SABQI
+  MANZIL
+}
+
+enum HifzEntryStatus {
+  DONE
+  NOT_READY
+  ABSENT
+}
+
+enum HifzParaStatus {
+  IN_PROGRESS
+  MEMORIZED
+  TESTED
+}
+
+model HifzSettings {
+  id            String      @id @default(cuid())
+  institutionId String      @unique
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  config        Json
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model HifzHalaqa {
+  id            String             @id @default(cuid())
+  institutionId String
+  institution   Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  branchId      String?
+  branch        Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name          String
+  nameBn        String?
+  teacherId     String?
+  teacher       User?              @relation("HifzHalaqaTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  scheduleNote  String?
+  active        Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  enrollments   HifzEnrollment[]
+  entries       HifzEntry[]
+
+  @@index([institutionId])
+}
+
+model HifzEnrollment {
+  id            String               @id @default(cuid())
+  institutionId String
+  institution   Institution          @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  halaqaId      String
+  halaqa        HifzHalaqa           @relation(fields: [halaqaId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  startDate     DateTime             @db.Date
+  direction     HifzDirection        @default(BACKWARD)
+  status        HifzEnrollmentStatus @default(ACTIVE)
+  completedAt   DateTime?
+  note          String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([halaqaId, studentId])
+  @@index([institutionId, studentId])
+}
+
+model HifzEntry {
+  id            String          @id @default(cuid())
+  institutionId String
+  institution   Institution     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  halaqaId      String?
+  halaqa        HifzHalaqa?     @relation(fields: [halaqaId], references: [id], onDelete: SetNull)
+  date          DateTime        @db.Date
+  type          HifzEntryType
+  status        HifzEntryStatus @default(DONE)
+  fromSurah     Int?
+  fromAyah      Int?
+  toSurah       Int?
+  toAyah        Int?
+  para          Int?
+  pages         Float?
+  lines         Int?
+  mistakes      Int             @default(0)
+  hesitations   Int             @default(0)
+  grade         String?
+  note          String?
+  recordedById  String
+  recordedBy    User            @relation("HifzEntryRecorder", fields: [recordedById], references: [id])
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([studentId, date, type])
+  @@index([institutionId, date])
+  @@index([halaqaId, date])
+}
+
+model HifzParaProgress {
+  id            String         @id @default(cuid())
+  institutionId String
+  institution   Institution    @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  para          Int
+  status        HifzParaStatus
+  completedAt   DateTime?
+  testScore     Int?
+  testedById    String?
+  testedBy      User?          @relation("HifzParaTester", fields: [testedById], references: [id], onDelete: SetNull)
+  testedAt      DateTime?
+  note          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([studentId, para])
+  @@index([institutionId])
 }

@@ -116,6 +116,13 @@ export const FEATURES = [
     module: 'islamic.donations',
   },
   {
+    key: 'hifz',
+    label: 'Hifz tracker',
+    labelBn: 'হিফজ ট্র্যাকার',
+    actions: ['view', 'create', 'edit', 'delete', 'export'],
+    module: 'islamic.hifz',
+  },
+  {
     key: 'families',
     label: 'Families',
     labelBn: 'পরিবার',
@@ -248,6 +255,8 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/website-builder', ['website', 'view']],
   ['/donations/mine', null],
   ['/donations', ['donations', 'view']],
+  ['/hifz/mine', null],
+  ['/hifz', ['hifz', 'view']],
   ['/reports', ['reports', 'view']],
   ['/analytics', ['reports', 'view']],
   ['/hr', ['staff', 'view']],
