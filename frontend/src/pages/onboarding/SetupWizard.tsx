@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, Globe2, PartyPopper, RotateCcw, SkipForward } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, Globe2, MoonStar, PartyPopper, RotateCcw, SkipForward } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Badge, Button, Card, ErrorState, PageHeader, Skeleton, SkeletonText } from '@/components/ui';
 import { formatNumber, useT } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { madrasaPayload, madrasaState } from '@/lib/madrasa';
+import { useAuthStore } from '@/store/authStore';
+import { useModules, useUpdateModules } from '@/hooks/useModules';
 import { apiErrorMessage, useOnboarding, useUpdateOnboarding, type OnboardingItem } from '@/components/saas/saas.api';
 import { InstitutionDefaultsCard } from '../settings/tabs/InstitutionDefaultsCard';
 
@@ -17,6 +20,7 @@ import { InstitutionDefaultsCard } from '../settings/tabs/InstitutionDefaultsCar
 
 type WizardStep =
   | { kind: 'regional'; key: 'regional'; title: string }
+  | { kind: 'institutionKind'; key: 'institutionKind'; title: string }
   | { kind: 'item'; key: string; title: string; item: OnboardingItem }
   | { kind: 'finish'; key: 'finish'; title: string };
 
@@ -24,6 +28,72 @@ const StepIcon: React.FC<{ state: 'done' | 'skipped' | 'todo'; active: boolean }
   if (state === 'done') return <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-300 shrink-0" aria-hidden />;
   if (state === 'skipped') return <SkipForward className="w-5 h-5 text-slate-400 shrink-0" aria-hidden />;
   return <Circle className={cn('w-5 h-5 shrink-0', active ? 'text-primary-600' : 'text-slate-300 dark:text-slate-600')} aria-hidden />;
+};
+
+type InstitutionKind = 'school' | 'madrasa' | 'both';
+
+/** T15: "School / Madrasa / Both" — Madrasa or Both turns on Madrasa mode. Skippable via Next. */
+const InstitutionKindStep: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const t = useT();
+  const role = useAuthStore((s) => s.user?.role);
+  const modules = useModules();
+  const update = useUpdateModules();
+  const [kind, setKind] = useState<InstitutionKind | null>(null);
+  const list = modules.data?.modules ?? [];
+  const state = madrasaState(list, role === 'SUPER_ADMIN');
+  const options: { value: InstitutionKind; label: string; hint: string }[] = [
+    { value: 'school', label: t('School'), hint: t('General school features only') },
+    { value: 'madrasa', label: t('Madrasa'), hint: t('Turns on Madrasa mode (Hifz, character, donations)') },
+    { value: 'both', label: t('Both'), hint: t('A school with a madrasa wing: Madrasa mode on') },
+  ];
+  const save = () => {
+    if (!kind) return;
+    if (kind === 'school' || state.kind === 'unavailable') {
+      onDone();
+      toast.success(t('Saved'));
+      return;
+    }
+    update.mutate(madrasaPayload(list, true, role === 'SUPER_ADMIN'), {
+      onSuccess: () => {
+        toast.success(t('Madrasa mode is on'));
+        onDone();
+      },
+      onError: (err) => toast.error(apiErrorMessage(err, t('Could not update modules'))),
+    });
+  };
+  return (
+    <Card>
+      <div className="flex items-center gap-2 text-slate-900 dark:text-white mb-2">
+        <MoonStar className="w-5 h-5 text-primary-700" aria-hidden />
+        <h2 className="text-lg font-bold">{t('What kind of institution is this?')}</h2>
+        <Badge variant="neutral">{t('Optional')}</Badge>
+      </div>
+      <p className="text-sm text-slate-600 dark:text-slate-300">{t('You can change this any time in Settings → Modules.')}</p>
+      <div role="radiogroup" aria-label={t('What kind of institution is this?')} className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={kind === o.value}
+            onClick={() => setKind(o.value)}
+            className={cn(
+              'text-left rounded-xl border p-3 transition-colors',
+              kind === o.value
+                ? 'border-primary-600 bg-primary-50 dark:bg-primary-500/10'
+                : 'border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'
+            )}
+          >
+            <span className="block font-semibold text-slate-900 dark:text-white">{o.label}</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">{o.hint}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-5">
+        <Button disabled={!kind || modules.isLoading} isLoading={update.isPending} onClick={save}>{t('Save')}</Button>
+      </div>
+    </Card>
+  );
 };
 
 const SetupWizard: React.FC = () => {
@@ -37,6 +107,7 @@ const SetupWizard: React.FC = () => {
   const steps: WizardStep[] = useMemo(
     () => [
       { kind: 'regional', key: 'regional', title: 'Regional settings' },
+      { kind: 'institutionKind', key: 'institutionKind', title: 'Type of institution' },
       ...(data?.items ?? []).map((item) => ({ kind: 'item' as const, key: item.key, title: item.title, item })),
       { kind: 'finish', key: 'finish', title: 'All set' },
     ],
@@ -77,7 +148,7 @@ const SetupWizard: React.FC = () => {
 
   const current = steps[Math.min(index, steps.length - 1)];
   const stateOf = (s: WizardStep): 'done' | 'skipped' | 'todo' =>
-    s.kind === 'item' ? (s.item.done ? 'done' : s.item.skipped ? 'skipped' : 'todo') : s.kind === 'regional' && regionalSaved ? 'done' : s.kind === 'finish' && data.allDone ? 'done' : 'todo';
+    s.kind === 'item' ? (s.item.done ? 'done' : s.item.skipped ? 'skipped' : 'todo') : s.kind === 'regional' && regionalSaved ? 'done' : s.kind === 'institutionKind' ? 'todo' : s.kind === 'finish' && data.allDone ? 'done' : 'todo';
 
   const mutate = (patch: { skip?: string; unskip?: string; dismissed?: boolean }, message: string, after?: () => void) =>
     update.mutate(patch, {
@@ -155,6 +226,8 @@ const SetupWizard: React.FC = () => {
               <InstitutionDefaultsCard onSaved={() => setRegionalSaved(true)} />
             </>
           )}
+
+          {current.kind === 'institutionKind' && <InstitutionKindStep onDone={() => go(1)} />}
 
           {current.kind === 'item' && (
             <Card>

@@ -65,6 +65,7 @@ import emailPublicRouter from './modules/email/email.public.routes';
 import emailAdminRouter from './modules/email/email.admin.routes';
 import { donationsRouter } from './modules/donations/donations.routes';
 import { characterRouter } from './modules/character/character.routes';
+import { hifzRouter } from './modules/hifz/hifz.routes';
 import { appointmentsRouter } from './modules/appointments/appointments.routes'; // T9
 import { familiesRouter, familyGatewayRouter } from './modules/families/families.routes';
 import { crmRouter } from './modules/crm/crm.routes';
@@ -169,6 +170,9 @@ app.use('/api/v1/institution', institutionRouter);
 app.use('/api/v1/donations', donationsRouter);
 // T2 character (Akhlaq) scoring & badges — gated by requireModule('islamic.character').
 app.use('/api/v1/character', characterRouter);
+
+// T15 Hifz (Quran memorisation) tracker - gated by requireModule('islamic.hifz').
+app.use('/api/v1/hifz', hifzRouter);
 // T9 parent-teacher appointments — gated by requireModule('appointments').
 app.use('/api/v1/appointments', appointmentsRouter);
 // T3 family profile (every school).
