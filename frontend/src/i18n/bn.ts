@@ -5,6 +5,7 @@
  */
 import { bnAppointments } from './bn.appointments'; // T9
 import { bnManualPay } from './bn.manualPay'; // P1b
+import { bnFeeManualPay } from './bn.feeManualPay'; // P1b parent → school TrxIDs
 import { bnToday } from './bn.today'; // principal Today screen
 import { bnLegal } from '../pages/legal/legal.i18n'; // legal pages chrome
 
@@ -12,6 +13,7 @@ export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
   ...bnAppointments,
   ...bnManualPay, // P1b
+  ...bnFeeManualPay, // P1b parent → school TrxIDs
   ...bnToday, // principal Today screen
   ...bnLegal, // legal pages
   // Shell

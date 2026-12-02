@@ -233,6 +233,8 @@ model Institution {
   appointmentPtmEvents    AppointmentPtmEvent[]
   appointments            Appointment[]
   manualPaySubmissions    ManualPaymentSubmission[] // P1b
+  feeManualPaySettings    FeeManualPaySettings?     // P1b student fee manual pay
+  studentFeeSubmissions   StudentFeeSubmission[]    // P1b parent TrxID submissions
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -1120,6 +1122,8 @@ model Invoice {
   // P2: billing month + late fines
   feePeriod              InvoicePeriod?
   fines                  InvoiceFine[]
+  // P1b: parent TrxID submissions for this invoice
+  feeSubmissions         StudentFeeSubmission[]
 
   // T5 trash: set while the row is in the recycle bin (hidden everywhere by
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
@@ -5696,4 +5700,57 @@ model TotpReplayGuard {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lastStep  Int
   updatedAt DateTime @updatedAt
+}
+
+// ── P1b Student fee manual payments ──
+// School sets their bKash/Nagad receiving numbers. Parents send money to those
+// numbers and submit the TrxID. Admin verifies and approves → Payment created.
+
+// School-level settings: which numbers to show parents.
+model FeeManualPaySettings {
+  institutionId  String      @id
+  institution    Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  enabled        Boolean     @default(false)
+  bkashNumber    String?
+  nagadNumber    String?
+  rocketNumber   String?
+  instructions   String?     @db.Text // shown to parent before they pay
+  updatedAt      DateTime    @updatedAt
+}
+
+// One row per parent TrxID submission for a student fee invoice.
+model StudentFeeSubmission {
+  id            String              @id @default(cuid())
+  institutionId String
+  institution   Institution         @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  invoiceId     String
+  invoice       Invoice             @relation(fields: [invoiceId], references: [id])
+  studentId     String
+
+  provider      ManualPayProvider   // BKASH | NAGAD | ROCKET (reuse existing enum)
+  senderNumber  String              // 01XXXXXXXXX
+  trxId         String              // as printed by provider, upper-cased on save
+  // trxKey = trxId while PENDING/APPROVED, NULL once REJECTED so the same
+  // TrxID may be re-submitted after a rejection (provider:trxKey unique index).
+  trxKey        String?
+  amount        Decimal             @db.Decimal(12, 2)
+  paidAt        DateTime            // when parent made the transfer
+  screenshotUrl String?
+  note          String?             @db.Text
+
+  status        ManualPayStatus     @default(PENDING) // reuse existing enum
+  rejectReason  String?             @db.Text
+
+  submittedById String              // userId (parent / guardian / admin on behalf)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  paymentId     String?             @unique // set once approved → links to Payment
+
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([provider, trxKey])
+  @@index([institutionId, status])
+  @@index([institutionId, studentId])
+  @@index([invoiceId])
 }

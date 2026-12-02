@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, CreditCard, FileText, Receipt } from 'lucide-react';
+import { ChevronDown, ChevronUp, CreditCard, FileText, Receipt, Smartphone } from 'lucide-react';
 import { Card, Button, SkeletonText } from '../../components/ui';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { formatCurrency, formatDate, useLocale, useT } from '../../i18n';
@@ -13,9 +13,11 @@ interface InvoiceCardProps {
   onPrintReceipt: (payment: Payment) => void;
   /** P3: opens the invoice PDF in the school's print design. */
   onPrintInvoice?: (invoice: InvoiceListItem) => void;
+  /** P1b: "I paid the school by bKash / Nagad" — only when the school has it switched on. */
+  onSubmitTrx?: (invoice: InvoiceListItem) => void;
 }
 
-export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, onPrintReceipt, onPrintInvoice }) => {
+export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, onPrintReceipt, onPrintInvoice, onSubmitTrx }) => {
   const [expanded, setExpanded] = useState(false);
   const { data: detail, isLoading } = useInvoiceDetail(expanded ? invoice.id : null);
   const dueAmount = Number(invoice.dueAmount);
@@ -51,6 +53,11 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, 
         {invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
           <Button size="sm" leftIcon={<CreditCard className="w-3.5 h-3.5" />} onClick={() => onPayOnline(invoice)}>
             Pay online
+          </Button>
+        )}
+        {onSubmitTrx && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
+          <Button size="sm" variant="outline" leftIcon={<Smartphone className="w-3.5 h-3.5" />} onClick={() => onSubmitTrx(invoice)}>
+            {t('Paid by bKash / Nagad')}
           </Button>
         )}
         <Button
