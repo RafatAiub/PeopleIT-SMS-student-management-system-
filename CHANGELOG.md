@@ -8,6 +8,11 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 - Nothing yet.
 
+## 2026-12-02
+
+- P1b parent TrxID payments: a school adds its bKash/Nagad/Rocket number (Fees → bKash / Nagad TrxIDs → Receiving numbers); parents pay by Send Money and submit the TrxID from My Fees; fee collectors approve (receipted payment, invoice credited) or reject with a reason the parent sees. No paid gateway needed. See [docs/features/P1b-fee-trx-submissions.md](docs/features/P1b-fee-trx-submissions.md). (`14a4b08`)
+- CLAUDE.md: team rules for working in parallel (secrets, worktrees, separate test databases, schema merge check).
+
 ## 2026-11-30
 
 - T15 Hifz tracker (Settings → Modules → Qur'an / Hifz): halaqas, daily sabaq/sabqi/manzil entry with Hijri date, 30-para progress and para tests, monthly report + CSV, student-profile tab and a parent/student view; guardians get an in-app notice when a para is completed. See [docs/features/T15-hifz.md](docs/features/T15-hifz.md). (`66d5e32`)

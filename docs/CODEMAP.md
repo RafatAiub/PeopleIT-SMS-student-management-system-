@@ -300,6 +300,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Tests:** [fee-gateways.test.ts](../backend/tests/fee-gateways.test.ts), [family.test.ts](../backend/tests/family.test.ts)
 - **Note:** Gateway routers are mounted before /api/v1/fees in app.ts (order matters); the family pay-all router lives in the families module.
 
+### Parent bKash / Nagad TrxID payments to the school (P1b)
+
+- **App URL:** /fees (parent: "Paid by bKash / Nagad" on each invoice); /fees → tab "bKash / Nagad TrxIDs" (staff)
+- **API:** `/api/v1/fees/manual` (settings, submissions, submissions/mine, :id/approve, :id/reject)
+- **Backend:** [backend/src/modules/fees/manual/](../backend/src/modules/fees/manual): [manualFee.routes.ts](../backend/src/modules/fees/manual/manualFee.routes.ts), [manualFee.service.ts](../backend/src/modules/fees/manual/manualFee.service.ts), [manualFee.dto.ts](../backend/src/modules/fees/manual/manualFee.dto.ts); mounted in [fee.routes.ts](../backend/src/modules/fees/fee.routes.ts)
+- **Frontend:** [pages/fees/manualPay/](../frontend/src/pages/fees/manualPay): [SubmitTrxIdModal.tsx](../frontend/src/pages/fees/manualPay/SubmitTrxIdModal.tsx), [MyTrxSubmissions.tsx](../frontend/src/pages/fees/manualPay/MyTrxSubmissions.tsx), [TrxApprovalsTab.tsx](../frontend/src/pages/fees/manualPay/TrxApprovalsTab.tsx), [feeManualPay.api.ts](../frontend/src/pages/fees/manualPay/feeManualPay.api.ts); Bangla in [bn.feeManualPay.ts](../frontend/src/i18n/bn.feeManualPay.ts)
+- **DB models:** `FeeManualPaySettings`, `StudentFeeSubmission` (creates a `Payment` on approve)
+- **Permission:** `fees` → approve (Collect payments) for approve/reject; ADMIN for the receiving numbers
+- **Tests:** [p1b-fee-trx-submissions.test.ts](../backend/tests/p1b-fee-trx-submissions.test.ts)
+- **Feature doc:** [features/P1b-fee-trx-submissions.md](features/P1b-fee-trx-submissions.md)
+- **Note:** Not the same as platform billing's manual pay (schools paying PeopleNIT, `ManualPaymentSubmission`).
+
 ### Fee transaction logs and class fee setup
 
 - **App URL:** /fees/assign-classes, /fees/transactions

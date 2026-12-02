@@ -35,6 +35,15 @@ Whole-repo Glob and Grep can time out because of `node_modules`, so always give 
 - **After every merged change:** add a line to `CHANGELOG.md`, update `docs/STATUS.md`, and update `docs/CODEMAP.md` if files moved or were added.
 - Stop the backend before running `prisma generate`. Otherwise Windows locks the DLL and it fails with EPERM.
 
+## Team rules (more than one person or chat works here)
+- **Secrets:** this GitHub repo is the public one. Never commit `.env`, `scripts/dev-local.secrets.cmd` or any real key. The local branch `private-with-env` contains `.env`: never push it. Test and preview deploys must never point at the production Neon database.
+- **Parallel work:** each chat works in its own worktree and branch (`../sms-<track>`). Two branches that both add models will conflict at the end of `schema.prisma`. Keep both sides, then run `npx prisma validate`, because git can merge a closing `}` away. Give each migration a later timestamp than the newest one on `Habib`.
+- **Databases for parallel work:** don't share one local database between chats. Use your own test database (`sms_test_<track>`) and verify database. Only `/verify` updates `sms_preview`.
+- **Worktree clean-up on Windows:** never junction `node_modules` into a worktree. `git worktree remove --force` follows junctions and deletes the real `node_modules`.
+- **MVP money decisions:** no paid bKash merchant gateway and no WhatsApp API yet. Payments are manual TrxID plus staff approval (see `docs/features/P1b-*.md`).
+- **Hosting:** the owner's cPanel host is shared hosting, so Docker can't run there. The test site runs on Vercel (frontend) and Render (backend), with separate test Neon and Upstash.
+- **Merging:** use the `/verify` skill to merge a branch into `Habib`. Push only when the owner asks.
+
 ## Commands
 | Task | Command |
 |---|---|
@@ -42,4 +51,4 @@ Whole-repo Glob and Grep can time out because of `node_modules`, so always give 
 | Frontend | `cd frontend && npm run dev` → http://localhost:5173 |
 | One test | `cd backend && set DATABASE_URL=postgresql://sms_user:sms_pass@localhost:5433/sms_test&& npx jest --runInBand tests/<file>.test.ts` |
 | Type check | `npx tsc --noEmit` (in `backend` or `frontend`) |
-| Local DB / Redis | Docker containers `sms_postgres` (port 5433) and `sms_redis` (port 6379) |
+| Local DB / Redis | Docker containers `sms_postgres` (port 5433) and `sms_redis` (port 6379). If Docker Desktop is closed, start it, then `docker start sms_postgres sms_redis` |

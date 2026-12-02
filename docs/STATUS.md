@@ -29,6 +29,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Legal pages (Terms, Privacy, Refund) + consent checkbox | P6 | `frontend/src/pages/legal/` |
 | Principal "Today" screen | Strategy | `frontend/src/pages/today/` |
 | Hifz tracker + Madrasa mode switch | T15 | [features/T15-hifz.md](features/T15-hifz.md) |
+| Parents pay fees by bKash/Nagad and submit the TrxID; staff approve/reject | P1b | [features/P1b-fee-trx-submissions.md](features/P1b-fee-trx-submissions.md) |
 
 ## In progress
 
@@ -53,7 +54,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## Next up
 
-0. Finish T16 file uploads; then parent-side TrxID submission and the first acting AI skill (overdue fee recovery by SMS). Today screen follow-ups: endpoint for parent TrxID submissions pending approval, family-level overdue count, light `GET /today/summary`. Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
+0. Finish T16 file uploads (then a screenshot upload for P1b TrxIDs); then the first acting AI skill (overdue fee recovery by SMS). P1b follow-up: notify the parent on reject. Today screen follow-ups: show pending parent TrxIDs (`GET /fees/manual/submissions?status=PENDING` returns `pending`), family-level overdue count, light `GET /today/summary`. Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
 1. Check the P1b TrxID formats against real bKash/Nagad receipts. (Paid bKash gateway deferred until after MVP.)
 2. Remaining tracks from the Islamic/ops plan: T7 tutor payouts, T10 class discussions, T11 event RSVP, T12 shared mailbox, T13 report builder, T14 school groups.
 3. Later: online fee payment into each school's own merchant account.
