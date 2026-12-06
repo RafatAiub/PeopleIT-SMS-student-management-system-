@@ -8,6 +8,10 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 - Nothing yet.
 
+## 2026-12-06
+
+- Showcase demo data script (`backend/scripts/seed-showcase.ts`): fills a local `sms_showcase` database with a realistic school (420 students, 6 months of fees, attendance, results, Hifz, CRM, HR/payroll, library, transport, a published website and more) for demos and screenshots. It refuses to run against any other database. Run it from `backend/` with `SKIP_DOTENV=true DATABASE_URL=postgresql://sms_user:sms_pass@localhost:5433/sms_showcase npx ts-node --transpile-only scripts/seed-showcase.ts` while the local backend is running.
+
 ## 2026-12-02
 
 - P1b parent TrxID payments: a school adds its bKash/Nagad/Rocket number (Fees → bKash / Nagad TrxIDs → Receiving numbers); parents pay by Send Money and submit the TrxID from My Fees; fee collectors approve (receipted payment, invoice credited) or reject with a reason the parent sees. No paid gateway needed. See [docs/features/P1b-fee-trx-submissions.md](docs/features/P1b-fee-trx-submissions.md). (`14a4b08`)
