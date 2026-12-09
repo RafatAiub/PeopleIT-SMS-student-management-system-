@@ -7,6 +7,7 @@ import { bnAppointments } from './bn.appointments'; // T9
 import { bnManualPay } from './bn.manualPay'; // P1b
 import { bnToday } from './bn.today'; // principal Today screen
 import { bnHifz } from './bn.hifz'; // T15 Hifz + Madrasa mode
+import { bnFiles } from './bn.files'; // T16 file uploads
 import { bnLegal } from '../pages/legal/legal.i18n'; // legal pages chrome
 
 export const bn: Record<string, string> = {
@@ -15,6 +16,7 @@ export const bn: Record<string, string> = {
   ...bnManualPay, // P1b
   ...bnToday, // principal Today screen
   ...bnHifz, // T15 Hifz + Madrasa mode
+  ...bnFiles, // T16 file uploads
   ...bnLegal, // legal pages
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',

@@ -2,6 +2,7 @@ import React from 'react';
 import { Edit2, Trash2, MessageSquare } from 'lucide-react';
 import { useT } from '../../i18n';
 import { resourceMeta, timeAgo, initials, type LectureMaterial } from './lectureShared';
+import FileLink from '@/components/common/FileLink';
 
 interface MaterialCardProps {
   material: LectureMaterial;
@@ -56,7 +57,7 @@ export default function MaterialCard({ material, onOpen, canManage, onEdit, onDe
       )}
 
       <div className="flex items-center gap-3 mt-3 flex-wrap pt-3 border-t border-slate-100 dark:border-white/10 mt-auto">
-        <a
+        <FileLink
           href={material.fileUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -64,7 +65,7 @@ export default function MaterialCard({ material, onOpen, canManage, onEdit, onDe
           className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border ${meta.color}`}
         >
           <Icon className="w-3.5 h-3.5" /> {t('Open {type}', { type: meta.label })}
-        </a>
+        </FileLink>
         <span className="flex items-center gap-1 text-xs text-slate-400" title={t('Comments')}>
           <MessageSquare className="w-3.5 h-3.5" /> {material._count?.comments ?? 0} {t('comments')}
         </span>

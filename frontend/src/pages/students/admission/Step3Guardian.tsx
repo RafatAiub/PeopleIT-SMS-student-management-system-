@@ -3,6 +3,7 @@ import { XCircle } from 'lucide-react';
 import { Alert } from '@/components/ui';
 import { UploadButtonField } from './UploadButtonField';
 import type { AdmissionFormApi } from './useAdmissionForm';
+import AuthedImage from '@/components/common/AuthedImage';
 
 // Step 3: create-a-new-guardian OR link-an-existing-guardian, exactly as in
 // the original form (same search, same read-only-when-linked behaviour, same
@@ -237,7 +238,7 @@ export const Step3Guardian: React.FC<{ form: AdmissionFormApi }> = ({ form }) =>
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Guardian Image</label>
             {guardianData.avatarUrl && (
-              <img
+              <AuthedImage
                 src={guardianData.avatarUrl}
                 alt="Guardian preview"
                 className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-white/10"

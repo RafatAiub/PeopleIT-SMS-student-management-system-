@@ -7,6 +7,9 @@ import { DataTable, Column, RowAction } from '../../components/DataTable/DataTab
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import FileUrlField from '@/components/common/FileUrlField';
+import AuthedImage from '@/components/common/AuthedImage';
+import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
 interface StaffRow {
   id: string;
@@ -25,30 +28,6 @@ const emptyForm = () => ({
 const formatDate = (value: string | null) =>
   value ? new Date(value).toLocaleDateString('en-GB').replace(/\//g, '-') : '—';
 
-const compressImage = (file: File): Promise<string> =>
-  new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX = 400;
-        let { width, height } = img;
-        if (width > height) {
-          if (width > MAX) { height = Math.round((height * MAX) / width); width = MAX; }
-        } else if (height > MAX) { width = Math.round((width * MAX) / height); height = MAX; }
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext('2d')?.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.7));
-      };
-      img.onerror = () => resolve(event.target?.result as string);
-      img.src = event.target?.result as string;
-    };
-    reader.onerror = () => resolve('');
-    reader.readAsDataURL(file);
-  });
-
 const labelClass = 'block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1';
 const Req = () => <span className="text-rose-500">*</span>;
 
@@ -58,11 +37,8 @@ const StaffFields: React.FC<{
   data: FormState;
   setData: React.Dispatch<React.SetStateAction<FormState>>;
   roles: { id: string; name: string }[];
-  photoName: string;
-  onPhoto: (file: File) => void;
   emailReadOnly?: boolean;
-}> = ({ data, setData, roles, photoName, onPhoto, emailReadOnly }) => {
-  const photoRef = useRef<HTMLInputElement>(null);
+}> = ({ data, setData, roles, emailReadOnly }) => {
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setData((p) => ({ ...p, [key]: e.target.value }));
 
@@ -113,16 +89,7 @@ const StaffFields: React.FC<{
           <input type="date" value={data.dateOfBirth} onChange={set('dateOfBirth')} className="input-field" />
         </div>
         <div>
-          <label className={labelClass}>Image</label>
-          <div className="flex gap-2">
-            <input type="text" readOnly value={photoName} placeholder="Image" onClick={() => photoRef.current?.click()}
-              className="input-field flex-1 cursor-pointer bg-slate-50 dark:bg-white/5" />
-            <button type="button" onClick={() => photoRef.current?.click()}
-              className="px-5 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-sm font-semibold whitespace-nowrap">Upload</button>
-            <input ref={photoRef} type="file" accept="image/*" className="hidden"
-              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPhoto(f); }} />
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Recommended image size: 120x120px (square)</p>
+          <FileUrlField label="Image" value={data.avatarUrl} onChange={(u) => setData((p) => ({ ...p, avatarUrl: u }))} purpose="avatar" accept={ACCEPT_IMAGES} capture />
         </div>
         <div>
           <label className={labelClass}>Address <Req /></label>
@@ -152,13 +119,11 @@ const StaffList = () => {
   const { params, debouncedSearch, setPage, setPageSize, setSearch } = useTableParams();
 
   const [form, setForm] = useState(emptyForm());
-  const [photoName, setPhotoName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
 
   const [editTarget, setEditTarget] = useState<StaffRow | null>(null);
   const [editForm, setEditForm] = useState(emptyForm());
-  const [editPhotoName, setEditPhotoName] = useState('');
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<StaffRow | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -210,7 +175,6 @@ const StaffList = () => {
       toast.success('Staff member created successfully');
       setCredentials({ email: res.data.data.email, password: res.data.data.password });
       setForm(emptyForm());
-      setPhotoName('');
       fetchStaff();
     } catch (error: any) {
       console.error('Failed to create staff', error);
@@ -222,7 +186,6 @@ const StaffList = () => {
 
   const openEdit = (row: StaffRow) => {
     setEditTarget(row);
-    setEditPhotoName(row.user.avatarUrl ? 'Current photo' : '');
     setEditForm({
       staffRoleId: row.staffRole?.id || '',
       firstName: row.user.firstName,
@@ -290,7 +253,7 @@ const StaffList = () => {
       render: (row) => (
         <div className="flex items-center gap-3">
           {row.user.avatarUrl ? (
-            <img src={row.user.avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10" />
+            <AuthedImage src={row.user.avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10" />
           ) : (
             <div className="w-8 h-8 rounded-full bg-primary-500/10 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
               {row.user.firstName?.[0] || '?'}
@@ -323,8 +286,7 @@ const StaffList = () => {
           <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">Create a role under Roles &amp; Permissions first — every staff member needs one.</p>
         )}
         <form onSubmit={handleCreate} className="space-y-4">
-          <StaffFields data={form} setData={setForm} roles={roles} photoName={photoName}
-            onPhoto={async (file) => { const url = await compressImage(file); setForm((p) => ({ ...p, avatarUrl: url })); setPhotoName(file.name); }} />
+          <StaffFields data={form} setData={setForm} roles={roles} />
           <div className="pt-2">
             <Button type="submit" variant="gradient" isLoading={submitting}>{submitting ? 'Submitting…' : 'Submit'}</Button>
           </div>
@@ -359,8 +321,7 @@ const StaffList = () => {
       <Modal isOpen={!!editTarget} onClose={() => setEditTarget(null)} className="max-w-4xl space-y-5">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">Edit Staff</h3>
         <form onSubmit={handleSaveEdit} className="space-y-4">
-          <StaffFields data={editForm} setData={setEditForm} roles={roles} photoName={editPhotoName} emailReadOnly
-            onPhoto={async (file) => { const url = await compressImage(file); setEditForm((p) => ({ ...p, avatarUrl: url })); setEditPhotoName(file.name); }} />
+          <StaffFields data={editForm} setData={setEditForm} roles={roles} emailReadOnly />
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>

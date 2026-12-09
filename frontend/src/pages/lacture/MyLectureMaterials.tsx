@@ -21,6 +21,7 @@ import {
   resourceMeta, dueDateStatus, emptyMaterialForm,
   type LectureMaterial, type Assignment, type Submission,
 } from './lectureShared';
+import FileLink from '@/components/common/FileLink';
 
 interface ChildSummary {
   id: string;
@@ -449,7 +450,7 @@ const MyLectureMaterials: React.FC = () => {
                       {assignment.createdBy?.firstName} {assignment.createdBy?.lastName}
                     </span>
                     {assignment.fileUrl && meta && Icon && (
-                      <a
+                      <FileLink
                         href={assignment.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -458,7 +459,7 @@ const MyLectureMaterials: React.FC = () => {
                         className="p-1 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                       >
                         <Icon className="w-3.5 h-3.5" />
-                      </a>
+                      </FileLink>
                     )}
                   </div>
                 </div>

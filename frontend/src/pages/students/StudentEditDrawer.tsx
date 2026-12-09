@@ -9,11 +9,12 @@ import {
   RELIGIONS,
   ClassMeta,
   EditFormData,
-  compressImage,
   emptyEditFormData,
   isDepartmentRequiredForClass,
   validateEditField,
 } from './studentFormUtils';
+import FileUrlField from '@/components/common/FileUrlField';
+import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
 interface SectionMeta {
   id: string;
@@ -150,14 +151,6 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
   const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setErrors((prev) => ({ ...prev, [name]: validateEditField(name, value, formData, classes) }));
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const compressed = await compressImage(file);
-      setFormData((prev) => ({ ...prev, avatarUrl: compressed }));
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -418,15 +411,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
             disabled={isStudentMode}
             onChange={handleChange}
           />
-          <div className="flex flex-col">
-            <label className="field-label">Profile Photo</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="w-full text-slate-700 dark:text-slate-300 text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary-600/10 file:text-primary-600 dark:file:text-primary-400 hover:file:bg-primary-600/20"
-            />
-          </div>
+          <FileUrlField label="Profile Photo" value={formData.avatarUrl} onChange={(u) => setFormData((prev) => ({ ...prev, avatarUrl: u }))} purpose="avatar" entityType="student" entityId={student?.id} accept={ACCEPT_IMAGES} capture />
         </div>
 
         <Textarea

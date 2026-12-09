@@ -8,6 +8,7 @@ import { Drawer, Button, Input, PageHeader, ErrorState } from '../../components/
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
+import AuthedImage from '@/components/common/AuthedImage';
 
 interface TeacherRow {
   id: string;
@@ -139,7 +140,7 @@ const TeacherDetails = () => {
       render: (row) => (
         <div className="flex items-center gap-3">
           {row.avatarUrl ? (
-            <img src={row.avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10" />
+            <AuthedImage src={row.avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10" />
           ) : (
             <div className="w-8 h-8 rounded-full bg-primary-500/10 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
               {row.firstName?.[0] || '?'}

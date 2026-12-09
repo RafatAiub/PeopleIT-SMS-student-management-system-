@@ -2,6 +2,8 @@ import React from 'react';
 import { Input, Select, Textarea } from '@/components/ui';
 import GuardianChildrenLinker from './GuardianChildrenLinker';
 import type { ClassOption, SectionOption, StudentOption } from './users.types';
+import FileUrlField from '@/components/common/FileUrlField';
+import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
 export interface UserFormValuesShape {
   firstName: string;
@@ -34,7 +36,7 @@ interface UserFormFieldsProps {
   errors: Record<string, string>;
   onFieldChange: (name: string, value: string) => void;
   onFieldBlur: (name: string, value: string) => void;
-  onAvatarChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onAvatarUrl: (url: string) => void;
   roleOptions: { value: string; label: string }[];
   classes: ClassOption[];
   sections: SectionOption[];
@@ -52,7 +54,7 @@ export default function UserFormFields({
   errors,
   onFieldChange,
   onFieldBlur,
-  onAvatarChange,
+  onAvatarUrl,
   roleOptions,
   classes,
   sections,
@@ -138,23 +140,14 @@ export default function UserFormFields({
             />
           )}
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Profile Photo {mode === 'create' && <span className="text-rose-600">*</span>}
-            </label>
-            <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-              {values.avatarUrl ? (
-                <img src={values.avatarUrl} alt="Preview" className="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-white/10" />
-              ) : (
-                <div className="w-12 h-12 rounded-full bg-primary-50 dark:bg-primary-600/10 border border-primary-200 dark:border-primary-500/20 flex items-center justify-center text-[10px] text-primary-600 dark:text-primary-400 font-semibold">No Photo</div>
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                required={mode === 'create'}
-                onChange={onAvatarChange}
-                className="w-full text-sm text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-primary-50 dark:file:bg-primary-600/25 file:text-primary-600 dark:file:text-primary-400 hover:file:bg-primary-100 dark:hover:file:bg-primary-600/35 cursor-pointer file:transition-colors"
-              />
-            </div>
+            <FileUrlField
+              label={mode === 'create' ? 'Profile Photo *' : 'Profile Photo'}
+              value={values.avatarUrl}
+              onChange={onAvatarUrl}
+              purpose="avatar"
+              accept={ACCEPT_IMAGES}
+              capture
+            />
           </div>
         </div>
       </div>

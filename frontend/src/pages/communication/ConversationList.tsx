@@ -4,6 +4,7 @@ import { Button, Skeleton, ErrorState } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { formatDate } from '@/i18n';
 import type { Conversation } from './messages.types';
+import AuthedImage from '@/components/common/AuthedImage';
 
 interface ConversationListProps {
   conversations: Conversation[];
@@ -62,7 +63,7 @@ export default function ConversationList({
             >
               <div className="relative shrink-0">
                 {conv.user.avatarUrl ? (
-                  <img src={conv.user.avatarUrl} alt={conv.user.firstName} className="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-white/10" />
+                  <AuthedImage src={conv.user.avatarUrl} alt={conv.user.firstName} className="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-white/10" />
                 ) : (
                   <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold border border-slate-200 dark:border-white/10">
                     {conv.user.firstName.charAt(0)}{conv.user.lastName.charAt(0)}

@@ -3,6 +3,7 @@ import { Send, MessageSquare, ArrowLeft, AlertCircle, RotateCw } from 'lucide-re
 import { Skeleton, ErrorState } from '@/components/ui';
 import { formatDate } from '@/i18n';
 import { MESSAGE_MAX_LENGTH, type Message, type MessageUser, type PendingMessage } from './messages.types';
+import AuthedImage from '@/components/common/AuthedImage';
 
 interface MessageThreadProps {
   activeUser: MessageUser | null;
@@ -87,7 +88,7 @@ export default function MessageThread({
           <ArrowLeft className="w-5 h-5" />
         </button>
         {activeUser.avatarUrl ? (
-          <img src={activeUser.avatarUrl} alt={activeUser.firstName} className="w-10 h-10 rounded-full object-cover shrink-0" />
+          <AuthedImage src={activeUser.avatarUrl} alt={activeUser.firstName} className="w-10 h-10 rounded-full object-cover shrink-0" />
         ) : (
           <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold border border-slate-200 dark:border-transparent shrink-0">
             {activeUser.firstName.charAt(0)}

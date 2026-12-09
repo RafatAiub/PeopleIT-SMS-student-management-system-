@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import { useTableParams } from '@/hooks/useTableParams';
 import { useStaffVisibility, useSetStaffVisibility, apiError } from '../sites.queries';
 import type { StaffVisibilityMember, StaffVisibilityRole } from '../sites.types';
+import AuthedImage from '@/components/common/AuthedImage';
 
 const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ');
 
@@ -47,7 +48,7 @@ export const StaffVisibilityView: React.FC = () => {
       render: (m) => (
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 dark:border-white/10 shrink-0 bg-slate-50 dark:bg-white/5 flex items-center justify-center">
-            {m.photoUrl ? <img src={m.photoUrl} alt="" className="w-full h-full object-cover" /> : <Users className="w-4 h-4 text-slate-300" aria-hidden />}
+            {m.photoUrl ? <AuthedImage src={m.photoUrl} alt="" className="w-full h-full object-cover" /> : <Users className="w-4 h-4 text-slate-300" aria-hidden />}
           </div>
           <div className="min-w-0">
             <p className="font-medium text-slate-900 dark:text-slate-50 truncate">{m.name}</p>

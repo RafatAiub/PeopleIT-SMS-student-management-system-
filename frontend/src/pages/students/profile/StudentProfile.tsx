@@ -24,6 +24,8 @@ import StudentHifzTab from '../../hifz/StudentHifzTab';
 import StudentMeetingsTab from '../../appointments/StudentMeetingsTab'; // T9
 import { StudentFeeProfilePanel } from '../../fees/studentFees/StudentFeeProfilePanel'; // P2
 import { OpenFamilyButton } from '../../families/useOpenFamily';
+import FileLink from '@/components/common/FileLink';
+import FileUrlField from '@/components/common/FileUrlField';
 
 // ─────────────────────────────────────────────────────────────────────────
 // Types (only the fields this page actually reads — the real payload has
@@ -614,7 +616,7 @@ const DocumentsTab: React.FC<{ studentId: string; canWrite: boolean }> = ({ stud
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {docs.map((d) => (
-            <a
+            <FileLink
               key={d.id}
               href={d.fileUrl}
               target="_blank"
@@ -626,7 +628,7 @@ const DocumentsTab: React.FC<{ studentId: string; canWrite: boolean }> = ({ stud
                 <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{d.name}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{d.type} · {formatDate(d.uploadedAt)}</p>
               </div>
-            </a>
+            </FileLink>
           ))}
         </div>
       )}
@@ -672,7 +674,7 @@ const AddDocumentModal: React.FC<{ isOpen: boolean; onClose: () => void; student
     const nextErrors: Record<string, string> = {};
     if (!name.trim()) nextErrors.name = 'Document name is required';
     if (!type.trim()) nextErrors.type = 'Document type is required';
-    if (!/^https?:\/\/.+/.test(fileUrl.trim())) nextErrors.fileUrl = 'Enter a valid file URL (http/https)';
+    if (!fileUrl.trim()) nextErrors.fileUrl = 'Upload a file or paste a link';
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
@@ -694,7 +696,10 @@ const AddDocumentModal: React.FC<{ isOpen: boolean; onClose: () => void; student
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <Input label="Type" required placeholder="e.g. Birth Certificate" value={type} onChange={(e) => setType(e.target.value)} error={errors.type} />
-        <Input label="File URL" required placeholder="https://…" value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} error={errors.fileUrl} />
+        <div>
+          <FileUrlField label="File" value={fileUrl} onChange={setFileUrl} purpose="student_document" entityType="student" entityId={studentId} allowLink />
+          {errors.fileUrl && <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-red-400">{errors.fileUrl}</p>}
+        </div>
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
           <Button type="submit" isLoading={submitting}>Save</Button>

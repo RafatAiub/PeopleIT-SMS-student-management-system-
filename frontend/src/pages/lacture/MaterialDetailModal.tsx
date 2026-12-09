@@ -6,6 +6,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { useT } from '../../i18n';
+import FileLink from '@/components/common/FileLink';
 
 const RESOURCE_TYPES = [
   { value: 'NOTE', label: 'Notes', icon: FileText, color: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/20' },
@@ -165,14 +166,14 @@ export default function MaterialDetailModal({ material, currentUserId, canCommen
           {material.description && (
             <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap">{material.description}</p>
           )}
-          <a
+          <FileLink
             href={material.fileUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
           >
             <ExternalLink className="w-4 h-4" /> {t('Open material')}
-          </a>
+          </FileLink>
 
           <div className="pt-2 border-t border-slate-100 dark:border-white/5">
             <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 mb-4 mt-4">
