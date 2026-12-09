@@ -26,7 +26,7 @@ async function resolveScope(
     if (!own) throw new NotFoundError('Student profile not found for this account');
     const student = await studentRepository.findById(institutionId, own.id);
     if (!student?.branch?.id || !student?.class?.name || !student?.section?.name) {
-      throw new BadRequestError('Your class/section is not set up yet — contact your school administrator');
+      throw new BadRequestError('Your class/section is not set up yet. Contact your school administrator');
     }
     return { branchId: student.branch.id, className: student.class.name, sectionName: student.section.name };
   }

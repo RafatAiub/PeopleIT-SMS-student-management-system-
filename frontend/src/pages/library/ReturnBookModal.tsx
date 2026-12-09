@@ -80,7 +80,7 @@ export const ReturnBookModal: React.FC<ReturnBookModalProps> = ({ isOpen, bookTi
           </Alert>
         )}
         {issueId && preview.isError && (
-          <p className="text-xs text-slate-500 dark:text-slate-400">Could not calculate a suggested fine — enter the amount manually.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Could not calculate a suggested fine. Enter the amount manually.</p>
         )}
         <Input
           label="Fine Amount (৳)"
@@ -89,7 +89,7 @@ export const ReturnBookModal: React.FC<ReturnBookModalProps> = ({ isOpen, bookTi
           step="0.01"
           value={fineAmount}
           onChange={(e) => { setTouched(true); setFineAmount(e.target.value); }}
-          helperText={preview.isLoading && issueId ? 'Calculating suggested fine…' : 'Pre-filled from the fine rule when the book is late — you can change it. Use 0 for no fine.'}
+          helperText={preview.isLoading && issueId ? 'Calculating suggested fine…' : 'Pre-filled from the fine rule when the book is late. You can change it. Use 0 for no fine.'}
         />
       </form>
     </Modal>

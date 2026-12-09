@@ -35,12 +35,12 @@ const AccountDisabled: React.FC = () => {
           <ShieldOff className="w-7 h-7 text-rose-700 dark:text-rose-300" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t('Account disabled — pay to reactivate')}</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t('Account disabled: pay to reactivate')}</h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {isAdmin
               ? t('Your school account is switched off because the PeopleNIT bill is unpaid. Pay the bill and the account is switched back on automatically.')
               : isFamily
-                ? t('School account inactive — please contact the school.')
+                ? t('School account inactive. Please contact the school.')
                 : t('Your school account is switched off. Please contact your school admin.')}
           </p>
           {isAdmin && due > 0 && (

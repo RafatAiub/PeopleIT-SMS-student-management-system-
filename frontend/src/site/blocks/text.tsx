@@ -194,8 +194,8 @@ export const RichText: SiteBlock = {
   label: 'Rich text',
   fields: { ...i18nField('body', 'Text', 'richtext'), align: radioField('Alignment', [['left', 'Left'], ['center', 'Centre']]), ...sectionFields },
   defaultProps: {
-    body: '<p>Write about your school here. This is sample text — replace it with your own words.</p>',
-    bodyBn: '<p>এখানে আপনার প্রতিষ্ঠান সম্পর্কে লিখুন। এটি নমুনা লেখা — নিজের কথা দিয়ে বদলে দিন।</p>',
+    body: '<p>Write about your school here. This is sample text. Replace it with your own words.</p>',
+    bodyBn: '<p>এখানে আপনার প্রতিষ্ঠান সম্পর্কে লিখুন। এটি নমুনা লেখা। নিজের কথা দিয়ে বদলে দিন।</p>',
     align: 'left', ...sectionDefaults, width: 'narrow', pad: 'sm',
   },
   render: (p) => <RichTextView {...p} />,

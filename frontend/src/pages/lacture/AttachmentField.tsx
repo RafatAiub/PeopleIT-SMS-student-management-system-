@@ -60,7 +60,7 @@ export default function AttachmentField({ resourceType, value, onChange, require
     if (!file) return;
 
     if (!isCloudinaryConfigured()) {
-      toast.error('File uploads are not set up yet — ask an administrator to configure storage.');
+      toast.error('File uploads are not set up yet. Ask an administrator to configure storage.');
       if (inputRef.current) inputRef.current.value = '';
       return;
     }

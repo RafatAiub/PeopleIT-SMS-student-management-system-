@@ -20,7 +20,7 @@ export function useOpenFamily() {
       try {
         const r = who.studentId ? await fetchFamilyIdForStudent(who.studentId) : await fetchFamilyIdForGuardian(who.guardianId as string);
         if (r.familyId) navigate(`/families/${r.familyId}`);
-        else toast(t('No family yet — link a guardian first.'));
+        else toast(t('No family yet. Link a guardian first.'));
       } catch (err) {
         toast.error(apiErrorMessage(err, t('Could not open the family')));
       }

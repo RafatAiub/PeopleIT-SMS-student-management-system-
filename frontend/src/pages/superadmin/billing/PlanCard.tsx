@@ -82,7 +82,7 @@ export const PlanCard: React.FC<{
                 danger: true,
                 disabled: deleteBlocked,
                 disabledReason: deleteBlocked
-                  ? `${subscribers} institution${subscribers === 1 ? '' : 's'} on this plan — archive instead`
+                  ? `${subscribers} institution${subscribers === 1 ? '' : 's'} on this plan. Archive instead`
                   : undefined,
               },
             ]}

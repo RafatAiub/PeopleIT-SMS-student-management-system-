@@ -144,7 +144,7 @@ export const CategoriesTab: React.FC<CategoriesTabProps> = ({ canManage }) => {
           <button
             onClick={() => (cat.linkedInvoiceCount ?? 0) > 0 ? undefined : setCategoryToDelete(cat)}
             disabled={(cat.linkedInvoiceCount ?? 0) > 0}
-            title={(cat.linkedInvoiceCount ?? 0) > 0 ? `Cannot delete — ${cat.linkedInvoiceCount} invoice(s) use this category. Deactivate instead.` : 'Delete category'}
+            title={(cat.linkedInvoiceCount ?? 0) > 0 ? `Cannot delete: ${cat.linkedInvoiceCount} invoice(s) use this category. Deactivate instead.` : 'Delete category'}
             aria-label={`Delete ${cat.name}`}
             className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-500"
           >

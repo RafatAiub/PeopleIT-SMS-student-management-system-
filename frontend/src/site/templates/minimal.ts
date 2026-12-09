@@ -9,7 +9,7 @@ const home = page('', 'Home', 'হোম', [
     subtitle: 'Sample text: one clear sentence about your institution.', subtitleBn: 'নমুনা লেখা: প্রতিষ্ঠান সম্পর্কে একটি পরিষ্কার বাক্য।',
     layout: 'center', height: 'md', tone: 'default', buttons: [btn('Admissions', 'ভর্তি', '#admissions'), btn('Contact', 'যোগাযোগ', '#contact', 'outline')],
   }),
-  b('RichText', { anchor: 'about', width: 'narrow', align: 'center', body: '<h2>About</h2><p>Sample text — a short paragraph about who you are.</p>', bodyBn: '<h2>পরিচিতি</h2><p>নমুনা লেখা — আপনার প্রতিষ্ঠান সম্পর্কে একটি ছোট অনুচ্ছেদ।</p>' }),
+  b('RichText', { anchor: 'about', width: 'narrow', align: 'center', body: '<h2>About</h2><p>Sample text: a short paragraph about who you are.</p>', bodyBn: '<h2>পরিচিতি</h2><p>নমুনা লেখা: আপনার প্রতিষ্ঠান সম্পর্কে একটি ছোট অনুচ্ছেদ।</p>' }),
   b('Divider', { lineStyle: 'brand' }),
   b('Notices', { anchor: 'notices', heading: 'Notices', headingBn: 'নোটিশ', limit: 3, width: 'narrow', showBody: false }),
   b('Divider', { lineStyle: 'brand' }),

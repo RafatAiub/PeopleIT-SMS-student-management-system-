@@ -126,7 +126,7 @@ export const AssetFormModal: React.FC<{ isOpen: boolean; asset: Asset | null; ca
           <Select label={t('Condition')} value={v.condition} onChange={set('condition')} placeholder={t('Not recorded')} options={CONDITION_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))} />
           {isAllocated ? (
             <div className="sm:self-end">
-              <Alert tone="info">{t('Allocated — return it to change its status.')}</Alert>
+              <Alert tone="info">{t('Allocated. Return it to change its status.')}</Alert>
             </div>
           ) : (
             <Select label={t('Status')} value={v.status} onChange={set('status')} options={EDITABLE_STATUSES.map((o) => ({ value: o.value, label: t(o.label) }))} />

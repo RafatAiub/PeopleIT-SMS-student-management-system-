@@ -286,7 +286,7 @@ const CollectFeePage: React.FC = () => {
                 <span className="text-sm font-semibold tabular-nums text-rose-700 dark:text-rose-300">{formatCurrency(dues.totalDue)}</span>
               </div>
               {invoices.length === 0 ? (
-                <p className="p-4 text-sm text-emerald-700 dark:text-emerald-300">{t('All paid — nothing due.')}</p>
+                <p className="p-4 text-sm text-emerald-700 dark:text-emerald-300">{t('All paid. Nothing due.')}</p>
               ) : (
                 <ul className="divide-y divide-slate-100 dark:divide-white/5">
                   {invoices.map((inv) => {

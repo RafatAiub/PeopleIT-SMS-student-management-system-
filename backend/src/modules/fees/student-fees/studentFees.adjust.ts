@@ -21,7 +21,7 @@ export async function cancelInvoice(ctx: FeeCtx, invoiceId: string, reason: stri
     if (!locked) throw new NotFoundError('Invoice not found');
     if (locked.status === 'CANCELLED') throw new BadRequestError('Invoice is already cancelled');
     if (toPaisa(num(locked.paidAmount as number)) > 0 || locked.status === 'PAID') {
-      throw new BadRequestError('This invoice has payments — reverse them first, then cancel');
+      throw new BadRequestError('This invoice has payments. Reverse them first, then cancel');
     }
     const pending = await tx.feePaymentTransaction.count({ where: { invoiceId, status: { in: ['INITIATED', 'PENDING'] } } });
     if (pending > 0) throw new ConflictError('An online payment for this invoice is still in progress');
@@ -156,7 +156,7 @@ export async function recordRefund(ctx: FeeCtx, paymentId: string, dto: RefundDt
     const already = await refundedSoFar(tx, paymentId);
     const refundable = refundableAmount({ amount: num(pay.amount), status: pay.status, notes: pay.notes }, already);
     if (toPaisa(refundable) <= 0) {
-      throw new BadRequestError(pay.status === 'REVERSED' ? 'This payment is already fully refunded' : 'Nothing to refund — reverse the payment first, or it has no overpayment');
+      throw new BadRequestError(pay.status === 'REVERSED' ? 'This payment is already fully refunded' : 'Nothing to refund. Reverse the payment first, or it has no overpayment');
     }
     if (toPaisa(dto.amount) > toPaisa(refundable)) throw new BadRequestError(`You can refund at most ${refundable.toFixed(2)}`);
     const inv = await tx.invoice.findUniqueOrThrow({ where: { id: pay.invoiceId }, select: { studentId: true, invoiceNo: true } });

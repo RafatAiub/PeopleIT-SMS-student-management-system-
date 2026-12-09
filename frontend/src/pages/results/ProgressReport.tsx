@@ -59,7 +59,7 @@ export const ProgressReport: React.FC<Props> = ({ studentId, compact }) => {
       <Card className="p-4">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">{t('Percentage by subject')}</h3>
         {data.exams.length < 2 && (
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{t('Only one exam so far — lines appear once there are two or more.')}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{t('Only one exam so far. Lines appear once there are two or more.')}</p>
         )}
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">

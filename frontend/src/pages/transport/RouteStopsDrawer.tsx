@@ -87,7 +87,7 @@ export const RouteStopsDrawer: React.FC<Props> = ({ route, onClose, onChanged })
   const remove = useMutation({
     mutationFn: async (id: string) => (await apiClient.delete(`/transport/stops/${id}`)).data.data,
     onSuccess: (res: { clearedAssignments?: number }) => {
-      toast.success(res?.clearedAssignments ? t('Stop deleted — {n} assignment(s) no longer have a stop', { n: res.clearedAssignments }) : t('Stop deleted'));
+      toast.success(res?.clearedAssignments ? t('Stop deleted. {n} assignment(s) no longer have a stop', { n: res.clearedAssignments }) : t('Stop deleted'));
       setDeleting(null);
       invalidate();
     },
@@ -157,7 +157,7 @@ export const RouteStopsDrawer: React.FC<Props> = ({ route, onClose, onChanged })
     <Drawer
       isOpen={!!route}
       onClose={onClose}
-      title={t('Stops — {name}', { name: route?.name ?? '' })}
+      title={t('Stops: {name}', { name: route?.name ?? '' })}
       description={t('Ordered pickup / drop points. Drag the handle or use the arrows to reorder.')}
       width="lg"
     >

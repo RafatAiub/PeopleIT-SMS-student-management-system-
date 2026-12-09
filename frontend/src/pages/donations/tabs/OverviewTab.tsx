@@ -36,7 +36,7 @@ const OverviewTab: React.FC = () => {
       </div>
 
       <Card>
-        <CardHeader title={t('Zakat: collected vs distributed')} description={t('Zakat must reach eligible recipients — keep the balance moving.')} />
+        <CardHeader title={t('Zakat: collected vs distributed')} description={t('Zakat must reach eligible recipients. Keep the balance moving.')} />
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
           <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('Collected (period)')}</dt><dd className="text-xl font-bold"><Money value={r.zakat.collected} /></dd></div>
           <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('Distributed (period)')}</dt><dd className="text-xl font-bold"><Money value={r.zakat.distributed} /></dd></div>

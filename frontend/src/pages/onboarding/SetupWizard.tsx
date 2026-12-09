@@ -165,7 +165,7 @@ const SetupWizard: React.FC = () => {
     <div className="space-y-6 max-w-5xl">
       <PageHeader
         title={t('Setup wizard')}
-        description={t('Get your institution ready — {done} of {total} steps complete.', {
+        description={t('Get your institution ready: {done} of {total} steps complete.', {
           done: formatNumber(data.completed),
           total: formatNumber(data.total),
         })}
@@ -265,7 +265,7 @@ const SetupWizard: React.FC = () => {
               </div>
               {!current.item.done && (
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-4">
-                  {t('This step ticks off automatically once the data exists — come back and press “Refresh progress”.')}
+                  {t('This step ticks off automatically once the data exists. Come back and press “Refresh progress”.')}
                 </p>
               )}
             </Card>
@@ -280,7 +280,7 @@ const SetupWizard: React.FC = () => {
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-md mx-auto">
                 {data.allDone
                   ? t('Every step is complete or skipped. You can reopen this wizard any time from Settings → Plan & usage.')
-                  : t('{n} step(s) still open. You can finish them later — the checklist stays on your dashboard.', {
+                  : t('{n} step(s) still open. You can finish them later. The checklist stays on your dashboard.', {
                       n: formatNumber(data.total - data.completed),
                     })}
               </p>

@@ -441,7 +441,7 @@ const Login = () => {
                     placeholder={institutions.length === 0 ? 'Loading institutions…' : 'Detect from my account'}
                   />
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-1">
-                    Type to search — left on auto-detect, your email or phone alone finds your account.
+                    Type to search. On auto-detect, your email or phone alone finds your account.
                   </p>
                 </div>
 

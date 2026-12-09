@@ -576,7 +576,7 @@ export async function deletePlan(id: string) {
       parts.push(`${r.payments} payment${r.payments === 1 ? '' : 's'} recorded against its pricing`);
     }
     return new ConflictError(
-      `'${existing.name}' cannot be deleted — ${parts.join(' and ')}. Archive it instead to hide it from checkout.`,
+      `'${existing.name}' cannot be deleted: ${parts.join(' and ')}. Archive it instead to hide it from checkout.`,
     );
   };
 

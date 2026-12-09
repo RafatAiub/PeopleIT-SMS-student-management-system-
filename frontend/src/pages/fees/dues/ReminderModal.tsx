@@ -88,7 +88,7 @@ export const ReminderModal: React.FC<{ target: ReminderTarget; onClose: () => vo
         still = b.attempted === last ? still + 1 : 0;
         last = b.attempted;
         if (still > 30) {
-          toast(t('Still sending in the background — check “Last reminded” later.'));
+          toast(t('Still sending in the background. Check “Last reminded” later.'));
           break;
         }
       }
@@ -173,16 +173,16 @@ export const ReminderModal: React.FC<{ target: ReminderTarget; onClose: () => vo
             )}
             {preview.samples[0] && (
               <div className="text-xs bg-slate-50 dark:bg-white/5 rounded p-2 space-y-1">
-                <div className="font-semibold">{t('Example')} — {preview.samples[0].student}{preview.samples[0].phone ? ` · ${preview.samples[0].phone}` : ''}</div>
+                <div className="font-semibold">{t('Example')}: {preview.samples[0].student}{preview.samples[0].phone ? ` · ${preview.samples[0].phone}` : ''}</div>
                 {sms && <p className="whitespace-pre-line">{preview.samples[0].sms}</p>}
                 {email && <p className="whitespace-pre-line text-slate-600 dark:text-slate-300">{preview.samples[0].emailSubject}</p>}
               </div>
             )}
-            {preview.totalMessages === 0 && <Alert tone="warning">{t('Nothing to send — no guardian contact details found.')}</Alert>}
+            {preview.totalMessages === 0 && <Alert tone="warning">{t('Nothing to send: no guardian contact details found.')}</Alert>}
           </div>
         )}
         {progress && <p role="status" className="text-xs">{progress}</p>}
-        <p className="text-xs text-slate-500">{t('If SMS or email is not set up on the server, messages are logged as skipped — nothing is shown as sent unless the provider accepted it.')}</p>
+        <p className="text-xs text-slate-500">{t('If SMS or email is not set up on the server, messages are logged as skipped. Nothing is shown as sent unless the provider accepted it.')}</p>
       </div>
     </Modal>
   );

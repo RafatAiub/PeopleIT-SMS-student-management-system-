@@ -84,7 +84,7 @@ export const MAX_PENDING_PER_SCHOOL = 5;
 export function paidAtProblem(paidAt: Date, now: Date): string | null {
   if (paidAt.getTime() > now.getTime() + 10 * 60 * 1000) return 'The payment time cannot be in the future';
   if (now.getTime() - paidAt.getTime() > MAX_PAID_AGE_DAYS * 24 * 60 * 60 * 1000) {
-    return `Payments older than ${MAX_PAID_AGE_DAYS} days cannot be submitted — please contact PeopleNIT`;
+    return `Payments older than ${MAX_PAID_AGE_DAYS} days cannot be submitted. Please contact PeopleNIT`;
   }
   return null;
 }

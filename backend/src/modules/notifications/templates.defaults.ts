@@ -121,10 +121,10 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
 
   'SUBSCRIPTION_ACTIVATED:IN_APP': {
     subject: 'Subscription active',
-    body: '{{institutionName}} — {{planName}} ({{billingCycle}}) is active until {{periodEnd}}. Payment of {{amount}} received.',
+    body: '{{institutionName}}: {{planName}} ({{billingCycle}}) is active until {{periodEnd}}. Payment of {{amount}} received.',
   },
   'SUBSCRIPTION_ACTIVATED:EMAIL': {
-    subject: 'Subscription confirmed — {{planName}}',
+    subject: 'Subscription confirmed: {{planName}}',
     body: [
       'Hello,',
       '',
@@ -146,7 +146,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: 'The {{planName}} ({{billingCycle}}) payment of {{amount}} for {{institutionName}} did not go through. Please try again.',
   },
   'SUBSCRIPTION_PAYMENT_FAILED:EMAIL': {
-    subject: 'Action needed — subscription payment did not complete',
+    subject: 'Action needed: subscription payment did not complete',
     body: [
       'Hello,',
       '',
@@ -177,7 +177,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
       '  Billing : {{billingCycle}}',
       '  Amount  : {{amount}}',
       '',
-      'Open the Subscription & Billing page and choose "Pay Now" to complete it securely.',
+      'Open the Subscription & Billing page and choose "Pay Now" to complete it.',
       '',
       'PeopleNIT SMS',
     ].join('\n'),
@@ -209,7 +209,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: 'A refund of {{amount}} for {{institutionName}} has been initiated with the payment gateway.',
   },
   'SUBSCRIPTION_REFUND_INITIATED:EMAIL': {
-    subject: 'Refund initiated — {{amount}}',
+    subject: 'Refund initiated: {{amount}}',
     body: [
       'Hello,',
       '',
@@ -230,7 +230,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: 'The refund of {{amount}} for {{institutionName}} has been confirmed by the payment gateway.',
   },
   'SUBSCRIPTION_REFUNDED:EMAIL': {
-    subject: 'Refund confirmed — {{amount}}',
+    subject: 'Refund confirmed: {{amount}}',
     body: [
       'Hello,',
       '',
@@ -281,11 +281,11 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
   },
 
   'SUBSCRIPTION_GRACE:IN_APP': {
-    subject: 'Subscription expired — grace period',
+    subject: 'Subscription expired: grace period',
     body: '{{institutionName}}\'s subscription has lapsed. You have {{daysRemaining}} day(s) (until {{graceEndsAt}}) before access is suspended.',
   },
   'SUBSCRIPTION_GRACE:EMAIL': {
-    subject: 'Renew now — {{daysRemaining}} day(s) before suspension',
+    subject: 'Renew now: {{daysRemaining}} day(s) before suspension',
     body: [
       'Hello,',
       '',
@@ -305,7 +305,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: '{{institutionName}}\'s account has been suspended because the subscription grace period ended. Renew to restore access.',
   },
   'SUBSCRIPTION_SUSPENDED:EMAIL': {
-    subject: 'Account suspended — subscription not renewed',
+    subject: 'Account suspended: subscription not renewed',
     body: [
       'Hello,',
       '',
@@ -330,7 +330,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: '{{leadName}} ({{leadPhone}}) requested a demo for {{institutionName}}. Source: {{source}}.',
   },
   'LEAD_SUBMITTED:EMAIL': {
-    subject: 'New lead: {{leadName}} — {{institutionName}}',
+    subject: 'New lead: {{leadName}}, {{institutionName}}',
     body: [
       'Hello,',
       '',
@@ -421,7 +421,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
   // ── EVENT_PUBLISHED ─────────────────────────────────────────────────────
   'EVENT_PUBLISHED:IN_APP': {
     subject: 'New event: {{eventTitle}}',
-    body: '{{eventTitle}} — {{eventWhen}} at {{venue}}.',
+    body: '{{eventTitle}}: {{eventWhen}} at {{venue}}.',
   },
 
   // ── SUPPORT_TICKET_CREATED ──────────────────────────────────────────────
@@ -557,11 +557,11 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: 'Your monthly pledge of Tk {{amount}} to {{fundName}} is due on {{dueDate}}. JazakAllahu khairan.',
   },
   'DONATION_REMINDER:EMAIL': {
-    subject: 'Monthly donation reminder — {{institutionName}}',
+    subject: 'Monthly donation reminder from {{institutionName}}',
     body: [
       'Dear {{donorName}},',
       '',
-      'This is a gentle reminder of your monthly pledge.',
+      'This is a reminder of your monthly pledge.',
       '',
       '  Fund   : {{fundName}}',
       '  Amount : Tk {{amount}}',
@@ -586,7 +586,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: '{{studentName}} earned the "{{badgeName}}" badge (+{{points}} points). {{studentName}} "{{badgeNameBn}}" ব্যাজ পেয়েছে (+{{points}} পয়েন্ট)।',
   },
   'BADGE_AWARDED:EMAIL': {
-    subject: '{{studentName}} earned a badge / ব্যাজ অর্জন — {{institutionName}}',
+    subject: '{{studentName}} earned a badge / ব্যাজ অর্জন ({{institutionName}})',
     body: [
       'Assalamu alaikum,',
       '',
@@ -613,7 +613,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: 'Overdue {{overdue}}, due today {{dueToday}}, enquiry next steps {{followUps}}. মেয়াদোত্তীর্ণ {{overdue}}, আজ {{dueToday}}, এনকোয়ারির পরবর্তী ধাপ {{followUps}}।',
   },
   'CRM_TASK_DIGEST:EMAIL': {
-    subject: 'Your admissions follow-ups for {{date}} / আজকের ভর্তি ফলো-আপ — {{institutionName}}',
+    subject: 'Your admissions follow-ups for {{date}} / আজকের ভর্তি ফলো-আপ ({{institutionName}})',
     body: [
       'Hello,',
       '',
@@ -664,7 +664,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: '{{teacherName}}, {{date}} at {{time}} ({{place}}) about {{studentName}}. {{teacherName}}-এর সাথে {{dateBn}}, {{time}}-এ সাক্ষাৎ নিশ্চিত হয়েছে।',
   },
   'APPOINTMENT_CONFIRMED:EMAIL': {
-    subject: 'Appointment confirmed with {{teacherName}} — {{date}} {{time}} / সাক্ষাৎ নিশ্চিত',
+    subject: 'Appointment confirmed with {{teacherName}} on {{date}} {{time}} / সাক্ষাৎ নিশ্চিত',
     body: [
       'Dear Guardian,',
       '',
@@ -693,7 +693,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: '{{teacherName}} could not accept {{date}} at {{time}}. Please pick another time. {{teacherName}} {{dateBn}}, {{time}}-এর অনুরোধটি গ্রহণ করতে পারেননি। অন্য সময় বেছে নিন।',
   },
   'APPOINTMENT_DECLINED:EMAIL': {
-    subject: 'Appointment request not accepted — {{date}} {{time}} / সাক্ষাতের অনুরোধ গৃহীত হয়নি',
+    subject: 'Appointment request for {{date}} {{time}} not accepted / সাক্ষাতের অনুরোধ গৃহীত হয়নি',
     body: [
       'Dear Guardian,',
       '',
@@ -715,7 +715,7 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     body: '{{studentName}} with {{teacherName}}, {{date}} at {{time}} was cancelled. {{dateBn}}, {{time}}-এর সাক্ষাৎ বাতিল হয়েছে।',
   },
   'APPOINTMENT_CANCELLED:EMAIL': {
-    subject: 'Appointment cancelled — {{date}} {{time}} / সাক্ষাৎ বাতিল',
+    subject: 'Appointment cancelled: {{date}} {{time}} / সাক্ষাৎ বাতিল',
     body: [
       'Hello,',
       '',

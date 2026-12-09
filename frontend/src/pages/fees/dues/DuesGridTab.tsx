@@ -127,7 +127,7 @@ export const DuesGridTab: React.FC<{ options?: FilterOptions }> = ({ options }) 
                     </th>
                     {r.cells.map((c) => {
                       const s = CELL_STYLE[c.status as CellStatus];
-                      const tip = `${r.name} · ${c.month}: ${t(s.label)}${c.invoices ? ` — ${t('Billed')} ${formatCurrency(c.billed)}, ${t('Paid')} ${formatCurrency(c.paid)}, ${t('Due')} ${formatCurrency(c.due)}` : ''}`;
+                      const tip = `${r.name} · ${c.month}: ${t(s.label)}${c.invoices ? ` · ${t('Billed')} ${formatCurrency(c.billed)}, ${t('Paid')} ${formatCurrency(c.paid)}, ${t('Due')} ${formatCurrency(c.due)}` : ''}`;
                       return (
                         <td key={c.month} className="px-0.5 py-0.5 border-b border-slate-100 dark:border-white/5 text-center">
                           <button

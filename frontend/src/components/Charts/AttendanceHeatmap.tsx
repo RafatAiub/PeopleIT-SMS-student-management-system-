@@ -70,7 +70,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({ days, titl
                     type="button"
                     role="gridcell"
                     onClick={onDayClick ? () => onDayClick(d) : undefined}
-                    title={`${formatDate(d.date)} — ${d.rate === null ? 'No data' : `${formatNumber(Math.round(d.rate))}%`}${d.detail ? ` (${d.detail})` : ''}`}
+                    title={`${formatDate(d.date)}: ${d.rate === null ? 'No data' : `${formatNumber(Math.round(d.rate))}%`}${d.detail ? ` (${d.detail})` : ''}`}
                     aria-label={`${formatDate(d.date)}: ${d.rate === null ? 'no data' : `${Math.round(d.rate)} percent`}`}
                     className={cn('w-3.5 h-3.5 rounded-[3px] transition-transform hover:scale-125 focus-visible:scale-125', cellClass(d.rate), !onDayClick && 'cursor-default')}
                   />

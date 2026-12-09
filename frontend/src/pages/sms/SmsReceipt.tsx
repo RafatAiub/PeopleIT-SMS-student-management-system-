@@ -56,7 +56,7 @@ const SmsReceipt: React.FC<{ admin?: boolean }> = ({ admin = false }) => {
               { label: t('Reference'), value: q.data.reference ?? '—' },
             ]}
           />
-          {q.data.isDemo && <p className="mt-4 text-sm font-medium text-red-700 dark:text-red-300">{t('Demo payment — no real money was received.')}</p>}
+          {q.data.isDemo && <p className="mt-4 text-sm font-medium text-red-700 dark:text-red-300">{t('Demo payment. No real money was received.')}</p>}
         </Card>
       )}
     </div>

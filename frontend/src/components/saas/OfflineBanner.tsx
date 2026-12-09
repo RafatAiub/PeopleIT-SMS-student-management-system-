@@ -19,7 +19,7 @@ export const OfflineBanner: React.FC<{ className?: string }> = ({ className }) =
   const { isOnline, pending, conflicts, isReplaying, replay, retry, discard } = useOfflineAttendanceQueue({
     onReplayed: (s) => {
       if (s.synced) toast.success(t('{n} offline attendance register(s) synced', { n: s.synced }));
-      if (s.conflicts.length) toast.error(t('{n} register(s) could not be synced — see details', { n: s.conflicts.length }));
+      if (s.conflicts.length) toast.error(t('{n} register(s) could not be synced. See details', { n: s.conflicts.length }));
     },
   });
 

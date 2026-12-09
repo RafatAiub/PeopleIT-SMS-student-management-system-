@@ -89,7 +89,7 @@ export default function WebsiteBuilder() {
         actions={
           site ? (
             <Badge variant={site.site.status === 'PUBLISHED' ? 'success' : 'neutral'} dot>
-              {site.site.status === 'PUBLISHED' ? t('Published') : t('Draft — not public yet')}
+              {site.site.status === 'PUBLISHED' ? t('Published') : t('Draft (not public yet)')}
             </Badge>
           ) : undefined
         }

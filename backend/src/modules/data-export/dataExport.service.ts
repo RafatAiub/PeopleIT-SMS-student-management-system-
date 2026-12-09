@@ -82,7 +82,7 @@ export async function openDownload(institutionId: string, id: string, userId: st
   const job = await prisma.dataExportJob.findFirst({ where: { id, institutionId }, select: jobSelect });
   if (!job) throw new NotFoundError('Export not found');
   const view = present(job);
-  if (!view.downloadable) throw new AppError(view.status === 'EXPIRED' ? 'This export has expired — request a new one' : 'This export is not ready', 410);
+  if (!view.downloadable) throw new AppError(view.status === 'EXPIRED' ? 'This export has expired. Request a new one' : 'This export is not ready', 410);
   const file = exportFilePath(job.fileUrl);
   if (!file || !fs.existsSync(file)) {
     throw new AppError('The export file is no longer on the server (it may have been cleared by a redeploy). Request a new export.', 410);

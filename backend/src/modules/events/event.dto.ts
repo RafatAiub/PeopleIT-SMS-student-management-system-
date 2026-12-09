@@ -21,7 +21,7 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be in HH:M
 // base64 is far above what an 800px JPEG needs, and keeps rows bounded.
 const imageDataUrl = z
   .string()
-  .max(1_400_000, 'Image is too large — please use a smaller picture')
+  .max(1_400_000, 'Image is too large. Use a smaller picture')
   .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'Image must be a PNG, JPEG or WebP picture');
 
 const EventFields = z.object({

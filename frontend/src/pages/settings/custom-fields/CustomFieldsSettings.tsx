@@ -161,7 +161,7 @@ const FieldFormModal: React.FC<{
           error={errors.key}
           helperText={
             field
-              ? t('The key cannot change after creation — stored values are saved under it.')
+              ? t('The key cannot change after creation. Stored values are saved under it.')
               : t('Generated from the label. Used to store the value; cannot be changed later.')
           }
         />
@@ -235,7 +235,7 @@ const CustomFieldsSettings: React.FC = () => {
     <div className="space-y-6 max-w-4xl mx-auto">
       <PageHeader
         title={t('Custom fields')}
-        description={t('Add school-specific student fields — they appear in the admission form and on each student profile.')}
+        description={t('Add school-specific student fields. They appear in the admission form and on each student profile.')}
         breadcrumbs={[{ label: t('Settings'), to: '/settings' }, { label: t('Custom fields') }]}
         actions={
           <Button variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={openCreate}>

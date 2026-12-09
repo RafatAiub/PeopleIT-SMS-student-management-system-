@@ -40,7 +40,7 @@ export const listEntries = wrap(async (req, res) => {
 });
 export const createEntry = wrap(async (req, res) => {
   const e = await svc.createEntry(ctxOf(req), req.body);
-  successResponse(res, e, e.status === 'PENDING' ? 'Saved — waiting for admin approval' : 'Entry saved', 201);
+  successResponse(res, e, e.status === 'PENDING' ? 'Saved. Waiting for admin approval' : 'Entry saved', 201);
 });
 export const updateEntry = wrap(async (req, res) => successResponse(res, await svc.updateEntry(ctxOf(req), req.params.id, req.body), 'Entry saved'));
 export const deleteEntry = wrap(async (req, res) => successResponse(res, await svc.deleteEntry(ctxOf(req), req.params.id), 'Entry deleted'));

@@ -41,7 +41,7 @@ const EmailTemplatesTab: React.FC = () => {
     upsert.mutate(
       { key: selectedKey, channel: 'EMAIL', subject, body },
       {
-        onSuccess: () => toast.success('Template saved — used for every future email of this type'),
+        onSuccess: () => toast.success('Template saved. It is used for every future email of this type.'),
         onError: (err: any) => toast.error(err?.response?.data?.message ?? 'Failed to save template'),
       },
     );
@@ -50,7 +50,7 @@ const EmailTemplatesTab: React.FC = () => {
   const resetToDefault = () => {
     if (!selected) return;
     setSubject('');
-    toast('Clearing the subject/body and saving restores the platform wording on next edit — leave blank and save, or just avoid saving to keep your override.', { icon: 'ℹ️' });
+    toast('To restore the platform wording, leave the subject and body blank and save. To keep your own wording, do not save.', { icon: 'ℹ️' });
   };
 
   if (isLoading) return <Skeleton className="h-64" />;
@@ -60,7 +60,7 @@ const EmailTemplatesTab: React.FC = () => {
     <div className="space-y-4">
       <Alert tone="info">
         These control the EMAIL wording for automated notices (invoices, fee reminders, leave approvals, etc.) sent to
-        your users. The layout, logo and colours are applied automatically — only the subject and message text are
+        your users. The layout, logo and colours are applied automatically. Only the subject and message text are
         edited here. Use <code>{'{{studentName}}'}</code>-style placeholders as shown in the default text.
       </Alert>
 

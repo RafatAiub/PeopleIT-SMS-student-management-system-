@@ -194,7 +194,7 @@ const ApplyInstitution = () => {
             {t('Register Your Institution')}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm font-medium">
-            {t('Apply to join PeopleNIT SMS — our team will review your application')}
+            {t('Apply to join PeopleNIT SMS. Our team will review your application.')}
           </p>
         </div>
 

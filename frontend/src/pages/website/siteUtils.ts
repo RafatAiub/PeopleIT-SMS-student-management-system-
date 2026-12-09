@@ -84,7 +84,7 @@ export async function copyText(value: string, what = translate('Copied')) {
     await navigator.clipboard.writeText(value);
     toast.success(what);
   } catch {
-    toast.error(translate('Could not copy — select the text and copy it manually.'));
+    toast.error(translate('Could not copy. Select the text and copy it manually.'));
   }
 }
 
@@ -132,10 +132,10 @@ export function uploadMediaFile(file: File, onProgress?: (percent: number) => vo
           });
         } else reject(new Error(body.error?.message || translate('Upload failed')));
       } catch {
-        reject(new Error(translate('Upload failed — unexpected response from storage provider')));
+        reject(new Error(translate('Upload failed: unexpected response from storage provider')));
       }
     };
-    xhr.onerror = () => reject(new Error(translate('Upload failed — network error')));
+    xhr.onerror = () => reject(new Error(translate('Upload failed: network error')));
     xhr.send(form);
   });
 }

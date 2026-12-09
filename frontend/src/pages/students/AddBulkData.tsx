@@ -131,7 +131,7 @@ const AddBulkData = () => {
         toast.success(`${result.successCount} student${result.successCount === 1 ? '' : 's'} imported`);
       }
       if (result.errorCount > 0 && result.successCount === 0) {
-        toast.error('No rows imported — every row failed validation');
+        toast.error('No rows imported. Every row failed validation.');
       }
     } catch (error: any) {
       // 403 already surfaces its own toast via the axios interceptor; 413 and
@@ -166,7 +166,7 @@ const AddBulkData = () => {
     <div className="space-y-6">
       <PageHeader
         title="Add Bulk Data"
-        description="Upload an Excel (.xlsx) or CSV file. Each row becomes one student. Rows that fail validation are reported back individually — the valid rows still import."
+        description="Upload an Excel (.xlsx) or CSV file. Each row becomes one student. Rows that fail validation are reported back individually. The valid rows still import."
       />
 
       <div className="glass-card p-5 sm:p-6 rounded-2xl space-y-6">
@@ -243,7 +243,7 @@ const AddBulkData = () => {
               )}
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              These are quick client-side checks — the server still re-validates every row (e.g. duplicate student IDs, unknown classes) when you run the import.
+              These are quick client-side checks. The server still re-validates every row (e.g. duplicate student IDs, unknown classes) when you run the import.
             </p>
 
             <div className="rounded-xl border border-slate-200/70 dark:border-white/10 overflow-hidden">

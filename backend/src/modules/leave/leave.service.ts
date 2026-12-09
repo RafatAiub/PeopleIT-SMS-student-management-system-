@@ -72,7 +72,7 @@ export async function deleteLeaveType(institutionId: string, id: string) {
   const usageCount = await leaveRepository.countLeaveRequestsForType(institutionId, id);
   if (usageCount > 0) {
     throw new ConflictError(
-      `'${leaveType.name}' is used by ${usageCount} leave request${usageCount === 1 ? '' : 's'} and can't be deleted — deactivate it instead`,
+      `'${leaveType.name}' is used by ${usageCount} leave request${usageCount === 1 ? '' : 's'} and can't be deleted. Deactivate it instead`,
     );
   }
   await leaveRepository.deleteLeaveType(institutionId, id);

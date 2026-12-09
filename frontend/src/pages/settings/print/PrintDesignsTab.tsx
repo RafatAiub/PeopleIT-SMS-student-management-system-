@@ -190,7 +190,7 @@ const PrintDesignsTab: React.FC = () => {
               containerClassName="min-w-56 flex-1"
               options={(templates ?? []).map((tpl) => ({
                 value: tpl.id ?? 'builtin',
-                label: `${tpl.builtIn ? t('Standard design') : tpl.name}${tpl.isDefault ? ` — ${t('default')}` : ''}`,
+                label: `${tpl.builtIn ? t('Standard design') : tpl.name}${tpl.isDefault ? ` (${t('default')})` : ''}`,
               }))}
             />
             <Button variant="secondary" size="sm" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setDraft((d) => (d ? { ...d, id: null, name: `${d.name} ${t('(copy)')}`, isDefault: false } : d))}>
@@ -230,7 +230,7 @@ const PrintDesignsTab: React.FC = () => {
                       <input id="p3-accent" type="color" value={HEX_COLOR.test(s.accentColor) ? s.accentColor : '#1e3a8a'} onChange={(e) => update(['accentColor'], e.target.value)} className="h-10 w-12 rounded border border-slate-300 bg-transparent" />
                       <Input aria-label={t('Accent colour')} value={s.accentColor} maxLength={7} onChange={(e) => update(['accentColor'], e.target.value)} containerClassName="flex-1" />
                     </div>
-                    {lowContrast && <p className="field-hint text-amber-700 dark:text-amber-300">{t('This colour is light — headings may be hard to read when printed.')}</p>}
+                    {lowContrast && <p className="field-hint text-amber-700 dark:text-amber-300">{t('This colour is light. Headings may be hard to read when printed.')}</p>}
                   </div>
                 </div>
                 <Input label={t('Title (leave empty for the standard title)')} value={s.title} maxLength={60} onChange={(e) => update(['title'], e.target.value)} />
@@ -345,7 +345,7 @@ const PrintDesignsTab: React.FC = () => {
                   <Button variant="secondary" size="sm" leftIcon={<Eye className="w-4 h-4" />} onClick={() => setPdfOpen(true)}>{t('PDF')}</Button>
                 </div>
               </div>
-              {preview.data?.sample && previewData === 'latest' && <Badge variant="info">{t('No documents yet — showing sample data')}</Badge>}
+              {preview.data?.sample && previewData === 'latest' && <Badge variant="info">{t('No documents yet. Showing sample data.')}</Badge>}
               {preview.isError && <p className="text-sm text-rose-700 dark:text-rose-300" role="alert">{t('The preview could not be built. Check the highlighted values.')}</p>}
               <div className="rounded-xl bg-slate-100 dark:bg-white/5 p-3">
                 {preview.data ? <DocPreview model={preview.data.model} /> : <Skeleton className="h-96" />}

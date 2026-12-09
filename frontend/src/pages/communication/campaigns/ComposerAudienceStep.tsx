@@ -281,7 +281,7 @@ export default function ComposerAudienceStep({
               )}
               {preview?.demo && (
                 <Alert tone="warning" title={t('Demo mode')}>
-                  {t('Provider not configured — recipients will be counted but nothing will really be sent.')}
+                  {t('Provider not configured. Recipients will be counted, but nothing will be sent.')}
                 </Alert>
               )}
             </>

@@ -344,7 +344,7 @@ const AttendanceEntry = () => {
         { date: new Date(dateStr).toISOString(), records: [{ studentId, status, notes: note || null }] },
         { scopeKey: `${selectedClass}-${selectedSection}-${dateStr}-${studentId}`, label: `${selectedClass}-${selectedSection} ${dateStr}` },
       );
-      toast.success(r.queued ? 'Saved offline — will sync when back online' : `Updated status for ${dateStr}`);
+      toast.success(r.queued ? 'Saved offline. It will sync when you are back online.' : `Updated status for ${dateStr}`);
       if (dateStr === selectedDate) {
         baselineRef.current = { ...baselineRef.current, attendance: { ...baselineRef.current.attendance, [studentId]: status } };
       }
@@ -394,7 +394,7 @@ const AttendanceEntry = () => {
         { scopeKey: `${selectedClass}-${selectedSection}`, label: `${selectedClass}-${selectedSection}` },
       );
       if (r.queued) {
-        toast.success('Saved offline — will sync when back online');
+        toast.success('Saved offline. It will sync when you are back online.');
         return;
       }
       toast.success(`Attendance register submitted successfully for ${selectedClass}-${selectedSection}`);
@@ -561,7 +561,7 @@ const AttendanceEntry = () => {
                 label="Assigned section"
                 value={`${selectedClass}-${selectedSection}`}
                 onChange={(e) => handleTeacherSectionChange(e.target.value)}
-                options={assignedSections.map((s) => ({ value: `${s.class.name}-${s.name}`, label: `${s.class.name} — Section ${s.name}` }))}
+                options={assignedSections.map((s) => ({ value: `${s.class.name}-${s.name}`, label: `${s.class.name}, Section ${s.name}` }))}
                 containerClassName="min-w-[200px]"
               />
             ) : (

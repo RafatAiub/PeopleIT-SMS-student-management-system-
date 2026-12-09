@@ -227,7 +227,7 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
   const settings = await loadSettings();
   const provider = dto.provider as ManualProvider;
   if (!availableProviders(settings).includes(provider)) {
-    throw new BadRequestError(`${PROVIDER_LABEL[provider]} manual payment is not available — please contact PeopleNIT`);
+    throw new BadRequestError(`${PROVIDER_LABEL[provider]} manual payment is not available. Please contact PeopleNIT`);
   }
   const trxId = normalizeTrxId(dto.trxId);
   if (!isValidTrxId(provider, trxId)) throw new BadRequestError(`This does not look like a ${PROVIDER_LABEL[provider]} TrxID (${TRX_HINT[provider]})`);
@@ -259,7 +259,7 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
   if (problem) throw new BadRequestError(problem);
 
   const pendingHere = await prisma.manualPaymentSubmission.count({ where: { institutionId, status: 'PENDING' } });
-  if (pendingHere >= MAX_PENDING_PER_SCHOOL) throw new BadRequestError('Several payments are already waiting for verification — please wait for PeopleNIT to check them');
+  if (pendingHere >= MAX_PENDING_PER_SCHOOL) throw new BadRequestError('Several payments are already waiting for verification. Please wait for PeopleNIT to check them');
 
   // The same TrxID recorded by hand on a credited payment is a duplicate too.
   const valId = manualValId(provider, trxId);
@@ -396,7 +396,7 @@ export async function approve(actorUserId: string, id: string, dto: ManualPayApp
 
       const pack = sub.packId ? await tx.smsCreditPack.findUnique({ where: { id: sub.packId } }) : null;
       const units = sub.packUnits ?? pack?.units;
-      if (!units) throw new BadRequestError('The SMS pack no longer exists — reject this submission and credit by hand');
+      if (!units) throw new BadRequestError('The SMS pack no longer exists. Reject this submission and credit by hand');
       const r = await recordManualCreditInTx(
         tx,
         actorUserId,

@@ -256,7 +256,7 @@ const DaysOffCard: React.FC<{ teacherId: string | undefined; enabled: boolean }>
             { teacherId, date: f.date, endDate: f.endDate || undefined, reason: f.reason || null },
             {
               onSuccess: (r) => {
-                toast.success(r.affectedBookings > 0 ? t('Saved. {n} existing meetings fall on these days — please cancel them.', { n: formatNumber(r.affectedBookings) }) : t('Days away saved'));
+                toast.success(r.affectedBookings > 0 ? t('Saved. {n} existing meetings fall on these days. Please cancel them.', { n: formatNumber(r.affectedBookings) }) : t('Days away saved'));
                 setF({ date: '', endDate: '', reason: '' });
               },
               onError: onErr(t, 'Could not save'),

@@ -59,19 +59,19 @@ const ApplyTemplateModal: React.FC<{ tpl: Template | null; onClose: () => void; 
           <label className={cn('flex items-start gap-3 rounded-lg border p-3 cursor-pointer', mode === 'merge' ? 'border-primary-500 bg-primary-50/50 dark:bg-primary-500/10' : 'border-slate-200 dark:border-white/10')}>
             <input type="radio" name="tpl-mode" className="mt-1 accent-primary-600" checked={mode === 'merge'} onChange={() => setMode('merge')} />
             <span>
-              <span className="font-semibold block">{t('Merge — keep what I have')}</span>
+              <span className="font-semibold block">{t('Merge: keep what I have')}</span>
               <span className="text-slate-600 dark:text-slate-400">{t('Adds only the pages whose address you don’t already use. Your existing pages, design colours and menus stay as they are.')}</span>
             </span>
           </label>
           <label className={cn('flex items-start gap-3 rounded-lg border p-3 cursor-pointer', mode === 'replace' ? 'border-red-500 bg-red-50/50 dark:bg-red-500/10' : 'border-slate-200 dark:border-white/10')}>
             <input type="radio" name="tpl-mode" className="mt-1 accent-red-600" checked={mode === 'replace'} onChange={() => setMode('replace')} />
             <span>
-              <span className="font-semibold block">{t('Replace — start fresh')}</span>
+              <span className="font-semibold block">{t('Replace: start fresh')}</span>
               <span className="text-slate-600 dark:text-slate-400">{t('Overwrites the drafts of pages with the same address, deletes your other pages (the home page is always kept), and switches to the template’s colours and menus. A version of every overwritten page is saved first.')}</span>
             </span>
           </label>
         </fieldset>
-        <Alert tone="info">{t('Only drafts change. Your public site stays the same until you publish. Template text is sample text — replace it with your own.')}</Alert>
+        <Alert tone="info">{t('Only drafts change. Your public site stays the same until you publish. Template text is sample text. Replace it with your own.')}</Alert>
       </div>
     </Modal>
   );

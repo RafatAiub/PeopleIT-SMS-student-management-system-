@@ -138,7 +138,7 @@ const StudentRegistration = () => {
             {t('Online Student Registration')}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm font-medium">
-            {t('Apply for admission — the school will review your application')}
+            {t('Apply for admission. The school will review your application.')}
           </p>
         </div>
 

@@ -55,13 +55,13 @@ export function DonationStatusView({ reference }: { reference: string }) {
       <div className="site-container site-w-narrow flex flex-col gap-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <Icon size={44} style={paid ? { color: 'var(--site-primary-text)' } : undefined} className={paid ? '' : 'opacity-70'} aria-hidden />
-          <h1 className="site-h2">{paid ? s('JazakAllahu khairan — thank you!') : d.status === 'PENDING' ? s('Waiting for payment') : s('Payment not completed')}</h1>
+          <h1 className="site-h2">{paid ? s('JazakAllahu khairan, thank you!') : d.status === 'PENDING' ? s('Waiting for payment') : s('Payment not completed')}</h1>
           <span className="site-badge site-badge-accent">{s(STATUS_LABEL[d.status])}</span>
         </div>
 
         {(isDemoHint || d.isDemo) && (
           <div className="site-alert site-alert-warning text-center">
-            <strong>{s('Demo payment — no money moves')}.</strong> {s('This is a simulated checkout for testing.')}
+            <strong>{s('Demo payment: no money moves')}.</strong> {s('This is a simulated checkout for testing.')}
           </div>
         )}
         {d.isDemo && d.status === 'PENDING' && (

@@ -451,7 +451,7 @@ export const SuperAdminDashboard: React.FC = () => {
         title={statusTarget?.isActive ? 'Suspend institution' : 'Activate institution'}
         message={
           statusTarget?.isActive
-            ? `Suspend "${statusTarget?.name}"? Its portal will freeze immediately — all users will be locked out.`
+            ? `Suspend "${statusTarget?.name}"? Its portal will freeze immediately and all users will be locked out.`
             : `Activate "${statusTarget?.name}"? Its portal will unlock immediately.`
         }
         confirmLabel={statusTarget?.isActive ? 'Suspend' : 'Activate'}

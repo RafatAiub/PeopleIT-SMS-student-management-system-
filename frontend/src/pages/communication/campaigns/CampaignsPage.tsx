@@ -27,13 +27,13 @@ export default function CampaignsPage() {
     <div className="space-y-6 max-w-6xl mx-auto">
       <PageHeader
         title={t('Messaging campaigns')}
-        description={t('Send SMS, email or in-app messages to students, guardians and staff — now or on a schedule.')}
+        description={t('Send SMS, email or in-app messages to students, guardians and staff, now or on a schedule.')}
         breadcrumbs={[{ label: t('Communication') }, { label: t('Campaigns') }]}
       />
 
       {demoChannels.length > 0 && (
         <Alert tone="warning" title={t('Demo mode')}>
-          {t('{channels} provider not configured — campaigns on that channel count recipients but nothing is really sent.', {
+          {t('{channels} provider not configured. Campaigns on that channel count recipients but send nothing.', {
             channels: demoChannels.map((c) => (c === 'SMS' ? 'SMS' : t('Email'))).join(' & '),
           })}
         </Alert>

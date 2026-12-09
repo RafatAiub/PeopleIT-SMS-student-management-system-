@@ -219,7 +219,7 @@ export function OrderStatusView({ orderNo }: { orderNo: string }) {
 
         {(isDemoHint || order.isDemo) && (
           <div className="site-alert site-alert-warning text-center">
-            <strong>{s('Demo payment — no money moves')}.</strong> {s('This is a simulated checkout for testing.')}
+            <strong>{s('Demo payment: no money moves')}.</strong> {s('This is a simulated checkout for testing.')}
           </div>
         )}
         {showDemoPay && (

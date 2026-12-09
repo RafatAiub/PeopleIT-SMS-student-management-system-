@@ -65,8 +65,8 @@ async function purgeStudent(tx: Tx, studentId: string) {
     tx.feePaymentTransaction.count({ where: { studentId } }),
     tx.libraryIssue.count({ where: { studentId, returnDate: null } }),
   ]);
-  if (invoices + txns > 0) throw new PurgeBlockedError('Has fee records — kept so the money history stays complete. Restore it or leave it in the trash.');
-  if (openLoans > 0) throw new PurgeBlockedError('Still has library books issued — return them first.');
+  if (invoices + txns > 0) throw new PurgeBlockedError('Has fee records. Kept so the money history stays complete. Restore it or leave it in the trash.');
+  if (openLoans > 0) throw new PurgeBlockedError('Still has library books issued. Return them first.');
   await tx.guardianStudent.deleteMany({ where: { studentId } });
   await tx.studentDocument.deleteMany({ where: { studentId } });
   await tx.attendance.deleteMany({ where: { studentId } });
@@ -151,7 +151,7 @@ export const HANDLERS: Record<TrashEntityType, TrashHandler> = {
       if (row.role === 'SUPER_ADMIN') throw new ForbiddenError('Platform accounts cannot be deleted here');
       if (row.role === 'ADMIN') {
         const admins = await tx.user.count({ where: { institutionId: s(row.institutionId), role: 'ADMIN', isActive: true, id: { not: s(row.id) } } });
-        if (admins === 0) throw new ConflictError('This is the last active admin — add another admin first');
+        if (admins === 0) throw new ConflictError('This is the last active admin. Add another admin first');
       }
     },
     async onTrash(tx, row, entryKey) {
@@ -213,7 +213,7 @@ export const HANDLERS: Record<TrashEntityType, TrashHandler> = {
         tx.teacher.findFirst({ where: { userId: id, user: { deletedAt: undefined } }, select: { id: true } }),
         tx.staffProfile.findFirst({ where: { userId: id, user: { deletedAt: undefined } }, select: { id: true } }),
       ]);
-      if (payroll > 0) throw new PurgeBlockedError('Has payroll records — kept so salary history stays complete.');
+      if (payroll > 0) throw new PurgeBlockedError('Has payroll records. Kept so salary history stays complete.');
       if (teacher) {
         await tx.section.updateMany({ where: { classTeacherId: teacher.id }, data: { classTeacherId: null } });
         await tx.timetableSlot.updateMany({ where: { teacherId: teacher.id }, data: { teacherId: null } });
@@ -252,7 +252,7 @@ export const HANDLERS: Record<TrashEntityType, TrashHandler> = {
     },
     async purge(tx, row) {
       const id = s(row.id);
-      if ((await tx.payment.count({ where: { invoiceId: id } })) > 0) throw new PurgeBlockedError('Has payments — kept.');
+      if ((await tx.payment.count({ where: { invoiceId: id } })) > 0) throw new PurgeBlockedError('Has payments, so it is kept.');
       await tx.invoiceItem.deleteMany({ where: { invoiceId: id } });
       await tx.familyPaymentAllocation.deleteMany({ where: { invoiceId: id, paymentId: null } });
       await tx.feePaymentTransaction.deleteMany({ where: { invoiceId: id, status: { in: ['FAILED', 'CANCELLED'] } } });
@@ -379,7 +379,7 @@ export const HANDLERS: Record<TrashEntityType, TrashHandler> = {
     },
     async conflict(tx, row) {
       const fund = await tx.donationFund.findFirst({ where: { id: s(row.fundId), deletedAt: undefined }, select: { name: true, deletedAt: true } });
-      return fund?.deletedAt ? `Its fund "${fund.name}" is in the trash — restore the fund first.` : null;
+      return fund?.deletedAt ? `Its fund "${fund.name}" is in the trash. Restore the fund first.` : null;
     },
     purge: async (tx, row) => {
       await tx.donationCampaign.delete({ where: { id: s(row.id) } });

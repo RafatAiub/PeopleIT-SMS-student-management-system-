@@ -318,7 +318,7 @@ const MyExamResults: React.FC = () => {
         <ReportCardDrawer
           isOpen={reportCardOpen}
           onClose={() => setReportCardOpen(false)}
-          title={`Report Card — ${selectedGroup.examName}`}
+          title={`Report Card: ${selectedGroup.examName}`}
           description={selectedChild ? `${selectedChild.firstName} ${selectedChild.lastName}` : undefined}
           fileName={`report-card-${selectedGroup.records[0]?.studentId || 'me'}.pdf`}
           fetchBlob={() => fetchReportCardBlob(selectedGroup.records[0].studentId, selectedGroup.examId)}

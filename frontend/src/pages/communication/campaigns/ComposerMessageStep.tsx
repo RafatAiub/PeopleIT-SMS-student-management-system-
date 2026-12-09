@@ -33,7 +33,7 @@ export default function ComposerMessageStep({
     <div className="space-y-4 max-w-2xl">
       {isDemo && (
         <Alert tone="warning" title={t('Demo mode')}>
-          {t('SMS/Email provider not configured — recipients will be counted but nothing will really be sent.')}
+          {t('SMS/Email provider not configured. Recipients will be counted, but nothing will be sent.')}
         </Alert>
       )}
 
@@ -58,7 +58,7 @@ export default function ComposerMessageStep({
         error={bodyError}
         maxLength={5000}
         placeholder={t('Write the message body…')}
-        helperText={t('You can use {{name}} and {{institution}} — they are replaced per recipient when the message is sent.')}
+        helperText={t('You can use {{name}} and {{institution}}. They are replaced per recipient when the message is sent.')}
       />
 
       {channel === 'SMS' && sms && (

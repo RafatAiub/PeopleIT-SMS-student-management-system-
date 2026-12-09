@@ -144,7 +144,7 @@ export async function saveStages(institutionId: string, input: SaveStagesDtoType
       if (count > 0) {
         const target = input.reassign?.[gone.id];
         if (!target || !savedIds.has(target)) {
-          throw new ConflictError(`Stage "${gone.name}" still has ${count} enquiries — choose a stage to move them to`);
+          throw new ConflictError(`Stage "${gone.name}" still has ${count} enquiries. Choose a stage to move them to`);
         }
         const to = saved.find((s) => s.id === target)!;
         await tx.admissionEnquiry.updateMany({

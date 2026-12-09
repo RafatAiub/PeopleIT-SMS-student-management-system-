@@ -14,7 +14,7 @@ const FLAG_LABEL: Record<ReconciliationFlag, string> = {
   SUCCESS_WITHOUT_PAYMENT: 'Success, no payment',
   PAYMENT_WITHOUT_SUCCESS: 'Payment, not success',
   STALE_PENDING: 'Stuck > 24h',
-  OVERPAID: 'Overpaid — refund due',
+  OVERPAID: 'Overpaid, refund due',
 };
 
 const STATUS_VARIANT: Record<FeeTxnStatus, 'success' | 'danger' | 'warning' | 'neutral' | 'info'> = {
@@ -77,7 +77,7 @@ export const ReconciliationTab: React.FC = () => {
           {r.student && <div className="text-xs text-slate-500">{r.student.firstName} {r.student.lastName} · {r.student.studentId}</div>}
         </>
       ),
-      exportValue: (r) => `${r.invoice.invoiceNo}${r.student ? ` — ${r.student.firstName} ${r.student.lastName} (${r.student.studentId})` : ''}`,
+      exportValue: (r) => `${r.invoice.invoiceNo}${r.student ? ` · ${r.student.firstName} ${r.student.lastName} (${r.student.studentId})` : ''}`,
     },
     { key: 'amount', header: t('Amount'), align: 'right', render: (r) => formatCurrency(r.amount), exportValue: (r) => r.amount },
     {
@@ -167,7 +167,7 @@ export const ReconciliationTab: React.FC = () => {
         <StatCard label={t('Successful')} value={formatNumber(summary?.successCount ?? 0)} icon={<CheckCircle2 />} tone="success" hint={formatCurrency(summary?.successAmount ?? 0)} />
         <StatCard label={t('Failed / cancelled')} value={formatNumber((summary?.failedCount ?? 0) + (summary?.cancelledCount ?? 0))} icon={<XCircle />} tone="danger" />
         <StatCard label={t('Pending')} value={formatNumber(summary?.pendingCount ?? 0)} icon={<Clock />} tone="warning" hint={t('Initiated or awaiting gateway')} />
-        <StatCard label={t('Demo transactions')} value={formatNumber(summary?.demoCount ?? 0)} icon={<FlaskConical />} tone="info" hint={t('Simulated — no money moved')} />
+        <StatCard label={t('Demo transactions')} value={formatNumber(summary?.demoCount ?? 0)} icon={<FlaskConical />} tone="info" hint={t('Simulated, no money moved')} />
       </div>
 
       {(summary?.demoCount ?? 0) > 0 && (
@@ -178,7 +178,7 @@ export const ReconciliationTab: React.FC = () => {
 
       {(summary?.overpaidOnPage ?? 0) > 0 && (
         <Alert tone="danger" title={t('Overpayment')}>
-          {t('Some online payments were more than the invoice still owed. The invoice is marked paid and the extra amount is shown as "Overpaid — refund due". Refund or adjust it by hand.')}
+          {t('Some online payments were more than the invoice still owed. The invoice is marked paid and the extra amount is shown as "Overpaid, refund due". Refund or adjust it by hand.')}
         </Alert>
       )}
 

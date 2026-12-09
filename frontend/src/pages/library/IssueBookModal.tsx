@@ -81,7 +81,7 @@ export const IssueBookModal: React.FC<IssueBookModalProps> = ({ isOpen, books, i
           onChange={(e) => setBookId(e.target.value)}
           error={errors.bookId}
           placeholder={availableBooks.length === 0 ? 'No books with available copies' : 'Select a book'}
-          options={availableBooks.map((b) => ({ value: b.id, label: `${b.title} — ${b.author} (${b.availableCopies} available)` }))}
+          options={availableBooks.map((b) => ({ value: b.id, label: `${b.title} · ${b.author} (${b.availableCopies} available)` }))}
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="issue-due-date" className="field-label">

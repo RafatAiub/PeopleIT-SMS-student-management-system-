@@ -165,7 +165,7 @@ describe('P2 collect-fee counter', () => {
       const kid = (await makeStudent(p)).id;
       const paid = await makeInvoice(p, kid, 500);
       await collect(p.accountant, CollectDto.parse({ studentId: kid, allocations: [{ invoiceId: paid.id, amount: 100 }], method: 'CASH' }));
-      await expect(cancelInvoice(p.admin, paid.id, 'Wrong student')).rejects.toThrow(/reverse them first/);
+      await expect(cancelInvoice(p.admin, paid.id, 'Wrong student')).rejects.toThrow(/Reverse them first/);
       const unpaid = await makeInvoice(p, kid, 500);
       await cancelInvoice(p.accountant, unpaid.id, 'Billed twice');
       const after = await inv(unpaid.id);

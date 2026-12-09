@@ -161,8 +161,8 @@ const ManualVerificationsTab: React.FC = () => {
                         <p className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300">
                           <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
                           {r.amount < (r.currentDue ?? 0)
-                            ? t('Less than the current due ({due}) — approving records a partial payment.', { due: formatCurrency(r.currentDue ?? 0) })
-                            : t('More than the current due ({due}) — credit at most the due.', { due: formatCurrency(r.currentDue ?? 0) })}
+                            ? t('Less than the current due ({due}). Approving records a partial payment.', { due: formatCurrency(r.currentDue ?? 0) })
+                            : t('More than the current due ({due}). Credit at most the due.', { due: formatCurrency(r.currentDue ?? 0) })}
                         </p>
                       )}
                       {r.status === 'REJECTED' && r.rejectReason && <p className="text-xs text-rose-700 dark:text-rose-300">{t('Reason: {reason}', { reason: r.rejectReason })}</p>}
@@ -211,7 +211,7 @@ const ApproveModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDon
     setSaving(true);
     try {
       const r = await platformBillingApi.approveManual(row.id, { ...(row.kind === 'INVOICE' ? { creditAmount: creditNum } : {}), note: note.trim() || undefined });
-      toast.success(r.alreadyProcessed ? t('Already approved') : t('Approved — receipt {n}', { n: r.receiptNumber ?? '' }));
+      toast.success(r.alreadyProcessed ? t('Already approved') : t('Approved. Receipt {n}', { n: r.receiptNumber ?? '' }));
       onDone();
       onClose();
     } catch (err) {
@@ -256,7 +256,7 @@ const ApproveModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDon
               helperText={t('At most {cap} (the lower of what was sent and the current due of {due}).', { cap: formatCurrency(cap), due: formatCurrency(due) })}
               error={creditNum > cap ? t('Never credit more than the due or the amount sent') : undefined}
             />
-            {creditNum > 0 && creditNum < due && <Alert tone="warning">{t('This is a partial payment — the bill stays partly unpaid.')}</Alert>}
+            {creditNum > 0 && creditNum < due && <Alert tone="warning">{t('This is a partial payment. The bill stays partly unpaid.')}</Alert>}
             {row.amount > due && <Alert tone="warning">{t('The school sent more than is due. Refund or adjust the extra by hand.')}</Alert>}
           </>
         ) : (
@@ -277,7 +277,7 @@ const RejectModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDone
     setSaving(true);
     try {
       await platformBillingApi.rejectManual(row.id, reason.trim());
-      toast.success(t('Rejected — the school was told why'));
+      toast.success(t('Rejected. The school was told why'));
       onDone();
       onClose();
     } catch (err) {

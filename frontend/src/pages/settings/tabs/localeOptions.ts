@@ -29,10 +29,10 @@ export const NUMERAL_OPTIONS = [
 ];
 
 export const CURRENCY_OPTIONS = [
-  { value: 'BDT', label: 'BDT — Bangladeshi Taka (৳)' },
-  { value: 'INR', label: 'INR — Indian Rupee (₹)' },
-  { value: 'NPR', label: 'NPR — Nepalese Rupee' },
-  { value: 'USD', label: 'USD — US Dollar ($)' },
-  { value: 'AED', label: 'AED — UAE Dirham' },
-  { value: 'GBP', label: 'GBP — British Pound (£)' },
+  { value: 'BDT', label: 'BDT: Bangladeshi Taka (৳)' },
+  { value: 'INR', label: 'INR: Indian Rupee (₹)' },
+  { value: 'NPR', label: 'NPR: Nepalese Rupee' },
+  { value: 'USD', label: 'USD: US Dollar ($)' },
+  { value: 'AED', label: 'AED: UAE Dirham' },
+  { value: 'GBP', label: 'GBP: British Pound (£)' },
 ];

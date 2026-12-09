@@ -142,7 +142,7 @@ export async function updateModules(institutionId: string, body: Record<string, 
     });
   } catch (error) {
     if (isMissingSchemaError(error)) {
-      throw new ValidationError('Module switches are not available yet — the database migration is pending.');
+      throw new ValidationError('Module switches are not available yet. The database migration is pending.');
     }
     throw error;
   }

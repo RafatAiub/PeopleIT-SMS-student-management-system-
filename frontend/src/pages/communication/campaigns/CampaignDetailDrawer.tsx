@@ -80,7 +80,7 @@ export default function CampaignDetailDrawer({ campaignId, onClose, onEdit }: Ca
 
           {campaign.demo && (
             <Alert tone="warning" title={t('Demo mode')}>
-              {t('Provider not configured — recipients were counted but nothing was really sent.')}
+              {t('Provider not configured. Recipients were counted, but nothing was sent.')}
             </Alert>
           )}
 

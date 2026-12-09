@@ -129,7 +129,7 @@ export const AssignmentModal: React.FC<AssignmentModalProps> = ({ isOpen, routes
             onChange={(e) => setStopId(e.target.value)}
             placeholder={stops.isLoading ? 'Loading stops…' : (stops.data?.length ?? 0) === 0 ? 'No structured stops on this route' : 'No stop selected'}
             options={(stops.data ?? []).map((s) => ({ value: s.id, label: `${s.sequence}. ${s.name}${s.pickupTime ? ` (${s.pickupTime})` : ''}` }))}
-            helperText={stops.isError ? 'Could not load stops for this route' : 'Optional — structured stops are managed from the route\'s Stops panel.'}
+            helperText={stops.isError ? 'Could not load stops for this route' : 'Optional. Manage structured stops from the route\'s Stops panel.'}
           />
         )}
         <Input

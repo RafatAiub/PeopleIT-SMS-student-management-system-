@@ -111,7 +111,7 @@ export const SummaryBody: React.FC<{ s: StudentSummary; compact?: boolean }> = (
           {s.badges.slice(0, compact ? 4 : 50).map((a) => <BadgeChip key={a.id} award={a} />)}
         </ul>
       ) : (
-        <p className="text-sm text-slate-500 dark:text-slate-400">{t('No badges yet — keep going!')}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{t('No badges yet. Keep going!')}</p>
       )}
     </div>
   );

@@ -323,7 +323,7 @@ export const ImportWizard: React.FC<{ isOpen: boolean; onClose: () => void; me: 
         const existing = me.pages.find((mp) => mp.slug === p.slug);
         if (existing) {
           if (conflictMode === 'skip') {
-            rows.push({ key: p.key, title: p.title, slug: p.slug, action: 'skipped', message: t('A page already uses this address — left unchanged.') });
+            rows.push({ key: p.key, title: p.title, slug: p.slug, action: 'skipped', message: t('A page already uses this address. Left unchanged.') });
             continue;
           }
           const updated = await updatePage.mutateAsync({ id: existing.id, data: { title: p.title, draft: data, seo } });
@@ -376,7 +376,7 @@ export const ImportWizard: React.FC<{ isOpen: boolean; onClose: () => void; me: 
       onClose={handleClose}
       size={step === 'review' ? 'full' : 'lg'}
       title={t('Import website (ZIP / HTML)')}
-      description={step === 'select' ? t('Bring in a site built elsewhere — a single HTML file, or a ZIP of a built static site (e.g. a Vite dist/ folder).') : undefined}
+      description={step === 'select' ? t('Bring in a site built elsewhere: a single HTML file, or a ZIP of a built static site (e.g. a Vite dist/ folder).') : undefined}
       footer={
         step === 'review' ? (
           <>
@@ -405,12 +405,12 @@ export const ImportWizard: React.FC<{ isOpen: boolean; onClose: () => void; me: 
           >
             <UploadCloud className="w-7 h-7 text-slate-400" aria-hidden />
             <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{t('Choose a file')}</span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">{t('A single .html file, or a .zip of a built site — up to 50 MB, 500 files')}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{t('A single .html file, or a .zip of a built site (up to 50 MB, 500 files)')}</span>
             <input ref={fileInputRef} id="site-import-file" type="file" accept=".zip,.html,.htm" className="sr-only" onChange={onPickFile} />
           </label>
           {error && <Alert tone="danger" title={t('Could not import that file')}>{error}</Alert>}
           <Alert tone="info">
-            {t('Source projects (React/Vue/Next.js source code) aren’t supported — build the project first (“npm run build”) and upload the output folder. Every page is saved as a draft; nothing goes live until you publish it.')}
+            {t('Source projects (React/Vue/Next.js source code) aren’t supported. Build the project first (“npm run build”) and upload the output folder. Every page is saved as a draft; nothing goes live until you publish it.')}
           </Alert>
         </div>
       )}

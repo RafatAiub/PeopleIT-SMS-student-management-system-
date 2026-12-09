@@ -78,7 +78,7 @@ export const convert = wrap(async (req, res) => {
 // ── Public ──────────────────────────────────────────────────────────────────
 
 export const publicCapture = wrap(async (req, res) => {
-  successResponse(res, await service.capturePublicEnquiry(req.body), 'Thank you — the school will contact you soon', 201);
+  successResponse(res, await service.capturePublicEnquiry(req.body), 'Thank you. The school will contact you soon', 201);
 });
 
 export const publicApplicationStatus = wrap(async (req, res) => {

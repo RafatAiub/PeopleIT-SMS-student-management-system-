@@ -9,7 +9,7 @@ export function formSubmittedAckEmail(opts: {
   formName: string;
   institution?: LayoutOptions['institution'];
 }): EmailContent {
-  const subject = `We received your submission — ${opts.institutionName}`;
+  const subject = `${opts.institutionName} received your submission`;
   const greeting = opts.name ? `Hi ${opts.name}, thank` : 'Thank';
   const bodyHtml =
     paragraph(`${greeting} you for contacting ${opts.institutionName} through "${opts.formName}". We've received your submission and someone will get back to you soon.`) +
@@ -17,7 +17,7 @@ export function formSubmittedAckEmail(opts: {
 
   return {
     subject,
-    html: buildEmailLayout({ preheader: `Your submission to ${opts.institutionName} was received.`, heading: 'Thanks — we got it', bodyHtml, institution: opts.institution }),
+    html: buildEmailLayout({ preheader: `Your submission to ${opts.institutionName} was received.`, heading: 'Thanks, we got it', bodyHtml, institution: opts.institution }),
     text: [`${greeting} you for contacting ${opts.institutionName} through "${opts.formName}".`, "We've received your submission and someone will get back to you soon."].join('\n'),
   };
 }

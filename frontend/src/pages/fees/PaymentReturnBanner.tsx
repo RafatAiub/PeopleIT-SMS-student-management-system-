@@ -41,7 +41,7 @@ export const PaymentReturnBanner: React.FC<PaymentReturnBannerProps> = ({ status
       <div className="space-y-2">
         {txn?.isDemo && (
           <Alert tone="warning" title={t('Demo mode')}>
-            {t('This was a simulated payment — the gateway API key is not configured and no money was charged.')}
+            {t('This was a simulated payment. The gateway API key is not configured and no money was charged.')}
           </Alert>
         )}
         <Alert tone="success" title={t('Payment received')} action={dismiss}>

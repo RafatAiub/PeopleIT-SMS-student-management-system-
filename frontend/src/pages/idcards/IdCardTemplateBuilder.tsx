@@ -588,7 +588,7 @@ export default function IdCardTemplateBuilder() {
             <div>
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Active Template</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Activating this template automatically deactivates any other {form.applicableTo.toLowerCase()} template — only one active {form.applicableTo.toLowerCase()} template is used at a time.
+                Activating this template automatically deactivates any other {form.applicableTo.toLowerCase()} template. Only one active {form.applicableTo.toLowerCase()} template is used at a time.
               </p>
             </div>
             <button
@@ -620,7 +620,7 @@ export default function IdCardTemplateBuilder() {
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider self-start">Live Preview</p>
           <IdCardPreview template={previewTemplate} data={sampleData} />
           <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center">
-            Preview uses sample data — actual cards use the real student/staff record.
+            Preview uses sample data. Actual cards use the real student/staff record.
           </p>
         </div>
       </div>

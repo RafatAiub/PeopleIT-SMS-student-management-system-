@@ -76,7 +76,7 @@ const PlatformBillingPage: React.FC = () => {
           tone={paymentResult === 'success' ? 'success' : paymentResult === 'pending' ? 'info' : 'danger'}
           title={
             paymentResult === 'success'
-              ? t('Payment received — thank you!')
+              ? t('Payment received. Thank you.')
               : paymentResult === 'pending'
                 ? t('Payment is being confirmed')
                 : paymentResult === 'cancelled'
@@ -98,12 +98,12 @@ const PlatformBillingPage: React.FC = () => {
       )}
 
       {status?.accessLevel === 'RESTRICTED' && status.reason === 'PLATFORM_BILLING' && (
-        <Alert tone="danger" title={t('Payment overdue — pay now')}>
+        <Alert tone="danger" title={t('Payment overdue: pay now')}>
           {t('Your school account is read-only until the bill is paid. Paying unlocks it automatically.')}
         </Alert>
       )}
       {status?.accessLevel === 'DISABLED' && (
-        <Alert tone="danger" title={t('Account disabled — pay to reactivate')}>
+        <Alert tone="danger" title={t('Account disabled: pay to reactivate')}>
           {t('Pay the bill below and the account is switched back on automatically.')}
         </Alert>
       )}
@@ -134,7 +134,7 @@ const PlatformBillingPage: React.FC = () => {
                     t('Due by {date}', { date: formatDate(selected.dueDate) })
                   )
                 ) : selected.status === 'PAID' ? (
-                  t('Paid — thank you')
+                  t('Paid. Thank you')
                 ) : (
                   selected.statusReason ?? t(selected.status)
                 )}
@@ -143,7 +143,7 @@ const PlatformBillingPage: React.FC = () => {
 
             {canPaySelected && (
               <div className="w-full lg:w-72 space-y-2">
-                {available.length === 0 && !manualOptions?.enabled && <p className="text-sm text-slate-600 dark:text-slate-300">{t('Online payment is not available yet — please contact PeopleNIT.')}</p>}
+                {available.length === 0 && !manualOptions?.enabled && <p className="text-sm text-slate-600 dark:text-slate-300">{t('Online payment is not available yet. Please contact PeopleNIT.')}</p>}
                 {available.map((g) => (
                   <Button key={g.gateway} fullWidth size="lg" isLoading={busy === `${g.gateway}:one`} disabled={!!busy} onClick={() => pay(g.gateway, false)}>
                     {g.gateway === 'BKASH' ? t('Pay with bKash') : t('Pay with card / mobile banking (SSLCommerz)')}
@@ -154,7 +154,7 @@ const PlatformBillingPage: React.FC = () => {
                     {t('Pay by bKash / Nagad (manual)')}
                   </Button>
                 )}
-                {available.some((g) => g.demo) && <p className="text-xs text-amber-700 dark:text-amber-300">{t('Demo mode — no real money will be charged.')}</p>}
+                {available.some((g) => g.demo) && <p className="text-xs text-amber-700 dark:text-amber-300">{t('Demo mode: no real money will be charged.')}</p>}
                 {unpaid.length > 1 && available.length > 0 && (
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                     <p className="text-xs text-slate-600 dark:text-slate-300">{t('{n} unpaid bills, {amount} in total', { n: unpaid.length, amount: formatCurrency(totalDue) })}</p>

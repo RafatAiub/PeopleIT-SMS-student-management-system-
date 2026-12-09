@@ -37,7 +37,7 @@ export function computeStockChange(current: number, input: StockChangeInput): St
     const counted = input.countedQuantity;
     if (!Number.isInteger(counted) || counted < 0) return { ok: false, error: 'Counted quantity must be a whole number of 0 or more' };
     const delta = counted - current;
-    if (delta === 0) return { ok: false, error: 'Counted quantity equals the current stock — nothing to adjust' };
+    if (delta === 0) return { ok: false, error: 'Counted quantity equals the current stock. Nothing to adjust' };
     return { ok: true, delta, newQuantity: counted, movementQuantity: delta };
   }
 
@@ -50,11 +50,11 @@ export function computeStockChange(current: number, input: StockChangeInput): St
       return { ok: true, delta: qty, newQuantity: current + qty, movementQuantity: qty };
     case 'OUT':
       if (qty <= 0) return { ok: false, error: 'Quantity issued must be at least 1' };
-      if (qty > current) return { ok: false, error: `Insufficient stock — only ${current} available` };
+      if (qty > current) return { ok: false, error: `Insufficient stock: only ${current} available` };
       return { ok: true, delta: -qty, newQuantity: current - qty, movementQuantity: qty };
     case 'ADJUST':
       if (qty === 0) return { ok: false, error: 'Adjustment cannot be zero' };
-      if (current + qty < 0) return { ok: false, error: `Adjustment would make stock negative — only ${current} available` };
+      if (current + qty < 0) return { ok: false, error: `Adjustment would make stock negative: only ${current} available` };
       return { ok: true, delta: qty, newQuantity: current + qty, movementQuantity: qty };
     default:
       return { ok: false, error: 'Unknown movement type' };

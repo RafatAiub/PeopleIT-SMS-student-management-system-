@@ -2,7 +2,7 @@ import { btn, nav, page, pageBuilder, standardPages, STANDARD_FOOTER, STANDARD_H
 import type { SiteTemplate } from './types';
 
 const b = pageBuilder('home');
-const faculty = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text — subjects and programmes offered.', textBn: 'নমুনা লেখা — প্রদত্ত বিষয় ও কার্যক্রম।', href: '/departments', linkLabel: 'Learn more', linkLabelBn: 'বিস্তারিত' });
+const faculty = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text: subjects and programmes offered.', textBn: 'নমুনা লেখা: প্রদত্ত বিষয় ও কার্যক্রম।', href: '/departments', linkLabel: 'Learn more', linkLabelBn: 'বিস্তারিত' });
 
 const home = page('', 'Home', 'হোম', [
   b('Hero', {
@@ -42,8 +42,8 @@ export const college: SiteTemplate = {
   key: 'college',
   name: 'College',
   nameBn: 'কলেজ',
-  description: 'Confident indigo with faculties, an academic calendar and results — for colleges.',
-  descriptionBn: 'অনুষদ, একাডেমিক ক্যালেন্ডার ও ফলাফলসহ আত্মবিশ্বাসী নকশা — কলেজের জন্য।',
+  description: 'Indigo design with faculties, an academic calendar and results, for colleges.',
+  descriptionBn: 'অনুষদ, একাডেমিক ক্যালেন্ডার ও ফলাফলসহ নকশা, কলেজের জন্য।',
   suits: ['college'],
   preview: { background: 'linear-gradient(135deg,#312e81 0%,#1e1b4b 100%)', layout: 'cards' },
   theme: { primary: '#3730a3', accent: '#f97316', font: 'inter', headingFont: 'merriweather', radius: 'md', mode: 'light' },

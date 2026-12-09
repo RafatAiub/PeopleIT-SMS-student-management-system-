@@ -91,7 +91,7 @@ const SystemUpdate = () => {
             </dl>
           )}
           <div className="mt-6 rounded-xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
-            Your system is up to date. Updates are installed automatically by the platform team — there is nothing to upload.
+            Your system is up to date. The platform team installs updates automatically. There is nothing to upload.
           </div>
         </div>
 
@@ -102,7 +102,7 @@ const SystemUpdate = () => {
               <ListOrdered className="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
               <div>
                 <p className="font-semibold text-slate-900 dark:text-white">Automatic Updates</p>
-                <p className="text-slate-600 dark:text-slate-400">New versions are deployed for every school at once, in order — no version is ever skipped.</p>
+                <p className="text-slate-600 dark:text-slate-400">New versions are deployed for every school at once, in order. No version is skipped.</p>
               </div>
             </li>
             <li className="flex gap-3">

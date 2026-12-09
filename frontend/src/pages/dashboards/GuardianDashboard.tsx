@@ -246,7 +246,7 @@ const GuardianDashboard: React.FC = () => {
           <Users className="w-6 h-6 text-primary-700 dark:text-primary-400" aria-hidden />
           <span>
             <span className="block font-bold text-slate-900 dark:text-white">{t('My family')}</span>
-            <span className="block text-sm text-slate-600 dark:text-slate-400">{t('All your children, their attendance and fees — pay everything at once.')}</span>
+            <span className="block text-sm text-slate-600 dark:text-slate-400">{t('All your children, their attendance and fees. Pay everything at once.')}</span>
           </span>
         </span>
         <span className="text-sm font-semibold text-primary-700 dark:text-primary-400">{t('Open')}</span>

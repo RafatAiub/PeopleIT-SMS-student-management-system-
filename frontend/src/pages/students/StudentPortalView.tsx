@@ -106,7 +106,7 @@ const StudentPortalView = () => {
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
               Student ID {student.studentId} · {student.class?.name || 'No class'} {student.section?.name ? `- ${student.section.name}` : ''} · Roll {student.rollNumber || 'N/A'}
             </p>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-2">Welcome back! Here's your student hub — everything about your school life in one place.</p>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-2">Welcome back.</p>
           </div>
           <Button
             variant="primary"

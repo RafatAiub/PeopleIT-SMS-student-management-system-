@@ -174,7 +174,7 @@ const AssignStudentClass = () => {
 
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {selectedStudents.length} of {totalStudents} student{totalStudents === 1 ? '' : 's'} selected
-          {!targetClassId && selectedStudents.length > 0 && ' — choose a target class to enable the move.'}
+          {!targetClassId && selectedStudents.length > 0 && '. Choose a target class to enable the move.'}
         </p>
       </div>
     </div>

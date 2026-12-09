@@ -98,7 +98,7 @@ export const DuesSettingsPanel: React.FC = () => {
             <Input id="dr-amount" type="number" min={1} inputMode="decimal" label={t('Dues of at least (৳)')} value={f.minAmountDue} onChange={(e) => set('minAmountDue', e.target.value)} />
             <Input id="dr-days" type="number" min={1} max={3650} inputMode="numeric" label={t('An invoice overdue by more than (days)')} value={f.overdueDays} onChange={(e) => set('overdueDays', e.target.value)} />
           </div>
-          {noThreshold && <Alert tone="warning">{t('Set at least one limit — with none, nobody is restricted automatically.')}</Alert>}
+          {noThreshold && <Alert tone="warning">{t('Set at least one limit. With none, nobody is restricted automatically.')}</Alert>}
           <fieldset className="space-y-2">
             <legend className="font-semibold text-sm mb-1">{t('What a restricted student cannot do')}</legend>
             <Checkbox label={t('View or download results and report cards')} checked={f.blockResults} onChange={(e) => set('blockResults', e.target.checked)} />

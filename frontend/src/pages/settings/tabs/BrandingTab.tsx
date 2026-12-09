@@ -97,7 +97,7 @@ const BrandingTab: React.FC = () => {
         <Select
           id="settings-theme"
           label="Portal theme mode"
-          helperText="Your own display preference for this portal — dark, light, or match your device."
+          helperText="Your own display preference for this portal: dark, light, or match your device."
           value={theme}
           onChange={(e) => setTheme(e.target.value as ThemeMode)}
           options={[

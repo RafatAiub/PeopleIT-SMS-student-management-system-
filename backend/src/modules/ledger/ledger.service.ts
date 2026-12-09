@@ -216,7 +216,7 @@ export async function updateAccount(ctx: LedgerCtx, id: string, body: AccountBod
   // Opening balance moves every report — admin only once a lock is set.
   if ((body.openingBalance !== undefined || body.openingDate !== undefined) && !isAdminRole(ctx.role)) {
     const s = await getSettings(ctx.institutionId);
-    if (s.lockBeforeDate) throw new ForbiddenError('The books are locked — only an admin can change opening balances');
+    if (s.lockBeforeDate) throw new ForbiddenError('The books are locked. Only an admin can change opening balances');
   }
   const methods = await checkMethods(ctx.institutionId, body.methods, id);
   try {
@@ -237,9 +237,9 @@ export async function deleteAccount(ctx: LedgerCtx, id: string) {
   if (used || acc.methods.length || s.defaultAccountId === id) {
     // Has history or receives payments: keep it, just switch it off.
     if (used || s.defaultAccountId === id) {
-      throw new ConflictError('This account has entries or is the default account — make it inactive instead');
+      throw new ConflictError('This account has entries or is the default account. Make it inactive instead');
     }
-    throw new ConflictError('Payments are routed to this account — move its payment methods to another account first');
+    throw new ConflictError('Payments are routed to this account. Move its payment methods to another account first');
   }
   await prisma.ledgerAccount.delete({ where: { id } });
   await audit(ctx, 'LEDGER_ACCOUNT_DELETE', id, { before: { name: acc.name } });
@@ -289,7 +289,7 @@ export async function deleteCategory(ctx: LedgerCtx, id: string) {
   const c = await prisma.ledgerCategory.findFirst({ where: { id, institutionId: ctx.institutionId } });
   if (!c) throw new NotFoundError('Category not found');
   const used = await prisma.ledgerEntry.count({ where: { categoryId: id } });
-  if (used) throw new ConflictError('This category has entries — make it inactive instead');
+  if (used) throw new ConflictError('This category has entries. Make it inactive instead');
   await prisma.ledgerCategory.delete({ where: { id } });
   await audit(ctx, 'LEDGER_CATEGORY_DELETE', id, { before: { name: c.name, type: c.type } });
   return { id };
@@ -361,7 +361,7 @@ async function validateRefs(ctx: LedgerCtx, d: { kind: string; accountId: string
 
 function assertUnlocked(ctx: LedgerCtx, day: string, lockBeforeDate: string | null) {
   if (isLocked(day, lockBeforeDate, isAdminRole(ctx.role))) {
-    throw new ForbiddenError(`The books are locked before ${lockBeforeDate} — ask an admin`);
+    throw new ForbiddenError(`The books are locked before ${lockBeforeDate}. Ask an admin`);
   }
 }
 

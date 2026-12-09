@@ -74,7 +74,7 @@ const HERO: Record<SubscriptionStatus, HeroConfig> = {
   ACTIVE: {
     tone: 'active',
     eyebrow: 'Subscription',
-    headline: (d) => `Active — ${d} day${d === 1 ? '' : 's'} left in this period`,
+    headline: (d) => `Active: ${d} day${d === 1 ? '' : 's'} left in this period`,
     sub: 'Everything is running normally. Renew any time before the period ends.',
     Icon: ShieldCheck,
   },
@@ -88,7 +88,7 @@ const HERO: Record<SubscriptionStatus, HeroConfig> = {
   GRACE: {
     tone: 'urgent',
     eyebrow: 'Action needed',
-    headline: (d) => `Expired — ${d} day${d === 1 ? '' : 's'} before your account is suspended`,
+    headline: (d) => `Expired: ${d} day${d === 1 ? '' : 's'} before your account is suspended`,
     sub: 'Renew now to avoid interruption for your staff and students.',
     Icon: AlertTriangle,
   },
@@ -203,7 +203,7 @@ const SubscriptionOverview: React.FC = () => {
   const handlePayPending = () => {
     const pending = subscription?.pendingPaymentRequest;
     if (!pending?.planId) {
-      toast.error('This payment request is missing its plan — please contact support.');
+      toast.error('This payment request is missing its plan. Please contact support.');
       return;
     }
     startCheckout(pending.planId, pending.billingCycle, setPayingPending);

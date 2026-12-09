@@ -45,7 +45,7 @@ export const StockMovementModal: React.FC<{ item: StockItem | null; onClose: () 
     if (mode === 'ADJUST' && n === 0) return setError(t('Adjustment cannot be zero'));
     if (mode === 'COUNT' && n < 0) return setError(t('Counted quantity cannot be negative'));
     if (mode === 'COUNT' && n === current) return setError(t('Counted quantity equals the current stock'));
-    if (preview !== null && preview < 0) return setError(t('Only {n} in stock — stock cannot go negative', { n: current }));
+    if (preview !== null && preview < 0) return setError(t('Only {n} in stock. Stock cannot go negative', { n: current }));
     if (unitCost && (isNaN(Number(unitCost)) || Number(unitCost) < 0)) return setError(t('Enter a valid unit cost'));
     setError('');
 
@@ -74,7 +74,7 @@ export const StockMovementModal: React.FC<{ item: StockItem | null; onClose: () 
       isOpen={!!item}
       onClose={onClose}
       title={t('Record stock movement')}
-      description={item ? t('{name} — {n} {unit} in stock', { name: item.name, n: formatNumber(current), unit: item.unit }) : undefined}
+      description={item ? t('{name}: {n} {unit} in stock', { name: item.name, n: formatNumber(current), unit: item.unit }) : undefined}
       size="md"
       footer={
         <>
@@ -114,13 +114,13 @@ export const StockMovementModal: React.FC<{ item: StockItem | null; onClose: () 
             helperText={mode === 'ADJUST' ? t('Use a negative number for damaged or missing units') : undefined}
           />
           {mode === 'IN' && (
-            <Input label={t('Unit cost (৳)')} type="number" min={0} step="0.01" value={unitCost} onChange={(e) => setUnitCost(e.target.value)} helperText={t('Optional — used for valuation')} />
+            <Input label={t('Unit cost (৳)')} type="number" min={0} step="0.01" value={unitCost} onChange={(e) => setUnitCost(e.target.value)} helperText={t('Optional, used for valuation')} />
           )}
         </div>
         {preview !== null && (
           <Alert tone={preview < 0 ? 'danger' : 'info'}>
             {preview < 0
-              ? t('Only {n} in stock — stock cannot go negative', { n: current })
+              ? t('Only {n} in stock. Stock cannot go negative', { n: current })
               : t('New quantity will be {n} {unit}', { n: formatNumber(preview), unit: item?.unit ?? '' })}
           </Alert>
         )}

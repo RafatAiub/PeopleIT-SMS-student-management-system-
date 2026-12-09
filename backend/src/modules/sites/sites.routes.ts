@@ -351,7 +351,7 @@ const readLimiter = limiter(60 * 1000, 240, 'Too many requests, please slow down
 const submitLimiter = limiter(15 * 60 * 1000, 5, 'Too many submissions from this IP, please try again later');
 const resultsLimiter = limiter(15 * 60 * 1000, 10, 'Too many result lookups from this IP, please try again later');
 // Website Builder v2 — commerce/LMS public rate limits (§3 of the brief).
-const accountLimiter = limiter(15 * 60 * 1000, 10, 'Too many attempts — please wait a while and try again');
+const accountLimiter = limiter(15 * 60 * 1000, 10, 'Too many attempts. Wait a while and try again');
 const ordersLimiter = limiter(15 * 60 * 1000, 20, 'Too many orders from this IP, please try again later');
 const demoPayLimiter = limiter(15 * 60 * 1000, 20, 'Too many demo payments from this IP, please try again later');
 

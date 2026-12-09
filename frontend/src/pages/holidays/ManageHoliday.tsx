@@ -207,7 +207,7 @@ export default function ManageHoliday() {
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${TYPE_STYLES[h.type]}`}>{TYPE_LABELS[h.type]}</span>
             {h.isTentative && (
               <span
-                title="This holiday depends on the moon sighting — the date may change by a day."
+                title="This holiday depends on the moon sighting. The date may change by a day."
                 className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20"
               >
                 Date may change
@@ -271,7 +271,7 @@ export default function ManageHoliday() {
           </h2>
           <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">
             {isAdmin
-              ? 'Weekends and Bangladesh government holidays are added automatically for each session year — edit or delete any of them, and add your own school holidays.'
+              ? 'Weekends and Bangladesh government holidays are added automatically for each session year. Edit or delete any of them, and add your own school holidays.'
               : 'All the days the school is closed this session year.'}
           </p>
         </div>
@@ -521,7 +521,7 @@ export default function ManageHoliday() {
         {data?.governmentSource === 'FEED' && data.governmentSyncedAt && (
           <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Info className="w-3.5 h-3.5 flex-shrink-0" />
-            Government holidays follow the official Bangladesh holiday calendar — last checked{' '}
+            Government holidays follow the official Bangladesh holiday calendar. Last checked{' '}
             {new Date(data.governmentSyncedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}.
           </p>
         )}

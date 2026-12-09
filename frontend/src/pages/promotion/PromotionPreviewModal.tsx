@@ -59,7 +59,7 @@ export const PromotionPreviewModal: React.FC<Props> = ({ plan, isOpen, onClose, 
                 {plan.skipped.map((s) => (
                   <li key={s.studentId}>
                     {s.name}
-                    {s.studentCode ? ` (${s.studentCode})` : ''} — {s.reason}
+                    {s.studentCode ? ` (${s.studentCode})` : ''}: {s.reason}
                   </li>
                 ))}
               </ul>

@@ -219,7 +219,7 @@ export const AuditLogsPortal: React.FC = () => {
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide block mb-2">Search &amp; filters</span>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             The search box matches user email, institution name, action, and resource. Filtering by a specific institution, user or
-            date range isn't available yet — the audit-logs endpoint only accepts an action type and a free-text search.
+            date range isn't available yet. The audit-logs endpoint only accepts an action type and a free-text search.
           </p>
         </Card>
       </div>

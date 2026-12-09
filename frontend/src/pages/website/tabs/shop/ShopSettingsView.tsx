@@ -103,7 +103,7 @@ export const ShopSettingsView: React.FC<{ me: SiteMeResponse }> = ({ me }) => {
           </ul>
         )}
         {gateways.some((g) => g.demo) && (
-          <Alert tone="warning" className="mt-3">{t('Demo gateways simulate payment without moving real money — useful for testing checkout.')}</Alert>
+          <Alert tone="warning" className="mt-3">{t('Demo gateways simulate payment without moving real money. Use them to test checkout.')}</Alert>
         )}
       </Card>
 

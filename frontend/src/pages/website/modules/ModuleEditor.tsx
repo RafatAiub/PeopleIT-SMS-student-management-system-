@@ -258,7 +258,7 @@ export function ModuleEditor({ id, me, onBack }: { id: string; me: SiteMeRespons
 
   const m = q.data;
   const usage = m.usage ?? { count: 0, pages: [] };
-  const sizeWarn = (s: string) => (bytes(s) > MAX ? <p className="field-error mt-1" role="alert">{Math.ceil(bytes(s) / 1024)} KB — limit 100 KB</p> : null);
+  const sizeWarn = (s: string) => (bytes(s) > MAX ? <p className="field-error mt-1" role="alert">{Math.ceil(bytes(s) / 1024)} KB (limit 100 KB)</p> : null);
   const tabs = [
     { id: 'fields', label: mt('Fields') },
     { id: 'html', label: mt('HTML (Liquid)') },

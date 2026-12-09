@@ -138,7 +138,7 @@ export const MediaUploadModal: React.FC<{
                 {file ? file.name : t('Choose a file')}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {file ? formatBytes(file.size) : t('JPG, PNG, WebP, SVG, MP4 or PDF — up to 25 MB')}
+                {file ? formatBytes(file.size) : t('JPG, PNG, WebP, SVG, MP4 or PDF, up to 25 MB')}
               </span>
               <input
                 id="site-media-file"

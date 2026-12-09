@@ -109,7 +109,7 @@ const NotificationsTab: React.FC = () => {
                       <TableCell key={channel} className="text-center">
                         <Checkbox
                           id={`pref-${t.type}-${channel}`}
-                          label={<span className="sr-only">{`${t.label} — ${NOTIFICATION_CHANNEL_LABELS[channel]}`}</span>}
+                          label={<span className="sr-only">{`${t.label}: ${NOTIFICATION_CHANNEL_LABELS[channel]}`}</span>}
                           className="justify-center"
                           checked={isEnabled(t.type, channel)}
                           onChange={() => toggle(t.type, channel)}
