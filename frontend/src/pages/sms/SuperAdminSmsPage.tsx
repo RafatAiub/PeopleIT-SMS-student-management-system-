@@ -108,8 +108,8 @@ const OverviewTab: React.FC<{ o: AdminOverview }> = ({ o }) => {
   const balances = useProviderBalances(checkBalances);
   return (
     <div className="space-y-6">
-      {!o.smsEnabled && <Alert tone="warning" title={t('SMS_ENABLED is off — every SMS is logged as Skipped')} />}
-      {!o.enforced && <Alert tone="warning" title={t('Credit deduction is OFF (SMS_CREDITS_ENFORCED=false) — schools are not charged')} />}
+      {!o.smsEnabled && <Alert tone="warning" title={t('SMS_ENABLED is off: every SMS is logged as Skipped')} />}
+      {!o.enforced && <Alert tone="warning" title={t('Credit deduction is OFF (SMS_CREDITS_ENFORCED=false). Schools are not charged')} />}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard label={t('Sold this month')} value={formatCurrency(o.sold.thisMonth.amount)} hint={t('{n} credits', { n: formatNumber(o.sold.thisMonth.units) })} icon={<Banknote className="w-5 h-5" />} />
         <StatCard label={t('Used this month')} value={<span className="tabular-nums">{formatNumber(o.usedThisMonth.segments)}</span>} hint={t('{p} paid · {f} free', { p: formatNumber(o.usedThisMonth.paidUnits), f: formatNumber(o.usedThisMonth.freeUnits) })} icon={<Send className="w-5 h-5" />} tone="info" />
@@ -130,7 +130,7 @@ const OverviewTab: React.FC<{ o: AdminOverview }> = ({ o }) => {
                     <TableCell><Badge variant={p.role === 'PRIMARY' ? 'primary' : p.role === 'FALLBACK' ? 'info' : 'neutral'}>{t(p.role === 'PRIMARY' ? 'Primary' : p.role === 'FALLBACK' ? 'Fallback' : 'Not used')}</Badge></TableCell>
                     <TableCell><Badge variant={p.configured ? 'success' : 'neutral'}>{p.configured ? t('Configured') : t('Not set')}</Badge></TableCell>
                     <TableCell className="tabular-nums">{b ? (b.ok ? formatNumber(b.balance ?? 0) : <span className="text-xs text-red-700 dark:text-red-300">{t('Unavailable')}</span>) : '—'}</TableCell>
-                    <TableCell className="text-xs text-slate-600 dark:text-slate-300">{p.verified ? t('Verified') : t('Built from public docs — verify with a live account')}{p.supportsStatus ? ` · ${t('status polling')}` : ''}</TableCell>
+                    <TableCell className="text-xs text-slate-600 dark:text-slate-300">{p.verified ? t('Verified') : t('Built from public docs. Verify with a live account')}{p.supportsStatus ? ` · ${t('status polling')}` : ''}</TableCell>
                   </TableRow>
                 );
               })}
@@ -331,7 +331,7 @@ const PacksTab: React.FC = () => {
   };
   return (
     <Card>
-      <CardHeader title={t('Credit packs')} description={t('What schools can buy. Deactivate a pack instead of deleting it — old receipts keep its name.')} actions={<Button size="sm" leftIcon={<Plus className="w-4 h-4" />} onClick={() => open()}>{t('New pack')}</Button>} />
+      <CardHeader title={t('Credit packs')} description={t('What schools can buy. Deactivate a pack instead of deleting it; old receipts keep its name.')} actions={<Button size="sm" leftIcon={<Plus className="w-4 h-4" />} onClick={() => open()}>{t('New pack')}</Button>} />
       {q.isLoading ? <SkeletonText lines={4} className="mt-4" /> : q.isError ? <ErrorState className="mt-4" title={t('Could not load packs')} onRetry={() => void q.refetch()} /> : (
         <div className="overflow-x-auto mt-4">
           <Table>

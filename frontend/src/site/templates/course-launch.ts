@@ -5,20 +5,20 @@ const b = pageBuilder('home');
 const home = page('', 'Home', 'হোম', [
   b('SplitHero', {
     eyebrow: 'New course', eyebrowBn: 'নতুন কোর্স',
-    title: 'Master a new skill — sample course title', titleBn: 'নতুন দক্ষতা অর্জন করুন — নমুনা কোর্সের শিরোনাম',
+    title: 'Master a new skill: sample course title', titleBn: 'নতুন দক্ষতা অর্জন করুন: নমুনা কোর্সের শিরোনাম',
     subtitle: 'Sample text: describe the transformation this course gives learners, in one confident sentence.', subtitleBn: 'নমুনা লেখা: এই কোর্স শিক্ষার্থীদের কী পরিবর্তন দেবে তা এক আত্মবিশ্বাসী বাক্যে লিখুন।',
     badges: [{ label: 'Certificate', labelBn: 'সার্টিফিকেট' }, { label: 'Lifetime access', labelBn: 'আজীবন অ্যাক্সেস' }],
     buttons: [{ label: 'Enrol now', labelBn: 'এখনই ভর্তি হোন', href: '/courses', variant: 'primary' }, { label: 'See curriculum', labelBn: 'পাঠ্যক্রম দেখুন', href: '#curriculum', variant: 'outline' }],
     image: '', imageAlt: '', side: 'right', gradient: true,
   }),
-  b('Countdown', { heading: 'Early-bird price ends in', headingBn: 'আরলি-বার্ড মূল্য শেষ হবে', targetDate: '', expiredText: 'The early-bird offer has ended — regular price now applies.', expiredTextBn: 'আরলি-বার্ড অফার শেষ — এখন নিয়মিত মূল্য প্রযোজ্য।', tone: 'dark' }),
+  b('Countdown', { heading: 'Early-bird price ends in', headingBn: 'আরলি-বার্ড মূল্য শেষ হবে', targetDate: '', expiredText: 'The early-bird offer has ended. Regular price now applies.', expiredTextBn: 'আরলি-বার্ড অফার শেষ। এখন নিয়মিত মূল্য প্রযোজ্য।', tone: 'dark' }),
   b('FeaturedCourse', { anchor: 'curriculum', slug: '' }),
   b('Steps', {
     heading: 'What you will learn', headingBn: 'আপনি যা শিখবেন', align: 'center',
     items: [
-      { icon: 'book', title: 'Foundations', titleBn: 'ভিত্তি', text: 'Sample text — the basics covered in module one.', textBn: 'নমুনা লেখা — প্রথম মডিউলের মূল বিষয়।' },
-      { icon: 'wrench', title: 'Hands-on practice', titleBn: 'হাতে-কলমে অনুশীলন', text: 'Sample text — practical exercises and projects.', textBn: 'নমুনা লেখা — ব্যবহারিক অনুশীলন ও প্রকল্প।' },
-      { icon: 'trophy', title: 'Certification', titleBn: 'সনদপত্র', text: 'Sample text — finish and earn your certificate.', textBn: 'নমুনা লেখা — শেষ করে সনদপত্র অর্জন করুন।' },
+      { icon: 'book', title: 'Foundations', titleBn: 'ভিত্তি', text: 'Sample text: the basics covered in module one.', textBn: 'নমুনা লেখা: প্রথম মডিউলের মূল বিষয়।' },
+      { icon: 'wrench', title: 'Hands-on practice', titleBn: 'হাতে-কলমে অনুশীলন', text: 'Sample text: practical exercises and projects.', textBn: 'নমুনা লেখা: ব্যবহারিক অনুশীলন ও প্রকল্প।' },
+      { icon: 'trophy', title: 'Certification', titleBn: 'সনদপত্র', text: 'Sample text: finish and earn your certificate.', textBn: 'নমুনা লেখা: শেষ করে সনদপত্র অর্জন করুন।' },
     ],
   }),
   b('PricingTable', {

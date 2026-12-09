@@ -81,7 +81,7 @@ const SmsCreditsPage: React.FC = () => {
       {result && (
         <Alert
           tone={result.status === 'success' ? 'success' : result.status === 'pending' ? 'info' : 'danger'}
-          title={result.status === 'success' ? t('Payment received — credits added') : result.status === 'pending' ? t('Payment is being confirmed') : t('Payment was not completed')}
+          title={result.status === 'success' ? t('Payment received. Credits added') : result.status === 'pending' ? t('Payment is being confirmed') : t('Payment was not completed')}
           action={result.purchaseId && result.status === 'success' ? <Link className="text-sm font-medium underline" to={`/sms/receipt/${result.purchaseId}`}>{t('View receipt')}</Link> : undefined}
         />
       )}
@@ -155,7 +155,7 @@ const OverviewTab: React.FC<{ o: Overview }> = ({ o }) => {
       <Card>
         <CardHeader title={t('Buy SMS credits')} description={t('Credits never expire. Pay with bKash or card (SSLCommerz); credits are added as soon as the payment is confirmed.')} />
         {o.packs.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">{t('No packs are on sale yet — please contact PeopleNIT.')}</p>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">{t('No packs are on sale yet. Please contact PeopleNIT.')}</p>
         ) : (
           <>
             <div className="mt-4 max-w-xs">
@@ -347,7 +347,7 @@ const SettingsTab: React.FC<{ o: Overview }> = ({ o }) => {
             <div key={r.id} className="text-sm flex flex-wrap items-center gap-2 text-slate-700 dark:text-slate-300">
               <Badge variant={r.status === 'APPROVED' ? 'success' : 'danger'}>{r.status === 'APPROVED' ? t('Approved') : t('Rejected')}</Badge>
               <span className="font-medium">{r.approvedValue ?? r.requested}</span>
-              {r.reviewNote && <span className="text-slate-500 dark:text-slate-400">— {r.reviewNote}</span>}
+              {r.reviewNote && <span className="text-slate-500 dark:text-slate-400">· {r.reviewNote}</span>}
             </div>
           ))}
         </div>

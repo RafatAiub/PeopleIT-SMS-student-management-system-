@@ -74,7 +74,7 @@ export default function ConvertEnquiryModal({ isOpen, onClose, enquiry, onSubmit
     >
       <form id="convertEnquiryForm" onSubmit={handleSubmit} className="space-y-5">
         <Alert tone="info">
-          {t('This creates a pending online application for review on the Online Registrations screen. Fields are prefilled from the enquiry — review and correct them before submitting.')}
+          {t('This creates a pending online application for review on the Online Registrations screen. Fields are prefilled from the enquiry. Review and correct them before submitting.')}
         </Alert>
 
         <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('Student details')}</h3>

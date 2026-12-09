@@ -214,7 +214,7 @@ const modulePickerField: CustomField<string | undefined> = {
     const list = editorModuleList();
     return (
       <select aria-label="Module" className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900" disabled={readOnly} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-        <option value="">— choose a module —</option>
+        <option value="">Choose a module…</option>
         {value && !list.some((m) => m.key === value) && <option value={value}>{value} (not published)</option>}
         {list.map((m) => <option key={m.key} value={m.key}>{m.name}{m.version ? ` · v${m.version}` : ''}</option>)}
       </select>

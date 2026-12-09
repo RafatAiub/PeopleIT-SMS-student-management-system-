@@ -563,7 +563,7 @@ const TimetableGrid = () => {
               </div>
             ) : (
               <p className="text-xs text-slate-400 dark:text-slate-500 italic pt-3 border-t border-slate-200/60 dark:border-white/5">
-                {t('No blocks yet — add one above, then drag it onto a period below.')}
+                {t('No blocks yet. Add one above, then drag it onto a period below.')}
               </p>
             )}
           </div>

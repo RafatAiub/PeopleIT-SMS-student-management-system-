@@ -282,7 +282,7 @@ function StatsLiveView(p: Record<string, any>) {
         p.showStudents !== false && q.data.students ? { value: q.data.students, suffix: '+', label: 'Students', labelBn: s('Students') } : null,
         p.showTeachers !== false && q.data.teachers ? { value: q.data.teachers, label: 'Teachers', labelBn: s('Teachers') } : null,
         p.showClasses !== false && q.data.classes ? { value: q.data.classes, label: 'Classes', labelBn: s('Classes') } : null,
-        p.showYears !== false && q.data.yearsEstablished ? { value: q.data.yearsEstablished, suffix: '+', label: 'Years of excellence', labelBn: s('Years of excellence') } : null,
+        p.showYears !== false && q.data.yearsEstablished ? { value: q.data.yearsEstablished, suffix: '+', label: 'Years since founding', labelBn: s('Years since founding') } : null,
       ].filter(Boolean) as Array<{ value: number; suffix?: string; label: string; labelBn: string }>
     : [];
   return (

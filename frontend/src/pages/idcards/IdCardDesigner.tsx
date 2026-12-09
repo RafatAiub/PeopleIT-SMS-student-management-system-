@@ -405,7 +405,7 @@ export default function IdCardDesigner() {
             Advanced ID Card Designer
           </span>
         }
-        description="Drag, resize and bind data fields — the card below is exactly what will print."
+        description="Drag, resize and bind data fields. The card below is exactly what will print."
         actions={
           <>
             <Button type="button" variant="ghost" onClick={() => navigate('/id-cards/builder')}>
@@ -596,7 +596,7 @@ export default function IdCardDesigner() {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Element Inspector</h3>
           {!selectedElement ? (
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Click any element on the card to edit it, or drag it to reposition. Sample text is shown so you can see exactly how it'll look — it's replaced with each student or staff member's real data when a card is generated.
+              Click any element on the card to edit it, or drag it to reposition. Sample text is shown so you can see exactly how it'll look. It's replaced with each student or staff member's real data when a card is generated.
             </p>
           ) : (
             <ElementInspector
@@ -755,7 +755,7 @@ function ElementInspector({
           </div>
           <div className="space-y-1.5">
             <label htmlFor="inspector-printed-label" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">
-              Printed Label <span className="normal-case text-slate-400 font-normal">(optional — e.g. "D.O.B")</span>
+              Printed Label <span className="normal-case text-slate-400 font-normal">(optional, e.g. "D.O.B")</span>
             </label>
             <input
               id="inspector-printed-label"

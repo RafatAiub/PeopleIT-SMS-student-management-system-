@@ -246,7 +246,7 @@ export async function changeBalance(
   if (units === 0) throw new BadRequestError('Units must not be zero');
   if (params.type !== 'ADJUST' && units < 0) throw new BadRequestError('Units must be positive');
   const balanceAfter = wallet.balance + units;
-  if (balanceAfter < 0) throw new BadRequestError(`Cannot remove ${-units} credits — the balance is only ${wallet.balance}`);
+  if (balanceAfter < 0) throw new BadRequestError(`Cannot remove ${-units} credits. The balance is only ${wallet.balance}`);
   await tx.smsWallet.update({
     where: { id: wallet.id },
     data: {
@@ -312,7 +312,7 @@ export async function alertInsufficient(institutionId: string, now: Date = new D
   if (claim.count !== 1) return false;
   await inAppToAdmins(
     institutionId,
-    'SMS not sent — no SMS credits left / এসএমএস পাঠানো হয়নি — ক্রেডিট শেষ',
+    'SMS not sent: no SMS credits left / এসএমএস পাঠানো হয়নি: ক্রেডিট শেষ',
     `Your school's SMS credit balance is ${w.balance}. Messages are being skipped until you buy an SMS pack (Settings → SMS). ` +
       `আপনার স্কুলের এসএমএস ক্রেডিট ${w.balance}। নতুন প্যাক না কেনা পর্যন্ত এসএমএস যাবে না।`,
   );

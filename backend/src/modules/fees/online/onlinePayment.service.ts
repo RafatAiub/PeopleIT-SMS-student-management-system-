@@ -138,7 +138,7 @@ export async function initiateOnlinePayment(
       ...base,
       success: true,
       demo: true,
-      message: `${GATEWAY_LABEL[gateway]} is not configured — opening the demo checkout. No real money will be charged.`,
+      message: `${GATEWAY_LABEL[gateway]} is not configured. Opening the demo checkout. No real money will be charged.`,
       paymentUrl: `${env.FRONTEND_URL}${checkoutPath}`,
       checkoutPath,
     };
@@ -241,7 +241,7 @@ export async function confirmDemoTransaction(
   // real gateway is configured, nor touch a transaction that went to a real
   // gateway.
   if (!txn.isDemo || isGatewayLive(txn.gateway as FeeGatewayName) || !isDemoPaymentsAllowed()) {
-    throw new ForbiddenError('Demo confirmation is disabled — this gateway is configured for real payments');
+    throw new ForbiddenError('Demo confirmation is disabled. This gateway is configured for real payments');
   }
   if (txn.status === 'SUCCESS') {
     const payment = txn.paymentId
@@ -250,7 +250,7 @@ export async function confirmDemoTransaction(
     return { status: txn.status, demo: true, alreadyProcessed: true, paymentId: payment?.id ?? null, receiptNo: payment?.receiptNo ?? null, invoiceId: txn.invoiceId };
   }
   if (txn.status === 'FAILED' || txn.status === 'CANCELLED') {
-    throw new BadRequestError('This demo transaction is already closed — start a new payment');
+    throw new BadRequestError('This demo transaction is already closed. Start a new payment');
   }
 
   if (outcome === 'failure') {

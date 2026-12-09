@@ -7,7 +7,7 @@ export const banglaPortal: SiteTemplate = {
   name: 'Bangla School Portal',
   nameBn: 'বাংলা স্কুল পোর্টাল',
   description: 'The classic Bangladeshi government-school portal look: purple top bar, banner header, home-icon nav and a boxed page over a patterned background.',
-  descriptionBn: 'প্রচলিত বাংলাদেশি সরকারি স্কুল পোর্টাল — বেগুনি টপবার, ব্যানার হেডার, হোম আইকনসহ নেভিগেশন এবং প্যাটার্ন করা পটভূমিতে বক্সড পেজ।',
+  descriptionBn: 'প্রচলিত বাংলাদেশি সরকারি স্কুল পোর্টালের নকশা: বেগুনি টপবার, ব্যানার হেডার, হোম আইকনসহ নেভিগেশন এবং প্যাটার্ন করা পটভূমিতে বক্সড পেজ।',
   suits: ['school', 'college'],
   preview: { background: 'linear-gradient(160deg,#6d28d9 0%,#4c1d95 100%)', layout: 'portal-banner' },
   theme: { primary: '#6d28d9', accent: '#f59e0b', font: 'nunito', radius: 'sm', mode: 'light', headerStyle: 'portal', footerStyle: 'portal', layout: 'boxed', pageBackground: 'dots' },

@@ -84,7 +84,7 @@ export const PledgesTab: React.FC = () => {
           <Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => setAdding(true)}>{t('New pledge')}</Button>
         </div>
       </div>
-      <p className="text-xs text-slate-500 dark:text-slate-400">{t('Reminders go by in-app notification (portal users), email and/or SMS — at most once per pledge per month.')}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{t('Reminders go by in-app notification (portal users), email and/or SMS, at most once per pledge per month.')}</p>
 
       {q.isLoading ? <SkeletonText lines={6} /> : q.isError ? <ErrorState title={t('Could not load pledges')} onRetry={() => q.refetch()} /> : (q.data?.items.length ?? 0) === 0 ? (
         <EmptyState title={dueOnly ? t('Nothing due this month') : t('No monthly pledges yet')} description={t('Add a pledge when a donor commits to give every month.')} />
@@ -154,7 +154,7 @@ const PayoutModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpe
     );
   };
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t('Record a payout')} description={t('Money paid out of a fund — e.g. Zakat given to a needy family. It can’t exceed the fund’s balance.')} size="lg"
+    <Modal isOpen={isOpen} onClose={onClose} title={t('Record a payout')} description={t('Money paid out of a fund, e.g. Zakat given to a needy family. It can’t exceed the fund’s balance.')} size="lg"
       footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button><Button type="submit" form="payout-form" isLoading={save.isPending}>{t('Save')}</Button></div>}>
       <form id="payout-form" onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Select label={t('Fund')} value={fundId} onChange={(e) => set({ fundId: e.target.value })} options={(funds.data ?? []).map((x) => ({ value: x.id, label: bi(x.name, x.nameBn) }))}

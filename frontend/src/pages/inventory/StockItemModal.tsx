@@ -85,7 +85,7 @@ export const StockItemModal: React.FC<{ isOpen: boolean; item: StockItem | null;
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label={t('Opening quantity')} type="number" min={0} step={1} value={openingQuantity} onChange={(e) => setOpeningQuantity(e.target.value)} error={errors.openingQuantity} helperText={t('Recorded as an IN movement')} />
-            <Input label={t('Opening unit cost (৳)')} type="number" min={0} step="0.01" value={openingUnitCost} onChange={(e) => setOpeningUnitCost(e.target.value)} error={errors.openingUnitCost} helperText={t('Optional — used for valuation')} />
+            <Input label={t('Opening unit cost (৳)')} type="number" min={0} step="0.01" value={openingUnitCost} onChange={(e) => setOpeningUnitCost(e.target.value)} error={errors.openingUnitCost} helperText={t('Optional, used for valuation')} />
           </div>
         )}
       </form>

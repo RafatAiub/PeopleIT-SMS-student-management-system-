@@ -11,7 +11,7 @@ export const bnLegal: Record<string, string> = {
   'Privacy': 'গোপনীয়তা',
   'Refunds': 'ফেরত',
   'Last updated': 'সর্বশেষ হালনাগাদ',
-  'Draft — under legal review': 'খসড়া — আইনি পর্যালোচনার অধীনে',
+  'Draft: under legal review': 'খসড়া: আইনি পর্যালোচনার অধীনে',
   'Back to Login': 'লগইনে ফিরুন',
   'I agree to the {terms} and {privacy}': 'আমি {terms} ও {privacy} মেনে নিচ্ছি',
   'Please accept the Terms and Privacy Policy to continue': 'চালিয়ে যেতে শর্তাবলি ও গোপনীয়তা নীতি মেনে নিন',

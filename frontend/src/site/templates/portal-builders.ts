@@ -83,7 +83,7 @@ export function corporateHome(): TemplatePage {
       subtitle: 'Sample text: a warm introduction line about the school’s mission.', subtitleBn: 'নমুনা লেখা: প্রতিষ্ঠানের লক্ষ্য নিয়ে একটি স্বাগত বার্তা।',
       layout: 'center', height: 'md', overlay: 'brand', tone: 'dark', buttons: [btn('Admissions', 'ভর্তি', '/admissions', 'accent'), btn('About us', 'আমাদের সম্পর্কে', '/about', 'outline')],
     }),
-    b('RichText', { body: '<p>Sample text — one short paragraph about the school, its approach and its community.</p>', bodyBn: '<p>নমুনা লেখা — প্রতিষ্ঠান, এর পদ্ধতি ও এর সম্প্রদায় নিয়ে একটি সংক্ষিপ্ত অনুচ্ছেদ।</p>', width: 'narrow', pad: 'sm' }),
+    b('RichText', { body: '<p>Sample text: one short paragraph about the school, its approach and its community.</p>', bodyBn: '<p>নমুনা লেখা: প্রতিষ্ঠান, এর পদ্ধতি ও এর সম্প্রদায় নিয়ে একটি সংক্ষিপ্ত অনুচ্ছেদ।</p>', width: 'narrow', pad: 'sm' }),
     b('Columns', {
       layout: '3', gap: 'lg',
       col1: [{ type: 'Cards', props: { id: 'home-why', heading: 'Why choose us', headingBn: 'কেন আমাদের বেছে নেবেন', columns: '1', style: 'plain' } }],
@@ -108,8 +108,8 @@ export function portalAboutPage(o: PageOpts = {}): TemplatePage {
     b('Heading', { eyebrow: 'About', eyebrowBn: 'প্রতিষ্ঠান পরিচিতি', text: 'About {{institution.name}}', textBn: '{{institution.name}} সম্পর্কে', level: 'h1', tone: o.tone ?? 'soft', pad: 'md' }),
     b('ProfileFacts', { heading: 'Institution profile', headingBn: 'প্রতিষ্ঠান তথ্য' }),
     b('RichText', {
-      body: '<h2>Our history</h2><p>Sample text — describe when and why the institution was founded. Replace this with your own history.</p>',
-      bodyBn: '<h2>ইতিহাস</h2><p>নমুনা লেখা — প্রতিষ্ঠানটি কবে ও কেন প্রতিষ্ঠিত হয়েছে তা লিখুন।</p>',
+      body: '<h2>Our history</h2><p>Sample text: describe when and why the institution was founded. Replace this with your own history.</p>',
+      bodyBn: '<h2>ইতিহাস</h2><p>নমুনা লেখা: প্রতিষ্ঠানটি কবে ও কেন প্রতিষ্ঠিত হয়েছে তা লিখুন।</p>',
       width: 'narrow', pad: 'md',
     }),
     b('Timeline'),
@@ -187,7 +187,7 @@ export function galleryPage(o: PageOpts = {}): TemplatePage {
     b('Heading', { text: 'Gallery', textBn: 'গ্যালারি', level: 'h1', tone: o.tone ?? 'soft', pad: 'md' }),
     b('AlbumGrid', { heading: 'Photo albums', headingBn: 'ফটো অ্যালবাম', limit: 24, viewAllHref: '' }),
     b('VideoGallery', { heading: 'Video gallery', headingBn: 'ভিডিও গ্যালারি', videos: [], tone: 'surface' }),
-  ], 'Gallery — {{institution.name}}');
+  ], 'Gallery of {{institution.name}}');
 }
 
 /* ── Downloads ─────────────────────────────────────────────────────────────── */
@@ -198,7 +198,7 @@ export function downloadsPage(o: PageOpts = {}): TemplatePage {
     b('Heading', { text: 'Downloads', textBn: 'ডাউনলোড', level: 'h1', tone: o.tone ?? 'soft', pad: 'md' }),
     b('DownloadsList', { heading: '', headingBn: '' }),
     b('LibraryCatalogue', { tone: 'surface' }),
-  ], 'Downloads — {{institution.name}}');
+  ], 'Downloads from {{institution.name}}');
 }
 
 /* ── Contact (DSHE 7, 8, 9) ─────────────────────────────────────────────────── */

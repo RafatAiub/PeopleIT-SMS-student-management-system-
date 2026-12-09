@@ -233,7 +233,7 @@ export async function checkFeature(institutionId: string, studentIds: string[], 
   const inst = await institutionTz(institutionId);
   const contact = { school: inst.name, phone: inst.phone, email: inst.email, note: settings.restrictionMessage };
   const phonePart = contact.phone ? ` (${contact.phone})` : '';
-  const message = `Fees are due. ${FEATURE_LABEL[feature]} is unavailable until the dues are cleared — please contact the school office${phonePart}.`;
+  const message = `Fees are due. ${FEATURE_LABEL[feature]} is unavailable until the dues are cleared. Please contact the school office${phonePart}.`;
   return { blocked: true, feature, students: restricted, message, contact };
 }
 

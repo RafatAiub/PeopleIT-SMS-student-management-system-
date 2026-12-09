@@ -309,7 +309,7 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
                 If salary components are assigned to this staff member (Staff tab → Components), they are added on top of the amounts above and itemised on the payslip.
               </div>
               <div className="text-[10px] text-slate-500 mt-1">
-                Formula: Basic + Allowance - Deduction. Submits as unpaid — mark it paid from the Salary Release Ledger to release payment.
+                Formula: Basic + Allowance - Deduction. Submits as unpaid. Mark it paid from the Salary Release Ledger to release payment.
               </div>
             </div>
           </div>
@@ -328,7 +328,7 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
         isOpen={isBatchOpen}
         onClose={() => setIsBatchOpen(false)}
         title="Run payroll for all active staff"
-        description="Processes every active staff member who has no payroll for the chosen month yet. Safe to run again — already-processed staff are skipped."
+        description="Processes every active staff member who has no payroll for the chosen month yet. Safe to run again: already-processed staff are skipped."
         size="md"
         footer={
           <div className="flex justify-end gap-2">

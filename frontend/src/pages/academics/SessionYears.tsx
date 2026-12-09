@@ -211,7 +211,7 @@ export default function SessionYears() {
             isLoading={isLoading}
             searchPlaceholder="Search session years..."
             emptyTitle="No session years yet"
-            emptyDescription="Create your first session year — it becomes the default automatically."
+            emptyDescription="Create your first session year. It becomes the default automatically."
             emptyAction={
               <Button variant="primary" size="sm" onClick={openCreate}>
                 <Plus className="w-4 h-4" />
@@ -270,7 +270,7 @@ export default function SessionYears() {
               placeholder="e.g. 2026-27"
               className="input-field"
             />
-            <p className="text-[11px] text-slate-500 mt-1">Filled in from the dates — change it if you like.</p>
+            <p className="text-[11px] text-slate-500 mt-1">Filled in from the dates. You can change it.</p>
           </div>
           {!editing && (
             <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">

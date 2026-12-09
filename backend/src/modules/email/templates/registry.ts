@@ -58,12 +58,12 @@ export interface RegisteredTemplate {
 export const EMAIL_TEMPLATE_REGISTRY: RegisteredTemplate[] = [
   {
     key: 'auth.verify-email',
-    description: 'Sent when a new user signs up — confirms their email address. (EN)',
+    description: 'Sent when a new user signs up. Confirms their email address. (EN)',
     render: () => verificationEmail({ to: 'sample@example.com', firstName: 'Rahim', url: 'https://app.example.com/verify-email?token=SAMPLE', expiresInMinutes: 30 }),
   },
   {
     key: 'auth.verify-email.bn',
-    description: 'Same template, Bangla copy — sent when the institution defaultLanguage is "bn".',
+    description: 'Same template, Bangla copy. Sent when the institution defaultLanguage is "bn".',
     render: () => verificationEmail({ to: 'sample@example.com', firstName: 'রহিম', url: 'https://app.example.com/verify-email?token=SAMPLE', expiresInMinutes: 30, lang: 'bn' }),
   },
   {
@@ -182,12 +182,12 @@ export const EMAIL_TEMPLATE_REGISTRY: RegisteredTemplate[] = [
   },
   {
     key: 'notification.SUPPORT_TICKET_CREATED',
-    description: 'Support ticket receipt — bundled default copy (tenant-overridable via Settings > Email templates).',
+    description: 'Support ticket receipt: bundled default copy (tenant-overridable via Settings > Email templates).',
     render: () => renderDefaultNotification('SUPPORT_TICKET_CREATED', { ticketSubject: 'Cannot generate report cards', status: 'OPEN', institutionName: SAMPLE_INSTITUTION.name }),
   },
   {
     key: 'notification.SUPPORT_TICKET_REPLIED',
-    description: 'New reply on a support ticket — to the requester + assigned staff, minus the replier.',
+    description: 'New reply on a support ticket. Goes to the requester and assigned staff, except the replier.',
     render: () => renderDefaultNotification('SUPPORT_TICKET_REPLIED', { ticketSubject: 'Cannot generate report cards', status: 'IN_PROGRESS', institutionName: SAMPLE_INSTITUTION.name }),
   },
   {
@@ -197,17 +197,17 @@ export const EMAIL_TEMPLATE_REGISTRY: RegisteredTemplate[] = [
   },
   {
     key: 'notification.RESULTS_PUBLISHED',
-    description: 'Exam results published — sent to the student + their guardians (P2 bulk).',
+    description: 'Exam results published. Sent to the student and their guardians (P2 bulk).',
     render: () => renderDefaultNotification('RESULTS_PUBLISHED', { examName: 'Half Yearly Examination', studentName: 'Ayesha Rahman', institutionName: SAMPLE_INSTITUTION.name }),
   },
   {
     key: 'notification.PAYSLIP_ISSUED',
-    description: 'Payslip issued to a staff member — subject carries no salary figures.',
+    description: 'Payslip issued to a staff member. The subject carries no salary figures.',
     render: () => renderDefaultNotification('PAYSLIP_ISSUED', { payPeriod: '2026-09', payslipNo: 'PS-260930-0042', netAmount: '48,500.00', institutionName: SAMPLE_INSTITUTION.name }),
   },
   {
     key: 'notification.DATA_EXPORT_READY',
-    description: 'Tenant data export ready — link + expiry, to the admin who requested it.',
+    description: 'Tenant data export ready: link and expiry, sent to the admin who requested it.',
     render: () =>
       renderDefaultNotification('DATA_EXPORT_READY', {
         downloadUrl: 'https://app.example.com/data-export',

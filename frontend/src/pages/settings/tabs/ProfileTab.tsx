@@ -153,7 +153,7 @@ const ProfileTab: React.FC = () => {
                     <div>
                       <h4 className="font-bold text-slate-900 dark:text-white text-sm">{exam.name}</h4>
                       <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {formatDate(exam.startDate)} — {formatDate(exam.endDate)}
+                        {formatDate(exam.startDate)} – {formatDate(exam.endDate)}
                       </span>
                     </div>
                   </div>

@@ -77,7 +77,7 @@ export default function LeaveReport() {
         <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-xs">
           <div className="px-4 pt-4">
             <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {applicant.firstName} {applicant.lastName} — {report.year}
+              {applicant.firstName} {applicant.lastName} · {report.year}
             </h3>
           </div>
           <div className="overflow-x-auto p-4">

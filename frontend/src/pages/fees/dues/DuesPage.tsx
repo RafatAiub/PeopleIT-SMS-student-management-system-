@@ -29,7 +29,7 @@ const DuesPage: React.FC = () => {
     <div className="space-y-4">
       <PageHeader
         title={t('Fee dues')}
-        description={t('Who paid and who didn’t — by month, class and section.')}
+        description={t('Who paid and who didn’t, by month, class and section.')}
         breadcrumbs={[{ label: t('Fees'), to: '/fees' }, { label: t('Dues') }]}
         actions={
           <div className="flex flex-wrap gap-2">

@@ -36,7 +36,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
             className="mb-6 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-amber-900"
           >
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-            <p className="text-sm font-semibold">{t('Draft — under legal review')}</p>
+            <p className="text-sm font-semibold">{t('Draft: under legal review')}</p>
           </div>
         )}
 

@@ -114,7 +114,7 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({ isOpen, 
       const applied = (created as { appliedConcessions?: { name: string; amount: number }[] } | null)?.appliedConcessions ?? [];
       toast.success(
         applied.length > 0
-          ? `Invoice generated — concession discount ${formatCurrency(applied.reduce((s, a) => s + a.amount, 0))} applied`
+          ? `Invoice generated. Concession discount ${formatCurrency(applied.reduce((s, a) => s + a.amount, 0))} applied`
           : 'Invoice generated successfully',
       );
       handleClose();
@@ -194,7 +194,7 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({ isOpen, 
                     label="Description"
                     value={line.description}
                     onChange={(e) => updateLine(line.key, { description: e.target.value })}
-                    placeholder="e.g. Tuition Fee — Jan 2026"
+                    placeholder="e.g. Tuition Fee, Jan 2026"
                     containerClassName="flex-1"
                   />
                   <button

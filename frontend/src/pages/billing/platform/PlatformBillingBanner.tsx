@@ -43,8 +43,8 @@ export const PlatformBillingBanner: React.FC = () => {
   let message: string;
   if (kind === 'restricted') {
     message = isAdmin
-      ? t('Payment overdue — pay now. The school account is read-only until the bill is paid.')
-      : t('Payment overdue — the school account is read-only. Please ask your school admin to pay the PeopleNIT bill.');
+      ? t('Payment overdue. Pay now. The school account is read-only until the bill is paid.')
+      : t('Payment overdue. The school account is read-only. Please ask your school admin to pay the PeopleNIT bill.');
   } else if (kind === 'overdue') {
     message = t('Your PeopleNIT bill of {amount} is overdue. Please pay now to avoid restrictions.', {
       amount: formatCurrency(status?.summary?.totalDue ?? 0),

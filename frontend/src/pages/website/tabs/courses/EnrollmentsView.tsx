@@ -29,7 +29,7 @@ const GrantAccessModal: React.FC<{ courseId: string; isOpen: boolean; onClose: (
       isOpen={isOpen}
       onClose={grant.isPending ? () => {} : onClose}
       title={t('Grant access')}
-      description={t('Gives this person the course immediately. If they don’t have an account yet, one is created — they set a password by registering with the same email.')}
+      description={t('Gives this person the course immediately. If they don’t have an account yet, one is created. They set a password by registering with the same email.')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={grant.isPending}>{t('Cancel')}</Button>
@@ -39,7 +39,7 @@ const GrantAccessModal: React.FC<{ courseId: string; isOpen: boolean; onClose: (
     >
       <form id="site-grant-access" className="space-y-4" onSubmit={submit} noValidate>
         <Input id="grant-email" type="email" label={t('Email')} required value={email} error={error} onChange={(e) => setEmail(e.target.value)} />
-        <Input id="grant-name" label={t('Name')} value={name} onChange={(e) => setName(e.target.value)} helperText={t('Optional — used only if this creates a new account.')} />
+        <Input id="grant-name" label={t('Name')} value={name} onChange={(e) => setName(e.target.value)} helperText={t('Optional. Used only if this creates a new account.')} />
       </form>
     </Modal>
   );

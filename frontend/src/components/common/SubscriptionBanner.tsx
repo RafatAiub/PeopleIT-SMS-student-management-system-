@@ -23,7 +23,7 @@ export const SubscriptionBanner: React.FC = () => {
       case 'trial-ending':
         return `Your free trial ends in ${days} day${days === 1 ? '' : 's'}. Choose a plan to keep access.`;
       case 'renewal-due':
-        return `Your subscription renews in ${days} day${days === 1 ? '' : 's'} — renew now to avoid interruption.`;
+        return `Your subscription renews in ${days} day${days === 1 ? '' : 's'}. Renew now to avoid interruption.`;
       case 'grace':
         return `Your subscription has expired. ${days} day${days === 1 ? '' : 's'} left before your account is suspended.`;
       default:

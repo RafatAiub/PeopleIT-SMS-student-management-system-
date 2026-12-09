@@ -120,7 +120,7 @@ export async function confirmTotpSetup(userId: string, code: string): Promise<En
   });
 
   if (!user?.twoFactorSecret) {
-    throw new BadRequestError('Start the Google Authenticator setup again — no pending setup was found.');
+    throw new BadRequestError('Start the Google Authenticator setup again. No pending setup was found.');
   }
 
   let secret: string;

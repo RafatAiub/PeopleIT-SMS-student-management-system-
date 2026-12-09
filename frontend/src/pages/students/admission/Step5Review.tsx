@@ -112,7 +112,7 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
             ]}
           />
         ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-400">No guardian details entered — this can be added later from the Guardians page.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No guardian details entered. You can add them later from the Guardians page.</p>
         )}
       </section>
 

@@ -18,7 +18,7 @@ export const UpdateModulesDto = z.object({
 });
 
 function tenantOf(req: Request): string {
-  if (!req.tenantId) throw new ValidationError('Select an institution first — module switches are per school.');
+  if (!req.tenantId) throw new ValidationError('Select an institution first. Module switches are per school.');
   return req.tenantId;
 }
 

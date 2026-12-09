@@ -222,7 +222,7 @@ export const Leads: React.FC = () => {
           error={authorizeError}
           placeholder="applicant@example.com"
           disabled={!!authorizeTarget?.email}
-          helperText={authorizeTarget?.email && !authorizeError ? 'This lead already provided an email — reuse it as-is.' : undefined}
+          helperText={authorizeTarget?.email && !authorizeError ? 'This lead already provided an email. Reuse it as-is.' : undefined}
         />
 
         <div className="flex gap-3 mt-6 justify-end">

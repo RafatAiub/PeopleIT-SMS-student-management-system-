@@ -22,16 +22,16 @@ import { formatCurrency, formatDate, formatNumber, useLocale, useT } from '@/i18
 
 const SWATCHES: { name: string; hex: string; use: string; text?: string }[] = [
   { name: 'Primary', hex: '#F57722', use: 'Brand highlights, active nav, focus ring, charts. Never carries white text.' },
-  { name: 'Primary 600', hex: '#C2550A', use: 'Buttons & links (darkened primary) — 4.57:1 with white', text: '#fff' },
-  { name: 'Primary 700', hex: '#A3460B', use: 'Hover, small link text — 6.11:1', text: '#fff' },
+  { name: 'Primary 600', hex: '#C2550A', use: 'Buttons & links (darkened primary): 4.57:1 with white', text: '#fff' },
+  { name: 'Primary 700', hex: '#A3460B', use: 'Hover, small link text: 6.11:1', text: '#fff' },
   { name: 'Accent', hex: '#FF9D2A', use: 'Hover accents, badges, secondary chart series' },
   { name: 'Info', hex: '#67ADED', use: 'Info states, charts, links in dark mode' },
-  { name: 'Info 600', hex: '#2A6DB5', use: 'Info text on white — 5.31:1', text: '#fff' },
-  { name: 'Dark neutral', hex: '#393939', use: 'Body text, headings, sidebar — 11.55:1', text: '#fff' },
-  { name: 'Light neutral', hex: '#D3D3D3', use: 'Borders, dividers, disabled only — never text' },
-  { name: 'Success', hex: '#047857', use: 'Paid, present, approved — 5.48:1', text: '#fff' },
-  { name: 'Warning', hex: '#B45309', use: 'Partial, late, pending — 5.02:1', text: '#fff' },
-  { name: 'Danger', hex: '#DC2626', use: 'Unpaid, absent, destructive — 4.83:1', text: '#fff' },
+  { name: 'Info 600', hex: '#2A6DB5', use: 'Info text on white: 5.31:1', text: '#fff' },
+  { name: 'Dark neutral', hex: '#393939', use: 'Body text, headings, sidebar: 11.55:1', text: '#fff' },
+  { name: 'Light neutral', hex: '#D3D3D3', use: 'Borders, dividers, disabled only, never text' },
+  { name: 'Success', hex: '#047857', use: 'Paid, present, approved: 5.48:1', text: '#fff' },
+  { name: 'Warning', hex: '#B45309', use: 'Partial, late, pending: 5.02:1', text: '#fff' },
+  { name: 'Danger', hex: '#DC2626', use: 'Unpaid, absent, destructive: 4.83:1', text: '#fff' },
 ];
 
 interface SampleRow { id: string; name: string; klass: string; due: number; status: string }
@@ -108,8 +108,8 @@ const DesignSystem: React.FC = () => {
 
       <Section id="type" title="Typography" description="Inter for English, Hind Siliguri for Bangla. Switch language in the top bar to preview.">
         <Card className="space-y-3">
-          <p className="text-2xl font-semibold tracking-tight">Page title — {t('Students')}</p>
-          <p className="text-lg font-semibold">Section heading — {t('Attendance')}</p>
+          <p className="text-2xl font-semibold tracking-tight">Page title: {t('Students')}</p>
+          <p className="text-lg font-semibold">Section heading: {t('Attendance')}</p>
           <p className="text-sm text-slate-700 dark:text-slate-300">Body text. The quick brown fox jumps over the lazy dog. আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">Caption / helper text</p>
           <DescriptionList

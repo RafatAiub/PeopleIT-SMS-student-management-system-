@@ -107,7 +107,7 @@ export async function uploadAssets(tasks: AssetUploadTask[], opts: UploadAssetsO
     } else if (IMAGE_EXT_RE.test(task.path) && task.data.byteLength < INLINE_MAX_BYTES) {
       outcome = { path: task.path, url: bytesToDataUri(task.data, mime), kind: 'IMAGE', inlined: true };
     } else {
-      outcome = { path: task.path, kind: pathKind(task.path), inlined: false, skipped: true, warning: `Not uploaded — Cloudinary isn't configured and this file is too large to inline: ${task.path}` };
+      outcome = { path: task.path, kind: pathKind(task.path), inlined: false, skipped: true, warning: `Not uploaded. Cloudinary isn't configured and this file is too large to inline: ${task.path}` };
     }
     byHash.set(hash, outcome);
     return outcome;

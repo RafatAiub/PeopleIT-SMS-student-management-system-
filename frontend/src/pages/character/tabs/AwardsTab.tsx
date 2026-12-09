@@ -57,7 +57,7 @@ const AwardModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, on
           <Select label={t('Badge')} required value={badgeId} onChange={(e) => setBadgeId(e.target.value)} placeholder={t('Choose a badge')}
             options={active.map((b) => ({ value: b.id, label: `${bi(b.name, b.nameBn)} (+${b.points})` }))} />
           <Select label={t('Class / section')} required value={sectionId} onChange={(e) => { setSectionId(e.target.value); setPicked(new Set()); }} placeholder={t('Choose a section')}
-            options={(sections.data ?? []).map((s) => ({ value: s.id, label: `${s.className} — ${s.name}` }))} />
+            options={(sections.data ?? []).map((s) => ({ value: s.id, label: `${s.className}, ${s.name}` }))} />
           <Select label={t('Assessment period (optional)')} value={periodId} onChange={(e) => setPeriodId(e.target.value)} placeholder={t('None')}
             options={(periods.data ?? []).map((p) => ({ value: p.id, label: p.name }))} />
           <Input label={t('Reason')} required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} helperText={t('Guardians see this in the notification.')} />
@@ -96,7 +96,7 @@ const Leaderboard: React.FC = () => {
       <CardHeader icon={<Trophy className="w-5 h-5" />} title={t('Class leaderboard')} description={t('First name and class only.')} />
       <div className="mt-3 space-y-3">
         <Select aria-label={t('Class / section')} value={sectionId} onChange={(e) => setSectionId(e.target.value)} placeholder={t('Choose a section')}
-          options={(sections.data ?? []).map((s) => ({ value: s.id, label: `${s.className} — ${s.name}` }))} />
+          options={(sections.data ?? []).map((s) => ({ value: s.id, label: `${s.className}, ${s.name}` }))} />
         {sectionId && (q.isLoading ? <SkeletonText lines={3} /> : (q.data?.rows ?? []).length === 0 ? (
           <p className="text-sm text-slate-500">{t('No points in this class yet.')}</p>
         ) : (

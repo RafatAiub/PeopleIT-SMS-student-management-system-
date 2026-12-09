@@ -67,7 +67,7 @@ export const PayOnlineModal: React.FC<PayOnlineModalProps> = ({ invoice, onClose
       isOpen
       onClose={onClose}
       title={t('Pay online')}
-      description={`${t('Invoice')} ${invoice.invoiceNo} — ${t('Due')} ${formatCurrency(invoice.dueAmount)}`}
+      description={`${t('Invoice')} ${invoice.invoiceNo} · ${t('Due')} ${formatCurrency(invoice.dueAmount)}`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>

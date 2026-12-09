@@ -103,7 +103,7 @@ const HelpCenter: React.FC = () => {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
-      {slug && !article && <p className="text-sm text-amber-700">{t('That article was not found — here are all articles.')}</p>}
+      {slug && !article && <p className="text-sm text-amber-700">{t('That article was not found. Here are all articles.')}</p>}
 
       {q.trim() ? (
         results.length ? (

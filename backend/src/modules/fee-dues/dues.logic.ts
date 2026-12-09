@@ -206,7 +206,7 @@ export function isDefaulter(row: { monthsDue: number; amountDue: number }, th: D
 export const DEFAULT_SMS_TEMPLATE =
   'Dear Guardian, fees of Tk {amount} for {student} ({months} month(s)) are due. Please pay at the school office. - {school}';
 export const DEFAULT_SMS_TEMPLATE_BN = 'সম্মানিত অভিভাবক, {student}-এর {months} মাসের বকেয়া ফি {amount} টাকা। অনুগ্রহ করে দ্রুত পরিশোধ করুন। - {school}';
-export const DEFAULT_EMAIL_SUBJECT = 'Fees due for {student} — {school}';
+export const DEFAULT_EMAIL_SUBJECT = 'Fees due for {student} ({school})';
 export const DEFAULT_EMAIL_TEMPLATE =
   'Dear {guardian},\n\nOur records show fees of Tk {amount} due for {student} ({months} month(s): {month_names}).\n\nPlease pay at the school office at your earliest convenience. If you have already paid, please ignore this message.\n\n{school}';
 

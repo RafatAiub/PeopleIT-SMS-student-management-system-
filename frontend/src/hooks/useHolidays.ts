@@ -79,7 +79,7 @@ export function useSyncGovernmentHolidays() {
     onSuccess: ({ source, added, updated, removed }) => {
       qc.invalidateQueries({ queryKey: [HOLIDAYS_KEY] });
       if (source === 'FALLBACK') {
-        toast("This year's government holiday list isn't published yet — it will be added automatically once it is.");
+        toast("This year's government holiday list isn't published yet. It will be added automatically once it is.");
       } else if (added + updated + removed === 0) {
         toast.success('Government holidays are already up to date.');
       } else {
@@ -98,7 +98,7 @@ export function useRestoreHolidayDefaults() {
     mutationFn: (year: number) => holidayApi.restoreDefaults(year),
     onSuccess: ({ added }) => {
       qc.invalidateQueries({ queryKey: [HOLIDAYS_KEY] });
-      toast.success(added === 0 ? 'Nothing to restore — all default holidays are already listed.' : `${added} default holidays restored.`);
+      toast.success(added === 0 ? 'Nothing to restore. All default holidays are already listed.' : `${added} default holidays restored.`);
     },
     onError: (error: any) => {
       toast.error(errorMessage(error, 'Failed to restore default holidays.'));

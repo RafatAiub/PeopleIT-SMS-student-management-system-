@@ -583,17 +583,17 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
       {showKeyboardHelp && (
         <Alert tone="info" title="Keyboard shortcuts">
           <ul className="list-disc list-inside space-y-0.5">
-            <li>Arrow Up / Down — move between students</li>
-            <li>Arrow Left / Right — move between status options (or day columns in the weekly view)</li>
-            <li>P, A, L, H — mark Present, Absent, Late or Half day for the focused row, then advance</li>
-            <li>Space — toggle Present/Absent for the focused row</li>
-            <li>Ctrl+S — save the register</li>
+            <li>Arrow Up / Down: move between students</li>
+            <li>Arrow Left / Right: move between status options (or day columns in the weekly view)</li>
+            <li>P, A, L, H: mark Present, Absent, Late or Half day for the focused row, then advance</li>
+            <li>Space: toggle Present/Absent for the focused row</li>
+            <li>Ctrl+S: save the register</li>
           </ul>
         </Alert>
       )}
 
       {saveError && <Alert tone="danger" title="Failed to save attendance">{saveError}</Alert>}
-      {isDirty && !loading && <Alert tone="warning" title="Unsaved changes" className="no-print">You have unmarked changes — remember to save before leaving this page.</Alert>}
+      {isDirty && !loading && <Alert tone="warning" title="Unsaved changes" className="no-print">You have unsaved changes. Save before you leave this page.</Alert>}
 
       {/* ── MAIN ATTENDANCE VIEW CONTENT ─────────────────────────────── */}
       {loading ? (
@@ -676,11 +676,11 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
             <button
               onClick={onSave}
               disabled={loading || isSelectedDateHoliday}
-              title={isSelectedDateHoliday ? `${selectedDate} is a holiday — attendance cannot be submitted` : 'Save (Ctrl+S)'}
+              title={isSelectedDateHoliday ? `${selectedDate} is a holiday. Attendance cannot be submitted.` : 'Save (Ctrl+S)'}
               className="w-full md:w-auto h-12 md:h-11 flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-extrabold py-3 px-8 rounded-2xl transition-all shadow-sm active:scale-95 text-sm"
             >
               <Save className="w-4 h-4" />
-              {isSelectedDateHoliday ? 'Holiday — Cannot Submit' : loading ? 'Submitting...' : 'Save & Submit Attendance'}
+              {isSelectedDateHoliday ? 'Holiday: cannot submit' : loading ? 'Submitting...' : 'Save & Submit Attendance'}
             </button>
           </div>
         </div>

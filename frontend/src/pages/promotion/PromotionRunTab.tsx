@@ -119,7 +119,7 @@ export const PromotionRunTab: React.FC<{ onDone: () => void }> = ({ onDone }) =>
       setPlan(null);
       onDone();
     } catch (err) {
-      toast.error(errorMessage(err, t('Promotion failed — nothing was changed')));
+      toast.error(errorMessage(err, t('Promotion failed. Nothing was changed.')));
     }
   };
 
@@ -243,7 +243,7 @@ export const PromotionRunTab: React.FC<{ onDone: () => void }> = ({ onDone }) =>
       ) : (
         <>
           {(years.data ?? []).length < 2 && (
-            <Alert tone="warning">{t('Create the next session year first (Session years) — promotion moves students into a different session.')}</Alert>
+            <Alert tone="warning">{t('Create the next session year first (Session years). Promotion moves students into a different session.')}</Alert>
           )}
           <DataTable
             data={candidates.data?.items ?? []}

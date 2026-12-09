@@ -141,7 +141,7 @@ export const bnAppointments: Record<string, string> = {
   'Last day (optional)': 'শেষ দিন (ঐচ্ছিক)',
   'Reason (optional)': 'কারণ (ঐচ্ছিক)',
   'Days away saved': 'অনুপস্থিতির দিন সংরক্ষিত হয়েছে',
-  'Saved. {n} existing meetings fall on these days — please cancel them.': 'সংরক্ষিত হয়েছে। এই দিনগুলোতে {n}টি সাক্ষাৎ আছে — সেগুলো বাতিল করুন।',
+  'Saved. {n} existing meetings fall on these days. Please cancel them.': 'সংরক্ষিত হয়েছে। এই দিনগুলোতে {n}টি সাক্ষাৎ আছে। সেগুলো বাতিল করুন।',
   'Remove {d}': '{d} সরান',
 
   // PTM

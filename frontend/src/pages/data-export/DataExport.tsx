@@ -32,7 +32,7 @@ const DataExport: React.FC = () => {
   const start = async () => {
     try {
       await request.mutateAsync();
-      toast.success(t('Export requested — this page updates when it is ready'));
+      toast.success(t('Export requested. This page updates when it is ready'));
     } catch (err) {
       toast.error(await blobErrMsg(err, t('Could not start the export')));
     }

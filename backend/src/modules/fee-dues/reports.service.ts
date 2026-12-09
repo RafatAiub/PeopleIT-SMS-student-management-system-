@@ -147,7 +147,7 @@ async function cashBook(institutionId: string, p: ReportParams): Promise<ReportD
     { title: 'By day', columns: summaryCols('Date'), rows: group('date'), totals: { key: 'Total', count: list.length, amount: total } },
     { title: 'By method', columns: summaryCols('Method'), rows: group('method'), totals: { key: 'Total', count: list.length, amount: total } },
     { title: 'By collector', columns: summaryCols('Collected by'), rows: group('collector'), totals: { key: 'Total', count: list.length, amount: total } },
-  ], truncated ? [`Only the first ${ROW_CAP} payments are listed — narrow the date range.`] : []);
+  ], truncated ? [`Only the first ${ROW_CAP} payments are listed. Narrow the date range.`] : []);
 }
 
 // ── 2. Monthly collection summary ─────────────────────────────────────────
@@ -597,7 +597,7 @@ async function refunds(institutionId: string, p: ReportParams): Promise<ReportDo
       totals: { date: 'Total', amount: sumBy(rows, 'amount') },
     });
   }
-  if (!hasRev && !hasRefund) notes.push('Reversal and refund records are not available on this server yet — only payments marked refunded are shown.');
+  if (!hasRev && !hasRefund) notes.push('Reversal and refund records are not available on this server yet. Only payments marked refunded are shown.');
   return doc('refunds', 'Payments reversed and refunded', [{ label: 'From', value: from }, { label: 'To', value: to }], tables, notes);
 }
 

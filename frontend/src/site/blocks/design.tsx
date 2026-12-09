@@ -169,9 +169,9 @@ export const Steps: SiteBlock = {
   defaultProps: {
     ...introDefaults, heading: 'How it works', headingBn: 'যেভাবে কাজ করে', align: 'center',
     items: [
-      { icon: '', title: 'Step one', titleBn: 'ধাপ এক', text: 'Sample text — describe the first step.', textBn: 'নমুনা লেখা — প্রথম ধাপ লিখুন।' },
-      { icon: '', title: 'Step two', titleBn: 'ধাপ দুই', text: 'Sample text — describe the second step.', textBn: 'নমুনা লেখা — দ্বিতীয় ধাপ লিখুন।' },
-      { icon: '', title: 'Step three', titleBn: 'ধাপ তিন', text: 'Sample text — describe the third step.', textBn: 'নমুনা লেখা — তৃতীয় ধাপ লিখুন।' },
+      { icon: '', title: 'Step one', titleBn: 'ধাপ এক', text: 'Sample text: describe the first step.', textBn: 'নমুনা লেখা: প্রথম ধাপ লিখুন।' },
+      { icon: '', title: 'Step two', titleBn: 'ধাপ দুই', text: 'Sample text: describe the second step.', textBn: 'নমুনা লেখা: দ্বিতীয় ধাপ লিখুন।' },
+      { icon: '', title: 'Step three', titleBn: 'ধাপ তিন', text: 'Sample text: describe the third step.', textBn: 'নমুনা লেখা: তৃতীয় ধাপ লিখুন।' },
     ],
     layout: 'row', ...sectionDefaults,
   },
@@ -281,7 +281,7 @@ export const BentoGrid: SiteBlock = {
   defaultProps: {
     ...introDefaults, heading: 'Highlights', headingBn: 'বিশেষত্ব',
     items: [
-      { size: 'wide', icon: 'star', image: '', title: 'Big highlight', titleBn: 'বড় বিশেষত্ব', text: 'Sample text — the headline feature.', textBn: 'নমুনা লেখা — প্রধান বৈশিষ্ট্য।', href: '' },
+      { size: 'wide', icon: 'star', image: '', title: 'Big highlight', titleBn: 'বড় বিশেষত্ব', text: 'Sample text: the headline feature.', textBn: 'নমুনা লেখা: প্রধান বৈশিষ্ট্য।', href: '' },
       { size: 'sm', icon: 'book', image: '', title: 'Detail', titleBn: 'বিস্তারিত', text: 'Sample text.', textBn: 'নমুনা লেখা।', href: '' },
       { size: 'sm', icon: 'users', image: '', title: 'Detail', titleBn: 'বিস্তারিত', text: 'Sample text.', textBn: 'নমুনা লেখা।', href: '' },
     ],
@@ -405,7 +405,7 @@ export const Newsletter: SiteBlock = {
   defaultProps: {
     ...introDefaults, heading: 'Stay updated', headingBn: 'সংবাদ পেতে যুক্ত থাকুন', intro: 'Get notices and news by email.', introBn: 'ইমেইলে নোটিশ ও খবর পান।', align: 'center',
     formId: '', placeholder: 'you@example.com', placeholderBn: 'you@example.com', buttonLabel: 'Subscribe', buttonLabelBn: 'যুক্ত হোন',
-    successMessage: 'Thanks — you’re on the list!', successMessageBn: 'ধন্যবাদ — আপনি তালিকাভুক্ত হয়েছেন!',
+    successMessage: 'Thanks, you’re on the list!', successMessageBn: 'ধন্যবাদ, আপনি তালিকাভুক্ত হয়েছেন!',
     ...sectionDefaults, tone: 'soft', width: 'narrow',
   },
   render: (p) => <NewsletterView {...p} />,
@@ -714,7 +714,7 @@ export const GradientBanner: SiteBlock = {
   },
   defaultProps: {
     title: 'Ready when you are', titleBn: 'আপনি প্রস্তুত হলেই শুরু',
-    text: 'Sample text — a short, energetic line inviting people to act.', textBn: 'নমুনা লেখা — কাজের জন্য উদ্দীপনামূলক একটি ছোট বাক্য।',
+    text: 'Sample text: a short, energetic line inviting people to act.', textBn: 'নমুনা লেখা: কাজের জন্য উদ্দীপনামূলক একটি ছোট বাক্য।',
     buttons: [{ label: 'Get started', labelBn: 'শুরু করুন', href: '/admissions' }],
   },
   render: (p) => <GradientBannerView {...p} />,

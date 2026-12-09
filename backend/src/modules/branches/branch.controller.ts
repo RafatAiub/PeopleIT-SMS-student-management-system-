@@ -6,7 +6,7 @@ import { resolveBranchScope } from './branch.scope';
 import type { BranchQueryDtoType } from './branch.dto';
 
 function tenantOf(req: Request): string {
-  if (!req.tenantId) throw new ValidationError('Select an institution first — branches are tenant-scoped.');
+  if (!req.tenantId) throw new ValidationError('Select an institution first. Branches are tenant-scoped.');
   return req.tenantId;
 }
 

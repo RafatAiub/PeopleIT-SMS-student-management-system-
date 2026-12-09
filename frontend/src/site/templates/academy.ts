@@ -2,7 +2,7 @@ import { btn, nav, page, pageBuilder, standardPages, STANDARD_FOOTER, STANDARD_H
 import type { SiteTemplate } from './types';
 
 const b = pageBuilder('home');
-const course = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text — duration, format and fee.', textBn: 'নমুনা লেখা — মেয়াদ, ধরন ও ফি।', href: '/courses', linkLabel: 'View course', linkLabelBn: 'কোর্স দেখুন' });
+const course = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text: duration, format and fee.', textBn: 'নমুনা লেখা: মেয়াদ, ধরন ও ফি।', href: '/courses', linkLabel: 'View course', linkLabelBn: 'কোর্স দেখুন' });
 
 const home = page('', 'Home', 'হোম', [
   b('Hero', {

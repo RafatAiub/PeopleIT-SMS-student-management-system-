@@ -132,7 +132,7 @@ const MonthlySection: React.FC<{ canEdit: boolean }> = ({ canEdit }) => {
             </div>
           )}
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t('Billed now')}: {settings.effectiveMonthlyCategories.map((c) => c.name).join(', ') || t('none — mark a category Monthly or pick one')}
+            {t('Billed now')}: {settings.effectiveMonthlyCategories.map((c) => c.name).join(', ') || t('none. Mark a category Monthly or pick one')}
           </p>
         </fieldset>
         <Select

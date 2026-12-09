@@ -150,7 +150,7 @@ export const HeadMessage: SiteBlock = {
     ...sectionFields,
   },
   defaultProps: {
-    heading: 'Head’s message', headingBn: 'প্রধান শিক্ষকের বাণী', message: '<p>Sample text — the head’s welcome message goes here.</p>', messageBn: '<p>নমুনা লেখা — প্রধান শিক্ষকের শুভেচ্ছা বার্তা এখানে লিখুন।</p>',
+    heading: 'Head’s message', headingBn: 'প্রধান শিক্ষকের বাণী', message: '<p>Sample text: the head’s welcome message goes here.</p>', messageBn: '<p>নমুনা লেখা: প্রধান শিক্ষকের শুভেচ্ছা বার্তা এখানে লিখুন।</p>',
     fallbackName: '', fallbackDesignation: '', fallbackPhoto: '', detailsHref: '', ...sectionDefaults, tone: 'surface',
   },
   render: (p) => <HeadMessageView {...p} />,

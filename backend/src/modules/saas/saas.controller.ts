@@ -6,7 +6,7 @@ import * as onboardingService from './onboarding.service';
 
 function tenantOf(req: Request): string {
   if (!req.tenantId) {
-    throw new ValidationError('Select an institution first (X-Institution-Id header) — this endpoint is tenant-scoped.');
+    throw new ValidationError('Select an institution first (X-Institution-Id header). This endpoint is tenant-scoped.');
   }
   return req.tenantId;
 }

@@ -65,8 +65,8 @@ export function aboutPage(o: PageOpts = {}): TemplatePage {
   return page('about', 'About', 'আমাদের সম্পর্কে', [
     b('Hero', { eyebrow: 'About us', eyebrowBn: 'আমাদের সম্পর্কে', title: 'About {{institution.name}}', titleBn: '{{institution.name}} সম্পর্কে', subtitle: 'Sample text: a short introduction to your institution.', subtitleBn: 'নমুনা লেখা: প্রতিষ্ঠানের সংক্ষিপ্ত পরিচিতি।', buttons: [], height: 'auto', tone: o.tone ?? 'soft' }),
     b('RichText', {
-      body: '<h2>Our story</h2><p>Sample text — describe when and why the school was founded, and what makes it special. Replace this with your own history.</p><h2>Mission &amp; vision</h2><p>Sample text — write your mission and vision statements here.</p>',
-      bodyBn: '<h2>আমাদের গল্প</h2><p>নমুনা লেখা — প্রতিষ্ঠানটি কবে ও কেন প্রতিষ্ঠিত হয়েছে এবং এর বিশেষত্ব কী তা লিখুন।</p><h2>লক্ষ্য ও উদ্দেশ্য</h2><p>নমুনা লেখা — আপনার লক্ষ্য ও উদ্দেশ্য এখানে লিখুন।</p>',
+      body: '<h2>Our story</h2><p>Sample text: describe when and why the school was founded, and what makes it special. Replace this with your own history.</p><h2>Mission &amp; vision</h2><p>Sample text: write your mission and vision statements here.</p>',
+      bodyBn: '<h2>আমাদের গল্প</h2><p>নমুনা লেখা: প্রতিষ্ঠানটি কবে ও কেন প্রতিষ্ঠিত হয়েছে এবং এর বিশেষত্ব কী তা লিখুন।</p><h2>লক্ষ্য ও উদ্দেশ্য</h2><p>নমুনা লেখা: আপনার লক্ষ্য ও উদ্দেশ্য এখানে লিখুন।</p>',
       width: 'narrow', pad: 'md',
     }),
     b('PrincipalMessage', { tone: 'surface' }),
@@ -82,9 +82,9 @@ export function admissionsPage(o: PageOpts = {}): TemplatePage {
     b('Cards', {
       heading: 'How to apply', headingBn: 'আবেদনের ধাপ', columns: '3', style: o.cardStyle ?? 'card',
       cards: [
-        { icon: 'book', image: '', title: '1. Send an enquiry', titleBn: '১. জিজ্ঞাসা পাঠান', text: 'Sample text — describe the first step.', textBn: 'নমুনা লেখা — প্রথম ধাপ লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
-        { icon: 'calendar', image: '', title: '2. Visit or assessment', titleBn: '২. পরিদর্শন বা মূল্যায়ন', text: 'Sample text — describe the second step.', textBn: 'নমুনা লেখা — দ্বিতীয় ধাপ লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
-        { icon: 'graduation', image: '', title: '3. Confirm admission', titleBn: '৩. ভর্তি নিশ্চিত করুন', text: 'Sample text — describe the final step.', textBn: 'নমুনা লেখা — শেষ ধাপ লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
+        { icon: 'book', image: '', title: '1. Send an enquiry', titleBn: '১. জিজ্ঞাসা পাঠান', text: 'Sample text: describe the first step.', textBn: 'নমুনা লেখা: প্রথম ধাপ লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
+        { icon: 'calendar', image: '', title: '2. Visit or assessment', titleBn: '২. পরিদর্শন বা মূল্যায়ন', text: 'Sample text: describe the second step.', textBn: 'নমুনা লেখা: দ্বিতীয় ধাপ লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
+        { icon: 'graduation', image: '', title: '3. Confirm admission', titleBn: '৩. ভর্তি নিশ্চিত করুন', text: 'Sample text: describe the final step.', textBn: 'নমুনা লেখা: শেষ ধাপ লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
       ],
     }),
     b('FAQ'),
@@ -100,9 +100,9 @@ export function academicsPage(o: PageOpts = {}, extra: SiteComponentData[] = [])
     b('Cards', {
       heading: 'Programmes', headingBn: 'শিক্ষা কার্যক্রমসমূহ', columns: '3', style: o.cardStyle ?? 'card',
       cards: [
-        { icon: 'book', image: '', title: 'Programme name', titleBn: 'কার্যক্রমের নাম', text: 'Sample text — describe this level or group.', textBn: 'নমুনা লেখা — এই স্তর বা বিভাগ সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
-        { icon: 'flask', image: '', title: 'Programme name', titleBn: 'কার্যক্রমের নাম', text: 'Sample text — describe this level or group.', textBn: 'নমুনা লেখা — এই স্তর বা বিভাগ সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
-        { icon: 'computer', image: '', title: 'Programme name', titleBn: 'কার্যক্রমের নাম', text: 'Sample text — describe this level or group.', textBn: 'নমুনা লেখা — এই স্তর বা বিভাগ সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
+        { icon: 'book', image: '', title: 'Programme name', titleBn: 'কার্যক্রমের নাম', text: 'Sample text: describe this level or group.', textBn: 'নমুনা লেখা: এই স্তর বা বিভাগ সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
+        { icon: 'flask', image: '', title: 'Programme name', titleBn: 'কার্যক্রমের নাম', text: 'Sample text: describe this level or group.', textBn: 'নমুনা লেখা: এই স্তর বা বিভাগ সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
+        { icon: 'computer', image: '', title: 'Programme name', titleBn: 'কার্যক্রমের নাম', text: 'Sample text: describe this level or group.', textBn: 'নমুনা লেখা: এই স্তর বা বিভাগ সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' },
       ],
     }),
     ...extra,

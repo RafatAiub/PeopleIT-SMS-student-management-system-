@@ -23,7 +23,7 @@ export const SecretRevealModal: React.FC<{
       setCopied(true);
       toast.success(t('Copied to clipboard'));
     } catch {
-      toast.error(t('Could not copy — select the text and copy it manually'));
+      toast.error(t('Could not copy. Select the text and copy it manually'));
     }
   };
 

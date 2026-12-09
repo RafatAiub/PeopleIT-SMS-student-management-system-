@@ -282,20 +282,20 @@ const EmailDeliveryPortal: React.FC = () => {
 
       <TabPanel id="dns" value={tab}>
         <Card className="space-y-4">
-          <h4 className="text-sm font-semibold">Domain authentication checklist — mail.eoncodigital.com</h4>
-          <p className="text-xs text-slate-500">Add these records in your DNS provider, then verify domain ownership in Brevo (Senders, Domains &amp; Dedicated IPs). This panel is static guidance — it does not check DNS automatically.</p>
+          <h4 className="text-sm font-semibold">Domain authentication checklist: mail.eoncodigital.com</h4>
+          <p className="text-xs text-slate-500">Add these records in your DNS provider, then verify domain ownership in Brevo (Senders, Domains &amp; Dedicated IPs). This panel is static guidance. It does not check DNS.</p>
           <ol className="list-decimal list-inside text-sm space-y-3">
             <li>
-              <span className="font-medium">brevo-code TXT record</span> — copy the exact value shown in Brevo's domain-authentication screen and add it as a TXT record on <code>mail.eoncodigital.com</code>.
+              <span className="font-medium">brevo-code TXT record</span>: copy the exact value shown in Brevo's domain-authentication screen and add it as a TXT record on <code>mail.eoncodigital.com</code>.
             </li>
             <li>
-              <span className="font-medium">DKIM CNAME records</span> — add both <code>brevo1._domainkey.mail.eoncodigital.com</code> and <code>brevo2._domainkey.mail.eoncodigital.com</code>, each pointing to the CNAME target Brevo shows.
+              <span className="font-medium">DKIM CNAME records</span>: add both <code>brevo1._domainkey.mail.eoncodigital.com</code> and <code>brevo2._domainkey.mail.eoncodigital.com</code>, each pointing to the CNAME target Brevo shows.
             </li>
             <li>
-              <span className="font-medium">DMARC TXT record</span> — add <code>_dmarc.mail.eoncodigital.com</code> with value <code>v=DMARC1; p=none; rua=mailto:you@eoncodigital.com</code> to start monitoring without rejecting mail, then tighten to <code>quarantine</code>/<code>reject</code> once reports look clean.
+              <span className="font-medium">DMARC TXT record</span>: add <code>_dmarc.mail.eoncodigital.com</code> with value <code>v=DMARC1; p=none; rua=mailto:you@eoncodigital.com</code> to start monitoring without rejecting mail, then tighten to <code>quarantine</code>/<code>reject</code> once reports look clean.
             </li>
             <li>Wait for DNS propagation (can take up to 24-48h), then click "Verify" in Brevo.</li>
-            <li>Set <code>BREVO_API_KEY</code> in production once the domain is verified — this system automatically switches from SMTP to the Brevo API when that variable is present.</li>
+            <li>Set <code>BREVO_API_KEY</code> in production once the domain is verified. The system switches from SMTP to the Brevo API when that variable is present.</li>
           </ol>
         </Card>
       </TabPanel>

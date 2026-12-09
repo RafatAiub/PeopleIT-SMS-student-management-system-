@@ -178,7 +178,7 @@ function DraftCard({ draft }: { draft: Draft }) {
   const approve = useMutation({
     mutationFn: async () => apiClient.post(`/ai/drafts/${draft.id}/approve`, dirty ? { content: text.trim() } : {}),
     onSuccess: () => {
-      toast.success(draft.feature === 'report_comment' ? t('Approved — remark saved to the result') : draft.feature === 'guardian_chat' ? t('Approved — the guardian can now see the reply') : t('Approved'));
+      toast.success(draft.feature === 'report_comment' ? t('Approved. Remark saved to the result') : draft.feature === 'guardian_chat' ? t('Approved. The guardian can now see the reply') : t('Approved'));
       invalidate();
     },
     onError: (e) => toast.error(errorMessage(e, t('Could not approve the draft.'))),

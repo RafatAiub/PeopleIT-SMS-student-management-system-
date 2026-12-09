@@ -100,7 +100,7 @@ export function emptyCodePageData(title = 'New page'): SitePageData {
   <div class="wrap">
     <p class="eyebrow">Welcome</p>
     <h1>${escapedTitle}</h1>
-    <p class="lead">This is a blank landing page. Edit the HTML, CSS and JS tabs to build anything — it renders in a safe sandbox, so you have full control.</p>
+    <p class="lead">This is a blank landing page. Edit the HTML, CSS and JS tabs to build anything. It renders in a safe sandbox.</p>
     <div class="cta">
       <a class="btn btn-primary" href="#features">Explore</a>
       <a class="btn btn-outline" href="/contact">Contact us</a>
@@ -116,7 +116,7 @@ export function emptyCodePageData(title = 'New page'): SitePageData {
     </div>
     <div class="card">
       <h3>Flexible</h3>
-      <p>Write plain HTML, CSS and JavaScript — no restrictions, full creative control.</p>
+      <p>Write plain HTML, CSS and JavaScript with no restrictions.</p>
     </div>
     <div class="card">
       <h3>On-brand</h3>

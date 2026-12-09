@@ -299,7 +299,7 @@ export async function updatePack(actorUserId: string, id: string, dto: PackInput
 export async function adjustSchoolCredits(actorUserId: string, institutionId: string, dto: { type: 'ADJUST' | 'BONUS'; units: number; reason: string }) {
   const inst = await prisma.institution.findUnique({ where: { id: institutionId }, select: { id: true } });
   if (!inst) throw new NotFoundError('School not found');
-  if (dto.type === 'BONUS' && dto.units < 0) throw new BadRequestError('A bonus must be positive — use Adjust to remove credits');
+  if (dto.type === 'BONUS' && dto.units < 0) throw new BadRequestError('A bonus must be positive. Use Adjust to remove credits');
   const balance = await adjustCredits({ institutionId, type: dto.type, units: dto.units, reason: dto.reason, actorUserId });
   await writeAudit(prisma, { institutionId, userId: actorUserId, action: `SMS_CREDITS_${dto.type}`, resource: 'SmsWallet', metadata: { units: dto.units, reason: dto.reason, balance } });
   return { institutionId, balance };

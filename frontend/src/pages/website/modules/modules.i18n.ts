@@ -9,7 +9,7 @@ import { useLocaleStore, useT } from '@/i18n';
 const BN: Record<string, string> = {
   'Modules': 'মডিউল',
   'Custom modules': 'কাস্টম মডিউল',
-  'Reusable blocks your school builds with code (Liquid HTML, CSS and optional JavaScript). Publish one and editors can drag it from “My modules” in the page editor and just fill in a form.':
+  'Reusable blocks your school builds with code (Liquid HTML, CSS and optional JavaScript). Publish one and editors can drag it from “My modules” in the page editor and fill in a form.':
     'আপনার স্কুলের নিজের কোডে বানানো পুনর্ব্যবহারযোগ্য ব্লক (Liquid HTML, CSS ও ঐচ্ছিক জাভাস্ক্রিপ্ট)। প্রকাশ করলে পেজ এডিটরের “আমার মডিউল” থেকে টেনে এনে শুধু ফর্ম পূরণ করলেই চলবে।',
   'New module': 'নতুন মডিউল',
   'Import': 'ইমপোর্ট',

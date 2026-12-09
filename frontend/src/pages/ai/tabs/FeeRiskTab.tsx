@@ -196,7 +196,7 @@ export default function FeeRiskTab() {
                 <div className="mt-1"><ModeChip mode={draft.data} /></div>
               </AiGeneratedNotice>
               <Alert tone="info">
-                {t('Saved to the AI review queue as a draft. Nothing has been sent — a staff member must approve it, then send it from Communication.')}{' '}
+                {t('Saved to the AI review queue as a draft. Nothing has been sent. A staff member must approve it, then send it from Communication.')}{' '}
                 {canReview && <Link to="/ai/review" className="font-semibold underline">{t('Open review queue')}</Link>}
               </Alert>
             </>

@@ -77,7 +77,7 @@ export async function deleteSubject(institutionId: string, id: string) {
   }
   const offeringCount = await curriculumRepository.countOfferingsBySubject(id);
   if (offeringCount > 0) {
-    throw new ConflictError(`Cannot delete — ${offeringCount} class subject offering(s) still reference this subject.`);
+    throw new ConflictError(`Cannot delete: ${offeringCount} class subject offering(s) still reference this subject.`);
   }
   await curriculumRepository.deleteSubject(id);
   logger.info('Subject deleted', { subjectId: id, institutionId });

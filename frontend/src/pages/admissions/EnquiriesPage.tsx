@@ -106,7 +106,7 @@ export default function EnquiriesPage() {
       await navigator.clipboard.writeText(link);
       toast.success(t('Public enquiry link copied to clipboard.'));
     } catch {
-      toast.error(t('Could not copy the link — please copy it manually: {link}', { link }));
+      toast.error(t('Could not copy the link. Copy it manually: {link}', { link }));
     }
   };
 

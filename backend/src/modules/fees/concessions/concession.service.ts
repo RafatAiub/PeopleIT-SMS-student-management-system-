@@ -65,7 +65,7 @@ export async function deleteConcession(institutionId: string, id: string) {
   const existing = await repo.findConcession(institutionId, id);
   if (!existing) throw new NotFoundError('Concession not found');
   if (existing._count.studentConcessions > 0) {
-    throw new ConflictError('This concession is assigned to students — unassign it or deactivate it instead');
+    throw new ConflictError('This concession is assigned to students. Unassign it or deactivate it instead');
   }
   await repo.deleteConcession(id);
 }

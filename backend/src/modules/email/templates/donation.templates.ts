@@ -24,7 +24,7 @@ export interface DonationReceiptEmailInput {
 }
 
 export function donationReceiptEmail(o: DonationReceiptEmailInput): EmailContent {
-  const subject = `Donation receipt ${o.receiptNo} — ${o.institutionName}`;
+  const subject = `Donation receipt ${o.receiptNo}, ${o.institutionName}`;
   const bodyHtml =
     paragraph(`Dear ${o.donorName}, JazakAllahu khairan. ${o.institutionName} has received your donation. Please keep this receipt for your records.`) +
     infoTable([
@@ -67,9 +67,9 @@ export interface DonationReminderEmailInput {
 }
 
 export function donationReminderEmail(o: DonationReminderEmailInput): EmailContent {
-  const subject = `Monthly donation reminder — ${o.institutionName}`;
+  const subject = `Monthly donation reminder from ${o.institutionName}`;
   const bodyHtml =
-    paragraph(`Dear ${o.donorName}, this is a gentle reminder of your monthly pledge to ${o.institutionName}.`) +
+    paragraph(`Dear ${o.donorName}, this is a reminder of your monthly pledge to ${o.institutionName}.`) +
     infoTable([
       { label: 'Fund', value: o.fundName },
       { label: 'Amount', value: o.amount },
@@ -81,7 +81,7 @@ export function donationReminderEmail(o: DonationReminderEmailInput): EmailConte
     subject,
     html: buildEmailLayout({ preheader: `Your monthly pledge of ${o.amount} is due ${o.dueDate}.`, heading: 'Monthly donation reminder', bodyHtml, institution: o.institution }),
     text: [
-      `Dear ${o.donorName}, this is a gentle reminder of your monthly pledge to ${o.institutionName}.`,
+      `Dear ${o.donorName}, this is a reminder of your monthly pledge to ${o.institutionName}.`,
       '',
       `  Fund   : ${o.fundName}`,
       `  Amount : ${o.amount}`,

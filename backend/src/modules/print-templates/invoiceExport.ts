@@ -31,7 +31,7 @@ const dhakaDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asi
 export async function loadExportRows(tenantId: string, filters: InvoiceFilters): Promise<ExportRow[]> {
   const where = buildInvoiceWhere(tenantId, filters);
   const count = await prisma.invoice.count({ where });
-  if (count > EXPORT_LIMIT) throw new BadRequestError(`Too many invoices (${count}). Export at most ${EXPORT_LIMIT} at a time — narrow the filters.`);
+  if (count > EXPORT_LIMIT) throw new BadRequestError(`Too many invoices (${count}). Export at most ${EXPORT_LIMIT} at a time. Narrow the filters.`);
   const rows = await prisma.invoice.findMany({
     where,
     orderBy: { createdAt: 'desc' },

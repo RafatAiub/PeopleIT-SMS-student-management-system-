@@ -27,7 +27,7 @@ const CollectionPicker: CustomFieldRender<string | undefined> = ({ value, onChan
   const list = publicCollections(ed?.collections);
   return (
     <select aria-label="Collection" className={selectCls} disabled={readOnly} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-      <option value="">— choose —</option>
+      <option value="">Choose…</option>
       {list.map((c) => (
         <option key={c.key} value={c.key} disabled={!c.available}>{c.labelPlural}{c.available ? '' : ` (${c.unavailableReason || 'switched off'})`}</option>
       ))}
@@ -42,7 +42,7 @@ const RelationPicker: CustomFieldRender<string | undefined> = ({ value, onChange
   return (
     <>
       <select aria-label="Relation" className={selectCls} disabled={readOnly} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-        <option value="">— choose —</option>
+        <option value="">Choose…</option>
         {rels.map((r) => <option key={r.key} value={r.key}>{r.label}{r.collection ? '' : ' (nested data)'}</option>)}
       </select>
       {!rels.length && <p className="mt-1 text-xs text-slate-500">Nothing to choose here: this list is not inside a collection item or template page that has related data.</p>}
@@ -60,7 +60,7 @@ function makeFieldPicker(use: FieldUse): CustomFieldRender<string | undefined> {
     const fields: CollectionFieldMeta[] = (meta?.fields ?? []).filter((f) => (use === 'filter' ? f.filter.length > 0 : f.sortable));
     return (
       <select aria-label="Field" className={selectCls} disabled={readOnly} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{use === 'sort' ? '(default order)' : '— choose —'}</option>
+        <option value="">{use === 'sort' ? '(default order)' : 'Choose…'}</option>
         {fields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
       </select>
     );

@@ -2,7 +2,7 @@ import { btn, nav, page, pageBuilder, standardPages, STANDARD_FOOTER, STANDARD_H
 import type { SiteTemplate } from './types';
 
 const b = pageBuilder('home');
-const dept = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text — describe this department.', textBn: 'নমুনা লেখা — এই বিভাগ সম্পর্কে লিখুন।', href: '/departments', linkLabel: '', linkLabelBn: '' });
+const dept = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text: describe this department.', textBn: 'নমুনা লেখা: এই বিভাগ সম্পর্কে লিখুন।', href: '/departments', linkLabel: '', linkLabelBn: '' });
 
 const home = page('', 'Home', 'হোম', [
   b('Hero', {
@@ -37,8 +37,8 @@ export const madrasa: SiteTemplate = {
   key: 'madrasa',
   name: 'Madrasa',
   nameBn: 'মাদ্রাসা',
-  description: 'Deep green with an Arabic-script accent and a Naskh typeface — for madrasas and Islamic institutions.',
-  descriptionBn: 'গাঢ় সবুজ রঙ, আরবি লিপির ছোঁয়া ও নাসখ ফন্ট — মাদ্রাসা ও ইসলামি প্রতিষ্ঠানের জন্য।',
+  description: 'Deep green with an Arabic-script accent and a Naskh typeface, for madrasas and Islamic institutions.',
+  descriptionBn: 'গাঢ় সবুজ রঙ, আরবি লিপির ছোঁয়া ও নাসখ ফন্ট, মাদ্রাসা ও ইসলামি প্রতিষ্ঠানের জন্য।',
   suits: ['madrasa'],
   preview: { background: 'linear-gradient(160deg,#065f46 0%,#022c22 100%)', layout: 'arch' },
   theme: { primary: '#065f46', accent: '#d4a017', font: 'noto-naskh', radius: 'md', mode: 'light' },

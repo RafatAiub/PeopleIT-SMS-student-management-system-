@@ -54,7 +54,7 @@ function BindPanel({ name, current, onClose }: { name: string; current?: BindSpe
       <label className="flex flex-col gap-0.5 text-xs font-medium text-slate-700">
         Take the value from
         <select className={cls} value={src} onChange={(e) => { setSrc(e.target.value as BindSrc); setPath(''); }}>
-          {sources.map((s) => <option key={s} value={s}>{SRC_LABEL[s]}{s === 'item' && scope.item ? ` — ${scope.item.label}` : ''}</option>)}
+          {sources.map((s) => <option key={s} value={s}>{SRC_LABEL[s]}{s === 'item' && scope.item ? `: ${scope.item.label}` : ''}</option>)}
         </select>
       </label>
       <label className="flex flex-col gap-0.5 text-xs font-medium text-slate-700">

@@ -15,16 +15,16 @@ const home = page('', 'Home', 'হোম', [
   b('FeatureGrid', {
     anchor: 'features', eyebrow: 'Features', eyebrowBn: 'বৈশিষ্ট্য', heading: 'Everything in one place', headingBn: 'সবকিছু একই জায়গায়', align: 'center',
     items: [
-      { icon: 'computer', title: 'Online admissions', titleBn: 'অনলাইন ভর্তি', text: 'Sample text — apply and track status online.', textBn: 'নমুনা লেখা — অনলাইনে আবেদন ও অবস্থা দেখুন।' },
-      { icon: 'shield', title: 'Secure & reliable', titleBn: 'নিরাপদ ও নির্ভরযোগ্য', text: 'Sample text — your data is protected.', textBn: 'নমুনা লেখা — আপনার তথ্য সুরক্ষিত।' },
-      { icon: 'phone', title: 'Always reachable', titleBn: 'সবসময় যোগাযোগযোগ্য', text: 'Sample text — talk to us anytime.', textBn: 'নমুনা লেখা — যেকোনো সময় যোগাযোগ করুন।' },
-      { icon: 'globe', title: 'Works everywhere', titleBn: 'সব জায়গায় কাজ করে', text: 'Sample text — fast on any device.', textBn: 'নমুনা লেখা — যেকোনো ডিভাইসে দ্রুত।' },
+      { icon: 'computer', title: 'Online admissions', titleBn: 'অনলাইন ভর্তি', text: 'Sample text: apply and track status online.', textBn: 'নমুনা লেখা: অনলাইনে আবেদন ও অবস্থা দেখুন।' },
+      { icon: 'shield', title: 'Secure & reliable', titleBn: 'নিরাপদ ও নির্ভরযোগ্য', text: 'Sample text: your data is protected.', textBn: 'নমুনা লেখা: আপনার তথ্য সুরক্ষিত।' },
+      { icon: 'phone', title: 'Always reachable', titleBn: 'সবসময় যোগাযোগযোগ্য', text: 'Sample text: talk to us anytime.', textBn: 'নমুনা লেখা: যেকোনো সময় যোগাযোগ করুন।' },
+      { icon: 'globe', title: 'Works everywhere', titleBn: 'সব জায়গায় কাজ করে', text: 'Sample text: fast on any device.', textBn: 'নমুনা লেখা: যেকোনো ডিভাইসে দ্রুত।' },
     ],
   }),
   b('BentoGrid', {
     heading: 'Highlights', headingBn: 'বিশেষত্ব',
     items: [
-      { size: 'wide', icon: 'trophy', title: 'Proven results', titleBn: 'প্রমাণিত ফলাফল', text: 'Sample text — share your institution’s achievements here.', textBn: 'নমুনা লেখা — প্রতিষ্ঠানের সাফল্য এখানে তুলে ধরুন।', href: '/about' },
+      { size: 'wide', icon: 'trophy', title: 'Proven results', titleBn: 'প্রমাণিত ফলাফল', text: 'Sample text: share your institution’s achievements here.', textBn: 'নমুনা লেখা: প্রতিষ্ঠানের সাফল্য এখানে তুলে ধরুন।', href: '/about' },
       { size: 'sm', icon: 'users', title: 'Caring staff', titleBn: 'যত্নশীল কর্মীবৃন্দ', text: 'Sample text.', textBn: 'নমুনা লেখা।', href: '' },
       { size: 'sm', icon: 'calendar', title: 'Flexible schedule', titleBn: 'নমনীয় সময়সূচি', text: 'Sample text.', textBn: 'নমুনা লেখা।', href: '' },
     ],

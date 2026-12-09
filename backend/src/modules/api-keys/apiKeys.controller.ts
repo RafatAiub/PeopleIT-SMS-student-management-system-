@@ -27,7 +27,7 @@ export const list = wrap(async (req, res) => {
 
 export const create = wrap(async (req, res) => {
   const created = await service.createApiKey(req.tenantId!, req.user!.sub, req.body);
-  successResponse(res, created, 'API key created — copy it now, it will not be shown again', 201);
+  successResponse(res, created, 'API key created. Copy it now; it will not be shown again', 201);
 });
 
 export const revoke = wrap(async (req, res) => {

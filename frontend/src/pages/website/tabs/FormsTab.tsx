@@ -233,7 +233,7 @@ const SubmissionsDrawer: React.FC<{ form: SiteForm | null; onClose: () => void }
     <Drawer
       isOpen={!!form}
       onClose={onClose}
-      title={form ? t('Submissions — {name}', { name: form.name }) : ''}
+      title={form ? t('Submissions: {name}', { name: form.name }) : ''}
       width="lg"
       footer={
         <>

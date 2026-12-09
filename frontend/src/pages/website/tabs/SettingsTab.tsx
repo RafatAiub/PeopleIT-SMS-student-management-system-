@@ -201,7 +201,7 @@ export const SettingsTab: React.FC<{ me: SiteMeResponse }> = ({ me }) => {
           <div className="space-y-4">
             <Checkbox
               label={t('Results summary by class')}
-              description={t('Pass rate and GPA-5 count per class — counts only, never student names or marks.')}
+              description={t('Pass rate and GPA-5 count per class. Counts only, never student names or marks.')}
               checked={Boolean(form.publicResultSummary)}
               onChange={(e) => set('publicResultSummary', e.target.checked)}
             />
@@ -213,13 +213,13 @@ export const SettingsTab: React.FC<{ me: SiteMeResponse }> = ({ me }) => {
             />
             <Checkbox
               label={t('Library catalogue')}
-              description={t('Book title, author and availability — searchable.')}
+              description={t('Book title, author and availability. Searchable.')}
               checked={Boolean(form.publicLibrary)}
               onChange={(e) => set('publicLibrary', e.target.checked)}
             />
             <Checkbox
               label={t('Transport routes')}
-              description={t('Route names, fares and stop times only — never vehicle or driver information.')}
+              description={t('Route names, fares and stop times only. Never vehicle or driver information.')}
               checked={Boolean(form.publicTransport)}
               onChange={(e) => set('publicTransport', e.target.checked)}
             />
@@ -252,12 +252,12 @@ export const SettingsTab: React.FC<{ me: SiteMeResponse }> = ({ me }) => {
         </Card>
 
         <Card>
-          <CardHeader icon={<Link2 className="w-4 h-4" />} title={t('Important links')} description={t('Shortcuts shown on the homepage — DSHE, board results, education office, etc.')} />
+          <CardHeader icon={<Link2 className="w-4 h-4" />} title={t('Important links')} description={t('Shortcuts shown on the homepage: DSHE, board results, education office, etc.')} />
           <LinkListEditor idPrefix="important-links" items={form.importantLinks ?? []} onChange={(items) => set('importantLinks', items)} />
         </Card>
 
         <Card>
-          <CardHeader icon={<Link2 className="w-4 h-4" />} title={t('E-services')} description={t('Links to online services — admission, result, fee payment portals, etc.')} />
+          <CardHeader icon={<Link2 className="w-4 h-4" />} title={t('E-services')} description={t('Links to online services: admission, result, fee payment portals, etc.')} />
           <LinkListEditor idPrefix="eservices" items={form.eServices ?? []} onChange={(items) => set('eServices', items)} />
         </Card>
 

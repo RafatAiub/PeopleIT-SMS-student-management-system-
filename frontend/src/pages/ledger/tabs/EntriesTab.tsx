@@ -12,7 +12,7 @@ import { Money, fmtDay, todayDay, useBi, useIsLedgerAdmin } from '../shared';
 
 const TITLES: Record<EntryKind, { add: string; edit: string; empty: string; emptyHint: string }> = {
   EXPENSE: { add: 'Add expense', edit: 'Edit expense', empty: 'No expenses yet', emptyHint: 'Record rent, bills, repairs and other spending. Salaries, SMS packs and stock purchases are added automatically from their modules.' },
-  INCOME: { add: 'Add income', edit: 'Edit income', empty: 'No other income yet', emptyHint: 'Record income that is not a fee or donation — form sales, grants, hall rent. Fees and donations are added automatically.' },
+  INCOME: { add: 'Add income', edit: 'Edit income', empty: 'No other income yet', emptyHint: 'Record income that is not a fee or donation, e.g. form sales, grants, hall rent. Fees and donations are added automatically.' },
   TRANSFER: { add: 'Add transfer', edit: 'Edit transfer', empty: 'No transfers yet', emptyHint: 'Record money moved between your accounts, e.g. cash deposited to the bank or a bKash cash-out.' },
 };
 
@@ -70,7 +70,7 @@ export const EntryModal: React.FC<{ kind: EntryKind; entry: Entry | null; isOpen
     save.mutate(
       { id: entry?.id, body },
       {
-        onSuccess: (r) => { toast.success(r?.status === 'PENDING' ? t('Saved — waiting for admin approval') : t('Saved')); onClose(); },
+        onSuccess: (r) => { toast.success(r?.status === 'PENDING' ? t('Saved. Waiting for admin approval') : t('Saved')); onClose(); },
         onError: (err) => toast.error(apiErrorMessage(err, t('Could not save'))),
       },
     );

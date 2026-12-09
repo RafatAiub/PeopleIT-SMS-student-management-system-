@@ -98,7 +98,7 @@ export const RouteModal: React.FC<RouteModalProps> = ({ isOpen, vehicles, initia
           value={values.stops}
           onChange={(e) => setValues((p) => ({ ...p, stops: e.target.value }))}
           placeholder="e.g. Gate 1, Central Park, Market Road"
-          helperText="Comma-separated list of stop names — shown as a chip list wherever this route is displayed."
+          helperText="Comma-separated stop names. Shown as chips wherever this route appears."
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input

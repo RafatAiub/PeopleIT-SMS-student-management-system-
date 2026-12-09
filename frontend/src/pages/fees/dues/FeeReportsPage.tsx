@@ -61,7 +61,7 @@ const FeeReportsPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('Fee reports')} breadcrumbs={[{ label: t('Fees'), to: '/fees' }, { label: t('Reports') }]} description={t('Collections, dues, concessions and statements — export to Excel, PDF or CSV.')} />
+      <PageHeader title={t('Fee reports')} breadcrumbs={[{ label: t('Fees'), to: '/fees' }, { label: t('Reports') }]} description={t('Collections, dues, concessions and statements. Export to Excel, PDF or CSV.')} />
       <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4">
         <nav aria-label={t('Reports')}>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
@@ -160,7 +160,7 @@ export const ReportView: React.FC<{ doc: ReportDoc }> = ({ doc }) => {
               )}
             </table>
           </div>
-          {tb.rows.length > PREVIEW_ROWS && <p className="px-3 py-2 text-xs text-slate-500">{t('Showing the first {n} rows — export for the full list.', { n: PREVIEW_ROWS })}</p>}
+          {tb.rows.length > PREVIEW_ROWS && <p className="px-3 py-2 text-xs text-slate-500">{t('Showing the first {n} rows. Export for the full list.', { n: PREVIEW_ROWS })}</p>}
         </Card>
       ))}
       {(doc.notes ?? []).map((n, i) => <Alert key={i} tone="info">{t(n)}</Alert>)}

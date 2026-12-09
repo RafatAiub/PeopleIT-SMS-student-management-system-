@@ -112,7 +112,7 @@ export default function CleanupTab() {
 
   return (
     <div className="space-y-4">
-      <Alert tone="info">{t('Suggestions only — nothing is merged or changed automatically. Open a profile to fix the record.')}</Alert>
+      <Alert tone="info">{t('Suggestions only. Nothing is merged or changed automatically. Open a profile to fix the record.')}</Alert>
       {query.isLoading || !d ? (
         <SkeletonStatGrid count={3} />
       ) : (

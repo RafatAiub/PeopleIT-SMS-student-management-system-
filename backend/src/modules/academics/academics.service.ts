@@ -64,7 +64,7 @@ export async function deleteMedium(institutionId: string, id: string) {
   }
   const classCount = await academicsRepository.countClassesByMedium(id);
   if (classCount > 0) {
-    throw new ConflictError(`Cannot delete — ${classCount} class(es) still reference this medium.`);
+    throw new ConflictError(`Cannot delete: ${classCount} class(es) still reference this medium.`);
   }
   await academicsRepository.deleteMedium(id);
   logger.info('Medium deleted', { mediumId: id, institutionId });
@@ -115,7 +115,7 @@ export async function deleteStream(institutionId: string, id: string) {
   }
   const classCount = await academicsRepository.countClassesByStream(id);
   if (classCount > 0) {
-    throw new ConflictError(`Cannot delete — ${classCount} class(es) still reference this stream.`);
+    throw new ConflictError(`Cannot delete: ${classCount} class(es) still reference this stream.`);
   }
   await academicsRepository.deleteStream(id);
   logger.info('Stream deleted', { streamId: id, institutionId });
@@ -166,7 +166,7 @@ export async function deleteShift(institutionId: string, id: string) {
   }
   const classCount = await academicsRepository.countClassesByShift(id);
   if (classCount > 0) {
-    throw new ConflictError(`Cannot delete — ${classCount} class(es) still reference this shift.`);
+    throw new ConflictError(`Cannot delete: ${classCount} class(es) still reference this shift.`);
   }
   await academicsRepository.deleteShift(id);
   logger.info('Shift deleted', { shiftId: id, institutionId });
@@ -217,7 +217,7 @@ export async function deleteSemester(institutionId: string, id: string) {
   }
   const classCount = await academicsRepository.countClassesBySemester(id);
   if (classCount > 0) {
-    throw new ConflictError(`Cannot delete — ${classCount} class(es) still reference this semester.`);
+    throw new ConflictError(`Cannot delete: ${classCount} class(es) still reference this semester.`);
   }
   await academicsRepository.deleteSemester(id);
   logger.info('Semester deleted', { semesterId: id, institutionId });
@@ -268,7 +268,7 @@ export async function deleteStudentCategory(institutionId: string, id: string) {
   }
   const studentCount = await academicsRepository.countStudentsByCategory(id);
   if (studentCount > 0) {
-    throw new ConflictError(`Cannot delete — ${studentCount} student(s) still reference this category.`);
+    throw new ConflictError(`Cannot delete: ${studentCount} student(s) still reference this category.`);
   }
   await academicsRepository.deleteStudentCategory(id);
   logger.info('Student category deleted', { categoryId: id, institutionId });
@@ -329,11 +329,11 @@ export async function deleteClass(institutionId: string, id: string) {
   }
   const sectionCount = await academicsRepository.countSectionsByClass(id);
   if (sectionCount > 0) {
-    throw new ConflictError(`Cannot delete — ${sectionCount} section(s) still exist under this class.`);
+    throw new ConflictError(`Cannot delete: ${sectionCount} section(s) still exist under this class.`);
   }
   const studentCount = await academicsRepository.countStudentsByClass(id);
   if (studentCount > 0) {
-    throw new ConflictError(`Cannot delete — ${studentCount} student(s) are still enrolled in this class.`);
+    throw new ConflictError(`Cannot delete: ${studentCount} student(s) are still enrolled in this class.`);
   }
   await academicsRepository.deleteClass(id);
   logger.info('Class deleted', { classId: id, institutionId });
@@ -407,7 +407,7 @@ export async function deleteSection(institutionId: string, id: string) {
   }
   const studentCount = await academicsRepository.countStudentsBySection(id);
   if (studentCount > 0) {
-    throw new ConflictError(`Cannot delete — ${studentCount} student(s) are still enrolled in this section.`);
+    throw new ConflictError(`Cannot delete: ${studentCount} student(s) are still enrolled in this section.`);
   }
   await academicsRepository.deleteSection(id);
   logger.info('Section deleted', { sectionId: id, institutionId });

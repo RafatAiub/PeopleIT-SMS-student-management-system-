@@ -85,7 +85,7 @@ const CheckoutResult: React.FC = () => {
         accent: 'danger',
         Icon: XCircle,
         title: 'Payment failed',
-        message: 'The payment could not be completed. No charge was made — you can try again from the billing page.',
+        message: 'The payment could not be completed. No charge was made. You can try again from the billing page.',
       };
     if (redirectStatus === 'cancel')
       return {

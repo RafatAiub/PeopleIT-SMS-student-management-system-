@@ -181,7 +181,7 @@ const MaintenanceFormModal: React.FC<{ isOpen: boolean; record: Maintenance | nu
 
   const assetOptions = (assets.data?.items ?? [])
     .filter((a) => record || (a.status !== 'RETIRED' && a.status !== 'LOST'))
-    .map((a) => ({ value: a.id, label: `${a.code} — ${a.name}` }));
+    .map((a) => ({ value: a.id, label: `${a.code} · ${a.name}` }));
   const statusOptions = (record ? MAINT_STATUS_OPTIONS : MAINT_STATUS_OPTIONS.filter((o) => o.value === 'SCHEDULED' || o.value === 'IN_PROGRESS')).map((o) => ({ value: o.value, label: t(o.label) }));
 
   return (
@@ -199,7 +199,7 @@ const MaintenanceFormModal: React.FC<{ isOpen: boolean; record: Maintenance | nu
     >
       <form id="maintenance-form" onSubmit={submit} className="space-y-4" noValidate>
         {record ? (
-          <p className="text-sm text-slate-600 dark:text-slate-300">{record.asset ? `${record.asset.code} — ${record.asset.name}` : ''}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{record.asset ? `${record.asset.code} · ${record.asset.name}` : ''}</p>
         ) : (
           <Select label={t('Asset')} required value={assetId} onChange={(e) => setAssetId(e.target.value)} error={errors.assetId} placeholder={assets.isLoading ? t('Loading…') : t('Select an asset')} options={assetOptions} helperText={(assets.data?.meta.total ?? 0) > 100 ? t('Showing the first 100 assets') : undefined} />
         )}

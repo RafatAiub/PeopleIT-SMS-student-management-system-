@@ -76,7 +76,7 @@ export const UserAccessSection: React.FC<{ userId: string; role: string }> = ({ 
         value={customRoleId}
         onChange={(e) => setCustomRoleId(e.target.value)}
         options={[
-          { value: '', label: t('None — use the {role} rights', { role: ROLE_LABELS[role]?.[L] ?? role }) },
+          { value: '', label: t('None (use the {role} rights)', { role: ROLE_LABELS[role]?.[L] ?? role }) },
           ...options.map((c) => ({ value: c.id, label: L === 'bn' && c.nameBn ? c.nameBn : c.name })),
         ]}
       />

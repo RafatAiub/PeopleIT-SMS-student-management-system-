@@ -57,7 +57,7 @@ export const AlbumPhotosDrawer: React.FC<{ albumId: string | null; onClose: () =
 
   return (
     <>
-      <Drawer isOpen={open} onClose={onClose} title={t('Photos — {title}', { title: album?.title ?? '' })} width="lg">
+      <Drawer isOpen={open} onClose={onClose} title={t('Photos: {title}', { title: album?.title ?? '' })} width="lg">
         {q.isLoading ? (
           <div className="grid grid-cols-2 gap-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-lg" />)}</div>
         ) : q.isError ? (

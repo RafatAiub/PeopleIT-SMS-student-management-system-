@@ -134,9 +134,9 @@ export const BulkInvoiceWizard: React.FC<BulkInvoiceWizardProps> = ({ isOpen, on
   const updateItem = (key: string, patch: Partial<ItemDraft>) => setItems((prev) => prev.map((i) => (i.key === key ? { ...i, ...patch } : i)));
 
   const stepLabel: Record<Step, string> = {
-    scope: t('Step 1 of 3 — Class & period'),
-    items: t('Step 2 of 3 — Fee items'),
-    preview: t('Step 3 of 3 — Review'),
+    scope: t('Step 1 of 3: Class & period'),
+    items: t('Step 2 of 3: Fee items'),
+    preview: t('Step 3 of 3: Review'),
     result: t('Done'),
   };
 
@@ -260,7 +260,7 @@ export const BulkInvoiceWizard: React.FC<BulkInvoiceWizardProps> = ({ isOpen, on
         <DescriptionList
           columns={2}
           items={[
-            { label: t('Class'), value: `${preview.className}${preview.sectionName ? ` — ${preview.sectionName}` : ` (${t('all sections')})`}` },
+            { label: t('Class'), value: `${preview.className}${preview.sectionName ? ` · ${preview.sectionName}` : ` (${t('all sections')})`}` },
             { label: t('Period'), value: preview.period },
             { label: t('Active students'), value: formatNumber(preview.studentCount) },
             { label: t('Invoices to create'), value: <span className="font-semibold">{formatNumber(preview.invoiceCount)}</span> },
@@ -308,7 +308,7 @@ export const BulkInvoiceWizard: React.FC<BulkInvoiceWizardProps> = ({ isOpen, on
           <div className="text-sm">
             <p className="font-semibold text-slate-900 dark:text-white">{result.label}</p>
             <p className="text-slate-600 dark:text-slate-300">
-              {ok ? t('All invoices were generated.') : t('Some invoices could not be generated — run the same batch again to retry; already-created invoices are skipped.')}
+              {ok ? t('All invoices were generated.') : t('Some invoices could not be generated. Run the same batch again to retry; already-created invoices are skipped.')}
             </p>
           </div>
         </div>

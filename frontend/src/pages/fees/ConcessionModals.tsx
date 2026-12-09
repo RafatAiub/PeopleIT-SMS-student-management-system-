@@ -207,7 +207,7 @@ export const AssignConcessionModal: React.FC<AssignConcessionModalProps> = ({ is
             placeholder={t('-- Choose --')}
             options={options.map((c) => ({
               value: c.id,
-              label: `${c.name} — ${describeConcession(c)}${c.feeCategory ? ` (${c.feeCategory.name})` : ''}`,
+              label: `${c.name} · ${describeConcession(c)}${c.feeCategory ? ` (${c.feeCategory.name})` : ''}`,
             }))}
             error={errors.concession}
           />

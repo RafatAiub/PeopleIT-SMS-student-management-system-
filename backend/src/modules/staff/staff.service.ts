@@ -73,7 +73,7 @@ export async function deleteRole(institutionId: string, id: string) {
   await findRole(institutionId, id);
   const assigned = await prisma.staffProfile.count({ where: { institutionId, staffRoleId: id, status: 'ACTIVE' } });
   if (assigned > 0) {
-    throw new ConflictError(`This role is assigned to ${assigned} staff member(s) — reassign them before deleting it`);
+    throw new ConflictError(`This role is assigned to ${assigned} staff member(s). Reassign them before deleting it`);
   }
   await prisma.$transaction([
     prisma.staffProfile.updateMany({ where: { institutionId, staffRoleId: id }, data: { staffRoleId: null } }),

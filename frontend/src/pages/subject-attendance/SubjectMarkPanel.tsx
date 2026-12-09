@@ -183,7 +183,7 @@ export default function SubjectMarkPanel({ isTeacher }: { isTeacher: boolean }) 
         <p className="text-xs text-slate-500">{t('This subject is in the curriculum but has no timetable periods for this section.')}</p>
       )}
       {sheet.data?.alreadyMarked && (
-        <Alert tone="info">{t('Attendance for this subject/period was already taken — saving updates it.')}</Alert>
+        <Alert tone="info">{t('Attendance for this subject/period was already taken. Saving updates it.')}</Alert>
       )}
 
       {!className || !sectionName ? null : options.isError ? (

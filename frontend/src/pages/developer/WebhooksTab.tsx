@@ -148,7 +148,7 @@ export const WebhooksTab: React.FC = () => {
       {meta.data && (
         <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">
           {t('Each delivery is signed:')} <code className="font-mono text-xs">{meta.data.signatureHeader}: t=&lt;unix&gt;,v1=&lt;hex&gt;</code>{' '}
-          {t('— HMAC-SHA256 of "t.body" with the endpoint secret. Failed deliveries are retried up to {n} times with backoff.', { n: meta.data.maxAttempts })}
+          {t('v1 = HMAC-SHA256 of "t.body" with the endpoint secret. Failed deliveries are retried up to {n} times with backoff.', { n: meta.data.maxAttempts })}
         </p>
       )}
       <DataTable

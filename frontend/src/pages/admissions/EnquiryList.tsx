@@ -105,7 +105,7 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
       exportFileName={followUp ? 'admission-followups-due' : 'admission-enquiries'}
       emptyTitle={followUp ? t('No follow-ups due') : t('No enquiries found')}
       emptyDescription={
-        followUp ? t('Every open enquiry is on schedule — nothing needs a follow-up right now.') : t('Try adjusting your search or filters, or create a new enquiry.')
+        followUp ? t('Every open enquiry is on schedule. Nothing needs a follow-up right now.') : t('Try adjusting your search or filters, or create a new enquiry.')
       }
       caption={followUp ? t('Admission enquiries with a follow-up due') : t('Admission enquiries')}
     />

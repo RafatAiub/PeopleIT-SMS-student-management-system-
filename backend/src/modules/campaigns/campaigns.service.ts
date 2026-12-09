@@ -208,7 +208,7 @@ export async function sendCampaign(
       recipientCount: addressed.length,
       isDemo: demo,
     });
-    if (count === 0) throw new ConflictError('Campaign changed status — refresh and try again');
+    if (count === 0) throw new ConflictError('Campaign changed status. Refresh and try again');
     logger.info('Campaign scheduled', { campaignId: id, institutionId, scheduledAt });
     return { campaign: await getCampaign(institutionId, actor, id), demo, scheduled: true };
   }

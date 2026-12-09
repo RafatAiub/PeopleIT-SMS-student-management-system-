@@ -41,10 +41,10 @@ export const SubscriptionInactiveNotice: React.FC = () => {
   const isFamily = user.role === 'STUDENT' || user.role === 'GUARDIAN';
 
   const message = isFamily
-    ? t('School account inactive — please contact the school.')
+    ? t('School account inactive. Please contact the school.')
     : isAdmin
-      ? t('Subscription expired — pay to continue. You can still view data, but changes are blocked until you renew.')
-      : t('Subscription expired — the school account is read-only. Please ask your school admin to renew.');
+      ? t('Subscription expired. Pay to continue. You can still view data, but changes are blocked until you renew.')
+      : t('Subscription expired. The school account is read-only. Please ask your school admin to renew.');
 
   return (
     <div

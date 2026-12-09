@@ -167,7 +167,7 @@ export async function loadInvoiceSources(tenantId: string, filters: InvoiceFilte
   const where = buildInvoiceWhere(tenantId, filters);
   const count = await prisma.invoice.count({ where });
   if (count === 0) throw new NotFoundError('No invoices match');
-  if (count > BULK_PDF_LIMIT) throw new BadRequestError(`Too many invoices (${count}). Print at most ${BULK_PDF_LIMIT} at a time — narrow the filters.`);
+  if (count > BULK_PDF_LIMIT) throw new BadRequestError(`Too many invoices (${count}). Print at most ${BULK_PDF_LIMIT} at a time. Narrow the filters.`);
   const rows = await prisma.invoice.findMany({
     where,
     include: invoiceInclude,

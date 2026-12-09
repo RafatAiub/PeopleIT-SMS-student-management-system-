@@ -116,7 +116,7 @@ export const AiGeneratedNotice: React.FC<{ className?: string; children?: React.
     <div className={cn('rounded-lg border border-blue-200 dark:border-blue-400/25 bg-blue-50/60 dark:bg-blue-500/7', className)}>
       <div className="flex items-center gap-2 px-3 py-2 border-b border-blue-200/70 dark:border-blue-400/15 text-xs font-semibold text-blue-800 dark:text-blue-200">
         <Sparkles className="w-3.5 h-3.5" />
-        {t('AI generated — review before sending')}
+        {t('AI generated. Review before sending')}
       </div>
       {children && <div className="p-3">{children}</div>}
     </div>

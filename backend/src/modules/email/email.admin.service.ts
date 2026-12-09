@@ -50,7 +50,7 @@ export async function removeSuppression(data: RemoveSuppressionDtoType) {
 export async function testSend(to: string) {
   const result = await sendEmail({
     to,
-    subject: 'PeopleNIT SMS — test email',
+    subject: 'PeopleNIT SMS test email',
     html: '<p style="font-family:sans-serif;">This is a test email from the PeopleNIT SMS email admin console. If you received this, outbound email is working.</p>',
     text: 'This is a test email from the PeopleNIT SMS email admin console. If you received this, outbound email is working.',
     template: 'admin.test-send',

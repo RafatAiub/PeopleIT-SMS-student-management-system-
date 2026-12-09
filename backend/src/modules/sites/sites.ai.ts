@@ -74,7 +74,7 @@ export function templateCopy(f: Facts, lang: Lang): SiteCopy {
       admissions: 'ভর্তি সংক্রান্ত তথ্যের জন্য নিচের ফর্মটি পূরণ করুন, আমরা শীঘ্রই যোগাযোগ করব।',
       academics: classRange ? `আমরা ${classRange} পর্যন্ত পাঠদান করি।` : 'আমাদের শিক্ষা কার্যক্রম সম্পর্কে জানুন।',
       contactIntro: 'যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন।',
-      ctaTitle: 'ভর্তি চলছে — আজই যোগাযোগ করুন',
+      ctaTitle: 'ভর্তি চলছে। আজই যোগাযোগ করুন',
     };
   }
   return {
@@ -86,7 +86,7 @@ export function templateCopy(f: Facts, lang: Lang): SiteCopy {
     admissions: 'Interested in joining us? Fill in the enquiry form below and our admissions team will contact you.',
     academics: classRange ? `We teach classes from ${classRange}.` : 'Learn about our academic programmes.',
     contactIntro: 'Have a question? Get in touch with us.',
-    ctaTitle: 'Admissions are open — contact us today',
+    ctaTitle: 'Admissions are open. Contact us today.',
   };
 }
 
@@ -198,6 +198,7 @@ export async function generateSite(ctx: AiCallContext, data: GenerateSiteDtoType
   const system =
     `You write website copy for a school in Bangladesh. Use a ${tone} tone. ` +
     'This is sample copy the school will review and edit before publishing. ' +
+    'Write plain, concrete sentences in active voice. No hype words (world-class, holistic, nurturing, excellence, journey), no em dashes. ' +
     `${GROUNDING_RULES} Output strict JSON only, no Markdown fences.`;
 
   const copies: Partial<Record<Lang, SiteCopy>> = {};

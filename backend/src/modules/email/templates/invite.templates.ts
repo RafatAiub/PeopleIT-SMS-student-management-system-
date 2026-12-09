@@ -25,7 +25,7 @@ export function staffInviteEmail(opts: {
       { label: 'Login email', value: opts.loginEmail },
       { label: 'Temporary password', value: opts.temporaryPassword },
     ]) +
-    paragraph('Please sign in and change this password on your first login — it will not be sent again.') +
+    paragraph('Sign in and change this password on your first login. It will not be sent again.') +
     button(opts.loginUrl, 'Sign in') +
     fallbackLink(opts.loginUrl) +
     bnParagraph(`${opts.institutionName}-এ আপনার জন্য একটি অ্যাকাউন্ট তৈরি করা হয়েছে। উপরের ইমেইল ও অস্থায়ী পাসওয়ার্ড দিয়ে লগইন করুন এবং প্রথমবার লগইনের পর পাসওয়ার্ড পরিবর্তন করুন।`);

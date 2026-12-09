@@ -273,7 +273,7 @@ describe('T5 trash & restore', () => {
     expect(mentions(await api.get(a, '/donations/funds'), fund.id)).toBe(false);
     const wait = await restore(a, [cEntry]);
     expect(wait.status).toBe(409);
-    expect(wait.body.message).toMatch(/restore the fund first/);
+    expect(wait.body.message).toMatch(/Restore the fund first/);
     expect((await restore(a, [fEntry])).status).toBe(200);
     expect((await restore(a, [cEntry])).status).toBe(200);
     expect(mentions(await api.get(a, '/donations/campaigns'), camp.id)).toBe(true);

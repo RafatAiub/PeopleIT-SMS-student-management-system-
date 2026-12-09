@@ -105,7 +105,7 @@ export const SessionsCard: React.FC = () => {
       title: t('Sign out this device?'),
       message:
         pending?.kind === 'one' && pending.session.isCurrent
-          ? t('This is the device you are using now — you will be signed out here.')
+          ? t('This is the device you are using now. You will be signed out here.')
           : t('That device will need to sign in again. It may keep working for a few minutes, until its current access token expires.'),
       label: t('Sign out'),
     },

@@ -2,7 +2,7 @@ import { btn, nav, page, pageBuilder, standardPages, STANDARD_FOOTER, STANDARD_H
 import type { SiteTemplate } from './types';
 
 const b = pageBuilder('home');
-const card = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text — describe this activity.', textBn: 'নমুনা লেখা — এই কার্যক্রম সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' });
+const card = (icon: string, title: string, titleBn: string) => ({ icon, image: '', title, titleBn, text: 'Sample text: describe this activity.', textBn: 'নমুনা লেখা: এই কার্যক্রম সম্পর্কে লিখুন।', href: '', linkLabel: '', linkLabelBn: '' });
 
 const home = page('', 'Home', 'হোম', [
   b('Hero', {
@@ -39,7 +39,7 @@ export const kindergarten: SiteTemplate = {
   name: 'Kindergarten Playful',
   nameBn: 'কিন্ডারগার্টেন',
   description: 'Rounded shapes and cheerful colours for pre-schools and kindergartens.',
-  descriptionBn: 'গোলাকার আকৃতি ও উজ্জ্বল রঙ — প্রি-স্কুল ও কিন্ডারগার্টেনের জন্য।',
+  descriptionBn: 'গোলাকার আকৃতি ও উজ্জ্বল রঙ, প্রি-স্কুল ও কিন্ডারগার্টেনের জন্য।',
   suits: ['kindergarten'],
   preview: { background: 'linear-gradient(135deg,#f472b6 0%,#facc15 55%,#34d399 100%)', layout: 'playful' },
   theme: { primary: '#be185d', accent: '#facc15', font: 'nunito', radius: 'xl', mode: 'light' },

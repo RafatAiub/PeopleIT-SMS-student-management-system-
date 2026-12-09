@@ -155,7 +155,7 @@ export async function askKnowledge(ctx: AiCallContext, question: string) {
 
 // ── 10. Guardian support chatbot ────────────────────────────────────────────
 
-export const GUARDIAN_LABEL = 'AI assistant — answers based on school records';
+export const GUARDIAN_LABEL = 'AI assistant (answers from school records)';
 export const QUEUED_ANSWER = 'A staff member will review and reply.';
 
 type Child = { id: string; firstName: string; className: string | null; sectionName: string | null };
@@ -319,7 +319,7 @@ export async function guardianChat(ctx: AiCallContext, message: string, studentI
     feature: 'guardian_chat',
     system: knowledgeSystem('a guardian of a student (a staff member will review your draft before it is sent)'),
     prompt: `${ranked.length ? `<documents>\n${formatDocsForPrompt(ranked)}\n</documents>\n\n` : '<documents></documents>\n\n'}Guardian's child(ren): ${childLine}\nGuardian's question: ${message}`,
-    demoText: ranked.length ? templateKnowledgeAnswer(ranked) : `${NO_INFO_ANSWER} (No school document matched this question — please write a reply.)`,
+    demoText: ranked.length ? templateKnowledgeAnswer(ranked) : `${NO_INFO_ANSWER} (No school document matched this question. Please write a reply.)`,
     maxTokens: 500,
     // Open-ended guardian replies are the most nuanced drafts — use the advanced model.
     advanced: true,

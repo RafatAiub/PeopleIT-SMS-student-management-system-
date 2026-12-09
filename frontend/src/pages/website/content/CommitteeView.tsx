@@ -84,7 +84,7 @@ const MemberDrawer: React.FC<{ open: boolean; member: SiteCommitteeMember | null
         <Input id="committee-phone" label={t('Phone')} value={form.phone} onChange={(e) => set('phone', e.target.value)} />
         <Checkbox
           label={t('Show phone number publicly')}
-          description={t('Off by default — the phone number stays private until you turn this on.')}
+          description={t('Off by default. The phone number stays private until you turn this on.')}
           checked={form.showPhone}
           onChange={(e) => set('showPhone', e.target.checked)}
         />
@@ -118,7 +118,7 @@ export const CommitteeView: React.FC = () => {
       <CardHeader
         icon={<Users2 className="w-4 h-4" />}
         title={t('Managing committee')}
-        description={t('ম্যানেজিং কমিটি — required by the DSHE website order. Use the arrows to set the display order.')}
+        description={t('ম্যানেজিং কমিটি: required by the DSHE website order. Use the arrows to set the display order.')}
         actions={<Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => setEditor({ open: true, member: null })}>{t('Add member')}</Button>}
       />
       {q.isLoading ? (
@@ -126,7 +126,7 @@ export const CommitteeView: React.FC = () => {
       ) : q.isError ? (
         <ErrorState message={apiError(q.error, t('Could not load the committee.'))} onRetry={() => q.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState icon={<Users2 />} title={t('No committee members yet')} description={t('Add the school’s managing committee — this is required by the DSHE website order.')} action={<Button onClick={() => setEditor({ open: true, member: null })}>{t('Add member')}</Button>} />
+        <EmptyState icon={<Users2 />} title={t('No committee members yet')} description={t('Add the school’s managing committee. The DSHE website order requires it.')} action={<Button onClick={() => setEditor({ open: true, member: null })}>{t('Add member')}</Button>} />
       ) : (
         <ul className="space-y-2">
           {items.map((m, i) => (

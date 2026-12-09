@@ -28,7 +28,7 @@ const DemoCheckout: React.FC = () => {
     try {
       const result = await confirm.mutateAsync({ txnId, outcome });
       if (result.status === 'SUCCESS') {
-        toast.success(t('Demo payment recorded — no real money was charged.'));
+        toast.success(t('Demo payment recorded. No real money was charged.'));
       } else {
         toast.error(t('Demo payment marked as failed.'));
       }
@@ -40,14 +40,14 @@ const DemoCheckout: React.FC = () => {
   const header = (
     <PageHeader
       title={t('Demo checkout')}
-      description={t('Simulated online payment — for testing the fee payment flow.')}
+      description={t('Simulated online payment for testing the fee payment flow.')}
       breadcrumbs={[{ label: t('Fees'), to: '/fees' }, { label: t('Demo checkout') }]}
     />
   );
 
   const demoAlert = (
     <Alert tone="warning" title={t('Demo mode')}>
-      {t('The payment gateway API key is not configured, so this is a simulated checkout. Nothing is really charged and no money moves — the result only updates the invoice for testing.')}
+      {t('The payment gateway API key is not configured, so this checkout is simulated. No money is charged or moved. The result only updates the invoice for testing.')}
     </Alert>
   );
 

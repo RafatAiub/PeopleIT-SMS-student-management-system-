@@ -185,7 +185,7 @@ export const AssetsTab: React.FC<{ canManage: boolean }> = ({ canManage }) => {
       <ConfirmModal
         isOpen={!!deleting}
         title={t('Delete asset')}
-        message={t('Delete "{name}"? Assets with allocation or maintenance history cannot be deleted — mark them Retired instead.', { name: deleting?.name ?? '' })}
+        message={t('Delete "{name}"? Assets with allocation or maintenance history cannot be deleted. Mark them Retired instead.', { name: deleting?.name ?? '' })}
         confirmLabel={t('Delete')}
         variant="danger"
         isLoading={del.isPending}

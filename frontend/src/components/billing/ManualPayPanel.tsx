@@ -52,7 +52,7 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
 
   if (isLoading) return <Skeleton className="h-40 rounded-xl" />;
   if (!options?.enabled) {
-    return <p className="text-sm text-slate-600 dark:text-slate-300">{t('Manual bKash / Nagad payment is not available right now — please contact PeopleNIT.')}</p>;
+    return <p className="text-sm text-slate-600 dark:text-slate-300">{t('Manual bKash / Nagad payment is not available right now. Please contact PeopleNIT.')}</p>;
   }
 
   const steps = (lang === 'bn' ? options.instructionsBn : options.instructionsEn).split('\n').filter(Boolean);
@@ -92,7 +92,7 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
         screenshotUrl: screenshotUrl.trim() || null,
         note: note.trim() || null,
       });
-      toast.success(t('Submitted — PeopleNIT will verify your payment soon.'));
+      toast.success(t('Submitted. PeopleNIT will verify your payment soon.'));
       qc.invalidateQueries({ queryKey: [MANUAL_PAY_KEY] });
       setTrx('');
       setNote('');
@@ -202,7 +202,7 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             error={errors.amount}
-            helperText={partial ? t('Less than the due — this will be recorded as a partial payment.') : undefined}
+            helperText={partial ? t('Less than the due. This will be recorded as a partial payment.') : undefined}
             required
           />
           <Input label={t('Paid at')} type="datetime-local" value={paidAt} max={dhakaNow()} onChange={(e) => setPaidAt(e.target.value)} error={errors.paidAt} required />

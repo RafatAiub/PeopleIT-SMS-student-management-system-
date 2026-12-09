@@ -14,7 +14,7 @@ import type { DiscountRequestDtoType } from './studentFees.dto';
 
 export async function createDiscountRequests(ctx: FeeCtx, dto: DiscountRequestDtoType) {
   const limit = await discountLimitFor(ctx);
-  if (!limit) throw new BadRequestError('No approval is needed — give the discount at the counter');
+  if (!limit) throw new BadRequestError('No approval is needed. Give the discount at the counter');
   if (!limit.requireApproval) throw new BadRequestError('Discount approval is switched off. Ask an admin to give this discount.');
   if (new Set(dto.discounts.map((d) => d.invoiceId)).size !== dto.discounts.length) throw new BadRequestError('An invoice has two discounts');
 

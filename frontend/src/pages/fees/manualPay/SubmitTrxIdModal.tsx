@@ -81,7 +81,7 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
         paidAt: dhakaLocalToIso(paidAt),
         note: note.trim() || undefined,
       });
-      toast.success(t('Submitted — the school will check your payment soon.'));
+      toast.success(t('Submitted. The school will check your payment soon.'));
       qc.invalidateQueries({ queryKey: [FEE_MANUAL_MINE_KEY] });
       onClose();
     } catch (err) {
@@ -96,7 +96,7 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
       isOpen
       onClose={onClose}
       title={t('Paid by bKash / Nagad')}
-      description={`${t('Invoice')} ${invoice.invoiceNo} — ${t('Due')} ${formatCurrency(due)}`}
+      description={`${t('Invoice')} ${invoice.invoiceNo} · ${t('Due')} ${formatCurrency(due)}`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>

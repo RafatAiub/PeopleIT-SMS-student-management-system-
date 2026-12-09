@@ -32,7 +32,7 @@ export const DemoAlert: React.FC<{ mode?: AiMode | null; className?: string }> =
     <Alert tone="warning" title={t('Demo mode')} className={className}>
       {mode.aiError
         ? `${t('The AI provider could not be used for this request, so template text built from your school’s real data is shown.')} (${mode.aiError})`
-        : t('AI API key not configured — this text is a template built from your school’s real data; no AI model was called and nothing was sent.')}
+        : t('AI API key not configured. This text is a template built from your school’s real data; no AI model was called and nothing was sent.')}
     </Alert>
   );
 };

@@ -123,8 +123,8 @@ export const TrxApprovalsTab: React.FC<{ canReview: boolean; canConfigure: boole
                         <p className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300">
                           <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
                           {r.amount < due
-                            ? t('Less than the current due ({due}) — approving records a partial payment.', { due: formatCurrency(due) })
-                            : t('More than the current due ({due}) — only the due is credited; the extra is flagged for refund.', { due: formatCurrency(due) })}
+                            ? t('Less than the current due ({due}). Approving records a partial payment.', { due: formatCurrency(due) })
+                            : t('More than the current due ({due}). Only the due is credited; the extra is flagged for refund.', { due: formatCurrency(due) })}
                         </p>
                       )}
                       {r.status === 'REJECTED' && r.rejectReason && (
@@ -168,7 +168,7 @@ const ApproveModal: React.FC<{ row: FeeSubmission; onClose: () => void; onDone: 
     setSaving(true);
     try {
       const r = await feeManualPayApi.approve(row.id);
-      toast.success(t('Approved — receipt {n}', { n: r.receiptNo ?? '' }));
+      toast.success(t('Approved. Receipt {n}', { n: r.receiptNo ?? '' }));
       onClose();
     } catch (err) {
       toast.error(manualApiError(err, t('Could not approve')));
@@ -195,7 +195,7 @@ const ApproveModal: React.FC<{ row: FeeSubmission; onClose: () => void; onDone: 
           {t('Parent says they sent {amount} from {sender}.', { amount: formatCurrency(row.amount), sender: row.senderNumber })}
         </p>
         {row.amount > row.invoice.dueAmount && (
-          <Alert tone="warning">{t('More than the current due ({due}) — only the due is credited; the extra is flagged for refund.', { due: formatCurrency(row.invoice.dueAmount) })}</Alert>
+          <Alert tone="warning">{t('More than the current due ({due}). Only the due is credited; the extra is flagged for refund.', { due: formatCurrency(row.invoice.dueAmount) })}</Alert>
         )}
         <Checkbox
           checked={checked}
@@ -215,7 +215,7 @@ const RejectModal: React.FC<{ row: FeeSubmission; onClose: () => void; onDone: (
     setSaving(true);
     try {
       await feeManualPayApi.reject(row.id, reason.trim());
-      toast.success(t('Rejected — the parent will see the reason'));
+      toast.success(t('Rejected. The parent will see the reason'));
       onClose();
     } catch (err) {
       toast.error(manualApiError(err, t('Could not reject')));

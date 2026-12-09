@@ -21,7 +21,7 @@ const PayLinkRedirect: React.FC = () => {
     platformBillingApi
       .resolvePayLink(token)
       .then((r) => alive && setTarget(`/billing?invoice=${encodeURIComponent(r.invoiceId)}`))
-      .catch((err) => alive && setError(err?.response?.data?.message || t('This payment link is invalid or has expired — open Billing to pay')));
+      .catch((err) => alive && setError(err?.response?.data?.message || t('This payment link is invalid or has expired. Open Billing to pay')));
     return () => {
       alive = false;
     };

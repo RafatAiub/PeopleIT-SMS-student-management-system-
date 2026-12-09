@@ -20,7 +20,7 @@ export const CustomCode: SiteBlock = {
     fullBleed: radioField('Full width (ignore page container)', [[true, 'Yes'], [false, 'No']]),
   },
   defaultProps: {
-    html: '<div style="padding:24px;text-align:center">\n  <h2>Custom HTML block</h2>\n  <p>Edit the HTML, CSS and JS tabs — this runs in a safe sandbox.</p>\n</div>',
+    html: '<div style="padding:24px;text-align:center">\n  <h2>Custom HTML block</h2>\n  <p>Edit the HTML, CSS and JS tabs. This runs in a safe sandbox.</p>\n</div>',
     css: '', js: '', height: 'auto', fixedHeight: '400', fullBleed: false,
   },
   render: (p) => <CustomCodeView {...p} />,

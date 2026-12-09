@@ -261,7 +261,7 @@ export default function CampaignComposer({ isOpen, onClose, campaign }: Campaign
           <div className="space-y-4">
             {config?.demo[channel] && (
               <Alert tone="warning" title={t('Demo mode')}>
-                {t('SMS/Email provider not configured — recipients will be counted but nothing will really be sent.')}
+                {t('SMS/Email provider not configured. Recipients will be counted, but nothing will be sent.')}
               </Alert>
             )}
             <DescriptionList

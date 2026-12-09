@@ -121,7 +121,7 @@ export const TransportFees: React.FC<{ routes: { id: string; name: string }[] }>
             onChange={(e) => { setFeeCategoryId(e.target.value); setPreview(null); }}
             placeholder={t('Auto: “Transport…” category')}
             options={(categories.data ?? []).filter((c) => c.isActive !== false).map((c) => ({ value: c.id, label: c.name }))}
-            helperText={categories.isError ? t('Could not load fee categories — the automatic category will be used') : undefined}
+            helperText={categories.isError ? t('Could not load fee categories. The automatic category will be used') : undefined}
           />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -153,7 +153,7 @@ export const TransportFees: React.FC<{ routes: { id: string; name: string }[] }>
             <span className="font-semibold text-slate-900 dark:text-white ml-auto">{t('Total {amt}', { amt: formatCurrency(preview.totalAmount) })}</span>
           </div>
           {preview.willCreateFeeCategory && (
-            <Alert tone="info">{t('No “Transport…” fee category exists — a “Transport Fee” category will be created automatically.')}</Alert>
+            <Alert tone="info">{t('No “Transport…” fee category exists, so a “Transport Fee” category will be created automatically.')}</Alert>
           )}
           <p className="text-xs text-slate-500 dark:text-slate-400">{t('Active student concessions are applied automatically, as with any invoice.')}</p>
           <DataTable

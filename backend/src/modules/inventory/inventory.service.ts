@@ -75,7 +75,7 @@ export async function deleteCategory(institutionId: string, id: string) {
   const cat = await repo.findCategory(institutionId, id);
   if (!cat) throw new NotFoundError('Category not found');
   if ((await repo.countCategoryUsage(institutionId, id)) > 0) {
-    throw new ConflictError('This category is used by assets or stock items — reassign them first');
+    throw new ConflictError('This category is used by assets or stock items. Reassign them first');
   }
   await repo.deleteCategory(institutionId, id);
   return { id };
@@ -121,7 +121,7 @@ export async function updateAsset(institutionId: string, id: string, data: Updat
   if (!asset) throw new NotFoundError('Asset not found');
   await assertCategory(institutionId, data.categoryId);
   if (data.status && asset.status === 'ALLOCATED') {
-    throw new ConflictError('This asset is allocated — return it before changing its status');
+    throw new ConflictError('This asset is allocated. Return it before changing its status');
   }
   const patch: Prisma.AssetUncheckedUpdateInput = {};
   if (data.name !== undefined) patch.name = data.name;
@@ -147,7 +147,7 @@ export async function deleteAsset(institutionId: string, id: string) {
   const asset = await repo.findAsset(institutionId, id);
   if (!asset) throw new NotFoundError('Asset not found');
   if ((await repo.countAssetHistory(institutionId, id)) > 0) {
-    throw new ConflictError('This asset has allocation or maintenance history — mark it RETIRED instead of deleting');
+    throw new ConflictError('This asset has allocation or maintenance history. Mark it RETIRED instead of deleting');
   }
   await repo.deleteAsset(institutionId, id);
   return { id };
@@ -381,10 +381,10 @@ export async function recordMovement(institutionId: string, userId: string, stoc
     if (!isStockTake) {
       // Guard failed for a decrease → someone else took the stock first.
       const fresh = await repo.findStockItem(institutionId, stockItemId);
-      throw new BadRequestError(`Insufficient stock — only ${fresh?.quantity ?? 0} available`);
+      throw new BadRequestError(`Insufficient stock: only ${fresh?.quantity ?? 0} available`);
     }
   }
-  throw new ConflictError('Stock changed while saving the count — please re-check and try again');
+  throw new ConflictError('Stock changed while saving the count. Please re-check and try again');
 }
 
 export async function listMovements(institutionId: string, q: MovementQuery) {
@@ -506,7 +506,7 @@ export async function deletePurchase(institutionId: string, id: string) {
   if (!p) throw new NotFoundError('Purchase record not found');
   const lines = Array.isArray(p.items) ? (p.items as unknown as StoredPurchaseLine[]) : [];
   if (lines.some((l) => l && l.movementId)) {
-    throw new ConflictError('This purchase already added stock — record an OUT/ADJUST movement instead of deleting it');
+    throw new ConflictError('This purchase already added stock. Record an OUT/ADJUST movement instead of deleting it');
   }
   await repo.deletePurchase(institutionId, id);
   return { id };
