@@ -23,10 +23,11 @@ export interface AiMode {
 export interface AiStatus {
   configured: boolean;
   demo: boolean;
-  provider: 'anthropic' | 'gemini' | null;
+  provider: 'anthropic' | 'openrouter' | 'gemini' | null;
   model: string | null;
   providers?: {
     anthropic: { configured: boolean; coolingDown: boolean; model: string | null };
+    openrouter?: { configured: boolean; model: string | null };
     gemini: { configured: boolean; model: string | null };
   };
   semanticSearch?: boolean;
@@ -88,6 +89,7 @@ export function describeModel(model?: string | null): { provider: string; model:
   const name = rest.join(':') || p;
   if (p === 'anthropic') return { provider: 'Claude (Anthropic)', model: name };
   if (p === 'gemini') return { provider: 'Google Gemini', model: name };
+  if (p === 'openrouter') return { provider: 'OpenRouter', model: name };
   return { provider: p, model: name };
 }
 

@@ -484,11 +484,12 @@ export async function getStatus(institutionId: string) {
   return {
     configured: cfg.configured,
     demo: !cfg.configured,
-    /** Provider the next request will try first (Anthropic → Gemini), or null in demo mode. */
+    /** Provider the next request will try first (Anthropic → OpenRouter → Gemini), or null in demo mode. */
     provider: active?.provider ?? null,
     model: active ? `${active.provider}:${active.model}` : null,
     providers: {
       anthropic: { configured: cfg.anthropicConfigured, coolingDown: cfg.anthropicCoolingDown, model: cfg.anthropicConfigured ? cfg.model : null },
+      openrouter: { configured: cfg.openrouterConfigured, model: cfg.openrouterConfigured ? cfg.openrouterModels.join(', ') : null },
       gemini: { configured: cfg.geminiConfigured, model: cfg.geminiConfigured ? cfg.geminiModel : null },
     },
     semanticSearch: embeddingsConfigured(),

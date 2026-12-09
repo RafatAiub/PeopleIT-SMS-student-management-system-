@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Plus, FileText, Layers, BadgePercent, Scale, Users, CalendarClock, Wallet, CalendarPlus, UserCog } from 'lucide-react';
+import { Plus, FileText, Layers, BadgePercent, Scale, Users, CalendarClock, Wallet, CalendarPlus, UserCog, Smartphone } from 'lucide-react';
+import { TrxApprovalsTab } from './manualPay/TrxApprovalsTab';
+import { useFeeManualPendingCount } from './manualPay/feeManualPay.api';
 import { PageHeader, Button, Tabs, TabPanel } from '../../components/ui';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { useAuthStore } from '../../store/authStore';
@@ -22,7 +24,7 @@ import { useT } from '../../i18n';
 import { FeeProfilesTab } from './studentFees/FeeProfilesTab';
 import { GenerateMonthlyModal } from './studentFees/GenerateMonthlyModal';
 
-type TabId = 'invoices' | 'categories' | 'concessions' | 'profiles' | 'reconciliation';
+type TabId = 'invoices' | 'categories' | 'concessions' | 'profiles' | 'reconciliation' | 'trxids';
 
 // Fees & Billing — staff/accountant view. Students/guardians are routed to
 // MyInvoices.tsx instead (see FeesRoute in App.tsx). SUPER_ADMIN can see this
@@ -56,6 +58,7 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
   const { data: printInvoiceData } = useInvoiceDetail(printInvoiceId);
   const { data: printReceiptInvoiceData } = useInvoiceDetail(printReceipt?.invoiceId ?? null);
   const markOverdue = useMarkOverdue();
+  const { data: trxPending } = useFeeManualPendingCount(); // P1b
 
   const runMarkOverdue = async () => {
     try {
@@ -117,6 +120,7 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
           { id: 'concessions', label: 'Concessions', icon: <BadgePercent /> },
           { id: 'profiles', label: t('Custom fees'), icon: <UserCog /> },
           { id: 'reconciliation', label: 'Reconciliation', icon: <Scale /> },
+          { id: 'trxids', label: t('bKash / Nagad TrxIDs'), icon: <Smartphone />, count: trxPending || undefined },
         ]}
         value={activeTab}
         onChange={(id) => setActiveTab(id as TabId)}
@@ -145,6 +149,10 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
 
       <TabPanel id="reconciliation" value={activeTab}>
         {activeTab === 'reconciliation' && <ReconciliationTab />}
+      </TabPanel>
+
+      <TabPanel id="trxids" value={activeTab}>
+        {activeTab === 'trxids' && <TrxApprovalsTab canReview={canManage} canConfigure={isAdmin} />}
       </TabPanel>
 
       {canManage && (

@@ -8,8 +8,23 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 - Nothing yet.
 
+## 2026-12-09
+
+- AI: OpenRouter added as a provider (Claude → OpenRouter → Gemini → demo templates). Set `OPENROUTER_API_KEY`; optional `OPENROUTER_MODELS` comma list (defaults to current free models). Thinking models keep reasoning out of the reply, and failures log OpenRouter's reason. Free models produce weak Bangla; a cheap paid model is recommended for real schools.
+
+## 2026-12-06
+
+- Showcase demo data script (`backend/scripts/seed-showcase.ts`): fills a local `sms_showcase` database with a realistic school (420 students, 6 months of fees, attendance, results, Hifz, CRM, HR/payroll, library, transport, a published website and more) for demos and screenshots. It refuses to run against any other database. Run it from `backend/` with `SKIP_DOTENV=true DATABASE_URL=postgresql://sms_user:sms_pass@localhost:5433/sms_showcase npx ts-node --transpile-only scripts/seed-showcase.ts` while the local backend is running.
+
+## 2026-12-02
+
+- P1b parent TrxID payments: a school adds its bKash/Nagad/Rocket number (Fees → bKash / Nagad TrxIDs → Receiving numbers); parents pay by Send Money and submit the TrxID from My Fees; fee collectors approve (receipted payment, invoice credited) or reject with a reason the parent sees. No paid gateway needed. See [docs/features/P1b-fee-trx-submissions.md](docs/features/P1b-fee-trx-submissions.md). (`14a4b08`)
+- CLAUDE.md: team rules for working in parallel (secrets, worktrees, separate test databases, schema merge check).
+
 ## 2026-11-30
 
+- T15 Hifz tracker (Settings → Modules → Qur'an / Hifz): halaqas, daily sabaq/sabqi/manzil entry with Hijri date, 30-para progress and para tests, monthly report + CSV, student-profile tab and a parent/student view; guardians get an in-app notice when a para is completed. See [docs/features/T15-hifz.md](docs/features/T15-hifz.md). (`66d5e32`)
+- Madrasa mode: one switch in Settings → Modules turns every Islamic/madrasa feature on or off at once; the setup wizard asks "School / Madrasa / Both". (`66d5e32`)
 - P6 Security hardening: rate limits, HTTP security headers, refresh-token rotation with reuse detection, 2FA attempt limits and replay guard, scheduler locks so two servers never run the same job, Brevo webhook token, no self-approved leave, and the server refuses to start in production on placeholder secrets. See [docs/features/P6-security.md](docs/features/P6-security.md). (`0743bea`)
 - P7 Approving a school application now emails a one-time set-password link instead of a plaintext password; optional Cloudflare Turnstile on the public form (skipped when no key is set). (`0743bea`)
 - Legal pages: Terms, Privacy and Refund at /terms, /privacy, /refund in English and Bangla (draft, needs lawyer review), footer links on public pages, required consent checkbox on /apply and /register. (`0743bea`)

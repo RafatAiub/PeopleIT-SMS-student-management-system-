@@ -20,6 +20,7 @@ import {
 } from './fee.dto';
 import concessionRouter from './concessions/concession.routes';
 import studentFeesRouter from './student-fees/studentFees.routes';
+import manualFeeRouter from './manual/manualFee.routes';
 import { BulkInvoiceDto, ListBatchesQueryDto } from './bulk/bulk.dto';
 import { ReconciliationQueryDto } from './reconciliation/reconciliation.service';
 import { receiptPdf } from '../print-templates/printTemplate.controller'; // P3
@@ -53,6 +54,8 @@ router.use(
       { method: 'POST', path: /^\/invoices\/[^/]+\/cancel$/, action: 'delete' },
       { method: 'POST', path: /^\/profiles\/[^/]+\/end$/, action: 'edit' },
       { method: 'POST', path: /^\/monthly\/preview$/, action: 'view' },
+      // P1b: accepting / refusing a parent's TrxID is taking a payment.
+      { method: 'POST', path: /^\/manual\/submissions\/[^/]+\/(approve|reject)$/, action: 'approve' },
     ],
   }),
 );
@@ -86,6 +89,9 @@ router.delete(
 
 // -- Wave C: concessions (sub-router inherits auth/tenant/audit above) --
 router.use('/concessions', concessionRouter);
+
+// -- P1b: parent bKash/Nagad/Rocket TrxID submissions --
+router.use('/manual', manualFeeRouter);
 
 // -- P2: student fee profile, monthly invoices, counter, cancel/reverse/
 // refund, late fines (literal paths only; inherits auth/tenant/audit) --

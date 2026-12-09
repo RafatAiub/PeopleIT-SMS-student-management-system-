@@ -59,6 +59,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Daily student attendance (entry, monthly, report, my view) | /attendance, /attendance/monthly, /attendance/report | [modules/attendance](../backend/src/modules/attendance) | [pages/attendance/AttendanceEntry.tsx](../frontend/src/pages/attendance/AttendanceEntry.tsx) |
 | Subject-wise (period) attendance | /subject-attendance | [modules/subject-attendance](../backend/src/modules/subject-attendance) | [pages/subject-attendance/SubjectAttendancePage.tsx](../frontend/src/pages/subject-attendance/SubjectAttendancePage.tsx) |
 | Character, behaviour points and badges (Islamic) | /character, /character/mine | [modules/character](../backend/src/modules/character) | [pages/character/CharacterPage.tsx](../frontend/src/pages/character/CharacterPage.tsx) |
+| Qur'an / Hifz tracker (halaqas, daily sabaq/sabqi/manzil, 30-para progress, reports, parent view; module `islamic.hifz`, permission `hifz`) | /hifz, /hifz/mine | [modules/hifz](../backend/src/modules/hifz) | [pages/hifz/HifzPage.tsx](../frontend/src/pages/hifz/HifzPage.tsx) |
 | Holidays and holiday calendar | /holidays | [modules/holidays](../backend/src/modules/holidays) | [pages/holidays/ManageHoliday.tsx](../frontend/src/pages/holidays/ManageHoliday.tsx) |
 | AI hub (insights, ask, compose, risk, forecast, workload tabs) | /ai, /ai-insights | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiHub.tsx](../frontend/src/pages/ai/AiHub.tsx) |
 | AI drafts review (report-card comments, generated text) | /ai/review | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiDrafts.tsx](../frontend/src/pages/ai/AiDrafts.tsx) |
@@ -82,7 +83,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Roles and permissions editor (custom roles, per-user access) | /settings?tab=permissions | [modules/permissions](../backend/src/modules/permissions) | [pages/settings/permissions/PermissionsTab.tsx](../frontend/src/pages/settings/permissions/PermissionsTab.tsx) |
 | Branches (multi-campus) and branch scoping | /settings?tab=branches | [modules/branches](../backend/src/modules/branches) | [pages/settings/tabs/BranchesTab.tsx](../frontend/src/pages/settings/tabs/BranchesTab.tsx) |
 | School profile and settings | /settings?tab=profile | [modules/institution](../backend/src/modules/institution) | [pages/settings/Settings.tsx](../frontend/src/pages/settings/Settings.tsx) |
-| Module switches (turn features on/off per school) | /settings?tab=modules | [modules/institution](../backend/src/modules/institution) | [pages/settings/tabs/ModulesTab.tsx](../frontend/src/pages/settings/tabs/ModulesTab.tsx) |
+| Module switches (turn features on/off per school; Madrasa mode master switch logic in `frontend/src/lib/madrasa.ts`) | /settings?tab=modules | [modules/institution](../backend/src/modules/institution) | [pages/settings/tabs/ModulesTab.tsx](../frontend/src/pages/settings/tabs/ModulesTab.tsx) |
 | Super-admin: manage institutions (tenants) | /super-admin/institutions | [modules/institution](../backend/src/modules/institution) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
 | New school applications (public apply + super-admin approve) | /apply (public), /super-admin/applications | [modules/institution-application](../backend/src/modules/institution-application) | [pages/public/ApplyInstitution.tsx](../frontend/src/pages/public/ApplyInstitution.tsx) |
 | Authorized emails (allow-list for school sign-up) | /super-admin/authorized-emails | [modules/authorized-email](../backend/src/modules/authorized-email) | [pages/superadmin/AuthorizedEmails.tsx](../frontend/src/pages/superadmin/AuthorizedEmails.tsx) |
@@ -298,6 +299,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `FeePaymentTransaction`, `Payment`, `Invoice`, `FamilyPayment`, `FamilyPaymentAllocation`
 - **Tests:** [fee-gateways.test.ts](../backend/tests/fee-gateways.test.ts), [family.test.ts](../backend/tests/family.test.ts)
 - **Note:** Gateway routers are mounted before /api/v1/fees in app.ts (order matters); the family pay-all router lives in the families module.
+
+### Parent bKash / Nagad TrxID payments to the school (P1b)
+
+- **App URL:** /fees (parent: "Paid by bKash / Nagad" on each invoice); /fees → tab "bKash / Nagad TrxIDs" (staff)
+- **API:** `/api/v1/fees/manual` (settings, submissions, submissions/mine, :id/approve, :id/reject)
+- **Backend:** [backend/src/modules/fees/manual/](../backend/src/modules/fees/manual): [manualFee.routes.ts](../backend/src/modules/fees/manual/manualFee.routes.ts), [manualFee.service.ts](../backend/src/modules/fees/manual/manualFee.service.ts), [manualFee.dto.ts](../backend/src/modules/fees/manual/manualFee.dto.ts); mounted in [fee.routes.ts](../backend/src/modules/fees/fee.routes.ts)
+- **Frontend:** [pages/fees/manualPay/](../frontend/src/pages/fees/manualPay): [SubmitTrxIdModal.tsx](../frontend/src/pages/fees/manualPay/SubmitTrxIdModal.tsx), [MyTrxSubmissions.tsx](../frontend/src/pages/fees/manualPay/MyTrxSubmissions.tsx), [TrxApprovalsTab.tsx](../frontend/src/pages/fees/manualPay/TrxApprovalsTab.tsx), [feeManualPay.api.ts](../frontend/src/pages/fees/manualPay/feeManualPay.api.ts); Bangla in [bn.feeManualPay.ts](../frontend/src/i18n/bn.feeManualPay.ts)
+- **DB models:** `FeeManualPaySettings`, `StudentFeeSubmission` (creates a `Payment` on approve)
+- **Permission:** `fees` → approve (Collect payments) for approve/reject; ADMIN for the receiving numbers
+- **Tests:** [p1b-fee-trx-submissions.test.ts](../backend/tests/p1b-fee-trx-submissions.test.ts)
+- **Feature doc:** [features/P1b-fee-trx-submissions.md](features/P1b-fee-trx-submissions.md)
+- **Note:** Not the same as platform billing's manual pay (schools paying PeopleNIT, `ManualPaymentSubmission`).
 
 ### Fee transaction logs and class fee setup
 
