@@ -8,6 +8,10 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 - Nothing yet.
 
+## 2026-12-09
+
+- AI: OpenRouter added as a provider (Claude → OpenRouter → Gemini → demo templates). Set `OPENROUTER_API_KEY`; optional `OPENROUTER_MODELS` comma list (defaults to current free models). Thinking models keep reasoning out of the reply, and failures log OpenRouter's reason. Free models produce weak Bangla; a cheap paid model is recommended for real schools.
+
 ## 2026-12-06
 
 - Showcase demo data script (`backend/scripts/seed-showcase.ts`): fills a local `sms_showcase` database with a realistic school (420 students, 6 months of fees, attendance, results, Hifz, CRM, HR/payroll, library, transport, a published website and more) for demos and screenshots. It refuses to run against any other database. Run it from `backend/` with `SKIP_DOTENV=true DATABASE_URL=postgresql://sms_user:sms_pass@localhost:5433/sms_showcase npx ts-node --transpile-only scripts/seed-showcase.ts` while the local backend is running.
