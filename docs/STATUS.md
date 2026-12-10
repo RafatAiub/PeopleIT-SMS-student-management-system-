@@ -34,12 +34,12 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | File uploads and storage (25 MB, local or Cloudflare R2, browser image compression) | T16 / Track B | [features/T16-file-storage.md](features/T16-file-storage.md) |
 | Property engine (custom properties on 26 objects, 20 types, Settings → Properties, activity timeline) | T17 / Track C | [features/T17-properties.md](features/T17-properties.md) |
 | UAT bug fixes: 25 fixed + 1 partial, 16 API tests; 6 need an owner decision | Track F | [qa/BUG_TRACKER.csv](qa/BUG_TRACKER.csv) |
+| TrxID rejection notice to parents; AI settings per task, usage/cost with monthly cap, Bangla quality check | Track H | [features/H-ai-config.md](features/H-ai-config.md) |
 
 ## In progress
 
-Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: H, D, G, L, then E.
+Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: D, G, L, then E.
 
-- **Track H** (TrxID rejection notice, AI settings per task, usage/cost, Bangla check): `feat/ai-config` in `../sms-aiconfig`, nearly done.
 - **Track D** (Bangladesh fields): `feat/bd-fields` in `../sms-bdfields`, partly built.
 - **Track G** (filters, saved views, bulk edit, import): `feat/data-tools` in `../sms-datatools`, partly built.
 - **Track L** (missing Bangla strings): `feat/bangla-strings` in `../sms-bangla`, translations done, final build pending.
