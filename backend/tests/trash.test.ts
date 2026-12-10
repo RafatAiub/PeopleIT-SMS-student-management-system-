@@ -200,7 +200,8 @@ describe('T5 trash & restore', () => {
   });
 
   it('notice and event: hidden from staff lists and the public website', async () => {
-    const n = await prisma.notice.create({ data: { institutionId: a.institutionId, title: 'Trash me notice', content: 'x', audience: 'ALL', publishedAt: new Date(Date.now() - 60_000) } });
+    // B003: written by the teacher, who may therefore trash it.
+    const n = await prisma.notice.create({ data: { institutionId: a.institutionId, title: 'Trash me notice', content: 'x', audience: 'ALL', publishedAt: new Date(Date.now() - 60_000), createdById: a.usersByRole.TEACHER.userId } });
     expect(JSON.stringify(await sitesData.notices(siteId, { limit: 20 }))).toContain(n.id);
     const nEntry = trashIdOf(await api.del(a, `/notices/${n.id}`, 'TEACHER'));
     expect(mentions(await api.get(a, '/notices'), n.id)).toBe(false);
