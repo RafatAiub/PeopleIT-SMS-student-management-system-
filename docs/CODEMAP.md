@@ -88,7 +88,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Super-admin: manage institutions (tenants) | /super-admin/institutions | [modules/institution](../backend/src/modules/institution) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
 | New school applications (public apply + super-admin approve) | /apply (public), /super-admin/applications | [modules/institution-application](../backend/src/modules/institution-application) | [pages/public/ApplyInstitution.tsx](../frontend/src/pages/public/ApplyInstitution.tsx) |
 | Authorized emails (allow-list for school sign-up) | /super-admin/authorized-emails | [modules/authorized-email](../backend/src/modules/authorized-email) | [pages/superadmin/AuthorizedEmails.tsx](../frontend/src/pages/superadmin/AuthorizedEmails.tsx) |
-| Custom fields (extra fields on students/enquiries) | /settings/custom-fields | [modules/custom-fields](../backend/src/modules/custom-fields) | [pages/settings/custom-fields/CustomFieldsSettings.tsx](../frontend/src/pages/settings/custom-fields/CustomFieldsSettings.tsx) |
+| Properties / custom fields on every object (T17: definitions, groups, values, activity timeline) | /settings/properties (old /settings/custom-fields redirects) | [modules/custom-fields](../backend/src/modules/custom-fields) | [pages/settings/properties/PropertiesSettings.tsx](../frontend/src/pages/settings/properties/PropertiesSettings.tsx) |
 | ID cards (design templates, generate, my card, verify) | /id-cards/builder, /id-cards/designer, /id-cards/generate, /id-cards/mine, /verify/:token | [modules/idcards](../backend/src/modules/idcards) | [pages/idcards/IdCardTemplateBuilder.tsx](../frontend/src/pages/idcards/IdCardTemplateBuilder.tsx) |
 | QR check-in (kiosk scan, QR codes, my QR) | /qr/kiosk, /qr/codes, /qr/me | [modules/qr-checkin](../backend/src/modules/qr-checkin) | [pages/qr/QrKioskPage.tsx](../frontend/src/pages/qr/QrKioskPage.tsx) |
 | Dashboards (admin, teacher, guardian, student, accountant etc.) | / (DashboardRouter picks by role), /teacher | [modules/reports](../backend/src/modules/reports) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
@@ -912,15 +912,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `AuthorizedEmail`
 - **Note:** SUPER_ADMIN only; checked by institution-application apply flow.
 
-### Custom fields (extra fields on students/enquiries)
+### Properties / custom fields on every object (T17: definitions, groups, values, activity timeline)
 
-- **App URL:** /settings/custom-fields
-- **API:** `/api/v1/custom-fields`
-- **Backend:** [backend/src/modules/custom-fields/](../backend/src/modules/custom-fields): [customFields.routes.ts](../backend/src/modules/custom-fields/customFields.routes.ts), [customFields.service.ts](../backend/src/modules/custom-fields/customFields.service.ts), [customFields.validation.ts](../backend/src/modules/custom-fields/customFields.validation.ts)
-- **Frontend:** [pages/settings/custom-fields/CustomFieldsSettings.tsx](../frontend/src/pages/settings/custom-fields/CustomFieldsSettings.tsx), [pages/students/profile/ProfileExtras.tsx](../frontend/src/pages/students/profile/ProfileExtras.tsx)
-- **DB models:** `CustomFieldDefinition`
-- **Tests:** [enquiries-custom-fields-logic.test.ts](../backend/tests/enquiries-custom-fields-logic.test.ts)
-- **Note:** Values are rendered in the admission wizard and student profile; validation rules in customFields.validation.ts.
+- **App URL:** /settings/properties (old /settings/custom-fields redirects)
+- **API:** `/api/v1/properties` (new), `/api/v1/custom-fields` (old shapes, runs on the engine)
+- **Backend:** [backend/src/modules/custom-fields/](../backend/src/modules/custom-fields): [properties.logic.ts](../backend/src/modules/custom-fields/properties.logic.ts), [properties.entities.ts](../backend/src/modules/custom-fields/properties.entities.ts), [properties.service.ts](../backend/src/modules/custom-fields/properties.service.ts), [properties.routes.ts](../backend/src/modules/custom-fields/properties.routes.ts), [properties.dto.ts](../backend/src/modules/custom-fields/properties.dto.ts), [customFields.routes.ts](../backend/src/modules/custom-fields/customFields.routes.ts), [customFields.service.ts](../backend/src/modules/custom-fields/customFields.service.ts)
+- **Frontend:** [pages/settings/properties/PropertiesSettings.tsx](../frontend/src/pages/settings/properties/PropertiesSettings.tsx), [pages/settings/properties/PropertyEditor.tsx](../frontend/src/pages/settings/properties/PropertyEditor.tsx), [components/properties/](../frontend/src/components/properties) (PropertyInput, PropertyFieldsForm, PropertyValuesView, ActivityTimeline, ManagePropertiesLink, PropertyColumns), [lib/properties.ts](../frontend/src/lib/properties.ts), [lib/properties.api.ts](../frontend/src/lib/properties.api.ts)
+- **DB models:** `CustomFieldDefinition`, `PropertyGroup`, `RecordActivity`; `customFields` JSON on 26 object models
+- **Permission key:** `properties` (managing); values follow each object's own rights plus per-property view/edit roles
+- **Tests:** [properties-logic.test.ts](../backend/tests/properties-logic.test.ts), [properties.test.ts](../backend/tests/properties.test.ts), [enquiries-custom-fields-logic.test.ts](../backend/tests/enquiries-custom-fields-logic.test.ts), [frontend lib/__tests__/properties-logic.test.ts](../frontend/src/lib/__tests__/properties-logic.test.ts)
+- **Feature doc:** [docs/features/T17-properties.md](features/T17-properties.md)
+- **Note:** Student, guardian, enquiry, staff and teacher APIs accept and return `customFields`; every other object uses `PATCH /properties/:entity/:id/values`. Add an object in properties.entities.ts.
 
 ### ID cards (design templates, generate, my card, verify)
 

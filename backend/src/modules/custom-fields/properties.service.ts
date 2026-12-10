@@ -76,10 +76,13 @@ export function adapterOrThrow(entity: string): EntityAdapter {
 /** Object-level rights for the generic values endpoints. */
 export function assertObjectAccess(adapter: EntityAdapter, actor: PropertyActor, action: 'view' | 'edit'): void {
   if (isAdmin(actor.role)) return;
-  if (!adapter.roles.includes(actor.role)) throw new ForbiddenError('You do not have access to this record');
-  if (adapter.feature && actor.governed && !hasRight(actor.rights, adapter.feature, action)) {
-    throw new PermissionDeniedError(adapter.feature, action);
+  const granted = !!adapter.feature && !!actor.governed && hasRight(actor.rights, adapter.feature, action);
+  // T6 elevation: a right ticked for the role opens what ADMIN may use.
+  if (!adapter.roles.includes(actor.role)) {
+    if (granted) return;
+    throw new ForbiddenError('You do not have access to this record');
   }
+  if (adapter.feature && actor.governed && !granted) throw new PermissionDeniedError(adapter.feature, action);
 }
 
 // ── definitions ─────────────────────────────────────────────────────────────
@@ -372,6 +375,8 @@ export async function updateDefinition(institutionId: string, id: string, data: 
   }
   const previousConfig = configOf(existing);
   const label = data.label ?? existing.label;
+  // A type that can't be unique (e.g. text → textarea) drops the unique rule.
+  if (type !== existing.type && data.isUnique === undefined && existing.isUnique && !UNIQUE_TYPES.includes(type)) data = { ...data, isUnique: false };
   const { config, legacyOptions } = await checkDefinition(
     institutionId,
     existing.entity,

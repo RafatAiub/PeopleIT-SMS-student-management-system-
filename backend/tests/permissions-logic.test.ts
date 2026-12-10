@@ -29,6 +29,7 @@ import { printTemplatesRouter } from '../src/modules/print-templates/printTempla
 import { smsCreditsRouter } from '../src/modules/sms-credits/smsCredits.routes';
 import { tenantPlatformBillingRouter } from '../src/modules/platformBilling/platformBilling.routes';
 import { tenantBillingRouter } from '../src/modules/billing/billing.routes';
+import { propertiesRouter } from '../src/modules/custom-fields/properties.routes';
 import {
   FEATURES,
   RIGHT_ACTIONS,
@@ -83,6 +84,7 @@ const ROUTERS: [string, Router][] = [
   ['sms-credits', smsCreditsRouter],
   ['platform-billing', tenantPlatformBillingRouter],
   ['billing', tenantBillingRouter],
+  ['properties', propertiesRouter],
 ];
 
 describe('T6 permission catalogue', () => {

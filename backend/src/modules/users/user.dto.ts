@@ -28,6 +28,8 @@ export const CreateUserSchema = z.object({
   joiningDate: z.string().optional().nullable(),
   permanentAddress: z.string().optional().nullable(),
   canManageStudents: z.boolean().optional(),
+  // T17 teacher custom properties (validated by the property engine)
+  customFields: z.record(z.unknown()).optional().nullable(),
 
   // Guardian specifics
   relationship: z.string().optional().nullable(),

@@ -16,6 +16,8 @@ export const CreateGuardianDto = z.object({
   dateOfBirth: z.coerce.date().optional().nullable(),
   gender: z.preprocess((val) => typeof val === 'string' ? val.toUpperCase() : val, z.enum(['MALE', 'FEMALE', 'OTHER'])).optional().nullable(),
   avatarUrl: z.string().optional().nullable(),
+  // T17 custom properties (validated by the property engine)
+  customFields: z.record(z.unknown()).optional().nullable(),
 });
 
 export const UpdateGuardianDto = CreateGuardianDto.partial();

@@ -6,6 +6,12 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
+- **T17 property engine (Track C, branch `feat/properties`, not merged yet).** Custom fields become HubSpot-style properties on 26 objects (students, guardians, families, enquiries, classes, sections, subjects, exams, courses, fee types, invoices, payments, concessions, income/expenses, teachers, staff, leave, payroll, school, branches, library books, assets, vehicles, routes, events, support tickets). Migration `20261210130000_t17_property_engine` (additive).
+- 20 property types: text, multi-line text, number, phone (Bangladesh numbers tidied to 01XXXXXXXXX), email, link, date, date and time, dropdown, checkboxes, radio, yes/no, money, percent, files, image, staff member, linked record, auto ID (e.g. STU-2026-0001) and formula (calculated, no code execution).
+- Settings → Properties replaces Settings → Custom fields (the old address redirects): objects grouped by area, search and filters, groups, drag to reorder, Bangla labels, options editor, validation, default values, who can see and edit, branch limits, show on create/edit/table, archive/restore, delete only when unused. New permission `properties` (admins only by default).
+- Property changes go to a shared activity timeline per record. Admission wizard, student edit/profile, guardian, enquiry, teacher and staff forms use the new property form; students and enquiries lists can show property columns and include them in CSV export.
+- Behaviour change: properties are hidden from students and guardians unless an admin lists their role; new properties named like NID, passport, bank or salary start admin-only.
+
 - T16 file storage (merged 2026-12-11): real uploads up to 25 MB through one storage layer (`STORAGE_PROVIDER=local` disk or `s3` for Cloudflare R2 / S3 / B2 / MinIO). New `/api/v1/files` API, `FileObject` table (migration `20261210100000_t16_file_storage`), private files only through 5-minute signed links, other schools get 404, storage quota (`limit.storage_mb`), daily cleanup of abandoned and deleted files.
 - Documents tab on the student profile and a Documents drawer on teachers and staff: categories, drag-and-drop multi upload, preview of images and PDFs, download, rename, recategorise, delete and restore within 30 days. Medical documents only for record editors and the student's guardians.
 - Images are compressed in the browser before upload (long side 2000 px, avatars and logos 600 px, WebP or JPEG at 85%); the upload row shows the saving.

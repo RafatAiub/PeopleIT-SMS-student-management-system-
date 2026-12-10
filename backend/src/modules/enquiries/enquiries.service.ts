@@ -16,6 +16,7 @@ import {
 } from '../crm/crm.stages';
 import { stageForStatus } from '../crm/crm.logic';
 import { moveToTrash } from '../trash/trash.service';
+import { prepareValues, recordPropertyChanges, type PropertyActor } from '../custom-fields/properties.service';
 import type {
   ApplicationStatusQueryDtoType,
   BoardQueryDtoType,
@@ -85,9 +86,15 @@ async function assertBranch(institutionId: string, branchId: string | null | und
   if (!b) throw new ValidationError('Unknown branch');
 }
 
-export async function createEnquiry(institutionId: string, data: CreateEnquiryDtoType, actor?: Actor) {
+export async function createEnquiry(institutionId: string, data: CreateEnquiryDtoType, actor?: Actor, propertyActor?: PropertyActor) {
   await assertAssignee(institutionId, data.assignedToUserId);
   await assertBranch(institutionId, data.branchId);
+  // T17: custom properties (types, required, unique, auto IDs).
+  const { values: customFields } = await prepareValues('ENQUIRY', institutionId, data.customFields ?? undefined, {
+    isCreate: true,
+    actor: propertyActor,
+    recordBranchId: data.branchId ?? null,
+  });
   const stage = await resolveStage(institutionId, { stageId: data.stageId, status: data.status });
   const stagePatch = stage ? stageTransitionPatch({ stageId: null, wonAt: null }, stage, { lostReason: data.lostReason ?? null }) : {};
   const enquiry = await prisma.$transaction(async (tx) => {
@@ -109,6 +116,7 @@ export async function createEnquiry(institutionId: string, data: CreateEnquiryDt
         lostReason: data.lostReason ?? null,
         // T6: undefined lets a single-branch user's enquiry be filed under their branch.
         branchId: data.branchId ?? undefined,
+        ...(customFields !== undefined ? { customFields: customFields as Prisma.InputJsonValue } : {}),
         ...(stagePatch as Record<string, never>),
       },
       select: { id: true },
@@ -141,12 +149,21 @@ const EDIT_LABELS: Record<string, string> = {
 const sameTime = (a: Date | string | null | undefined, b: Date | string | null | undefined) =>
   (a ? new Date(a).getTime() : null) === (b ? new Date(b).getTime() : null);
 
-export async function updateEnquiry(institutionId: string, id: string, data: UpdateEnquiryDtoType, actor?: Actor) {
+export async function updateEnquiry(institutionId: string, id: string, data: UpdateEnquiryDtoType, actor?: Actor, propertyActor?: PropertyActor) {
   const existing = await getOrThrow(institutionId, id);
   await assertAssignee(institutionId, data.assignedToUserId);
   await assertBranch(institutionId, data.branchId);
 
   const patch: Prisma.AdmissionEnquiryUncheckedUpdateManyInput = {};
+  // T17: custom properties merged over the stored ones; changes go to the record timeline.
+  const { values: customFields, changes: propertyChanges } = await prepareValues('ENQUIRY', institutionId, data.customFields ?? undefined, {
+    isCreate: false,
+    existing: existing.customFields,
+    actor: propertyActor,
+    recordBranchId: existing.branchId,
+    recordId: id,
+  });
+  if (customFields !== undefined) patch.customFields = customFields as Prisma.InputJsonValue;
   const keys = [
     'studentName',
     'guardianName',
@@ -216,6 +233,7 @@ export async function updateEnquiry(institutionId: string, id: string, data: Upd
       await logActivity(tx, { institutionId, enquiryId: id, type: 'UPDATED', body: `Edited ${changed.map((k) => EDIT_LABELS[k]).join(', ')}`, actor });
     }
   });
+  await recordPropertyChanges(institutionId, 'ENQUIRY', id, propertyChanges, actor?.userId ?? propertyActor?.userId);
   return getOrThrow(institutionId, id);
 }
 

@@ -47,7 +47,7 @@ export async function getStudent(
 ): Promise<void> {
   try {
     const student = await studentService.getStudent(req.tenantId!, req.params.id, req.user?.role);
-    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student, branchOfRow(student as WithBranch)));
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student as typeof student & { customFields?: unknown }, branchOfRow(student as WithBranch)));
   } catch (error) {
     next(error);
   }

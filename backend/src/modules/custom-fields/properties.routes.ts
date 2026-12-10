@@ -66,6 +66,16 @@ r.get(
 );
 
 // ── definitions ──
+// Usage counts per property key (Settings → Properties); the `properties.view` right.
+r.get(
+  '/usage',
+  requireRight('properties', 'view'),
+  ADMINS,
+  validate({ query: EntityQueryDto }),
+  wrap(async (req, res) =>
+    successResponse(res, await service.usageCounts(tenant(req), service.adapterOrThrow(String(req.query.entity)))),
+  ),
+);
 r.get(
   '/definitions',
   STAFF,

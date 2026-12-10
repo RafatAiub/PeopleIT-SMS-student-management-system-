@@ -36,6 +36,8 @@ export const CreateEnquiryDto = z.object({
   lostReason: optionalText(300),
   // ── T6: branch the enquiry is filed under (null ⇒ shared pool) ────────
   branchId: z.preprocess(emptyToNull, z.string().min(1).max(60).optional().nullable()),
+  // ── T17: custom properties (validated by the property engine) ────────
+  customFields: z.record(z.unknown()).optional().nullable(),
 });
 
 // `status` has a default on create; on update it must stay undefined unless sent.

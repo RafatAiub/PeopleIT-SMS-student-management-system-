@@ -10,6 +10,8 @@ import type {
 } from './guardian.dto';
 import { moveToTrash } from '../trash/trash.service';
 import { teacherSectionIds } from '../reports/analytics.scope';
+import { Prisma } from '@prisma/client';
+import { prepareValues, recordPropertyChanges, type PropertyActor } from '../custom-fields/properties.service';
 
 // =============================================================================
 // Guardian Service — Business logic
@@ -49,8 +51,13 @@ export async function getGuardian(institutionId: string, id: string, viewer?: Gu
   return redact(guardian, viewer);
 }
 
-export async function createGuardian(institutionId: string, data: CreateGuardianDtoType) {
-  const guardian = await guardianRepository.create(institutionId, data);
+export async function createGuardian(institutionId: string, data: CreateGuardianDtoType, actor?: PropertyActor) {
+  const { customFields: submitted, ...rest } = data;
+  const { values } = await prepareValues('GUARDIAN', institutionId, submitted ?? undefined, { isCreate: true, actor });
+  const guardian = await guardianRepository.create(institutionId, {
+    ...rest,
+    ...(values !== undefined ? { customFields: values as Prisma.InputJsonValue } : {}),
+  });
   logger.info('Guardian created', { guardianId: guardian.id, institutionId });
   return guardian;
 }
@@ -59,12 +66,25 @@ export async function updateGuardian(
   institutionId: string,
   id: string,
   data: UpdateGuardianDtoType,
+  actor?: PropertyActor,
 ) {
   const existing = await guardianRepository.findById(institutionId, id);
   if (!existing) {
     throw new NotFoundError(`Guardian with ID '${id}' not found`);
   }
-  return guardianRepository.update(institutionId, id, data);
+  const { customFields: submitted, ...rest } = data;
+  const { values, changes } = await prepareValues('GUARDIAN', institutionId, submitted ?? undefined, {
+    isCreate: false,
+    existing: (existing as { customFields?: unknown }).customFields,
+    actor,
+    recordId: id,
+  });
+  const updated = await guardianRepository.update(institutionId, id, {
+    ...rest,
+    ...(values !== undefined ? { customFields: values as Prisma.InputJsonValue } : {}),
+  });
+  await recordPropertyChanges(institutionId, 'GUARDIAN', id, changes, actor?.userId);
+  return updated;
 }
 
 export async function deleteGuardian(institutionId: string, id: string, actor: { userId?: string | null; role?: string } = {}) {
