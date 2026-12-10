@@ -4,7 +4,7 @@ import { Badge, Button, Skeleton, ErrorState } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { formatBdMobile } from '@/utils/identifier';
-import { formatDate } from '@/i18n';
+import { formatDate, useT } from '@/i18n';
 import { useApproveRegistration, usePendingRegistrations, useRejectRegistration } from './users.queries';
 import type { PendingRegistration, PendingRole } from './users.types';
 
@@ -25,6 +25,7 @@ export default function PendingRegistrations() {
   const { data: rows = [], isLoading, isError, refetch } = usePendingRegistrations();
   const approveMutation = useApproveRegistration();
   const rejectMutation = useRejectRegistration();
+  const t = useT();
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<PendingRegistration | null>(null);
@@ -108,9 +109,9 @@ export default function PendingRegistrations() {
                       {row.firstName} {row.lastName}
                     </p>
                     {row.emailVerified ? (
-                      <Badge variant="success">Email confirmed</Badge>
+                      <Badge variant="success">{t('Email confirmed')}</Badge>
                     ) : (
-                      <Badge variant="warning">Email not confirmed</Badge>
+                      <Badge variant="warning">{t('Email not confirmed')}</Badge>
                     )}
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 break-all">
@@ -154,12 +155,12 @@ export default function PendingRegistrations() {
                     <span className="sr-only sm:not-sr-only sm:ml-1">Reject</span>
                   </Button>
 
-                  {/* An unconfirmed address cannot be approved — the backend
-                      refuses it, so the button says why rather than failing. */}
+                  {/* B060: an unconfirmed address can still be approved — the
+                      approver vouches for the person and is recorded. */}
                   <Button
                     variant="gradient"
-                    disabled={busy || !row.emailVerified}
-                    title={row.emailVerified ? undefined : 'They must confirm their email address before you can approve them'}
+                    disabled={busy}
+                    title={row.emailVerified ? undefined : t('Email not confirmed. Approve only if you know this person; your approval is recorded.')}
                     onClick={() => approve(row)}
                     className="py-2 px-3 text-sm"
                   >
@@ -170,7 +171,7 @@ export default function PendingRegistrations() {
                     ) : (
                       <MailWarning className="w-4 h-4" />
                     )}
-                    <span className="sr-only sm:not-sr-only sm:ml-1">Approve</span>
+                    <span className="sr-only sm:not-sr-only sm:ml-1">{t('Approve')}</span>
                   </Button>
                 </div>
               </li>

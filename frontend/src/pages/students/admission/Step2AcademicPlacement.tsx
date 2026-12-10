@@ -102,19 +102,25 @@ export const Step2AcademicPlacement: React.FC<{ form: AdmissionFormApi }> = ({ f
       {/* Row: Class Section | Category | GR Number */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class Section</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class Section *</label>
           <select
             name="sectionId"
             value={data.sectionId}
             onChange={handleClassSectionChange}
             disabled={sectionsLoading}
-            className="input-field"
+            required
+            aria-invalid={Boolean(errors.sectionId)}
+            className={`input-field ${errors.sectionId ? 'border-rose-500 focus:ring-rose-500' : ''}`}
           >
             <option value="">{sectionsLoading ? 'Loading…' : '-- Select Class Section --'}</option>
             {allSections.map((s) => (
               <option key={s.id} value={s.id}>{s.class?.name} - {s.name}</option>
             ))}
           </select>
+          {errors.sectionId && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1">{errors.sectionId}</p>}
+          {!sectionsLoading && allSections.length === 0 && (
+            <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">No class sections yet. Add classes in Academics or the setup wizard first.</p>
+          )}
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>

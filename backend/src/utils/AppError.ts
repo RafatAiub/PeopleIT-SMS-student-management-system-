@@ -63,7 +63,8 @@ export class AuthRequirementError extends AppError {
     | 'ACCOUNT_PENDING_APPROVAL'
     | 'ACCOUNT_REJECTED'
     | 'ACCOUNT_SUSPENDED'
-    | 'FEE_RESTRICTED'; // P4: student/guardian portal sign-in blocked for unpaid fees
+    | 'FEE_RESTRICTED' // P4: student/guardian portal sign-in blocked for unpaid fees
+    | 'EMAIL_NOT_AUTHORIZED'; // B042: /apply with an email not on the Authorized Emails list
   public readonly details?: Record<string, unknown>;
 
   constructor(

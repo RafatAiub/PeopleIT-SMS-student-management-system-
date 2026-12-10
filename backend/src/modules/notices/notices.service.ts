@@ -9,33 +9,51 @@ import type {
 } from './notices.dto';
 import { moveToTrash } from '../trash/trash.service';
 
-/** Roles that manage notices — they always see every notice, scheduled or targeted. */
-const STAFF_ROLES = new Set(['SUPER_ADMIN', 'ADMIN', 'TEACHER']);
-
 export interface NoticeViewer {
   userId: string;
   role: string;
+  /**
+   * B001: true when the viewer may manage every notice — ADMIN/SUPER_ADMIN,
+   * or a staff role whose grid grants notices edit. Only they see inactive,
+   * scheduled and other-audience notices.
+   */
+  canManage?: boolean;
+}
+
+/** B001: the audiences each role reads. Anything else is hidden from them. */
+export function audiencesFor(role: string): string[] {
+  if (role === 'STUDENT') return ['ALL', 'STUDENTS'];
+  if (role === 'GUARDIAN') return ['ALL', 'GUARDIANS'];
+  if (role === 'TEACHER') return ['ALL', 'TEACHERS'];
+  return ['ALL']; // other staff (accountant, librarian, …)
 }
 
 /**
  * What a viewer may see, as an extra where-clause (undefined = everything).
- *   - Non-staff never see a notice before its scheduledAt.
+ *   - Managers (canManage) see everything, including inactive and scheduled.
+ *   - Everyone else sees only active, published notices for their audience;
+ *     an author also always sees their own notices.
  *   - Students and guardians see class/section-targeted notices only for
- *     their own (or their children's) class/section; untargeted notices stay
- *     visible to everyone, exactly as before.
+ *     their own (or their children's) class/section.
  */
 export async function visibilityFor(
   institutionId: string,
   viewer: NoticeViewer | undefined,
   now = new Date(),
 ): Promise<Prisma.NoticeWhereInput | undefined> {
-  if (!viewer || STAFF_ROLES.has(viewer.role)) return undefined;
+  if (!viewer || viewer.canManage || viewer.role === 'SUPER_ADMIN' || viewer.role === 'ADMIN') return undefined;
 
-  const published: Prisma.NoticeWhereInput = { OR: [{ scheduledAt: null }, { scheduledAt: { lte: now } }] };
-  if (viewer.role !== 'STUDENT' && viewer.role !== 'GUARDIAN') return published;
-
-  const placements = await noticesRepository.findViewerPlacements(institutionId, viewer.userId, viewer.role);
-  return { AND: [published, { OR: targetingClauses(placements) }] };
+  const live: Prisma.NoticeWhereInput[] = [
+    { isActive: true },
+    { audience: { in: audiencesFor(viewer.role) } },
+    { OR: [{ scheduledAt: null }, { scheduledAt: { lte: now } }] },
+  ];
+  if (viewer.role === 'STUDENT' || viewer.role === 'GUARDIAN') {
+    const placements = await noticesRepository.findViewerPlacements(institutionId, viewer.userId, viewer.role);
+    live.push({ OR: targetingClauses(placements) });
+    return { AND: live };
+  }
+  return { OR: [{ AND: live }, { createdById: viewer.userId }] };
 }
 
 /** Pure: which targeting combinations a set of placements can see. */
@@ -57,7 +75,7 @@ export function targetingClauses(placements: noticesRepository.Placement[]): Pri
   return clauses;
 }
 
-export async function createNotice(institutionId: string, data: CreateNoticeDtoType) {
+export async function createNotice(institutionId: string, data: CreateNoticeDtoType, createdById?: string) {
   const { classId, sectionId, scheduledAt, ...rest } = data;
   const target = await noticesRepository.assertClassSection(institutionId, classId, sectionId);
 
@@ -66,6 +84,7 @@ export async function createNotice(institutionId: string, data: CreateNoticeDtoT
     classId: target.classId,
     sectionId: target.sectionId,
     scheduledAt: scheduledAt ?? null,
+    createdById: createdById ?? null,
     // A scheduled notice is "published" when it becomes visible, so the board
     // orders it by that moment rather than by when it was typed.
     ...(scheduledAt ? { publishedAt: scheduledAt } : {}),

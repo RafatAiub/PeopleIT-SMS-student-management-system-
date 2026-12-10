@@ -34,7 +34,10 @@ export interface SubmitApplicationPayload {
 export interface ApproveApplicationResult {
   institution: { id: string; name: string; slug: string };
   admin: { id: string; email: string; firstName: string; lastName: string };
-  adminPassword: string;
+  /** B043: no password is ever shown — the admin sets one through this link. */
+  passwordSetupEmailed: boolean;
+  setPasswordUrl: string | null;
+  setupLinkExpiresInHours: number;
 }
 
 export const institutionApplicationApi = {
@@ -50,6 +53,11 @@ export const institutionApplicationApi = {
 
   approve: async (id: string): Promise<ApproveApplicationResult> => {
     const { data } = await apiClient.post<any>(`/institution-applications/${id}/approve`);
+    return data.data;
+  },
+
+  resendSetupLink: async (id: string): Promise<ApproveApplicationResult> => {
+    const { data } = await apiClient.post<any>(`/institution-applications/${id}/resend-setup-link`);
     return data.data;
   },
 

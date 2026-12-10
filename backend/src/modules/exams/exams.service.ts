@@ -14,12 +14,9 @@ import type {
 
 // ── Lookups ──────────────────────────────────────────────────────────────
 
-// No Session Year admin page exists yet, so seed the current year the first
-// time an institution has none — the Create Exam form requires one.
+// B044: read only. Sessions are created on the Session Year page or by the
+// setup wizard's starter data — a GET never seeds a calendar-year session.
 export async function listSessionYears(institutionId: string) {
-  const years = await examsRepository.findAcademicYears(institutionId);
-  if (years.length > 0) return years;
-  await examsRepository.createDefaultAcademicYear(institutionId);
   return examsRepository.findAcademicYears(institutionId);
 }
 

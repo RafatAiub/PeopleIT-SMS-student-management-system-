@@ -104,8 +104,9 @@ describe('Report card PDF generation (pdfkit, no headless browser)', () => {
     let secondStudentId: string;
 
     beforeAll(async () => {
-      // Self-heal a real Branch + default Class/Section rows, same pattern
-      // used by the timetable tests, then attach the fixture student to one.
+      // B044: GET no longer seeds — create starter classes explicitly, then
+      // attach the fixture student to one.
+      await request(app).post('/api/v1/saas/onboarding/starter-data').set('Authorization', `Bearer ${fixture.usersByRole[UserRole.ADMIN].token}`).send({ sections: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] });
       const classesRes = await request(app)
         .get('/api/v1/students/meta/classes')
         .set('Authorization', `Bearer ${fixture.usersByRole[UserRole.ADMIN].token}`);

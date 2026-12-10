@@ -46,7 +46,7 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
 
   const [selectedStaff, setSelectedStaff] = useState<StaffProfile | null>(presetStaff);
   const [payrollMonth, setPayrollMonth] = useState(CURRENT_PAY_PERIOD);
-  const [customBasic, setCustomBasic] = useState(presetStaff?.baseSalary ?? 0);
+  const [customBasic, setCustomBasic] = useState(Number(presetStaff?.baseSalary ?? 0) || 0);
   const [customAllowances, setCustomAllowances] = useState(0);
   const [customDeductions, setCustomDeductions] = useState(0);
   const [formError, setFormError] = useState('');
@@ -55,7 +55,7 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
   React.useEffect(() => {
     if (presetStaff) {
       setSelectedStaff(presetStaff);
-      setCustomBasic(presetStaff.baseSalary ?? 0);
+      setCustomBasic(Number(presetStaff.baseSalary ?? 0) || 0);
       setCustomAllowances(0);
       setCustomDeductions(0);
       setPayrollMonth(CURRENT_PAY_PERIOD);
@@ -68,7 +68,8 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
 
   const payrollList = data?.payrolls ?? [];
   const summary = data?.summary ?? null;
-  const calculatedNetPayout = customBasic + customAllowances - customDeductions;
+  // B064: always numeric math — the API may hand Decimal values over as strings.
+  const calculatedNetPayout = (Number(customBasic) || 0) + (Number(customAllowances) || 0) - (Number(customDeductions) || 0);
 
   const handleProcessPayroll = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -353,9 +354,14 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
             Each payroll uses the staff member&apos;s base salary plus any assigned salary components. No manual allowances or deductions are added in a batch run.
           </p>
           {batchResult && (
-            <Alert tone={batchResult.failed ? 'warning' : 'success'} title={`${batchResult.payPeriod}: ${batchResult.processed} processed`}>
+            <Alert tone={batchResult.failed || batchResult.noSalarySkipped ? 'warning' : 'success'} title={`${batchResult.payPeriod}: ${batchResult.processed} processed`}>
               <p>{batchResult.skipped} already processed · {batchResult.failed} failed · {batchResult.activeStaff} active staff</p>
               <p>Total net payable (new records): {formatCurrency(batchResult.totalNet)}</p>
+              {(batchResult.noSalary?.length ?? 0) > 0 && (
+                <p>
+                  {t('Skipped (base salary not set): {names}', { names: (batchResult.noSalary ?? []).map((x) => x.staffName).join(', ') })}
+                </p>
+              )}
               {batchResult.errors.length > 0 && (
                 <ul className="mt-2 list-disc pl-4 text-xs">
                   {batchResult.errors.map((err) => <li key={err.staffId}>{err.staffName}: {err.message}</li>)}

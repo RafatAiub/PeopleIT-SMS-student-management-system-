@@ -54,6 +54,15 @@ export async function approveApplication(
   }
 }
 
+export async function resendSetupLink(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await applicationService.resendSetupLink(req.params.id, req.user!.sub);
+    successResponse(res, result, 'Set-password link re-sent');
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function rejectApplication(
   req: Request,
   res: Response,

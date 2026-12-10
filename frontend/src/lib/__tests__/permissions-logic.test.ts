@@ -106,6 +106,12 @@ test('canOpen: roles as before, narrowed by the grid, widened only by elevated r
   ok(canOpen('/admissions/tasks', ['TEACHER'], 'TEACHER', perms({})), 'self-service ignores the grid');
   ok(canOpen('/users', ['SUPER_ADMIN', 'ADMIN'], 'ADMIN', undefined), 'loading: roles decide');
   ok(!canOpen('/users', ['SUPER_ADMIN', 'ADMIN'], 'TEACHER', undefined));
+  // B065: custom "Exam Controller" (Teacher + Exams: Publish + Fees: View).
+  const examCtl = perms({ exams: ['view', 'create', 'edit', 'delete', 'approve'], fees: ['view'] }, { exams: ['approve'], fees: ['view'] });
+  ok(canOpen('/exams', ['SUPER_ADMIN', 'ADMIN'], 'TEACHER', examCtl), 'an extra exams right opens the admin exams page');
+  ok(canOpen('/fees', ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'], 'TEACHER', examCtl), 'fees view granted opens /fees');
+  ok(!canOpen('/exams', ['SUPER_ADMIN', 'ADMIN'], 'TEACHER', perms({ exams: ['view'] })), 'default exams rights alone do not');
+  ok(!canOpen('/fees', ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'], 'TEACHER', perms({ exams: ['view'] }, { exams: ['approve'] })), 'no fees right, no fees page');
 });
 
 test('applyNavPermissions drops closed links and empty categories, keeps elevated ones', () => {

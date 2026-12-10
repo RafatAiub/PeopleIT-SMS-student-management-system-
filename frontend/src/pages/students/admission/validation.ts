@@ -105,6 +105,10 @@ export const validateCreateField = (
   if (name === 'rollNumber' && trimmed && !/^[A-Za-z0-9-]{1,50}$/.test(trimmed)) {
     return 'Roll number has invalid characters';
   }
+  // B045: every admitted student is placed in a class section.
+  if (name === 'sectionId' && !trimmed) {
+    return 'Class section is required';
+  }
   if (name === 'department' && !trimmed && isDepartmentRequiredForClass(sections, formState.sectionId)) {
     return 'Department is required for Class 9 & 10 students';
   }
@@ -115,7 +119,7 @@ export const validateCreateField = (
 // only that step's validations on "Next", and all of them before submit.
 export const STEP_FIELDS: Record<WizardStep, string[]> = {
   1: ['firstName', 'lastName', 'email', 'password', 'phone', 'emergencyContactPhone'],
-  2: ['studentId', 'rollNumber', 'department'],
+  2: ['studentId', 'sectionId', 'rollNumber', 'department'],
   3: [],
   4: [],
   5: [],
@@ -123,7 +127,7 @@ export const STEP_FIELDS: Record<WizardStep, string[]> = {
 
 // Exactly the fields validated by the original submit handler, in the same
 // order (used for focusing the first invalid field and for the final gate).
-export const SUBMIT_VALIDATION_FIELDS = ['studentId', 'firstName', 'lastName', 'email', 'password', 'phone', 'emergencyContactPhone', 'rollNumber', 'department'];
+export const SUBMIT_VALIDATION_FIELDS = ['studentId', 'firstName', 'lastName', 'email', 'password', 'phone', 'emergencyContactPhone', 'sectionId', 'rollNumber', 'department'];
 
 export const validateFields = (
   fields: string[],

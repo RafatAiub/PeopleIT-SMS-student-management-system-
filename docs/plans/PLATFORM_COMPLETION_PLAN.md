@@ -36,8 +36,8 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 
 | # | Track | Branch | Depends on | Status |
 |---|---|---|---|---|
-| A | Blockers and security bugs | `fix/p0-security` | none | Not started |
-| B | Document and media storage (finish T16) | `feat/files` | none | Built on `feat/files`, waiting for `/verify` merge (backend, providers, DocumentsPanel, image compression, tests) |
+| A | Blockers and security bugs | `fix/p0-security` | none | Implemented and tested (35 API tests), merged 2026-12-11 |
+| B | Document and media storage (finish T16) | `feat/files` | none | Implemented and tested (30 API + 15 logic tests), merged 2026-12-11; screens wired but not all clicked through |
 | C | Property engine core (definitions, groups, 20 types, values, history, Manage Properties UI, form + record rendering) | `feat/properties` | B for file/image types | Not started |
 | D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Not started |
 | E | Record pages: Student and Teacher (tabs, documents, timeline, associations) | `feat/record-pages` | B, C, D | Not started |

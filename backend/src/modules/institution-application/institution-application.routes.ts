@@ -23,6 +23,7 @@ router.post(
 router.get('/', authenticate, requireRole(UserRole.SUPER_ADMIN), applicationController.listApplications);
 router.get('/:id', authenticate, requireRole(UserRole.SUPER_ADMIN), applicationController.getApplication);
 router.post('/:id/approve', authenticate, requireRole(UserRole.SUPER_ADMIN), applicationController.approveApplication);
+router.post('/:id/resend-setup-link', authenticate, requireRole(UserRole.SUPER_ADMIN), applicationController.resendSetupLink);
 router.post(
   '/:id/reject',
   authenticate,

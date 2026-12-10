@@ -16,6 +16,7 @@ import {
   sameRights,
   sanitizeRights,
   systemDefault,
+  isLegacyDefault,
   type Rights,
 } from './permissions.catalog';
 import type { CreateCustomRoleDtoType, PutUserAccessDtoType, UpdateCustomRoleDtoType } from './permissions.dto';
@@ -49,7 +50,9 @@ async function schoolGrid(institutionId: string, role: string): Promise<{ rights
     where: { institutionId_role: { institutionId, role: role as UserRole } },
     select: { rights: true },
   });
-  return row ? { rights: normalizeRights(row.rights), customized: true } : { rights: systemDefault(role), customized: false };
+  // B061: a grid saved as an old default resolves to today's default.
+  if (!row || isLegacyDefault(role, normalizeRights(row.rights))) return { rights: systemDefault(role), customized: false };
+  return { rights: normalizeRights(row.rights), customized: true };
 }
 
 // ── /me/permissions ─────────────────────────────────────────────────────────
@@ -126,7 +129,7 @@ export async function listRoles(institutionId: string) {
       const row = byRole.get(role);
       return {
         role,
-        rights: row ? normalizeRights(row.rights) : systemDefault(role),
+        rights: row && !isLegacyDefault(role, normalizeRights(row.rights)) ? normalizeRights(row.rights) : systemDefault(role),
         defaults: systemDefault(role),
         customized: !!row,
         updatedAt: row?.updatedAt ?? null,

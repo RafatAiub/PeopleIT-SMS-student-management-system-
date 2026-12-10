@@ -25,7 +25,8 @@ describe('Timetable PDF export + exact-match/update-validation fixes', () => {
     });
     teacherId = teacher.id;
 
-    // Force self-heal of Branch + default Class rows (includes "Class 1" and "Class 10").
+    // B044: explicit starter data (includes "Class 1" and "Class 10"); GET no longer seeds.
+    await request(app).post('/api/v1/saas/onboarding/starter-data').set('Authorization', `Bearer ${fixture.usersByRole[UserRole.ADMIN].token}`).send({ sections: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] });
     const metaRes = await request(app)
       .get('/api/v1/students/meta/classes')
       .set('Authorization', `Bearer ${fixture.usersByRole[UserRole.ADMIN].token}`);

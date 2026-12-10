@@ -1,7 +1,7 @@
 import { UserRole, UserStatus } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
-import { NotFoundError, BadRequestError } from '../../utils/AppError';
+import { NotFoundError } from '../../utils/AppError';
 import { sendAccountApprovedEmail } from '../auth/auth.mail';
 
 // =============================================================================
@@ -60,7 +60,8 @@ export async function approve(
   institutionId: string,
   userId: string,
   role?: UserRole,
-): Promise<{ message: string }> {
+  approvedByUserId?: string,
+): Promise<{ message: string; emailVerified: boolean }> {
   const user = await prisma.user.findFirst({
     where: { id: userId, institutionId, status: UserStatus.PENDING_APPROVAL },
     select: {
@@ -76,24 +77,35 @@ export async function approve(
     throw new NotFoundError('No pending registration found for that user.');
   }
 
-  // Both gates must pass. Approving an unconfirmed address would let someone
-  // claim an account on an email they do not control.
-  if (!user.emailVerifiedAt) {
-    throw new BadRequestError(
-      'This person has not confirmed their email address yet. They must do that before the account can be approved.',
-    );
-  }
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: {
-      status: UserStatus.ACTIVE,
-      isActive: true,
-      ...(role ? { role } : {}),
-    },
+  // B060: the admin may approve without waiting for the email confirmation
+  // (impossible while email is off). The approver vouches for the person, so
+  // the approval — and who gave it — is recorded; the sign-in gate reads this
+  // REGISTRATION_APPROVED row and lets the account in.
+  const emailVerified = Boolean(user.emailVerifiedAt);
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        status: UserStatus.ACTIVE,
+        isActive: true,
+        ...(role ? { role } : {}),
+      },
+    });
+    if (approvedByUserId) {
+      await tx.auditLog.create({
+        data: {
+          institutionId,
+          userId: approvedByUserId,
+          action: 'REGISTRATION_APPROVED',
+          resource: 'User',
+          resourceId: user.id,
+          metadata: { emailVerified, role: role ?? null },
+        },
+      });
+    }
   });
 
-  logger.info('Registration approved', { userId: user.id, institutionId, role });
+  logger.info('Registration approved', { userId: user.id, institutionId, role, approvedByUserId, emailVerified });
 
   // Non-fatal: the account is live either way, and a failed notification
   // should not roll back the approval.
@@ -108,7 +120,12 @@ export async function approve(
     logger.warn('Approval email could not be sent', { userId: user.id });
   }
 
-  return { message: 'Registration approved. The account can now sign in.' };
+  return {
+    message: emailVerified
+      ? 'Registration approved. The account can now sign in.'
+      : 'Registration approved without email confirmation. The account can now sign in.',
+    emailVerified,
+  };
 }
 
 export async function reject(institutionId: string, userId: string): Promise<{ message: string }> {

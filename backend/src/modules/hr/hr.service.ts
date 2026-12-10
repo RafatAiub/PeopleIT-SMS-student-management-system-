@@ -1,4 +1,5 @@
 import * as hrRepository from './hr.repository';
+import { resolveStaffLoginRole, NO_LOGIN_PLACEHOLDER_ROLE } from '../staff/staff.loginRole';
 import { prisma } from '../../config/prisma';
 import { env } from '../../config/env';
 import { NotFoundError, ConflictError } from '../../utils/AppError';
@@ -39,6 +40,9 @@ function mapStaff(staff: any) {
   const name = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim();
   return {
     ...rest,
+    // B064: Prisma Decimal serialises as a string ("9000"); the payroll dialog
+    // then did "9000" + 4500 as text. Send a real number.
+    ...(rest.baseSalary !== undefined && rest.baseSalary !== null ? { baseSalary: Number(rest.baseSalary) } : {}),
     name: name || 'Unnamed Staff',
     email: user?.email ?? null,
     phone: user?.phone ?? null,
@@ -105,6 +109,8 @@ function sendStaffInviteEmail(params: {
 
 export async function createStaff(institutionId: string, data: CreateStaffDtoType) {
   let targetUserId = data.userId;
+  let createdLogin: { role: string; email: string; temporaryPassword: string } | null = null;
+  let createdWithoutLogin = false;
 
   // If userId is omitted, attempt to look up user by email or auto-create User account
   if (!targetUserId && data.email) {
@@ -125,10 +131,9 @@ export async function createStaff(institutionId: string, data: CreateStaffDtoTyp
       const firstName = nameParts[0] || 'Staff';
       const lastName = nameParts.slice(1).join(' ') || 'Member';
 
-      let userRole: any = 'TEACHER';
-      if (data.role && ['ADMIN', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'TEACHER'].includes(data.role.toUpperCase())) {
-        userRole = data.role.toUpperCase();
-      }
+      // B062: the login matches the job (TEACHER only for teaching staff);
+      // support staff get no login. ADMIN/MANAGEMENT are never granted here.
+      const loginRole = resolveStaffLoginRole(data.loginRole ?? null, data.role || data.designation);
 
       const newUser = await prisma.user.create({
         data: {
@@ -137,19 +142,26 @@ export async function createStaff(institutionId: string, data: CreateStaffDtoTyp
           passwordHash: hashedPassword,
           firstName,
           lastName,
-          role: userRole,
+          role: loginRole ?? NO_LOGIN_PLACEHOLDER_ROLE,
           phone: data.phone || null,
+          emailVerifiedAt: new Date(), // B059: admin-created accounts are trusted
+          // No login: the row exists only because a staff profile needs one.
+          ...(loginRole ? {} : { isActive: false, status: 'SUSPENDED' as const }),
         },
       });
       targetUserId = newUser.id;
+      createdLogin = loginRole ? { role: loginRole, email: newUser.email, temporaryPassword } : null;
+      createdWithoutLogin = !loginRole;
 
-      sendStaffInviteEmail({
-        institutionId,
-        firstName,
-        role: userRole,
-        loginEmail: newUser.email,
-        temporaryPassword,
-      });
+      if (loginRole) {
+        sendStaffInviteEmail({
+          institutionId,
+          firstName,
+          role: loginRole,
+          loginEmail: newUser.email,
+          temporaryPassword,
+        });
+      }
     }
   }
 
@@ -177,8 +189,10 @@ export async function createStaff(institutionId: string, data: CreateStaffDtoTyp
   };
 
   const staff = await hrRepository.createStaff(institutionId, staffData);
-  logger.info('Staff profile created', { staffId: staff.id, userId: targetUserId, institutionId });
-  return mapStaff(staff);
+  logger.info('Staff profile created', { staffId: staff.id, userId: targetUserId, institutionId, loginRole: createdLogin?.role ?? null });
+  // B062: say which login was made (and its one-time password, shown once),
+  // or that none was.
+  return { ...mapStaff(staff), login: createdLogin, noLogin: createdWithoutLogin };
 }
 
 export async function getStaff(institutionId: string, id: string) {
@@ -389,11 +403,17 @@ export async function processPayrollBatch(institutionId: string, payPeriod: stri
   ]);
   const allocator = new PayslipAllocator(institutionId, payPeriod);
   const errors: { staffId: string; staffName: string; message: string }[] = [];
+  // B066: staff with no base salary get no ৳0 payslip — skipped and reported.
+  const noSalary: { staffId: string; staffName: string }[] = [];
   let created = 0;
   let totalNet = 0;
 
   for (const staff of staffList) {
     if (processed.has(staff.id)) continue;
+    if (!(Number(staff.baseSalary) > 0)) {
+      noSalary.push({ staffId: staff.id, staffName: mapStaff(staff).name });
+      continue;
+    }
     try {
       const record = await createPayrollRecord(institutionId, staff, payPeriod, { allowances: 0, deductions: 0 }, allocator);
       created++;
@@ -408,7 +428,7 @@ export async function processPayrollBatch(institutionId: string, payPeriod: stri
   }
 
   const skipped = staffList.filter((s) => processed.has(s.id)).length;
-  logger.info('Payroll batch processed', { institutionId, payPeriod, created, skipped, failed: errors.length });
+  logger.info('Payroll batch processed', { institutionId, payPeriod, created, skipped, noSalary: noSalary.length, failed: errors.length });
   return {
     payPeriod,
     activeStaff: staffList.length,
@@ -417,6 +437,8 @@ export async function processPayrollBatch(institutionId: string, payPeriod: stri
     failed: errors.length,
     totalNet: Math.round(totalNet * 100) / 100,
     errors,
+    noSalarySkipped: noSalary.length,
+    noSalary,
   };
 }
 
