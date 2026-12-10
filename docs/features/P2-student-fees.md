@@ -64,7 +64,7 @@ Fees → **Generate monthly** (or Settings → Fees → Generate now).
 - Lines carry the tag `[YYYY-MM]`, so the old bulk wizard (with period `2026-11`) and this generator don't bill the same category twice.
 - Notifications use the existing invoice-issued path, the same as the bulk wizard: an in-app/email/SMS notification to the student login, plus the due-date reminder that goes to the guardian's phone (P0).
 
-### 4. Collect fee (Fees → Collect, `/fees/collect`) — ADMIN, ACCOUNTANT
+### 4. Collect fee (Fees → Collect, `/fees/collect`): ADMIN, ACCOUNTANT
 1. Type a name, student ID, roll, or phone.
    - A **guardian's phone** lists all their children.
    - Use ↑/↓ and Enter to pick.

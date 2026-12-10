@@ -262,7 +262,7 @@ On the SSLCommerz and bKash merchant panels, allow the IPN/callback URL `https:/
   - `gateways`, `checkout`
   - `payments/:id/demo-confirm`
   - `pay-link/:token`
-  - `manual-pay/options`, `manual-payments` (GET list, POST submit) — P1b
+  - `manual-pay/options`, `manual-payments` (GET list, POST submit) (P1b)
 - **Super-admin:** `/api/v1/billing/platform-admin/` with these routes:
   - `dashboard`
   - `profiles/:institutionId` (+ `/override`)
@@ -270,7 +270,7 @@ On the SSLCommerz and bKash merchant panels, allow the IPN/callback URL `https:/
   - `payments/:id/receipt.pdf`
   - `collections`, `collections/:institutionId` (+ `/activities`)
   - `staff`
-  - `manual-pay/settings` (GET/PUT), `manual-payments` (+ `/pending-count`, `/:id/approve`, `/:id/reject`) — P1b
+  - `manual-pay/settings` (GET/PUT), `manual-payments` (+ `/pending-count`, `/:id/approve`, `/:id/reject`) (P1b)
 - **Public gateway callbacks:** `/api/v1/billing/platform-gateway/:gateway/:kind`
 
 ## Tests

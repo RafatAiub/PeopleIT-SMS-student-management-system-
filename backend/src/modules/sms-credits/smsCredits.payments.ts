@@ -55,7 +55,7 @@ export async function startCheckout(tenantId: string, user: { sub: string; email
   if (!pack) throw new NotFoundError('This SMS pack is not available');
   const live = isCreditGatewayLive(dto.gateway);
   if (!live && !isDemoPaymentsAllowed()) {
-    throw new BadRequestError(`${LABEL[dto.gateway]} payment is not available yet — please contact PeopleNIT`);
+    throw new BadRequestError(`${LABEL[dto.gateway]} payment is not available yet. Please contact PeopleNIT`);
   }
 
   const tranId = generateSmsTranId();
@@ -80,7 +80,7 @@ export async function startCheckout(tenantId: string, user: { sub: string; email
     return {
       ...base,
       demo: true,
-      message: `${LABEL[dto.gateway]} is not configured — opening the demo checkout. No real money will be charged.`,
+      message: `${LABEL[dto.gateway]} is not configured. Opening the demo checkout. No real money will be charged.`,
       checkoutPath,
       paymentUrl: `${env.FRONTEND_URL}${checkoutPath}`,
     };
@@ -176,10 +176,10 @@ export async function confirmDemoPurchase(tenantId: string, purchaseId: string, 
   const p = await prisma.smsCreditPurchase.findFirst({ where: { id: purchaseId, institutionId: tenantId } });
   if (!p) throw new NotFoundError('Purchase not found');
   if (!p.isDemo || p.method === 'MANUAL' || isCreditGatewayLive(p.method as CreditGateway) || !isDemoPaymentsAllowed()) {
-    throw new ForbiddenError('Demo confirmation is disabled — this gateway takes real payments');
+    throw new ForbiddenError('Demo confirmation is disabled. This gateway takes real payments');
   }
   if (p.status === 'SUCCESS') return { status: 'SUCCESS', receiptNumber: p.receiptNumber, alreadyProcessed: true };
-  if (p.status === 'FAILED' || p.status === 'CANCELLED') throw new BadRequestError('This demo payment is closed — start a new one');
+  if (p.status === 'FAILED' || p.status === 'CANCELLED') throw new BadRequestError('This demo payment is closed. Start a new one');
   if (outcome === 'failure') {
     await markPurchase(p.id, 'FAILED', { demo: true, simulated: 'failure' });
     return { status: 'FAILED', receiptNumber: null };

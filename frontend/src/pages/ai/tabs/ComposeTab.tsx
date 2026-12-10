@@ -93,7 +93,7 @@ export default function ComposeTab() {
             <Select label={t('Tone')} value={tone} onChange={(e) => setTone(e.target.value as 'formal' | 'friendly' | 'urgent')}
               options={[{ value: 'formal', label: t('Formal') }, { value: 'friendly', label: t('Friendly') }, { value: 'urgent', label: t('Urgent') }]} />
           </div>
-          <Textarea label={t('Details (optional)')} rows={3} maxLength={1000} value={details} onChange={(e) => setDetails(e.target.value)} helperText={t('Dates, times, amounts — only facts you type here will be used.')} />
+          <Textarea label={t('Details (optional)')} rows={3} maxLength={1000} value={details} onChange={(e) => setDetails(e.target.value)} helperText={t('Dates, times, amounts. Only facts you type here will be used.')} />
           <Button type="submit" leftIcon={<Sparkles className="w-4 h-4" />} isLoading={generate.isPending} disabled={purpose.trim().length < 3}>
             {t('Generate draft')}
           </Button>
@@ -114,7 +114,7 @@ export default function ComposeTab() {
                 <Textarea label={t('Message')} rows={generate.data.channel === 'SMS' ? 4 : 10} value={body} onChange={(e) => setBody(e.target.value)} />
                 {generate.data.channel === 'SMS' && (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {t('{n} characters · {enc} · {s} SMS segment(s)', { n: count.len, enc: count.enc, s: count.segments })} — {t('160 characters per SMS in English (153 when split), 70 in Bangla (67 when split).')}
+                    {t('{n} characters · {enc} · {s} SMS segment(s)', { n: count.len, enc: count.enc, s: count.segments })}. {t('160 characters per SMS in English (153 when split), 70 in Bangla (67 when split).')}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-2">

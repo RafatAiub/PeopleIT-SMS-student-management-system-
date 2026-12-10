@@ -81,7 +81,7 @@ export async function updateSessionYear(institutionId: string, id: string, data:
   const outside = await sessionYearRepository.countEventsOutside(id, merged.startDate, merged.endDate);
   if (outside > 0) {
     throw new ConflictError(
-      `${outside} event${outside === 1 ? '' : 's'} in this session would fall outside the new dates — move or delete ${outside === 1 ? 'it' : 'them'} first`,
+      `${outside} event${outside === 1 ? '' : 's'} in this session would fall outside the new dates. Move or delete ${outside === 1 ? 'it' : 'them'} first`,
     );
   }
 
@@ -109,7 +109,7 @@ export async function deleteSessionYear(institutionId: string, id: string) {
     throw new NotFoundError(`Session year with ID '${id}' not found`);
   }
   if (existing.isCurrent) {
-    throw new ConflictError('The default session year can’t be deleted — set another session as default first');
+    throw new ConflictError('The default session year can’t be deleted. Set another session as default first');
   }
   const [students, events] = await Promise.all([
     sessionYearRepository.countStudents(id),

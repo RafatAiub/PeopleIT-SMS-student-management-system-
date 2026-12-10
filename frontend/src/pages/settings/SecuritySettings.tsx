@@ -182,7 +182,7 @@ const SecuritySettings = () => {
                 {status?.backupCodesRemaining ?? 0} backup code
                 {status?.backupCodesRemaining === 1 ? '' : 's'} remaining
                 {(status?.backupCodesRemaining ?? 0) <= 2 && (
-                  <span className="text-amber-600 dark:text-amber-400 font-medium"> — running low</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-medium"> (running low)</span>
                 )}
               </p>
             )}
@@ -466,7 +466,7 @@ function BackupCodesPanel({
 
   const download = () => {
     const body = [
-      'PeopleNIT SMS — backup codes',
+      'PeopleNIT SMS: backup codes',
       `Generated ${new Date().toLocaleString()}`,
       '',
       'Each code can be used once to sign in if you lose your device.',

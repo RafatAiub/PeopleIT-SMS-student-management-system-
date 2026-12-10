@@ -58,7 +58,7 @@ export const OverviewTab: React.FC<{ me: SiteMeResponse; onNavigate: (tab: strin
           description={
             published
               ? t('Published {when}', { when: formatDate(site.publishedAt, true) })
-              : t('Not published yet — only you can see the preview.')
+              : t('Not published yet. Only you can see the preview.')
           }
           actions={<Badge variant={published ? 'success' : 'neutral'} dot>{published ? t('Live') : t('Draft')}</Badge>}
         />

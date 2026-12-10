@@ -388,7 +388,7 @@ export async function enrollFreeCourse(siteId: string, slugParam: string, authHe
   const { site } = await visibleSite(siteId, null);
   const course = await prisma.siteCourse.findFirst({ where: { siteId: site.id, institutionId: site.institutionId, slug: slugParam, status: 'PUBLISHED' } });
   if (!course) throw new NotFoundError('Course not found');
-  if (Number(course.price) !== 0) throw new ForbiddenError('This course is not free — purchase it through checkout');
+  if (Number(course.price) !== 0) throw new ForbiddenError('This course is not free. Purchase it through checkout');
   const customer = await currentCustomer(siteId, authHeader);
   const existing = await prisma.siteEnrollment.findUnique({ where: { courseId_customerId: { courseId: course.id, customerId: customer.id } } });
   if (existing?.status === 'ACTIVE') throw new ConflictError('You are already enrolled in this course');

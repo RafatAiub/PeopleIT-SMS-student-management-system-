@@ -616,7 +616,7 @@ function ProfileFactsView(p: Record<string, any>) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Fact label={lang === 'bn' ? 'বাংলা নাম' : 'Bangla name'} value={profile.nameBn} />
           <Fact label="EIIN" value={profile.eiin} />
-          <Fact label={s('Years of excellence')} value={profile.establishedYear != null ? String(profile.establishedYear) : undefined} />
+          <Fact label={lang === 'bn' ? 'প্রতিষ্ঠাকাল' : 'Established'} value={profile.establishedYear != null ? String(profile.establishedYear) : undefined} />
           {p.showRecognition !== false && <Fact label={lang === 'bn' ? 'এমপিও/জাতীয়করণ' : 'MPO / nationalisation'} value={profile.mpoInfo} />}
           {p.showRecognition !== false && <Fact label={lang === 'bn' ? 'পাঠদানের অনুমতি ও স্বীকৃতি' : 'Recognition'} value={profile.recognitionInfo} />}
           <Fact label={s('Address')} value={profile.contact.address} />

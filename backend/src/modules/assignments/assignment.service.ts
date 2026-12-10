@@ -26,7 +26,7 @@ async function resolveScope(
     if (!own) throw new NotFoundError('Student profile not found for this account');
     const student = await studentRepository.findById(institutionId, own.id);
     if (!student?.branch?.id || !student?.class?.name || !student?.section?.name) {
-      throw new BadRequestError('Your class/section is not set up yet — contact your school administrator');
+      throw new BadRequestError('Your class/section is not set up yet. Contact your school administrator');
     }
     return { branchId: student.branch.id, className: student.class.name, sectionName: student.section.name };
   }
@@ -76,19 +76,19 @@ async function resolveParentAssignment(
 
   // STUDENT
   if (!parentAssignmentId) {
-    throw new BadRequestError('parentAssignmentId is required — a submission must answer a specific assignment');
+    throw new BadRequestError('parentAssignmentId is required: a submission must answer a specific assignment');
   }
   const parent = await assignmentRepository.findById(institutionId, parentAssignmentId);
   if (!parent) throw new NotFoundError(`Assignment with ID '${parentAssignmentId}' not found`);
   if (parent.parentAssignmentId) {
-    throw new BadRequestError('Cannot submit to a submission — parentAssignmentId must reference a Teacher assignment');
+    throw new BadRequestError('Cannot submit to a submission. parentAssignmentId must reference a Teacher assignment');
   }
   if (parent.className !== scope.className || parent.sectionName !== scope.sectionName) {
     throw new ForbiddenError('This assignment is not for your class');
   }
   const existing = await assignmentRepository.findSubmission(institutionId, parentAssignmentId, requester.sub);
   if (existing) {
-    throw new ConflictError('You have already submitted this assignment — edit your existing submission instead');
+    throw new ConflictError('You have already submitted this assignment. Edit your existing submission instead');
   }
   return parentAssignmentId;
 }

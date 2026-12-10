@@ -332,7 +332,7 @@ export default function Events() {
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{isAdmin ? 'Manage Events' : 'School Events'}</h2>
           <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">
             {isAdmin
-              ? 'Plan sports days, cultural programmes, parent meetings and more — the people you choose get a notification.'
+              ? 'Plan sports days, cultural programmes, parent meetings and more. The people you choose get a notification.'
               : 'Sports days, programmes, trips and everything else happening at school.'}
           </p>
         </div>

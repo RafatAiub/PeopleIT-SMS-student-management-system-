@@ -90,7 +90,7 @@ export async function startCheckout(tenantId: string, user: { sub: string; email
 
   const live = isPlatformGatewayLive(gateway);
   if (!live && !isDemoPaymentsAllowed()) {
-    throw new BadRequestError(`${LABEL[gateway]} payment is not available yet — please contact PeopleNIT`);
+    throw new BadRequestError(`${LABEL[gateway]} payment is not available yet. Please contact PeopleNIT`);
   }
 
   const tranId = generatePlatformTranId();
@@ -114,7 +114,7 @@ export async function startCheckout(tenantId: string, user: { sub: string; email
     return {
       ...base,
       demo: true,
-      message: `${LABEL[gateway]} is not configured — opening the demo checkout. No real money will be charged.`,
+      message: `${LABEL[gateway]} is not configured. Opening the demo checkout. No real money will be charged.`,
       checkoutPath,
       paymentUrl: `${env.FRONTEND_URL}${checkoutPath}`,
     };
@@ -194,10 +194,10 @@ export async function confirmDemoPayment(tenantId: string, paymentId: string, ou
   const p = await prisma.platformPayment.findFirst({ where: { id: paymentId, institutionId: tenantId } });
   if (!p) throw new NotFoundError('Payment not found');
   if (!p.isDemo || !['BKASH', 'SSLCOMMERZ'].includes(p.method) || isPlatformGatewayLive(p.method as OnlineGateway) || !isDemoPaymentsAllowed()) {
-    throw new ForbiddenError('Demo confirmation is disabled — this gateway takes real payments');
+    throw new ForbiddenError('Demo confirmation is disabled. This gateway takes real payments');
   }
   if (p.status === 'SUCCESS') return { status: 'SUCCESS', receiptNumber: p.receiptNumber, alreadyProcessed: true };
-  if (p.status === 'FAILED' || p.status === 'CANCELLED') throw new BadRequestError('This demo payment is closed — start a new one');
+  if (p.status === 'FAILED' || p.status === 'CANCELLED') throw new BadRequestError('This demo payment is closed. Start a new one');
   if (outcome === 'failure') {
     await markPayment(p.id, 'FAILED', { demo: true, simulated: 'failure' });
     return { status: 'FAILED', receiptNumber: null };
@@ -212,7 +212,7 @@ export async function confirmDemoPayment(tenantId: string, paymentId: string, ou
 /** Pay link from SMS/email → the invoice id, only for the signed-in school. */
 export async function resolvePayLink(tenantId: string, token: string) {
   const invoiceId = verifyPayToken(token, tenantId, payLinkSecret());
-  if (!invoiceId) throw new BadRequestError('This payment link is invalid or has expired — open Billing to pay');
+  if (!invoiceId) throw new BadRequestError('This payment link is invalid or has expired. Open Billing to pay');
   const inv = await prisma.platformInvoice.findFirst({ where: { id: invoiceId, institutionId: tenantId }, select: { id: true } });
   if (!inv) throw new NotFoundError('Invoice not found');
   return { invoiceId };
@@ -422,7 +422,7 @@ export async function recordManualPaymentInTx(tx: Tx, input: ManualPaymentInTxIn
   if (!inv) throw new NotFoundError('Invoice not found');
   const meta = await tx.platformInvoice.findUnique({ where: { id: invoiceId }, select: { institutionId: true, invoiceNumber: true } });
   if (input.institutionId && meta!.institutionId !== input.institutionId) throw new NotFoundError('Invoice not found');
-  if (!UNPAID_STATUSES.includes(inv.status as never)) throw new BadRequestError(`This invoice is ${inv.status} — nothing to pay`);
+  if (!UNPAID_STATUSES.includes(inv.status as never)) throw new BadRequestError(`This invoice is ${inv.status}. Nothing to pay`);
   const due = duePaisa({ total: inv.total, paidAmount: inv.paidAmount, waivedAmount: inv.waivedAmount });
   if (amount > due) throw new BadRequestError(`Amount exceeds the due of ৳${paisaToNumber(due)}`);
   const receiptNumber = await nextReceiptNumber(tx, now);

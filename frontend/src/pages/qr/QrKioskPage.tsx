@@ -112,7 +112,7 @@ export default function QrKioskPage() {
               <div className="text-center text-slate-300 p-6">
                 <ScanLine className="w-10 h-10 mx-auto mb-2 opacity-70" />
                 <p className="text-sm">
-                  {cameraSupported ? t('Start the camera, or use a handheld scanner / type the code below.') : t('Camera scanning isn’t supported in this browser — use a handheld scanner or type the code below.')}
+                  {cameraSupported ? t('Start the camera, or use a handheld scanner / type the code below.') : t('Camera scanning isn’t supported in this browser. Use a handheld scanner or type the code below.')}
                 </p>
               </div>
             )}
@@ -183,7 +183,7 @@ export default function QrKioskPage() {
                 {last.duplicate ? (
                   <>
                     <Clock className="w-5 h-5 text-blue-600" />
-                    <span className="text-blue-700 dark:text-blue-400">{t('Already scanned in the last 5 minutes — ignored.')}</span>
+                    <span className="text-blue-700 dark:text-blue-400">{t('Already scanned in the last 5 minutes. Ignored.')}</span>
                   </>
                 ) : last.action === 'CHECKED_OUT' ? (
                   <>
@@ -193,17 +193,17 @@ export default function QrKioskPage() {
                 ) : last.action === 'ALREADY_MARKED' ? (
                   <>
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    <span>{t('Already marked {status} today — scan logged.', { status: last.status ?? '' })}</span>
+                    <span>{t('Already marked {status} today. Scan logged.', { status: last.status ?? '' })}</span>
                   </>
                 ) : last.status === 'LATE' ? (
                   <>
                     <AlertTriangle className="w-5 h-5 text-amber-600" />
-                    <span className="text-amber-700 dark:text-amber-400">{t('Late — checked in at {time}', { time: last.time })}</span>
+                    <span className="text-amber-700 dark:text-amber-400">{t('Late: checked in at {time}', { time: last.time })}</span>
                   </>
                 ) : (
                   <>
                     {last.action === 'CHECKED_IN' ? <LogIn className="w-5 h-5 text-emerald-600" /> : <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
-                    <span className="text-emerald-700 dark:text-emerald-400">{t('Present — checked in at {time}', { time: last.time })}</span>
+                    <span className="text-emerald-700 dark:text-emerald-400">{t('Present: checked in at {time}', { time: last.time })}</span>
                   </>
                 )}
               </div>

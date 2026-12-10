@@ -224,7 +224,7 @@ const RefundModal: React.FC<{ payment: Payment; onClose: () => void }> = ({ paym
       body={
         <p className="text-sm text-slate-600 dark:text-slate-300">
           {t('Can still be refunded')}: <strong className="tabular-nums">{info ? formatCurrency(info.refundable) : '…'}</strong>
-          {info?.gateway ? ` · ${t('online payment — refund in the gateway panel, then record it here')}` : ''}
+          {info?.gateway ? ` · ${t('online payment: refund in the gateway panel, then record it here')}` : ''}
         </p>
       }
       extra={

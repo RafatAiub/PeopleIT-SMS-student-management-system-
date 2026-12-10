@@ -213,7 +213,7 @@ export async function updateCustomRole(ctx: Ctx, id: string, data: UpdateCustomR
   if (data.name !== undefined && data.name.toLowerCase() !== existing.name.toLowerCase()) await assertNameFree(ctx.institutionId, data.name, id);
   const baseRole = data.baseRole ?? existing.baseRole;
   if (baseRole !== existing.baseRole && existing._count.users > 0) {
-    throw new ConflictError(`This role is assigned to ${existing._count.users} user(s) — remove it from them before changing its base role`);
+    throw new ConflictError(`This role is assigned to ${existing._count.users} user(s). Remove it from them before changing its base role`);
   }
   const before = normalizeRights(existing.rights);
   const rights = sanitizeRights(baseRole, data.rights ?? before);

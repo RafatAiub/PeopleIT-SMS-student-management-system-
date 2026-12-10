@@ -230,7 +230,7 @@ export default function LeaveSettings() {
         title="Delete leave type"
         message={
           deleteTarget
-            ? `Permanently delete "${deleteTarget.name}"? This only works if no leave request has ever used it — if it's in use, deactivate it instead.`
+            ? `Permanently delete "${deleteTarget.name}"? This only works if no leave request has ever used it. If it's in use, deactivate it instead.`
             : ''
         }
         confirmLabel="Delete"

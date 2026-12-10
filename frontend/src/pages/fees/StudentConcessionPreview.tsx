@@ -27,7 +27,7 @@ export const StudentConcessionPreview: React.FC<Props> = ({ studentId, categorie
   return (
     <div className="mt-2 rounded-lg border border-slate-200 dark:border-white/10 p-3 space-y-2 text-sm">
       {isError ? (
-        <p className="text-amber-700 dark:text-amber-400">{t('Could not load this student\'s concessions — the server still applies them when the invoice is created.')}</p>
+        <p className="text-amber-700 dark:text-amber-400">{t('Could not load this student\'s concessions. The server still applies them when the invoice is created.')}</p>
       ) : rules.length === 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-slate-500 dark:text-slate-400">{t('No active concessions for this student.')}</p>
@@ -44,7 +44,7 @@ export const StudentConcessionPreview: React.FC<Props> = ({ studentId, categorie
             <ul className="space-y-0.5 min-w-0">
               {rules.map((r) => (
                 <li key={r.id} className="text-slate-700 dark:text-slate-300">
-                  <span className="font-medium">{r.name}</span> — {describeConcession(r)} · {catName(r.feeCategoryId)}
+                  <span className="font-medium">{r.name}</span>: {describeConcession(r)} · {catName(r.feeCategoryId)}
                 </li>
               ))}
             </ul>

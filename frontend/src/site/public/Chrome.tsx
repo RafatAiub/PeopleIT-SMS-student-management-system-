@@ -160,7 +160,7 @@ function BrandMark({ nameClassName = '', logoWidth = 160 }: { nameClassName?: st
   const name = useSiteName();
   const logo = settings.logoUrl || institution?.logo;
   return (
-    <SiteLink href="/" className="flex min-w-0 items-center gap-3 no-underline" ariaLabel={`${name} — ${s('Home')}`}>
+    <SiteLink href="/" className="flex min-w-0 items-center gap-3 no-underline" ariaLabel={`${name}, ${s('Home')}`}>
       {logo && <SiteImage src={logo} alt="" width={logoWidth} eager className="h-10 w-auto max-w-[120px] object-contain" />}
       <span className={`truncate text-lg font-bold ${nameClassName}`} style={{ fontFamily: 'var(--site-heading-font)' }}>{name}</span>
     </SiteLink>
@@ -290,7 +290,7 @@ function BannerHeader() {
       <div className="site-header-portal-banner">
         <div className="site-container site-w-wide flex flex-col items-center gap-3 py-8 text-center sm:py-10">
           {logo && <SiteImage src={logo} alt="" width={200} eager className="h-16 w-auto max-w-[180px] object-contain drop-shadow" />}
-          <SiteLink href="/" ariaLabel={`${name} — ${s('Home')}`} className="no-underline">
+          <SiteLink href="/" ariaLabel={`${name}, ${s('Home')}`} className="no-underline">
             <span className="block text-2xl font-extrabold sm:text-3xl" style={{ fontFamily: 'var(--site-heading-font)' }}>{name}</span>
           </SiteLink>
           {tagline && <p className="max-w-xl text-sm opacity-90 sm:text-base">{tagline}</p>}
@@ -365,7 +365,7 @@ function CorporateHeader() {
             <SiteImage src={logo} alt="" width={140} eager className="h-14 w-14 flex-none rounded-full object-cover" style={{ boxShadow: '0 0 0 2px var(--site-border)' }} />
           ) : null}
           <div className="mr-auto min-w-0">
-            <SiteLink href="/" ariaLabel={`${name} — ${s('Home')}`} className="no-underline">
+            <SiteLink href="/" ariaLabel={`${name}, ${s('Home')}`} className="no-underline">
               <span className="block truncate text-xl font-extrabold" style={{ color: '#0f172a', fontFamily: 'var(--site-heading-font)' }}>{name}</span>
             </SiteLink>
             {tagline && <p className="truncate text-sm" style={{ color: '#475569' }}>{tagline}</p>}
@@ -593,7 +593,7 @@ export function PreviewBar() {
     <div className="site-preview-bar" role="status">
       <div className="site-container site-w-wide flex min-h-[40px] flex-wrap items-center gap-x-3 gap-y-1 py-2">
         <Eye size={16} aria-hidden />
-        <strong>{s('Preview — not published')}</strong>
+        <strong>{s('Preview: not published')}</strong>
         <span className="text-sm opacity-90">{s('You are viewing a draft. Visitors can’t see these changes yet.')}</span>
       </div>
     </div>

@@ -36,7 +36,7 @@ const SmsDemoCheckout: React.FC = () => {
       ) : (
         <Card>
           <CardHeader title={t('{n} SMS credits', { n: formatNumber(q.data.units) })} description={formatCurrency(q.data.amount)} />
-          <Alert tone="warning" className="mt-4" title={t('Demo mode — no real money moves')}>{t('The payment gateway has no live keys on this server. Use this page to test the flow.')}</Alert>
+          <Alert tone="warning" className="mt-4" title={t('Demo mode: no real money moves')}>{t('The payment gateway has no live keys on this server. Use this page to test the flow.')}</Alert>
           {q.data.status === 'SUCCESS' ? (
             <p className="mt-4 text-sm">{t('Already paid.')} <Link className="underline" to={`/sms/receipt/${q.data.id}`}>{t('View receipt')}</Link></p>
           ) : q.data.demoAllowed ? (

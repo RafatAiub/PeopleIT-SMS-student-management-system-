@@ -245,7 +245,7 @@ export const InstitutionApplications: React.FC = () => {
       {/* Reject reason modal */}
       <Modal isOpen={!!rejectTarget} onClose={() => setRejectTarget(null)} title="Reject application" size="md">
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-          {rejectTarget?.institutionName} — {rejectTarget?.applicantEmail}
+          {rejectTarget?.institutionName} · {rejectTarget?.applicantEmail}
         </p>
         <Textarea
           label="Reason"
@@ -267,7 +267,7 @@ export const InstitutionApplications: React.FC = () => {
         <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl flex items-center gap-3 mb-5">
           <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
           <p className="text-xs text-emerald-700 dark:text-emerald-300">
-            Save or copy these login credentials now — the password won't be shown again.
+            Save or copy these login credentials now. The password won't be shown again.
           </p>
         </div>
 

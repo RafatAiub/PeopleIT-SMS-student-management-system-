@@ -36,7 +36,7 @@ const StudentsAdmission = () => {
       <div className="space-y-6">
         <PageHeader
           title={pageTitle}
-          description="Registration complete — share the credentials below with the student, or print this page."
+          description="Registration complete. Share the credentials below with the student, or print this page."
         />
         <StepResult result={form.submittedResult} onAddAnother={form.startAnother} />
       </div>

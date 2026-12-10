@@ -7,7 +7,7 @@ import { FEE_RESTRICTED_EVENT } from '@/api/client';
 import { useAuthStore } from '@/store/authStore';
 
 // =============================================================================
-// P4: the friendly "Fees due — contact the school office" screen. Opens on
+// P4: the friendly "Fees due: contact the school office" screen. Opens on
 // any 403 FEE_RESTRICTED (results, report card, ID card, …). Mounted once in
 // the app layout. Staff never see it (the server never restricts staff).
 // =============================================================================
@@ -33,7 +33,7 @@ export const FeesDueScreen: React.FC<{ feature?: string; contact?: NonNullable<D
       <div className="mx-auto w-14 h-14 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200 flex items-center justify-center">
         <Lock className="w-7 h-7" aria-hidden />
       </div>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('Fees due — contact the school office')}</h2>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('Fees due: contact the school office')}</h2>
       <p className="text-sm text-slate-700 dark:text-slate-200">
         {feature ? t('{feature} is not available until the school fees are paid.', { feature: t(FEATURE_LABEL[feature] ?? feature) }) : t('This is not available until the school fees are paid.')}
       </p>

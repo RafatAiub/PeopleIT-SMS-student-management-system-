@@ -27,13 +27,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
 Open **Students → Students Admission** ([open](/students/admission)). Only admins can admit students.
 
 ## The five steps
-1. **Student Details** — name, mobile, gender, date of birth, religion, blood group, addresses. The **Login Credentials** box (email + password, at least 8 characters) creates the student's portal login. Medical notes, allergies and an emergency contact are optional.
-2. **Academic Placement** — pick the **Class Section** and category. The **GR Number** is suggested automatically (duplicates are refused). For class 9 and 10 a **Department** (Science/Commerce/Arts) is required. Any custom fields your school has defined appear under **Additional Details**.
-3. **Guardian** — search **Guardian Email** to link an existing guardian, or type first name, last name and mobile to create one.
-4. **Photo & Documents** — photo (compressed automatically), birth certificate and last result. Each file must be under 4 MB.
-5. **Review & Submit** — use **Edit** on any section, then **Submit**.
+1. **Student Details**: name, mobile, gender, date of birth, religion, blood group, addresses. The **Login Credentials** box (email + password, at least 8 characters) creates the student's portal login. Medical notes, allergies and an emergency contact are optional.
+2. **Academic Placement**: pick the **Class Section** and category. The **GR Number** is suggested automatically (duplicates are refused). For class 9 and 10 a **Department** (Science/Commerce/Arts) is required. Any custom fields your school has defined appear under **Additional Details**.
+3. **Guardian**: search **Guardian Email** to link an existing guardian, or type first name, last name and mobile to create one.
+4. **Photo & Documents**: photo (compressed automatically), birth certificate and last result. Each file must be under 4 MB.
+5. **Review & Submit**: use **Edit** on any section, then **Submit**.
 
-When it finishes you see **Admission completed** with the GR number and the login email and password — print it or copy it now.
+When it finishes you see **Admission completed** with the GR number and the login email and password. Print it or copy it now.
 
 > If a document upload or the guardian link fails, the student is still created and a message tells you what to add later from the student profile.
 
@@ -62,8 +62,8 @@ Open **Academics → Attendance** ([open](/attendance)).
 
 ## Choose the register
 - **Admins** pick Class, Section and Date.
-- **Teachers** pick from **Assigned section** — only sections you are class teacher of are listed. If you see "No Assigned Sections", ask an admin to use **Assign Class Teacher**.
-- You cannot pick a future date. Weekends and national holidays are locked and show **Holiday — Cannot Submit**.
+- **Teachers** pick from **Assigned section**. Only sections you are class teacher of are listed. If you see "No Assigned Sections", ask an admin to use **Assign Class Teacher**.
+- You cannot pick a future date. Weekends and national holidays are locked and show **Holiday: cannot submit**.
 
 ## Mark students
 - Statuses: **Present (P)**, **Absent (A)**, **Late (L)**, **Half day (H)**.
@@ -87,7 +87,7 @@ The **Monthly summary** tab shows each student's counts and attendance %. Tick *
 > Students and guardians see their own attendance calendar, rate and absences on the same page.
 
 ## No internet?
-If you lose connection while saving, the register is kept on your device and sent automatically when you are back online — see [Offline attendance](/help?article=offline-attendance).
+If you lose connection while saving, the register is kept on your device and sent automatically when you are back online. See [Offline attendance](/help?article=offline-attendance).
 `,
   },
   {
@@ -103,10 +103,10 @@ PeopleNIT keeps working on a weak connection. When you save a register while off
 ## Syncing
 - As soon as the browser is back online, waiting registers are sent automatically, oldest first.
 - You can also press **Sync now** on the banner.
-- Saving the same class and date again while offline **updates** the waiting register instead of creating a second copy — the latest mark for each student wins.
+- Saving the same class and date again while offline **updates** the waiting register instead of creating a second copy. The latest mark for each student wins.
 
 ## When a register is not accepted
-Sometimes the server refuses a register that was saved offline — for example you no longer teach that section, or a student has left it. The banner then lists it in red with the server's reason:
+Sometimes the server refuses a register that was saved offline, for example because you no longer teach that section or a student has left it. The banner then lists it in red with the server's reason:
 - **Retry** sends it again (after you have fixed the cause).
 - **Discard** removes it from this device.
 
@@ -125,24 +125,24 @@ Open **Academics → Results** ([open](/results)) and stay on **Grade Sheet Uplo
 
 ## Enter marks
 1. **Select Exam**, then the class and section (teachers use **Assigned Class-Section**). Classes 9–12 also ask for a **Department**.
-2. Check **Max Marks per Subject** — every mark must be between 0 and that subject's maximum.
+2. Check **Max Marks per Subject**. Every mark must be between 0 and that subject's maximum.
 3. Choose an entry mode: **Student Cards (Mobile Easy)**, **Single Subject Focus** or **Full Table Matrix**.
-4. Optionally add **Remarks** per mark. **AI Comment** drafts a remark from the score — always review it before saving.
+4. Optionally add **Remarks** per mark. **AI Comment** drafts a remark from the score. Review it before saving.
 5. Press **Save Grade Sheet** (or **Ctrl+S**).
 
-> Saved marks are instantly visible to the student and their guardian in their portals.
+> Saved marks are visible right away to the student and their guardian in their portals.
 
 ## Upload from a spreadsheet
-**Download Template (CSV)**, fill it (a "Student ID" column plus one column per subject), then **Upload Excel/CSV**. The upload only fills the grid — press **Confirm & Save All** to save.
+**Download Template (CSV)**, fill it (a "Student ID" column plus one column per subject), then **Upload Excel/CSV**. The upload only fills the grid. Press **Confirm & Save All** to save.
 
 ## Grades
 Grades are assigned when marks are saved, using your school's grading scale. Admins manage scales under **Academics → Grading Scales** ([open](/grading)).
 
 ## Results and report cards
-- **Complete Result Sheet** — totals and percentages, **Download CSV Sheet**.
-- **Student Marksheet** or **Students → Generate Result** — **Download Report Card** (PDF).
-- **Merit List** ([open](/results/merit-list)) — rank by total or percentage; equal scores share a rank.
-- **Transcript & Progress** ([open](/results/transcript)) — all exams across sessions for one student.
+- **Complete Result Sheet**: totals and percentages, **Download CSV Sheet**.
+- **Student Marksheet** or **Students → Generate Result**: **Download Report Card** (PDF).
+- **Merit List** ([open](/results/merit-list)): rank by total or percentage; equal scores share a rank.
+- **Transcript & Progress** ([open](/results/transcript)): all exams across sessions for one student.
 `,
   },
   {
@@ -156,7 +156,7 @@ Grades are assigned when marks are saved, using your school's grading scale. Adm
 Open **Finance → Fees & Billing** ([open](/fees)). Admins and accountants can create invoices; super admins can view only.
 
 ## 1. Fee categories
-On **Fee categories**, **Create fee category** with a name, amount (৳) and billing frequency (Monthly, Term-based, One time, Annual). A category that is used on invoices cannot be deleted — deactivate it instead.
+On **Fee categories**, **Create fee category** with a name, amount (৳) and billing frequency (Monthly, Term-based, One time, Annual). A category that is used on invoices cannot be deleted. Deactivate it instead.
 
 ## 2. One invoice
 **Create invoice** → pick the **Student**, add line items (category, amount, discount, description), set the **Due date** and optional notes printed on the invoice. The total must be above zero.
@@ -186,7 +186,7 @@ Unpaid and partly paid invoices past their due date are marked **OVERDUE** autom
     body: `
 ## Cash or bank payment (staff)
 On an unpaid invoice press **Record payment** (in the row or the invoice drawer):
-1. **Payment amount** is pre-filled with the full due amount — lower it for a part payment (it cannot exceed the due amount).
+1. **Payment amount** is pre-filled with the full due amount. Lower it for a part payment (it cannot exceed the due amount).
 2. **Method**: Cash or Bank transfer. Add a reference number and notes if you like.
 3. **Record payment**. The invoice updates to PARTIAL or PAID and a receipt number is issued.
 
@@ -217,14 +217,14 @@ Open **Communication → Notices** ([open](/notices)). Everyone can read the boa
 Press **Post notice** and fill in:
 - **Notice Title** (up to 200 characters) and **Notice Content**.
 - **Target Audience**: All Users (Public), Teachers Only, Guardians Only or Students Only.
-- Optional **Class** and **Section** — students and guardians outside that class will not see it.
+- Optional **Class** and **Section**. Students and guardians outside that class will not see it.
 - **Active** (on by default).
 
 ## Schedule it
 Set **Schedule for later** to a future date and time and the button changes to **Schedule Announcement**. Students and guardians see it only from that time; staff see a **Scheduled** badge. Leave it empty to publish now.
 
 ## Find, edit, remove
-Search by title or content and filter by audience (and, for staff, Published/Scheduled). Use **Edit** or **Delete** on a notice — deleting cannot be undone.
+Search by title or content and filter by audience (and, for staff, Published/Scheduled). Use **Edit** or **Delete** on a notice. Deleting cannot be undone.
 
 > For SMS or email blasts use **Communication → Campaigns** instead; notices appear inside the app.
 `,
@@ -254,13 +254,13 @@ Open **Support** ([open](/support)) and press **New ticket**. Give a short subje
     roles: ['SUPER_ADMIN', 'ADMIN'],
     keywords: ['export', 'backup', 'download', 'zip', 'csv', 'data'],
     body: `
-Open **Data export** ([open](/data-export)) and press **Request export**. It is prepared in the background — the page updates when it is **Ready**, then press **Download**.
+Open **Data export** ([open](/data-export)) and press **Request export**. It is prepared in the background. The page updates when it is **Ready**, then press **Download**.
 
 - The ZIP contains UTF-8 CSV files (students, guardians and links, staff, attendance, exam results, invoices, payments) plus a manifest with row counts.
 - Each download is written to the audit log.
 - Exports are deleted after 7 days; request a new one any time (up to 5 per day).
 
-> The file contains personal data — store it securely.
+> The file contains personal data. Store it securely.
 `,
   },
 ];

@@ -14,7 +14,7 @@ export const StepResult: React.FC<{ result: AdmissionResult; onAddAnother: () =>
   return (
     <div className="space-y-4">
       <Alert tone="success" title="Student added successfully">
-        Share the login email and password below with the student — the password is not stored anywhere else and cannot be shown again after you leave this page.
+        Share the login email and password below with the student. The password is not stored anywhere else and cannot be shown again after you leave this page.
       </Alert>
 
       <PrintLayout title="Admission Confirmation" reference={`GR Number ${result.studentId}`}>

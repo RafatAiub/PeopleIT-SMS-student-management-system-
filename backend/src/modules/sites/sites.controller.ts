@@ -109,7 +109,7 @@ export const listDomains = wrap(async (req, res) => {
   paginatedResponse(res, r.items, r.total, 1, Math.max(r.total, 1), 'Success', { provider: r.provider });
 });
 export const addDomain = wrap(async (req, res) =>
-  successResponse(res, await domains.addDomain(ctxOf(req), req.body.hostname), 'Domain added — now set the DNS records', 201),
+  successResponse(res, await domains.addDomain(ctxOf(req), req.body.hostname), 'Domain added. Now set the DNS records', 201),
 );
 export const verifyDomain = wrap(async (req, res) => successResponse(res, await domains.verifyDomain(ctxOf(req), req.params.id)));
 export const setPrimaryDomain = wrap(async (req, res) =>
@@ -157,7 +157,7 @@ export const submitForm = wrap(async (req, res) => {
     ip: req.ip ?? null,
     userAgent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
   });
-  successResponse(res, r, 'Thank you — your message has been received', 201);
+  successResponse(res, r, 'Thank you. Your message has been received', 201);
 });
 export const sitemap = wrap(async (req, res) => {
   const xml = await publicSvc.sitemap(req.params.siteId);

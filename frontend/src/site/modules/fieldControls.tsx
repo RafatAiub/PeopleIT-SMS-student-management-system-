@@ -97,7 +97,7 @@ function CollectionControl({ f, value, onChange, readOnly }: { f: ModuleField; v
         {filters.map((fl, i) => (
           <div key={i} className="grid grid-cols-[1fr_5.5rem_1fr_auto] gap-1">
             <select aria-label="Filter field" className={smallCls} disabled={readOnly} value={fl.field} onChange={(e) => set({ filters: filters.map((x, j) => (j === i ? { ...x, field: e.target.value } : x)) })}>
-              <option value="">— field —</option>
+              <option value="">Choose a field…</option>
               {(filterable.length ? filterable : [{ key: fl.field, label: fl.field }]).filter((x) => x.key).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
             </select>
             <select aria-label="Condition" className={smallCls} disabled={readOnly} value={fl.op} onChange={(e) => set({ filters: filters.map((x, j) => (j === i ? { ...x, op: e.target.value as FilterOp } : x)) })}>

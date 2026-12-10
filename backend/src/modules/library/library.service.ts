@@ -36,7 +36,7 @@ export async function deleteBook(institutionId: string, bookId: string) {
 
   const activeIssues = await libraryRepository.countActiveIssuesForBook(institutionId, bookId);
   if (activeIssues > 0) {
-    throw new ConflictError('This book has active loans and cannot be deleted — wait until all copies are returned');
+    throw new ConflictError('This book has active loans and cannot be deleted. Wait until all copies are returned');
   }
 
   const result = await libraryRepository.deleteBook(institutionId, bookId);

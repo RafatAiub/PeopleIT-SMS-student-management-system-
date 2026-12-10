@@ -28,7 +28,7 @@ export const list = wrap(async (req, res) => {
 });
 
 export const create = wrap(async (req, res) => {
-  successResponse(res, await service.createEndpoint(req.tenantId!, req.body), 'Webhook endpoint created — copy the signing secret now', 201);
+  successResponse(res, await service.createEndpoint(req.tenantId!, req.body), 'Webhook endpoint created. Copy the signing secret now', 201);
 });
 
 export const update = wrap(async (req, res) => {
@@ -36,7 +36,7 @@ export const update = wrap(async (req, res) => {
 });
 
 export const rotateSecret = wrap(async (req, res) => {
-  successResponse(res, await service.rotateSecret(req.tenantId!, req.params.id), 'Signing secret rotated — update your receiver');
+  successResponse(res, await service.rotateSecret(req.tenantId!, req.params.id), 'Signing secret rotated. Update your receiver');
 });
 
 export const remove = wrap(async (req, res) => {

@@ -363,7 +363,7 @@ export async function generateInvoice(
       throw error;
     }
   }
-  throw new Error('Could not allocate an invoice number — try again');
+  throw new Error('Could not allocate an invoice number. Try again');
 }
 
 export async function generateForAll(period: string, opts: { actorUserId?: string | null; now?: Date; manual?: boolean } = {}) {
@@ -418,7 +418,7 @@ export async function editInvoiceLines(actorUserId: string, id: string, dto: Edi
     return { code: 'CUSTOM', description: l.description, quantity: l.quantity, unitPrice: paisaToNumber(unit), amount: paisaToNumber(amount) };
   });
   const totals = totalsFromLines(lines);
-  if (totals.totalPaisa <= 0) throw new BadRequestError('The total must be more than zero — waive the invoice instead');
+  if (totals.totalPaisa <= 0) throw new BadRequestError('The total must be more than zero. Waive the invoice instead');
 
   const dueDate = dto.dueDate ? dhakaDay(dto.dueDate) : invoice.dueDate;
   const status: PlatformInvoiceStatus = daysPastDue(dueDate, now) > 0 ? 'OVERDUE' : 'DUE';
@@ -435,7 +435,7 @@ export async function editInvoiceLines(actorUserId: string, id: string, dto: Edi
       overdueAt: status === 'OVERDUE' ? invoice.overdueAt ?? now : null,
     },
   });
-  if (updated.count !== 1) throw new BadRequestError('The invoice changed meanwhile (a payment may have arrived) — reload and try again');
+  if (updated.count !== 1) throw new BadRequestError('The invoice changed meanwhile (a payment may have arrived). Reload and try again');
 
   await writeAudit(prisma, {
     institutionId: invoice.institutionId,
@@ -461,7 +461,7 @@ export async function waiveInvoice(actorUserId: string, id: string, reason: stri
     where: { id, status: invoice.status, paidAmount: invoice.paidAmount },
     data: { status: 'WAIVED', statusReason: reason, waivedAt: now, waivedAmount: toDec(toPaisa(invoice.waivedAmount) + remaining) },
   });
-  if (res.count !== 1) throw new BadRequestError('The invoice changed meanwhile — reload and try again');
+  if (res.count !== 1) throw new BadRequestError('The invoice changed meanwhile. Reload and try again');
   await writeAudit(prisma, {
     institutionId: invoice.institutionId,
     userId: actorUserId,
@@ -477,12 +477,12 @@ export async function waiveInvoice(actorUserId: string, id: string, reason: stri
 export async function cancelInvoice(actorUserId: string, id: string, reason: string, now: Date = new Date()) {
   const invoice = await loadInvoice(id);
   if (!UNPAID_STATUSES.includes(invoice.status)) throw new BadRequestError(`A ${invoice.status} invoice cannot be cancelled`);
-  if (toPaisa(invoice.paidAmount) > 0) throw new BadRequestError('This invoice has payments — waive the rest instead of cancelling');
+  if (toPaisa(invoice.paidAmount) > 0) throw new BadRequestError('This invoice has payments. Waive the rest instead of cancelling');
   const res = await prisma.platformInvoice.updateMany({
     where: { id, status: invoice.status, paidAmount: invoice.paidAmount },
     data: { status: 'CANCELLED', statusReason: reason, cancelledAt: now },
   });
-  if (res.count !== 1) throw new BadRequestError('The invoice changed meanwhile — reload and try again');
+  if (res.count !== 1) throw new BadRequestError('The invoice changed meanwhile. Reload and try again');
   await writeAudit(prisma, {
     institutionId: invoice.institutionId,
     userId: actorUserId,

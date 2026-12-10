@@ -463,7 +463,7 @@ export function readModuleDoc(input: unknown): { doc: z.infer<typeof docModuleDt
   const parsed = docModuleDto.safeParse(raw);
   if (!parsed.success) {
     const i = parsed.error.issues[0];
-    return { error: `Not a module file: ${i.path.join('.') || 'module'} — ${i.message}` };
+    return { error: `Not a module file: ${i.path.join('.') || 'module'}: ${i.message}` };
   }
   return { doc: parsed.data };
 }

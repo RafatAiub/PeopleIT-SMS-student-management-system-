@@ -56,7 +56,7 @@ A branch-limited user only sees and acts on these, in their own branches:
   - The collect-counter search and student dues use the scoped Student and Invoice models, so another branch's student is "not found".
 - **Admission enquiries:** their branches **plus the unfiled pool** (enquiries with no branch, e.g. from the public form). A new enquiry from someone limited to a single branch is filed under that branch automatically.
 
-Everything else is simply invalid for them: lists, counts, dashboards and reports built with Prisma, and look-ups by id (which return "not found"). They can't create or move a student, class, section or enquiry into another branch (403).
+Everything else is invalid for them: lists, counts, dashboards and reports built with Prisma, and look-ups by id (which return "not found"). They can't create or move a student, class, section or enquiry into another branch (403).
 
 ### Branches (ADMIN)
 **Settings → Branches** now has an optional **Bangla name**. A branch that still has staff limited to it can't be deleted, because that would silently widen their access. Remove the limit first, or deactivate the branch.

@@ -283,7 +283,7 @@ const StaffList = () => {
       <div className="glass-card p-6 rounded-2xl">
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Create Staff</h3>
         {roles.length === 0 && (
-          <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">Create a role under Roles &amp; Permissions first — every staff member needs one.</p>
+          <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">Create a role under Roles &amp; Permissions first. Every staff member needs one.</p>
         )}
         <form onSubmit={handleCreate} className="space-y-4">
           <StaffFields data={form} setData={setForm} roles={roles} />

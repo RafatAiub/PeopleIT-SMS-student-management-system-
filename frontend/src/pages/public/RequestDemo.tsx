@@ -92,7 +92,7 @@ const RequestDemo = () => {
             {t('Request a Demo')}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm font-medium">
-            {t('Tell us how to reach you — our team will call you back shortly')}
+            {t('Tell us how to reach you. Our team will call you back shortly.')}
           </p>
         </div>
 
@@ -165,7 +165,7 @@ const RequestDemo = () => {
                   />
                 </div>
                 {errors.phone && <span className="text-xs text-red-500 mt-1 block">{t(errors.phone)}</span>}
-                <p className="text-[11px] text-slate-500 mt-1">{t("We'll call or text you here — no email needed.")}</p>
+                <p className="text-[11px] text-slate-500 mt-1">{t("We'll call or text you here. No email needed.")}</p>
               </div>
 
               <div>

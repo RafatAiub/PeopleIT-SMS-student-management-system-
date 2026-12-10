@@ -64,7 +64,7 @@ export const RecordDonationModal: React.FC<{ isOpen: boolean; onClose: () => voi
       },
       {
         onSuccess: (d) => {
-          toast.success(t('Donation recorded — receipt {no}', { no: d?.receiptNo ?? '' }));
+          toast.success(t('Donation recorded. Receipt {no}', { no: d?.receiptNo ?? '' }));
           setForm((f) => ({ ...f, amount: '', donorName: '', note: '', recurringId: '', campaignId: '' }));
           onClose();
         },

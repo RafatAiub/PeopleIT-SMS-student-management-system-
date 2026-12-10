@@ -105,7 +105,7 @@ export const REPORT_DEFS: Array<{ key: ReportKey; title: string; description: st
   { key: 'monthly-summary', title: 'Monthly collection summary', description: 'Billed vs collected per month, by class and by fee category.', range: 'months', filters: ['class'] },
   { key: 'outstanding', title: 'Outstanding dues by class', description: 'Dues per class and section, due now and not yet due.', range: 'none', filters: ['class'] },
   { key: 'concessions', title: 'Concessions and waivers', description: 'Discounts given on invoices and cancelled (waived) invoices.', range: 'dates', filters: ['class'] },
-  { key: 'student-statement', title: 'Student fee statement', description: 'One student’s invoices and payments for the year — printable.', range: 'months', filters: ['student'] },
+  { key: 'student-statement', title: 'Student fee statement', description: 'One student’s invoices and payments for the year, ready to print.', range: 'months', filters: ['student'] },
   { key: 'late-fines', title: 'Late fines', description: 'Late fines charged, waived and collected.', range: 'dates', filters: ['class'] },
   { key: 'refunds', title: 'Reversed and refunded payments', description: 'Payments reversed or refunded, with reasons.', range: 'dates', filters: [] },
 ];

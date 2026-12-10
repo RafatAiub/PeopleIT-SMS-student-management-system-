@@ -66,7 +66,7 @@ export const StudentFeeProfilePanel: React.FC<{ studentId: string; canEdit: bool
       {isLoading ? (
         <Skeleton className="h-16 m-4" />
       ) : items.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{t('No custom fee — this student pays the class fees.')}</p>
+        <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{t('No custom fee. This student pays the class fees.')}</p>
       ) : (
         <ul className="divide-y divide-slate-100 dark:divide-white/5">
           {live.map((p) => row(p, true))}
@@ -123,7 +123,7 @@ const EndProfileModal: React.FC<{ profile: FeeProfile | null; onClose: () => voi
           label={t('Last month at this rate')}
           value={month}
           onChange={(e) => setMonth(e.target.value)}
-          options={[...periodOptions(new Date(), 6, 12, lang), { value: 'VOID', label: t('Void — it was entered by mistake') }]}
+          options={[...periodOptions(new Date(), 6, 12, lang), { value: 'VOID', label: t('Void (entered by mistake)') }]}
         />
         <Textarea label={t('Reason')} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} required />
       </div>

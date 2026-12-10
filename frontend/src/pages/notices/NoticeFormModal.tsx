@@ -124,7 +124,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice, onSubmit, isS
             options={(classesQuery.data || []).map((c) => ({ value: c.id, label: c.name }))}
             helperText={
               classesQuery.isError
-                ? t('Could not load classes — the notice will go to the whole audience.')
+                ? t('Could not load classes. The notice will go to the whole audience.')
                 : t('Students and guardians outside this class will not see the notice.')
             }
           />

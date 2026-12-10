@@ -156,11 +156,11 @@ const DomainCard: React.FC<{ domain: SiteDomain; platformDomain: string | null }
                     </div>
                   ))}
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {t('Some DNS panels add your domain automatically — if so, enter only the first part of the name (for example “www” or “_peoplenit-verify.www”).')}
+                    {t('Some DNS panels add your domain automatically. If yours does, enter only the first part of the name (for example “www” or “_peoplenit-verify.www”).')}
                   </p>
                   {isApex && !records.some((r) => r.type === 'A' || r.note) && (
                     <Alert tone="info">
-                      {t('{host} is a root domain. Many DNS providers do not allow a CNAME on the root — use an ALIAS/ANAME record if offered, or connect www.{host} instead and redirect the root to it.', { host: domain.hostname })}
+                      {t('{host} is a root domain. Many DNS providers do not allow a CNAME on the root. Use an ALIAS/ANAME record if offered, or connect www.{host} instead and redirect the root to it.', { host: domain.hostname })}
                     </Alert>
                   )}
                 </div>
@@ -180,7 +180,7 @@ const DomainCard: React.FC<{ domain: SiteDomain; platformDomain: string | null }
       )}
 
       {manualSsl && (
-        <Alert tone="warning" title={domain.isDemo || lastDemo ? t('Demo mode — SSL is manual') : t('SSL is set up manually')} className="mt-4">
+        <Alert tone="warning" title={domain.isDemo || lastDemo ? t('Demo mode: SSL is manual') : t('SSL is set up manually')} className="mt-4">
           {domain.sslNotice
             ? t(domain.sslNotice)
             : t('No hosting provider (Vercel, Cloudflare or Caddy) is connected to this server, so the domain is checked with a DNS lookup only. The HTTPS certificate for this domain must be set up by the platform operator before visitors can open it securely.')}

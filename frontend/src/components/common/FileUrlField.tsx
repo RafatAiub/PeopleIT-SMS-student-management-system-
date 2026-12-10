@@ -24,7 +24,7 @@ export default function FileUrlField({ value, onChange, ...rest }: Props) {
   const v = value || '';
   const isLegacy = !!v && (v.startsWith('data:') || isOwnFileUrl(v));
   // PUBLIC files are stored with the absolute API URL so plain <img>/<a> consumers elsewhere work.
-  const toStored = (u: string) => (rest.publicFiles ? absoluteFileUrl(u) : u);
+  const toStored = (u: string) => (rest.publicFiles ? new URL(absoluteFileUrl(u), window.location.origin).href : u);
   const fresh = dto && toStored(dto.url) === v ? [dto] : [];
   const showCurrent = isLegacy && !fresh.length;
   const isImg = v.startsWith('data:image') || (isOwnFileUrl(v) && rest.accept?.startsWith('image'));

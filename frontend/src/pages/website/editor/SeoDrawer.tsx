@@ -126,7 +126,7 @@ export const SeoDrawer: React.FC<{ page: SitePage; isOpen: boolean; onClose: () 
           error={errors.schedule}
           helperText={t('Optional. The saved draft is published at this time. Clear it to cancel.')}
         />
-        {schedule && <Alert tone="info">{t('Remember to save your draft before the scheduled time — the last saved draft is what gets published.')}</Alert>}
+        {schedule && <Alert tone="info">{t('Save your draft before the scheduled time. The last saved draft is what gets published.')}</Alert>}
       </form>
     </Drawer>
   );

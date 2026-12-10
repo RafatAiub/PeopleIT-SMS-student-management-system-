@@ -98,14 +98,14 @@ export const LibraryBookModal: React.FC<LibraryBookModalProps> = ({ isOpen, init
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="Category"
-            helperText="Optional — e.g. Fiction, Science, Reference"
+            helperText="Optional, e.g. Fiction, Science, Reference"
             value={values.category}
             onChange={(e) => setValues((p) => ({ ...p, category: e.target.value }))}
             maxLength={100}
           />
           <Input
             label="Shelf Location"
-            helperText="Optional — e.g. Rack B, Shelf 3"
+            helperText="Optional, e.g. Rack B, Shelf 3"
             value={values.shelfLocation}
             onChange={(e) => setValues((p) => ({ ...p, shelfLocation: e.target.value }))}
             maxLength={100}

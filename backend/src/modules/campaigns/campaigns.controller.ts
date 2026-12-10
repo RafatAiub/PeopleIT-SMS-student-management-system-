@@ -77,7 +77,7 @@ export const send = wrap(async (req, res) => {
   const { tenantId, actor } = ctx(req);
   const result = await service.sendCampaign(tenantId, actor, req.params.id, req.body?.scheduledAt);
   const message = result.demo
-    ? 'Demo mode — provider not configured; recipients counted, nothing was really sent'
+    ? 'Demo mode: provider not configured. Recipients were counted, but nothing was sent'
     : result.scheduled
       ? 'Campaign scheduled'
       : 'Campaign is sending';

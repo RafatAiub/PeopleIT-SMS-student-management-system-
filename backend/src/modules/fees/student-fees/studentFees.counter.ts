@@ -393,7 +393,7 @@ export async function collect(ctx: FeeCtx, dto: CollectDtoType) {
           })),
         );
         const same = again.length === pre.length && again.every((a, k) => a.invoiceId === pre[k].invoiceId && toPaisa(a.amount) === toPaisa(pre[k].amount));
-        if (!same) throw new BadRequestError('The dues changed while you were collecting — reload and try again');
+        if (!same) throw new BadRequestError('The dues changed while you were collecting. Reload and try again');
 
         const out: Array<{ paymentId: string; receiptNo: string | null; invoiceId: string; invoiceNo: string; amount: number; dueAfter: number }> = [];
         for (const [k, a] of pre.entries()) {

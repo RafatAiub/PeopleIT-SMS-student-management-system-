@@ -161,7 +161,7 @@ export const StudentMarksheetTab: React.FC<StudentMarksheetTabProps> = ({ data }
         <ReportCardDrawer
           isOpen={reportCardOpen}
           onClose={() => setReportCardOpen(false)}
-          title={`Report Card — ${selectedStudent.firstName} ${selectedStudent.lastName}`}
+          title={`Report Card: ${selectedStudent.firstName} ${selectedStudent.lastName}`}
           description={selectedExamName || undefined}
           fileName={`report-card-${selectedStudent.studentId || selectedStudent.id}.pdf`}
           fetchBlob={() => fetchReportCardBlob(selectedStudent.id, selectedExam)}

@@ -128,7 +128,7 @@ export function useProcessPayroll() {
     mutationFn: (dto: ProcessPayrollPayload) => apiClient.post('/hr/payroll', dto),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [PAYROLL_KEY] });
-      toast.success('Payroll processed — pending approval.');
+      toast.success('Payroll processed and waiting for approval.');
     },
     onError: (error: any) => toast.error(errorMessage(error, 'Failed to process payroll.')),
   });

@@ -30,9 +30,9 @@ export function publicApplicationState(studentStatus: string): { state: PublicAp
     case 'PENDING':
       return { state: 'UNDER_REVIEW', label: 'Under review' };
     case 'ACTIVE':
-      return { state: 'APPROVED', label: 'Approved — admission confirmed' };
+      return { state: 'APPROVED', label: 'Approved: admission confirmed' };
     default:
-      return { state: 'CLOSED', label: 'Closed — please contact the school office' };
+      return { state: 'CLOSED', label: 'Closed. Please contact the school office' };
   }
 }
 

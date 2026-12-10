@@ -43,7 +43,7 @@ export const StockHistoryDrawer: React.FC<{ item: StockItem | null; onClose: () 
                   {m.unitCost !== null && ` · ${t('{c} each', { c: formatCurrency(m.unitCost) })}`}
                 </p>
                 {(m.reference || m.note) && (
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 break-words">{[m.reference, m.note].filter(Boolean).join(' — ')}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 break-words">{[m.reference, m.note].filter(Boolean).join(' · ')}</p>
                 )}
               </li>
             );

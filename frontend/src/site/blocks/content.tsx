@@ -229,7 +229,7 @@ export const FAQ: SiteBlock = {
   defaultProps: {
     ...introDefaults, heading: 'Frequently asked questions', headingBn: 'সচরাচর জিজ্ঞাসা',
     items: [
-      { q: 'When does admission open?', qBn: 'ভর্তি কখন শুরু হয়?', a: 'Sample answer — replace with your admission dates.', aBn: 'নমুনা উত্তর — আপনার ভর্তির তারিখ দিয়ে বদলে দিন।' },
+      { q: 'When does admission open?', qBn: 'ভর্তি কখন শুরু হয়?', a: 'Sample answer: replace with your admission dates.', aBn: 'নমুনা উত্তর: আপনার ভর্তির তারিখ দিয়ে বদলে দিন।' },
       { q: 'How can I contact the office?', qBn: 'অফিসে কীভাবে যোগাযোগ করব?', a: 'Call {{institution.phone}} or email {{institution.email}}.', aBn: '{{institution.phone}} নম্বরে কল করুন অথবা {{institution.email}} এ ইমেইল করুন।' },
     ],
     ...sectionDefaults, width: 'narrow',
@@ -350,7 +350,7 @@ export const Timeline: SiteBlock = {
   },
   defaultProps: {
     ...introDefaults, heading: 'Our journey', headingBn: 'আমাদের পথচলা',
-    items: [{ year: '{{institution.established}}', title: 'Founded', titleBn: 'প্রতিষ্ঠা', text: 'Sample text — describe how the school began.', textBn: 'নমুনা লেখা — প্রতিষ্ঠানের শুরুর গল্প লিখুন।' }],
+    items: [{ year: '{{institution.established}}', title: 'Founded', titleBn: 'প্রতিষ্ঠা', text: 'Sample text: describe how the school began.', textBn: 'নমুনা লেখা: প্রতিষ্ঠানের শুরুর গল্প লিখুন।' }],
     ...sectionDefaults, width: 'narrow',
   },
   render: (p) => <TimelineView {...p} />,
@@ -393,7 +393,7 @@ export const PrincipalMessage: SiteBlock = {
   defaultProps: {
     heading: 'Message from the Principal', headingBn: 'অধ্যক্ষের বাণী',
     name: '', nameBn: '', designation: 'Principal', designationBn: 'অধ্যক্ষ',
-    message: '<p>Sample text — the principal’s welcome message goes here.</p>', messageBn: '<p>নমুনা লেখা — অধ্যক্ষের শুভেচ্ছা বার্তা এখানে লিখুন।</p>',
+    message: '<p>Sample text: the principal’s welcome message goes here.</p>', messageBn: '<p>নমুনা লেখা: অধ্যক্ষের শুভেচ্ছা বার্তা এখানে লিখুন।</p>',
     photo: '', signature: '', photoSide: 'left', ...sectionDefaults, tone: 'surface',
   },
   render: (p) => <PrincipalView {...p} />,

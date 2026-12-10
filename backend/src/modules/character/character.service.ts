@@ -187,7 +187,7 @@ export async function updateTrait(ctx: CharacterCtx, id: string, input: UpdateTr
     const outside = await prisma.characterScore.count({
       where: { institutionId: ctx.institutionId, traitId: id, OR: [{ score: { lt: scaleMin } }, { score: { gt: scaleMax } }] },
     });
-    if (outside > 0) throw new ConflictError(`${outside} existing scores are outside the new scale — keep the old scale or add a new trait`);
+    if (outside > 0) throw new ConflictError(`${outside} existing scores are outside the new scale. Keep the old scale or add a new trait`);
   }
   const updated = await prisma.characterTrait.update({
     where: { id },
@@ -199,7 +199,7 @@ export async function updateTrait(ctx: CharacterCtx, id: string, input: UpdateTr
 export async function deleteTrait(ctx: CharacterCtx, id: string) {
   await traitOrThrow(ctx.institutionId, id);
   const used = await prisma.characterScore.count({ where: { institutionId: ctx.institutionId, traitId: id } });
-  if (used > 0) throw new ConflictError('This trait has scores — switch it off (inactive) instead of deleting it');
+  if (used > 0) throw new ConflictError('This trait has scores. Switch it off (inactive) instead of deleting it');
   await prisma.characterTrait.delete({ where: { id } });
   return { id };
 }
@@ -258,7 +258,7 @@ export async function deletePeriod(ctx: CharacterCtx, id: string) {
     prisma.characterScore.count({ where: { periodId: id } }),
     prisma.characterAward.count({ where: { periodId: id } }),
   ]);
-  if (scores + awards > 0) throw new ConflictError('This period already has scores or badges — lock it instead of deleting it');
+  if (scores + awards > 0) throw new ConflictError('This period already has scores or badges. Lock it instead of deleting it');
   await prisma.characterPeriod.delete({ where: { id } });
   return { id };
 }
@@ -320,7 +320,7 @@ export async function getGrid(ctx: CharacterCtx, q: GridQueryDtoType) {
 
 export async function saveGrid(ctx: CharacterCtx, input: SaveGridDtoType) {
   const [period, section] = await Promise.all([periodOrThrow(ctx.institutionId, input.periodId), assertSectionAccess(ctx, input.sectionId)]);
-  if (period.locked) throw new BadRequestError('This period is locked — unlock it to change scores');
+  if (period.locked) throw new BadRequestError('This period is locked. Unlock it to change scores');
 
   const studentIds = [...new Set([...input.scores.map((s) => s.studentId), ...input.comments.map((c) => c.studentId)])];
   const traitIds = [...new Set(input.scores.map((s) => s.traitId))];
@@ -460,7 +460,7 @@ export async function updateBadge(ctx: CharacterCtx, id: string, input: UpdateBa
 export async function deleteBadge(ctx: CharacterCtx, id: string) {
   await badgeOrThrow(ctx.institutionId, id);
   const used = await prisma.characterAward.count({ where: { badgeId: id } });
-  if (used > 0) throw new ConflictError('This badge has been awarded — switch it off (inactive) instead of deleting it');
+  if (used > 0) throw new ConflictError('This badge has been awarded. Switch it off (inactive) instead of deleting it');
   await prisma.characterBadge.delete({ where: { id } });
   return { id };
 }

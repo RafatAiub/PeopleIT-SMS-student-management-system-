@@ -125,13 +125,13 @@ export const AttendanceMyView: React.FC<AttendanceMyViewProps> = ({
           )}
 
           <div className="glass-card p-5 rounded-2xl border border-slate-200/50 dark:border-white/5">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">Attendance heatmap — {month}</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">Attendance heatmap: {month}</h3>
             <AttendanceHeatmap days={heatmapDays} title={`Attendance for ${month}`} />
           </div>
 
           <div className="glass-card rounded-2xl border border-slate-200/50 dark:border-white/5 overflow-hidden shadow-xs">
             <div className="p-5 border-b border-slate-200/50 dark:border-white/5">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Attendance log — {month}</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Attendance log: {month}</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">

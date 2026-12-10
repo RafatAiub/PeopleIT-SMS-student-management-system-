@@ -56,7 +56,7 @@ const InventoryHub: React.FC = () => {
       {tab === 'reports' && <InventoryReportsTab />}
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        {t('Note: there is no dedicated store-keeper role yet — administrators manage inventory, accountants have read-only access.')}
+        {t('There is no store-keeper role yet. Administrators manage inventory; accountants have read-only access.')}
       </p>
     </div>
   );

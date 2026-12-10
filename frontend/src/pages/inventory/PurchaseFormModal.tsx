@@ -139,7 +139,7 @@ export const PurchaseFormModal: React.FC<{ isOpen: boolean; onClose: () => void 
             <p className="text-xs text-slate-500 dark:text-slate-400">{t('Items total')}</p>
             <p className="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(computed)}</p>
           </div>
-          <Input label={t('Invoice total (৳)')} type="number" min={0} step="0.01" value={override} onChange={(e) => setOverride(e.target.value)} error={errors.override} helperText={t('Optional — if it differs (VAT, delivery). Defaults to the items total.')} />
+          <Input label={t('Invoice total (৳)')} type="number" min={0} step="0.01" value={override} onChange={(e) => setOverride(e.target.value)} error={errors.override} helperText={t('Optional, if it differs (VAT, delivery). Defaults to the items total.')} />
         </div>
 
         <Checkbox

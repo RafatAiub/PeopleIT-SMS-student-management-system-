@@ -81,7 +81,7 @@ export const FineRuleModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
         <form id="fine-rule-form" onSubmit={submit} className="space-y-4" noValidate>
           <Input label={t('Fine per day (৳)')} type="number" min={0} step="0.01" required value={finePerDay} onChange={(e) => setFinePerDay(e.target.value)} error={errors.finePerDay} />
           <Input label={t('Grace days')} type="number" min={0} max={365} step={1} value={graceDays} onChange={(e) => setGraceDays(e.target.value)} error={errors.graceDays} helperText={t('Late days that are not charged')} />
-          <Input label={t('Maximum fine (৳)')} type="number" min={0} step="0.01" value={maxFine} onChange={(e) => setMaxFine(e.target.value)} error={errors.maxFine} helperText={t('Optional — leave empty for no cap')} />
+          <Input label={t('Maximum fine (৳)')} type="number" min={0} step="0.01" value={maxFine} onChange={(e) => setMaxFine(e.target.value)} error={errors.maxFine} helperText={t('Optional. Leave empty for no cap')} />
           {Number(finePerDay) > 0 && (
             <p className="text-xs text-slate-600 dark:text-slate-300">
               {t('Example: a book returned 10 days late is fined {amount}.', { amount: formatCurrency(exampleCapped) })}

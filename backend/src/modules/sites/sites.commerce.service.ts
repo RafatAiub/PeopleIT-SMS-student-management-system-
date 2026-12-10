@@ -567,7 +567,7 @@ export async function registerCustomer(siteId: string, data: RegisterCustomerDto
   const { site } = await visibleSite(siteId, null);
   const existing = await prisma.siteCustomer.findUnique({ where: { siteId_email: { siteId: site.id, email: data.email } } });
   if (existing && !isUnclaimedPasswordHash(existing.passwordHash)) {
-    throw new ConflictError('An account with this email already exists — try logging in instead');
+    throw new ConflictError('An account with this email already exists. Try logging in instead');
   }
   const passwordHash = await hashPassword(data.password);
   const customer = existing
@@ -685,7 +685,7 @@ export async function resetPassword(siteId: string, token: string, newPassword: 
     alreadyUsed = claimed === null;
   } catch (error) {
     logger.error('Site customer reset: Redis unavailable — failing closed', { error: error instanceof Error ? error.message : String(error) });
-    throw new BadRequestError('This reset link cannot be verified right now — please try again shortly');
+    throw new BadRequestError('This reset link cannot be verified right now. Please try again shortly');
   }
   if (alreadyUsed) throw new BadRequestError('This reset link has already been used');
 
@@ -814,7 +814,7 @@ async function uniqueOrderNo(): Promise<string> {
     const clash = await prisma.siteOrder.findUnique({ where: { orderNo: candidate }, select: { id: true } });
     if (!clash) return candidate;
   }
-  throw new InternalServerError('Could not generate a unique order number — please try again');
+  throw new InternalServerError('Could not generate a unique order number. Please try again');
 }
 
 export async function createOrder(siteId: string, body: CreateOrderDtoType, authHeader: string | undefined) {

@@ -434,12 +434,12 @@ export default function IdCardGenerate() {
                       {templatesLoading && <option value="">Loading templates...</option>}
                       {templates.map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.title} — {t.applicableTo === 'STUDENT' ? 'Student card' : 'Staff card'}
+                          {t.title} ({t.applicableTo === 'STUDENT' ? 'Student card' : 'Staff card'})
                         </option>
                       ))}
                     </select>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                      Only active templates are listed — activate one from the{' '}
+                      Only active templates are listed. Activate one from the{' '}
                       <Link to="/id-cards/builder" className="text-primary-600 dark:text-primary-400 hover:underline">
                         Template Builder
                       </Link>{' '}

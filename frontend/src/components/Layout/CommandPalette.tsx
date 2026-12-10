@@ -141,7 +141,7 @@ export const CommandPalette: React.FC = () => {
     () =>
       (familyHits.data ?? []).map((f) => ({
         id: `family:${f.id}`,
-        label: `${f.name} — ${[...f.guardians, ...f.children].slice(0, 4).join(', ')}`,
+        label: `${f.name}: ${[...f.guardians, ...f.children].slice(0, 4).join(', ')}`,
         group: t('Families'),
         icon: <Users className="w-4 h-4" />,
         run: () => navigate(`/families/${f.id}`),

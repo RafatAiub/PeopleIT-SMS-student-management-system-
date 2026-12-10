@@ -20,7 +20,7 @@ export function institutionApprovedEmail(opts: {
   expiresInHours: number;
   loginUrl: string;
 }): EmailContent {
-  const subject = `${opts.institutionName} is approved — set your admin password`;
+  const subject = `${opts.institutionName} is approved: set your admin password`;
   const bodyHtml =
     paragraph(`Hi ${opts.adminFirstName}, your institution "${opts.institutionName}" has been approved on ${PLATFORM_BRAND.name}.`) +
     infoTable([{ label: 'Login email', value: opts.adminEmail }]) +
@@ -35,7 +35,7 @@ export function institutionApprovedEmail(opts: {
   return {
     subject,
     html: buildEmailLayout({
-      preheader: `Your ${opts.institutionName} account is ready — set your password.`,
+      preheader: `Your ${opts.institutionName} account is ready. Set your password.`,
       heading: 'Application approved',
       bodyHtml,
     }),
@@ -63,7 +63,7 @@ export function institutionRejectedEmail(opts: {
 }): EmailContent {
   const subject = `Update on your ${opts.institutionName} application`;
   const bodyHtml =
-    paragraph(`Hi ${opts.applicantFirstName}, we've reviewed your application for "${opts.institutionName}" and are unable to approve it at this time.`) +
+    paragraph(`Hi ${opts.applicantFirstName}, we've reviewed your application for "${opts.institutionName}" and cannot approve it at this time.`) +
     paragraph(`Reason: ${opts.reason}`) +
     paragraph('If you believe this is a mistake or would like to provide more information, please reply to this email.') +
     bnParagraph(`দুঃখিত, "${opts.institutionName}" এর জন্য আপনার আবেদনটি এই মুহূর্তে অনুমোদন করা যায়নি। কারণ: ${opts.reason}`);
@@ -74,7 +74,7 @@ export function institutionRejectedEmail(opts: {
     text: [
       `Hi ${opts.applicantFirstName},`,
       '',
-      `We've reviewed your application for "${opts.institutionName}" and are unable to approve it at this time.`,
+      `We've reviewed your application for "${opts.institutionName}" and cannot approve it at this time.`,
       `Reason: ${opts.reason}`,
       '',
       'If you believe this is a mistake, please reply to this email.',

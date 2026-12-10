@@ -413,7 +413,7 @@ export function linearForecast(points: ForecastPoint[], targetX: number): Linear
   }
   if (n === 1) {
     const y = Math.max(0, Math.round(pts[0].y));
-    return { forecast: y, low: y, high: y, slope: 0, intercept: y, r2: null, n, confidence: 'LOW', method: 'last-value', note: 'Only one year of data — repeating last year; no trend can be estimated.' };
+    return { forecast: y, low: y, high: y, slope: 0, intercept: y, r2: null, n, confidence: 'LOW', method: 'last-value', note: 'Only one year of data. Repeating last year; no trend can be estimated.' };
   }
   const meanX = pts.reduce((s, p) => s + p.x, 0) / n;
   const meanY = pts.reduce((s, p) => s + p.y, 0) / n;

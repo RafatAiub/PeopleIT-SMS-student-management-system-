@@ -289,7 +289,7 @@ export const ManualPaymentModal: React.FC<{ invoice: PlatformInvoice | null; onC
         paidAt,
         notify,
       });
-      toast.success(t('Payment recorded — receipt {n}', { n: r.receiptNumber }));
+      toast.success(t('Payment recorded. Receipt {n}', { n: r.receiptNumber }));
       invalidatePlatformAdmin(qc);
       onClose();
     } catch (err) {
@@ -513,9 +513,9 @@ export const OverrideModal: React.FC<{
           onChange={(e) => setLevel(e.target.value as AccessLevel | '')}
           options={[
             { value: '', label: t('Automatic (no override)') },
-            { value: 'ACTIVE', label: t('Active — full access') },
-            { value: 'RESTRICTED', label: t('Restricted — read-only') },
-            { value: 'DISABLED', label: t('Disabled — billing page only') },
+            { value: 'ACTIVE', label: t('Active: full access') },
+            { value: 'RESTRICTED', label: t('Restricted: read-only') },
+            { value: 'DISABLED', label: t('Disabled: billing page only') },
           ]}
         />
         {current?.reason && <p className="text-xs text-slate-500">{t('Current reason: {r}', { r: current.reason })}</p>}

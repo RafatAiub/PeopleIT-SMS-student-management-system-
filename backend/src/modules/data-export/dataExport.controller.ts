@@ -19,7 +19,7 @@ export const list = wrap(async (req, res) => {
 });
 
 export const request = wrap(async (req, res) => {
-  successResponse(res, await service.requestExport(req.tenantId!, req.user!.sub), 'Export requested — it will be ready in a few minutes', 202);
+  successResponse(res, await service.requestExport(req.tenantId!, req.user!.sub), 'Export requested. It will be ready in a few minutes', 202);
 });
 
 export const get = wrap(async (req, res) => {

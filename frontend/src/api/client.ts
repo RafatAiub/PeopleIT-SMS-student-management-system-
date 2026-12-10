@@ -193,10 +193,10 @@ apiClient.interceptors.response.use(
       toast.error(
         translate(
           isFamily
-            ? 'School account inactive — please contact the school.'
+            ? 'School account inactive. Please contact the school.'
             : error.response?.data?.reason === 'PLATFORM_BILLING'
-              ? 'Payment overdue — pay now. The account is read-only until the bill is paid.'
-              : 'Subscription expired — pay to continue. The account is read-only until it is renewed.',
+              ? 'Payment overdue. Pay now. The account is read-only until the bill is paid.'
+              : 'Subscription expired. Pay to continue. The account is read-only until it is renewed.',
         ),
         { id: 'api-402' },
       );
@@ -210,7 +210,7 @@ apiClient.interceptors.response.use(
       if (body?.errors?.feature === 'PORTAL_LOGIN') {
         // Sign-in refused (login page has no layout to show the screen).
         const phone = body?.errors?.contact?.phone;
-        toast.error(`${translate('Fees due — contact the school office')}${phone ? ` (${phone})` : ''}`, { id: 'fee-restricted', duration: 8000 });
+        toast.error(`${translate('Fees due: contact the school office')}${phone ? ` (${phone})` : ''}`, { id: 'fee-restricted', duration: 8000 });
       } else {
         window.dispatchEvent(new CustomEvent(FEE_RESTRICTED_EVENT, { detail: body }));
       }
@@ -224,7 +224,7 @@ apiClient.interceptors.response.use(
     } else if (isColdStartError(error)) {
       // Non-idempotent methods (POST) are never auto-retried, so surface a
       // clear explanation instead of a confusing generic network error.
-      toast.error('The server is waking up from idle — please wait a few seconds and try again.', { id: 'api-cold-start' });
+      toast.error('The server is waking up from idle. Please wait a few seconds and try again.', { id: 'api-cold-start' });
     }
 
     return Promise.reject(error);

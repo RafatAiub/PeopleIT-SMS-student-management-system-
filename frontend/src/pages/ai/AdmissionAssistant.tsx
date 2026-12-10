@@ -68,7 +68,7 @@ export default function AdmissionAssistant() {
           setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, reply } : x)));
           if (reply.leadCaptured) setLeadDone(true);
         },
-        onError: (e) => setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, error: errorMessage(e, t('Sorry, something went wrong. Please try again.')) } : x))),
+        onError: (e) => setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, error: errorMessage(e, t('Something went wrong. Please try again.')) } : x))),
       },
     );
   };

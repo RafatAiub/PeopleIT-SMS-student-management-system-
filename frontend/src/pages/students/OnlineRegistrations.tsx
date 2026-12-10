@@ -296,7 +296,7 @@ const OnlineRegistrations = () => {
               value={approveEmail}
               onChange={(e) => setApproveEmail(e.target.value)}
               placeholder="student@school.edu"
-              helperText="A login is created for the student on approval — a password is generated automatically and shown once."
+              helperText="A login is created for the student on approval. The password is generated automatically and shown once."
               data-autofocus
             />
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">

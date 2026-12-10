@@ -197,7 +197,7 @@ export const DeletePlanModal: React.FC<{ plan: Plan; onClose: () => void; onSucc
       <div className="rounded-xl border border-amber-200 dark:border-amber-500/20 bg-amber-50/60 dark:bg-amber-500/5 p-3 mb-4 flex gap-2.5">
         <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
         <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-          Prefer <strong>Archive</strong> if this plan was ever offered — archiving hides it from checkout while keeping billing
+          Prefer <strong>Archive</strong> if this plan was ever offered. Archiving hides it from checkout while keeping billing
           history intact. Deleting is rejected outright if any institution or payment still references the plan.
         </p>
       </div>
@@ -254,7 +254,7 @@ export const SetPriceModal: React.FC<{ plan: Plan; cycle: BillingCycle; onClose:
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Set price" description={`${plan.name} — ${BILLING_CYCLE_LABELS[cycle]}`} size="sm">
+    <Modal isOpen onClose={onClose} title="Set price" description={`${plan.name} · ${BILLING_CYCLE_LABELS[cycle]}`} size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Amount (BDT)"

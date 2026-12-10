@@ -86,8 +86,8 @@ export const MyFamily: React.FC = () => {
   const banner = paymentBanner(location.search);
   return (
     <div className="space-y-6">
-      <PageHeader title={t('My family')} description={t('All your children, their attendance and fees — pay everything at once.')} />
-      {banner === 'success' && <Alert tone="success" title={t('Payment received — thank you. Receipts are in each child’s fee history.')} />}
+      <PageHeader title={t('My family')} description={t('All your children, their attendance and fees. Pay everything at once.')} />
+      {banner === 'success' && <Alert tone="success" title={t('Payment received, thank you. Receipts are in each child’s fee history.')} />}
       {(banner === 'failed' || banner === 'cancelled') && <Alert tone="danger" title={t('The payment did not go through. No money was taken for unpaid invoices.')} />}
       {banner === 'pending' && <Alert tone="info" title={t('We are waiting for the payment gateway to confirm. Refresh in a minute.')} />}
       {q.isLoading ? <SkeletonText lines={8} /> : q.isError ? <ErrorState title={t('Could not load your family')} onRetry={() => q.refetch()} /> : !q.data ? (

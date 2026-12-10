@@ -122,7 +122,7 @@ export const Step3Guardian: React.FC<{ form: AdmissionFormApi }> = ({ form }) =>
           </div>
         )}
         {guardianData.guardianId && (
-          <p className="text-xs text-accent-600 dark:text-accent-400 mt-1">Linking existing guardian — fields below are read-only.</p>
+          <p className="text-xs text-accent-600 dark:text-accent-400 mt-1">Linking existing guardian. Fields below are read-only.</p>
         )}
       </div>
 

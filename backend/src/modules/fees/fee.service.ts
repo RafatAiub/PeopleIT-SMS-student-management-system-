@@ -78,7 +78,7 @@ export class FeeService {
     const usageCount = await FeeRepository.countInvoiceItemsForCategory(tenantId, id);
     if (usageCount > 0) {
       throw new ConflictError(
-        'This fee category has linked invoices and cannot be deleted — deactivate it instead',
+        'This fee category has linked invoices and cannot be deleted. Deactivate it instead',
       );
     }
 

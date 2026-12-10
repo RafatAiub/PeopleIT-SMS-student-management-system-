@@ -65,7 +65,7 @@ const LIGHT_SELECT = {
 
 function fieldsOrThrow(input: unknown): ModuleField[] {
   const { fields, issues } = parseModuleFields(input);
-  if (issues.length) throw new ValidationError(`Fields: ${issues[0].path} — ${issues[0].message}`, { fields: issues });
+  if (issues.length) throw new ValidationError(`Field ${issues[0].path}: ${issues[0].message}`, { fields: issues });
   return fields;
 }
 

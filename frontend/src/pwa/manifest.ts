@@ -13,7 +13,7 @@
 export const pwaManifest = {
   name: 'PeopleNIT SMS',
   short_name: 'PeopleNIT',
-  description: 'School management for Bangladesh — attendance, results, fees and notices.',
+  description: 'School management for Bangladesh: attendance, results, fees and notices.',
   lang: 'en',
   dir: 'ltr' as const,
   start_url: '/',

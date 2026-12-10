@@ -35,7 +35,7 @@ export const bnFiles: Record<string, string> = {
   'Logo preview': 'লোগোর প্রিভিউ',
   'Institute logo': 'প্রতিষ্ঠানের লোগো',
   'PNG, JPG or WebP, up to 25 MB': 'PNG, JPG বা WebP, সর্বোচ্চ ২৫ এমবি',
-  'JPG, PNG, WebP, MP4, PDF and more — up to 25 MB': 'JPG, PNG, WebP, MP4, PDF ও আরও — সর্বোচ্চ ২৫ এমবি',
+  'JPG, PNG, WebP, MP4, PDF and more, up to 25 MB': 'JPG, PNG, WebP, MP4, PDF ও আরও — সর্বোচ্চ ২৫ এমবি',
   // Plan & usage
   'File storage': 'ফাইল স্টোরেজ',
   '{used} of {limit}': '{limit}-এর মধ্যে {used}',

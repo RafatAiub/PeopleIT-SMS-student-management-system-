@@ -409,7 +409,7 @@ export async function previewTransportFees(institutionId: string, data: Transpor
 
 export async function generateTransportFees(institutionId: string, data: TransportFeeInput) {
   if (billingInFlight.has(institutionId)) {
-    throw new ConflictError('Transport fees are already being generated — wait for that run to finish');
+    throw new ConflictError('Transport fees are already being generated. Wait for that run to finish');
   }
   billingInFlight.add(institutionId);
   try {

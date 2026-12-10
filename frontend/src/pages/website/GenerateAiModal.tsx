@@ -100,7 +100,7 @@ export const GenerateAiModal: React.FC<{ isOpen: boolean; onClose: () => void; c
             <Alert tone="warning" title={t('Demo mode')}>
               {result.aiError
                 ? `${t('The AI provider could not be used, so template text built from your school’s real data is shown.')} (${result.aiError})`
-                : t('AI API key not configured — these pages use template text built from your school’s real data; no AI model was called.')}
+                : t('AI API key not configured. These pages use template text built from your school’s real data; no AI model was called.')}
             </Alert>
           )}
           <AiGeneratedNotice>
@@ -121,11 +121,11 @@ export const GenerateAiModal: React.FC<{ isOpen: boolean; onClose: () => void; c
             <legend className="field-label">{t('How to save them')}</legend>
             <label className="flex items-start gap-2 text-sm cursor-pointer">
               <input type="radio" name="site-ai-mode" className="mt-1 accent-primary-600" checked={mode === 'merge'} onChange={() => setMode('merge')} />
-              <span><span className="font-medium">{t('Merge')}</span> — {t('add only pages you don’t have yet; your existing pages are untouched.')}</span>
+              <span><span className="font-medium">{t('Merge')}</span>: {t('add only pages you don’t have yet; your existing pages are untouched.')}</span>
             </label>
             <label className="flex items-start gap-2 text-sm cursor-pointer">
               <input type="radio" name="site-ai-mode" className="mt-1 accent-primary-600" checked={mode === 'replace'} onChange={() => setMode('replace')} />
-              <span><span className="font-medium">{t('Replace')}</span> — {t('overwrite the drafts of pages with the same address and delete other pages (the home page is kept). A version is saved first so you can restore.')}</span>
+              <span><span className="font-medium">{t('Replace')}</span>: {t('overwrite the drafts of pages with the same address and delete other pages (the home page is kept). A version is saved first so you can restore.')}</span>
             </label>
           </fieldset>
           <p className="text-xs text-slate-500 dark:text-slate-400">{t('Pages are saved as drafts only. Nothing is public until you publish.')}</p>

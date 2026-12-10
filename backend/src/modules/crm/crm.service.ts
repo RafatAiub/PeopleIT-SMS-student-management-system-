@@ -495,7 +495,7 @@ export async function mergeEnquiries(ctx: CrmCtx, keepId: string, dropId: string
     ]);
     if (!keep || !drop) throw new NotFoundError('Enquiry not found');
     if (keep.convertedStudentId && drop.convertedStudentId && keep.convertedStudentId !== drop.convertedStudentId) {
-      throw new ConflictError('Both enquiries were converted to different applications — handle the applications first');
+      throw new ConflictError('Both enquiries were converted to different applications. Handle the applications first');
     }
     const patch: Prisma.AdmissionEnquiryUncheckedUpdateManyInput = { ...(mergeFill(keep as never, drop as never) as object) };
     if (!keep.convertedStudentId && drop.convertedStudentId) patch.convertedStudentId = drop.convertedStudentId;

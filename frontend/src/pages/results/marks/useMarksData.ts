@@ -689,7 +689,7 @@ export function useMarksData() {
         throw new Error('AI comment service returned no text');
       }
       handleRemarksChange(subject, studentId, aiComment, true);
-      toast.success('AI remark generated — review before saving.');
+      toast.success('AI remark generated. Review it before saving.');
     } catch (error: any) {
       console.error('AI comment generation failed:', error);
       toast.error(error?.response?.data?.message || 'Could not generate an AI remark. Please write one manually.');

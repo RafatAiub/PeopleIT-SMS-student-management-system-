@@ -26,7 +26,7 @@ export const GenerateMonthlyModal: React.FC<{ isOpen: boolean; onClose: () => vo
     try {
       const r = await generate.mutateAsync({ period, classId: classId || null });
       toast.success(t('{n} invoice(s) generated for {month}', { n: r.createdCount, month: r.label }));
-      if (r.failedCount > 0) toast.error(t('{n} invoice(s) failed — run it again to retry', { n: r.failedCount }));
+      if (r.failedCount > 0) toast.error(t('{n} invoice(s) failed. Run it again to retry', { n: r.failedCount }));
       onClose();
     } catch (err: any) {
       toast.error(err?.response?.data?.message || t('Could not generate invoices'));
@@ -72,7 +72,7 @@ export const GenerateMonthlyModal: React.FC<{ isOpen: boolean; onClose: () => vo
             )}
           </div>
         )}
-        <p className="text-xs text-slate-500 dark:text-slate-400">{t('Each student gets at most one invoice per month — running this again only fills the gaps. Guardians are notified as for any new invoice.')}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t('Each student gets at most one invoice per month. Running this again only fills the gaps. Guardians are notified as for any new invoice.')}</p>
       </div>
     </Modal>
   );

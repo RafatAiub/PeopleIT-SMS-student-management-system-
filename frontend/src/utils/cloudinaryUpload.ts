@@ -52,11 +52,11 @@ export function uploadToCloudinary(file: File, onProgress?: (percent: number) =>
           reject(new Error(body.error?.message || 'Upload failed'));
         }
       } catch {
-        reject(new Error('Upload failed — unexpected response from storage provider'));
+        reject(new Error('Upload failed: unexpected response from storage provider'));
       }
     };
 
-    xhr.onerror = () => reject(new Error('Upload failed — network error'));
+    xhr.onerror = () => reject(new Error('Upload failed: network error'));
 
     xhr.send(formData);
   });

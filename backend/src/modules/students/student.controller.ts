@@ -368,7 +368,7 @@ export async function approveStudentApplication(
   try {
     const { email } = req.body as { email: string };
     const result = await studentService.approveStudentApplication(req.tenantId!, req.params.id, email);
-    successResponse(res, result, 'Application approved — student login created');
+    successResponse(res, result, 'Application approved. Student login created');
   } catch (error) {
     next(error);
   }

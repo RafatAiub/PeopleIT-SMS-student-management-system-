@@ -97,7 +97,7 @@ export const deleteSchedule = handle(async (req, res) => {
 
 export const runSchedule = handle(async (req, res) => {
   const result = await schedules.runScheduleNow(req.tenantId!, requester(req), req.params.id);
-  successResponse(res, result, result.demo ? 'Report rendered (demo mode — email not sent)' : 'Report sent');
+  successResponse(res, result, result.demo ? 'Report rendered (demo mode, email not sent)' : 'Report sent');
 });
 
 export const previewCron = handle(async (req, res) => {

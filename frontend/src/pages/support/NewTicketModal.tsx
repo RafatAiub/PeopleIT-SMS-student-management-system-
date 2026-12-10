@@ -28,7 +28,7 @@ export const NewTicketModal: React.FC<{ isOpen: boolean; onClose: () => void; on
     if (Object.keys(next).length) return;
     try {
       const ticket = await create.mutateAsync({ subject: subject.trim(), description: description.trim(), priority });
-      toast.success(t('Ticket created — our team will reply here'));
+      toast.success(t('Ticket created. Our team will reply here'));
       reset();
       onClose();
       onCreated(ticket);

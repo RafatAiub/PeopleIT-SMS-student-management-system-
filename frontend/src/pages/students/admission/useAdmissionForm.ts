@@ -429,7 +429,7 @@ export function useAdmissionForm() {
           });
         } catch (err) {
           console.error('Failed to upload birth certificate', err);
-          toast.error('Student saved, but the birth certificate upload failed — add it later from Student Details.');
+          toast.error('Student saved, but the birth certificate upload failed. Add it later from Student Details.');
         }
       }
 
@@ -443,7 +443,7 @@ export function useAdmissionForm() {
           });
         } catch (err) {
           console.error('Failed to upload last passing result', err);
-          toast.error('Student saved, but the last passing result upload failed — add it later from Student Details.');
+          toast.error('Student saved, but the last passing result upload failed. Add it later from Student Details.');
         }
       }
 
@@ -476,7 +476,7 @@ export function useAdmissionForm() {
           }
         } catch (err: any) {
           console.error('Failed to save guardian details', err);
-          toast.error(err.response?.data?.message || 'Student saved, but guardian details could not be saved — add them later from the Guardians page.');
+          toast.error(err.response?.data?.message || 'Student saved, but guardian details could not be saved. Add them later from the Guardians page.');
         }
       }
 

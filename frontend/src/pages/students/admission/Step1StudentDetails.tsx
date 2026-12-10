@@ -80,7 +80,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
       {/* Login Credentials (not in the reference — required to create this app's student portal login) */}
       <div className="pt-1">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Login Credentials</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Sets up the student's portal login — this account also appears under User Management.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Sets up the student's portal login. This account also appears under User Management.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             label="Email"
@@ -174,7 +174,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
             name="medicalNotes"
             rows={2}
             maxLength={2000}
-            placeholder="e.g. Asthma — carries an inhaler"
+            placeholder="e.g. Asthma, carries an inhaler"
             value={data.medicalNotes}
             onChange={handleCreateChange}
           />

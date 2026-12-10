@@ -5,7 +5,7 @@ import { successResponse } from '../../utils/response';
 export async function submitLead(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const lead = await leadService.submitLead(req.body);
-    successResponse(res, lead, 'Thank you — our team will reach out shortly.', 201);
+    successResponse(res, lead, 'Thank you. Our team will contact you soon.', 201);
   } catch (error) {
     next(error);
   }

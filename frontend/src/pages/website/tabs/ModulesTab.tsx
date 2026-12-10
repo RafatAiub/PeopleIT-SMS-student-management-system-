@@ -88,7 +88,7 @@ export const ModulesTab: React.FC<{ me: SiteMeResponse }> = ({ me }) => {
         <CardHeader
           icon={<Blocks className="w-4 h-4" />}
           title={mt('Custom modules')}
-          description={mt('Reusable blocks your school builds with code (Liquid HTML, CSS and optional JavaScript). Publish one and editors can drag it from “My modules” in the page editor and just fill in a form.')}
+          description={mt('Reusable blocks your school builds with code (Liquid HTML, CSS and optional JavaScript). Publish one and editors can drag it from “My modules” in the page editor and fill in a form.')}
           actions={
             <div className="flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />

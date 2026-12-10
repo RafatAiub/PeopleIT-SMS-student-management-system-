@@ -164,7 +164,7 @@ export const InstitutionProfileForm: React.FC = () => {
         <CardHeader
           icon={<BadgeCheck className="w-4 h-4" />}
           title={t('Institution introduction')}
-          description={t('Bangla name, EIIN, year established, MPO and recognition — required by the DSHE website order.')}
+          description={t('Bangla name, EIIN, year established, MPO and recognition. Required by the DSHE website order.')}
         />
         <div className="grid gap-3 sm:grid-cols-2">
           <Input id="profile-nameBn" label={t('Institution name (Bangla)')} lang="bn" value={nameBn} onChange={(e) => setNameBn(e.target.value)} />
@@ -185,7 +185,7 @@ export const InstitutionProfileForm: React.FC = () => {
             rows={3}
             value={mpoInfo}
             onChange={(e) => setMpoInfo(e.target.value)}
-            helperText={t('MPO code, date, or nationalisation order — whichever applies.')}
+            helperText={t('MPO code, date, or nationalisation order, whichever applies.')}
           />
           <Textarea
             id="profile-recognition"
@@ -258,11 +258,11 @@ export const InstitutionProfileForm: React.FC = () => {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader icon={<Contact className="w-4 h-4" />} title={t('Information service officer')} description={t('তথ্যসেবা কেন্দ্র — DSHE item 8. Shown publicly.')} />
+          <CardHeader icon={<Contact className="w-4 h-4" />} title={t('Information service officer')} description={t('তথ্যসেবা কেন্দ্র (DSHE item 8). Shown publicly.')} />
           <OfficerFields idPrefix="info-officer" value={infoOfficer} onChange={setInfoOfficer} errors={errors} />
         </Card>
         <Card>
-          <CardHeader icon={<ShieldAlert className="w-4 h-4" />} title={t('Complaints officer')} description={t('অভিযোগ নিষ্পত্তি কর্মকর্তা — DSHE item 9. Shown publicly.')} />
+          <CardHeader icon={<ShieldAlert className="w-4 h-4" />} title={t('Complaints officer')} description={t('অভিযোগ নিষ্পত্তি কর্মকর্তা (DSHE item 9). Shown publicly.')} />
           <OfficerFields idPrefix="complaints-officer" value={complaintsOfficer} onChange={setComplaintsOfficer} errors={errors} />
         </Card>
       </div>

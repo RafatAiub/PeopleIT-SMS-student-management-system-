@@ -111,7 +111,7 @@ export default function KnowledgeBase() {
     <div className="space-y-5">
       <PageHeader
         title={<span className="flex items-center gap-2"><BookOpen className="w-6 h-6 text-primary-600 dark:text-primary-400" />{t('Knowledge base')}</span>}
-        description={t('Documents the AI assistants may answer from — policies, fees, admission rules, FAQs. They answer only from active documents here.')}
+        description={t('Documents the AI assistants may answer from: policies, fees, admission rules, FAQs. They answer only from active documents here.')}
         breadcrumbs={[{ label: t('AI Assistant'), to: '/ai' }, { label: t('Knowledge base') }]}
         actions={<Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => { setErrors({}); setForm({ ...EMPTY }); }}>{t('Add document')}</Button>}
       />
@@ -172,7 +172,7 @@ export default function KnowledgeBase() {
               <datalist id="kb-categories">{categoryOptions.map((c) => <option key={c} value={c} />)}</datalist>
             </div>
             <Textarea label={t('Content')} required rows={14} maxLength={50000} value={form.content} error={errors.content} onChange={(e) => setForm({ ...form, content: e.target.value })} helperText={t('{n} / 50,000 characters', { n: form.content.length })} />
-            <Checkbox label={t('Active — assistants may use this document')} checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
+            <Checkbox label={t('Active: assistants may use this document')} checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
           </div>
         )}
       </Drawer>

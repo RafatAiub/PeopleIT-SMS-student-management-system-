@@ -238,7 +238,7 @@ const SubscriptionDetailDrawer: React.FC<{
     setCheckingRefundId(paymentId);
     try {
       const r = await billingApi.queryRefundStatus(paymentId);
-      toast.success(`Refund status: ${r.liveStatus ?? 'unknown'}${r.persisted ? ' — confirmed' : ''}`);
+      toast.success(`Refund status: ${r.liveStatus ?? 'unknown'}${r.persisted ? ' (confirmed)' : ''}`);
       fetchDetail();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to check refund status');
@@ -366,7 +366,7 @@ const SubscriptionDetailDrawer: React.FC<{
             {/* Manual override */}
             <SectionCard
               icon={<ShieldAlert className="w-4 h-4 text-amber-500" />}
-              title="Manual override — bypasses payment, audit-logged"
+              title="Manual override: bypasses payment, audit-logged"
               tone="amber"
             >
               <form onSubmit={handleOverride} className="space-y-3">
@@ -418,7 +418,7 @@ const SubscriptionDetailDrawer: React.FC<{
                   onChange={(e) => { setReason(e.target.value); setReasonError(undefined); }}
                   error={reasonError}
                   rows={2}
-                  placeholder="Required — why is this override being applied?"
+                  placeholder="Required: why is this override being applied?"
                   minLength={5}
                 />
 
@@ -458,7 +458,7 @@ const GeneratePaymentLinkSection: React.FC<{ institutionId: string; plans: Plan[
     try {
       const r = await billingApi.generatePaymentLink(institutionId, { planId, billingCycle: cycle });
       setUrl(r.paymentUrl);
-      toast.success('Payment link ready — share it with the institution admin');
+      toast.success('Payment link ready. Share it with the institution admin');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to generate payment link');
     } finally {
@@ -469,7 +469,7 @@ const GeneratePaymentLinkSection: React.FC<{ institutionId: string; plans: Plan[
   return (
     <SectionCard icon={<Link2 className="w-4 h-4 text-blue-500" />} title="Generate a real payment link" tone="blue">
       <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1">
-        Creates a genuine SSLCommerz checkout the institution admin pays through — not a bypass.
+        Creates a real SSLCommerz checkout that the institution admin pays through. It does not bypass payment.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Select
@@ -577,7 +577,7 @@ const RefundConfirmModal: React.FC<{ payment: SubscriptionPayment; onClose: () =
           onChange={(e) => { setRefundRemarks(e.target.value); setRemarksError(undefined); }}
           error={remarksError}
           rows={2}
-          placeholder="Required — why is this being refunded?"
+          placeholder="Required: why is this being refunded?"
           minLength={5}
         />
       </div>

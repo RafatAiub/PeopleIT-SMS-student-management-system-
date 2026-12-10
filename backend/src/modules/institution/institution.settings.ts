@@ -94,14 +94,14 @@ export async function updateInstitutionSettings(institutionId: string, data: Upd
     return { ...row, persisted: true };
   } catch (error) {
     if (isMissingSchemaError(error)) {
-      throw new ValidationError('Institution settings are not available yet — the database migration is pending.');
+      throw new ValidationError('Institution settings are not available yet. The database migration is pending.');
     }
     throw error;
   }
 }
 
 function tenantOf(req: Request): string {
-  if (!req.tenantId) throw new ValidationError('Select an institution first — settings are tenant-scoped.');
+  if (!req.tenantId) throw new ValidationError('Select an institution first. Settings are tenant-scoped.');
   return req.tenantId;
 }
 

@@ -530,4 +530,7 @@ export async function runAi(
 /** Shared tail for every system prompt: plain text, no invented facts. */
 export const GROUNDING_RULES =
   'Use only the facts provided in the user message. Never invent numbers, names, dates or policies. ' +
-  'Write plain text without Markdown headings or tables. Be concise.';
+  'Write plain text without Markdown headings or tables. Be concise. ' +
+  'House style: plain, specific, active sentences; lead with the point; no hype or filler; no em dashes. ' +
+  'Never use these words: delve, foster, leverage, utilize, facilitate, empower, streamline, robust, seamless, cutting-edge, world-class, holistic, transformative, elevate, unlock. ' +
+  'When asked for Bangla, write natural Bangla.';

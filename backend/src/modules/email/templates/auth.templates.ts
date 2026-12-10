@@ -74,7 +74,7 @@ export function verificationEmail(opts: {
     paragraph(`Hi ${opts.firstName}, confirm your email address to finish setting up your ${PLATFORM_BRAND.name} account.`) +
     button(opts.url, 'Confirm email address') +
     fallbackLink(opts.url) +
-    paragraph(`This link expires in ${opts.expiresInMinutes} minutes. If you did not create an account, you can safely ignore this email.`);
+    paragraph(`This link expires in ${opts.expiresInMinutes} minutes. If you did not create an account, you can ignore this email.`);
 
   return {
     subject,
@@ -106,7 +106,7 @@ export function passwordResetEmail(opts: {
       paragraph(`${opts.firstName}, আপনার পাসওয়ার্ড রিসেট করার একটি অনুরোধ পাওয়া গেছে।`) +
       button(opts.url, 'পাসওয়ার্ড রিসেট করুন') +
       fallbackLink(opts.url) +
-      paragraph(`এই লিংকটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে এবং শুধুমাত্র একবার ব্যবহার করা যাবে। আপনি যদি এই অনুরোধ না করে থাকেন, তাহলে কিছু করার প্রয়োজন নেই — আপনার পাসওয়ার্ড পরিবর্তন হয়নি।`);
+      paragraph(`এই লিংকটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে এবং শুধুমাত্র একবার ব্যবহার করা যাবে। আপনি যদি এই অনুরোধ না করে থাকেন, তাহলে কিছু করার প্রয়োজন নেই। আপনার পাসওয়ার্ড পরিবর্তন হয়নি।`);
     return {
       subject,
       html: buildEmailLayout({ preheader: 'নতুন পাসওয়ার্ড সেট করতে এই লিংকটি ব্যবহার করুন।', heading: subject, bodyHtml, lang: 'bn' }),
@@ -117,7 +117,7 @@ export function passwordResetEmail(opts: {
         opts.url,
         '',
         `এই লিংকটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে এবং শুধুমাত্র একবার ব্যবহার করা যাবে।`,
-        'আপনি যদি এই অনুরোধ না করে থাকেন, তাহলে কিছু করার প্রয়োজন নেই — আপনার পাসওয়ার্ড পরিবর্তন হয়নি।',
+        'আপনি যদি এই অনুরোধ না করে থাকেন, তাহলে কিছু করার প্রয়োজন নেই। আপনার পাসওয়ার্ড পরিবর্তন হয়নি।',
       ].join('\n'),
     };
   }
@@ -127,7 +127,7 @@ export function passwordResetEmail(opts: {
     paragraph(`Hi ${opts.firstName}, we received a request to reset your password.`) +
     button(opts.url, 'Reset password') +
     fallbackLink(opts.url) +
-    paragraph(`This link expires in ${opts.expiresInMinutes} minutes and can only be used once. If you did not request this, no action is needed — your password has not changed.`);
+    paragraph(`This link expires in ${opts.expiresInMinutes} minutes and can only be used once. If you did not request this, no action is needed. Your password has not changed.`);
 
   return {
     subject,
@@ -139,7 +139,7 @@ export function passwordResetEmail(opts: {
       opts.url,
       '',
       `This link expires in ${opts.expiresInMinutes} minutes and can only be used once.`,
-      'If you did not request this, no action is needed — your password has not changed.',
+      'If you did not request this, no action is needed. Your password has not changed.',
     ].join('\n'),
   };
 }
@@ -154,11 +154,11 @@ export function twoFactorCodeEmail(opts: {
   const lang = opts.lang ?? 'en';
 
   if (lang === 'bn') {
-    const subject = `${opts.code} — আপনার সাইন-ইন কোড`;
+    const subject = `${opts.code} হলো আপনার সাইন-ইন কোড`;
     const bodyHtml =
       paragraph(`${opts.firstName}, সাইন-ইন সম্পূর্ণ করতে এই কোডটি লিখুন।`) +
       codeBlockHtml(opts.code) +
-      paragraph(`এটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে। আপনি যদি সাইন-ইন করার চেষ্টা না করে থাকেন, তাহলে অবিলম্বে আপনার পাসওয়ার্ড পরিবর্তন করুন — অন্য কেউ এটি জেনে থাকতে পারে।`);
+      paragraph(`এটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে। আপনি যদি সাইন-ইন করার চেষ্টা না করে থাকেন, তাহলে অবিলম্বে আপনার পাসওয়ার্ড পরিবর্তন করুন। অন্য কেউ এটি জেনে থাকতে পারে।`);
     return {
       subject,
       html: buildEmailLayout({ preheader: 'আপনার এককালীন সাইন-ইন কোড।', heading: 'আপনার সাইন-ইন কোড', bodyHtml, lang: 'bn' }),
@@ -168,7 +168,7 @@ export function twoFactorCodeEmail(opts: {
         `আপনার ${PLATFORM_BRAND.name} সাইন-ইন কোড: ${opts.code}`,
         '',
         `এটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে।`,
-        'আপনি যদি সাইন-ইন করার চেষ্টা না করে থাকেন, তাহলে অবিলম্বে আপনার পাসওয়ার্ড পরিবর্তন করুন — অন্য কেউ এটি জেনে থাকতে পারে।',
+        'আপনি যদি সাইন-ইন করার চেষ্টা না করে থাকেন, তাহলে অবিলম্বে আপনার পাসওয়ার্ড পরিবর্তন করুন। অন্য কেউ এটি জেনে থাকতে পারে।',
       ].join('\n'),
     };
   }
@@ -177,7 +177,7 @@ export function twoFactorCodeEmail(opts: {
   const bodyHtml =
     paragraph(`Hi ${opts.firstName}, enter this code to finish signing in.`) +
     codeBlockHtml(opts.code) +
-    paragraph(`It expires in ${opts.expiresInMinutes} minutes. If you did not try to sign in, change your password immediately — someone else may know it.`);
+    paragraph(`It expires in ${opts.expiresInMinutes} minutes. If you did not try to sign in, change your password now. Someone else may know it.`);
 
   return {
     subject,
@@ -188,7 +188,7 @@ export function twoFactorCodeEmail(opts: {
       `Your ${PLATFORM_BRAND.name} sign-in code is: ${opts.code}`,
       '',
       `It expires in ${opts.expiresInMinutes} minutes.`,
-      'If you did not try to sign in, change your password immediately — someone else may know it.',
+      'If you did not try to sign in, change your password now. Someone else may know it.',
     ].join('\n'),
   };
 }

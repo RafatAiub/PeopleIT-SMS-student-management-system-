@@ -121,7 +121,7 @@ export async function initiateFamilyOnline(ctx: FamilyCtx, familyId: string, dto
     if ([...wanted].some((id) => !invoices.some((i) => i.id === id))) throw new BadRequestError('An invoice is not payable or not in this family');
     invoices = invoices.filter((i) => wanted.has(i.id));
   }
-  if (invoices.length === 0) throw new BadRequestError('Nothing to pay — every invoice is already paid');
+  if (invoices.length === 0) throw new BadRequestError('Nothing to pay: every invoice is already paid');
   const totalPaisa = invoices.reduce((s, i) => s + toPaisa(i.dueAmount), 0);
   const amount = fromPaisa(totalPaisa);
 
@@ -148,7 +148,7 @@ export async function initiateFamilyOnline(ctx: FamilyCtx, familyId: string, dto
 
   if (!live) {
     const checkoutPath = demoCheckoutPath(fp.id);
-    return { ...base, demo: true, message: `${LABEL[gateway]} is not configured — opening the demo checkout. No real money will be charged.`, paymentUrl: `${env.FRONTEND_URL}${checkoutPath}`, checkoutPath };
+    return { ...base, demo: true, message: `${LABEL[gateway]} is not configured. Opening the demo checkout. No real money will be charged.`, paymentUrl: `${env.FRONTEND_URL}${checkoutPath}`, checkoutPath };
   }
 
   const payer = await prisma.user.findFirst({ where: { id: ctx.userId }, select: { firstName: true, lastName: true, email: true, phone: true } });
@@ -331,10 +331,10 @@ export async function confirmFamilyDemo(ctx: FamilyCtx, paymentId: string, outco
   const view = await familyAccess(ctx, fp.familyId);
   if (view !== 'guardian') throw new ForbiddenError('Only a guardian of this family can confirm this payment');
   if (fp.source !== 'ONLINE' || !fp.isDemo || !fp.gateway || isGatewayLive(fp.gateway as FeeGatewayName) || !isDemoPaymentsAllowed()) {
-    throw new ForbiddenError('Demo confirmation is disabled — this gateway is configured for real payments');
+    throw new ForbiddenError('Demo confirmation is disabled. This gateway is configured for real payments');
   }
   if (fp.status === 'SUCCESS') return { status: 'SUCCESS' as const, alreadyProcessed: true };
-  if (fp.status === 'FAILED' || fp.status === 'CANCELLED') throw new BadRequestError('This demo payment is already closed — start a new payment');
+  if (fp.status === 'FAILED' || fp.status === 'CANCELLED') throw new BadRequestError('This demo payment is already closed. Start a new payment');
   if (outcome === 'failure') {
     await markFamilyPayment(fp.id, 'FAILED', { demo: true, simulated: 'failure', at: new Date().toISOString() });
     return { status: 'FAILED' as const };
@@ -464,7 +464,7 @@ export async function recordFamilyOffline(ctx: FamilyCtx, familyId: string, dto:
         // Re-check inside the transaction: another payment may have landed meanwhile.
         const inv = await tx.invoice.findFirst({ where: { id: a.invoiceId, institutionId: ctx.institutionId }, select: { dueAmount: true, status: true } });
         if (!inv || !isPayable({ dueAmount: num(inv.dueAmount), status: inv.status }) || toPaisa(a.amount) > toPaisa(num(inv.dueAmount))) {
-          throw new BadRequestError('An invoice changed while recording — reload and try again');
+          throw new BadRequestError('An invoice changed while recording. Reload and try again');
         }
         const p = await tx.payment.create({
           data: {

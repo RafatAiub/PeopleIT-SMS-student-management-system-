@@ -86,7 +86,7 @@ export async function copyText(value: string, what = translate('Copied')) {
     await navigator.clipboard.writeText(value);
     toast.success(what);
   } catch {
-    toast.error(translate('Could not copy — select the text and copy it manually.'));
+    toast.error(translate('Could not copy. Select the text and copy it manually.'));
   }
 }
 
@@ -113,7 +113,8 @@ export async function uploadMediaFile(file: File, onProgress?: (percent: number)
   const dto = await uploadFile(file, { purpose: 'website_media' }, { onProgress });
   const t = dto.contentType || file.type;
   return {
-    url: absoluteFileUrl(dto.url),
+    // Stored absolute: the website DTOs require an http(s) URL.
+    url: new URL(absoluteFileUrl(dto.url), window.location.origin).href,
     kind: t.startsWith('image/') ? 'IMAGE' : t.startsWith('video/') ? 'VIDEO' : 'FILE',
     size: dto.size ?? file.size,
   };

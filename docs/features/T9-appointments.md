@@ -22,7 +22,7 @@ Module key: **`appointments`** (optional module, **on by default**). Switch it o
 Every admin change (settings, someone's availability, days away, PTM days, cancelling, accepting/declining, outcomes) is written to the audit log as `appointments.*` (for example `APPOINTMENT_SETTINGS_UPDATED`, `APPOINTMENT_PTM_CREATED`).
 
 ### Teachers: publish free times (Meetings → Availability)
-1. **Add time**: day of the week, from/to, meeting length (10–60 min), families per slot (usually 1), and where — a room at school or an online link (`https://…`).
+1. **Add time**: day of the week, from/to, meeting length (10–60 min), families per slot (usually 1), and where: a room at school or an online link (`https://…`).
 2. **Days away**: add a single day or a range (leave, training). Those days offer no slots, PTM day included. If bookings already exist on those days you are told how many, so you can cancel them.
 3. Admin and management can do the same for **any teacher** by picking the teacher at the top.
 
@@ -61,7 +61,7 @@ Every admin change (settings, someone's availability, days away, PTM days, cance
 - **Slots are computed, not stored** (`appointments.logic.ts → generateSlots`): weekly rules + PTM days − teacher days away − school holidays, in the school's time zone (`Institution.timezone`, default `Asia/Dhaka`; DST-safe via `Intl`). Past and full slots are hidden from families.
 - **No double booking**: `createBooking`/`rescheduleBooking` run in a transaction holding `pg_advisory_xact_lock(hashtext('appt:<teacherId>:<date>'))` (sorted, so a two-day reschedule can't deadlock). Inside the lock the slot is re-generated, capacity is counted and the once-per-day rule (same booker **or** same student) is checked. Tested with four parents booking the same slot at once: exactly one wins, the rest get 409.
 - **Reminders**: `appointments.scheduler.ts` runs every 5 minutes only when `BACKGROUND_JOBS=true`. Each reminder is claimed with a conditional `UPDATE … WHERE reminder24SentAt IS NULL` (or `reminder1SentAt`), and the notification dedupe key is `<appointmentId>:24h|1h`, so a second instance or re-run never sends twice. The 24 h reminder is skipped for bookings made less than 24 h ahead; the 1 h reminder replaces a missed 24 h one.
-- API: `/api/v1/appointments` — `settings`, `teachers`, `my-teachers`, `availability`, `exceptions`, `ptm`, `slots`, `bookings` (+ `/mine`, `/:id/cancel|reschedule|decision|outcome|notes|ics`), `students/:id/history`.
+- API: `/api/v1/appointments`: `settings`, `teachers`, `my-teachers`, `availability`, `exceptions`, `ptm`, `slots`, `bookings` (+ `/mine`, `/:id/cancel|reschedule|decision|outcome|notes|ics`), `students/:id/history`.
 - Tests: `tests/t9-appointments-logic.test.ts` (14) and `tests/t9-appointments.test.ts` (14).
 
 ## Not included (later)

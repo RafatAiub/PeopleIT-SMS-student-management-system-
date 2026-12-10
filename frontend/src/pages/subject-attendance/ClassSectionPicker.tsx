@@ -55,7 +55,7 @@ export default function ClassSectionPicker({ isTeacher, className, sectionName, 
           const [c, s] = e.target.value.split('::');
           onChange(c, s);
         }}
-        options={list.map((c) => ({ value: `${c.className}::${c.sectionName}`, label: `${c.className} — ${t('Section')} ${c.sectionName}` }))}
+        options={list.map((c) => ({ value: `${c.className}::${c.sectionName}`, label: `${c.className}, ${t('Section')} ${c.sectionName}` }))}
         containerClassName="min-w-[200px]"
       />
     );

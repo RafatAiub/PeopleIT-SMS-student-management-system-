@@ -86,7 +86,7 @@ export function siteOrderConfirmedEmail(opts: {
   orderUrl: string;
   institution?: LayoutOptions['institution'];
 }): EmailContent {
-  const subject = `Order confirmed — ${opts.orderNo}`;
+  const subject = `Order confirmed: ${opts.orderNo}`;
   const bodyHtml =
     paragraph(`Hi ${opts.name}, thanks for your order from ${opts.institutionName}. Order ${opts.orderNo} (${opts.total}) is confirmed.`) +
     button(opts.orderUrl, 'View order') +

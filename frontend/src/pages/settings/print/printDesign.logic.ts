@@ -86,7 +86,7 @@ export interface DocModel {
 export const PAPER_OPTIONS: Array<{ value: PaperSize; label: string }> = [
   { value: 'A4', label: 'A4 (one per page)' },
   { value: 'A5', label: 'A5 (half page)' },
-  { value: 'A4_2COPY', label: 'A4 – 2 copies (office + student)' },
+  { value: 'A4_2COPY', label: 'A4, 2 copies (office + student)' },
   { value: 'THERMAL_80', label: '80 mm thermal receipt' },
 ];
 

@@ -8,6 +8,11 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 - Nothing yet.
 
+## 2026-12-10
+
+- Copy pass across the whole app using the owner's chosen writing rules (no-ai-slop / Not-Ai): plain, specific wording and no em dashes in screens, emails, notifications, public site, help centre and docs (309 files). Bangla dictionary keys renamed to match (145) and Bangla punctuation cleaned (149); missing-translation count unchanged. The AI system prompt follows the same house style. (`c8377d8`)
+- Platform completion plan and UAT bug tracker: [docs/plans/PLATFORM_COMPLETION_PLAN.md](docs/plans/PLATFORM_COMPLETION_PLAN.md), [docs/qa/BUG_TRACKER.csv](docs/qa/BUG_TRACKER.csv). (`7dcb2f1`)
+
 ## 2026-12-09
 
 - AI: OpenRouter added as a provider (Claude → OpenRouter → Gemini → demo templates). Set `OPENROUTER_API_KEY`; optional `OPENROUTER_MODELS` comma list (defaults to current free models). Thinking models keep reasoning out of the reply, and failures log OpenRouter's reason. Free models produce weak Bangla; a cheap paid model is recommended for real schools.

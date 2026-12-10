@@ -38,7 +38,7 @@ const LedgerPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title={t('Accounts & ledger')}
-        description={t('All money in and out — fees, donations, salaries, expenses — by cash, bank and bKash/Nagad, with cash book and income vs expense.')}
+        description={t('All money in and out (fees, donations, salaries, expenses) by cash, bank and bKash/Nagad, with cash book and income vs expense.')}
       />
       <div className="overflow-x-auto scrollbar-none -mx-1 px-1">
         <Tabs tabs={tabs} value={tab} onChange={setTab} label={t('Ledger sections')} idPrefix="ledger" />

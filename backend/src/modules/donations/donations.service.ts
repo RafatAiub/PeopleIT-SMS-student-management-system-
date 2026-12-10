@@ -121,7 +121,7 @@ export async function uniqueReference(): Promise<string> {
     const clash = await prisma.donation.findUnique({ where: { reference: ref }, select: { id: true } });
     if (!clash) return ref;
   }
-  throw new ConflictError('Could not create a donation reference — please try again');
+  throw new ConflictError('Could not create a donation reference. Please try again');
 }
 
 // ── Lookups (tenant-checked) ─────────────────────────────────────────────────
@@ -871,7 +871,7 @@ export async function createDisbursement(ctx: DonationCtx, data: CreateDisbursem
     ]);
     const balance = fromPaisa(toPaisa(Number(paid._sum.amount ?? 0)) - toPaisa(Number(out._sum.amount ?? 0)));
     if (!canDisburse(balance, data.amount)) {
-      throw new BadRequestError(`This fund's balance is ${formatBdt(balance)} — you can't pay out more than that.`);
+      throw new BadRequestError(`This fund's balance is ${formatBdt(balance)}. You can't pay out more than that.`);
     }
     const row = await tx.donationDisbursement.create({
       data: {

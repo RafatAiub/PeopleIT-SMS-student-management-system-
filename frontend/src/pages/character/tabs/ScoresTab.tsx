@@ -163,7 +163,7 @@ const GridEditor: React.FC<{ grid: Grid; periodId: string; sectionId: string }> 
                           maxLength={2}
                           value={val}
                           disabled={readOnly}
-                          aria-label={`${s.firstName} ${s.lastName} — ${bi(tr.name, tr.nameBn)}`}
+                          aria-label={`${s.firstName} ${s.lastName}: ${bi(tr.name, tr.nameBn)}`}
                           aria-invalid={bad || undefined}
                           onFocus={(e) => e.target.select()}
                           onKeyDown={(e) => onKey(e, row, col)}
@@ -228,7 +228,7 @@ const ScoresTab: React.FC = () => {
           label={t('Class / section')}
           value={sectionId}
           onChange={(e) => setSectionId(e.target.value)}
-          options={sections.data.map((s) => ({ value: s.id, label: `${s.className} — ${s.name} (${s.studentCount})` }))}
+          options={sections.data.map((s) => ({ value: s.id, label: `${s.className}, ${s.name} (${s.studentCount})` }))}
         />
       </div>
       {grid.isLoading ? <SkeletonText lines={8} /> : grid.isError || !grid.data ? (

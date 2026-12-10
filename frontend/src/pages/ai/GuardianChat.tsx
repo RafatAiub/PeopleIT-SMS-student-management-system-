@@ -47,7 +47,7 @@ export default function GuardianChat() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
-  const label = t('AI assistant — answers based on school records');
+  const label = t('AI assistant (answers from school records)');
 
   const children = useQuery({
     queryKey: ['guardian', 'me', 'students'],
@@ -65,7 +65,7 @@ export default function GuardianChat() {
       setMessages((m) => [...m, { id: Date.now(), from: 'bot', text: r.answer, queued: r.type === 'QUEUED' }]);
       if (r.type === 'QUEUED') qc.invalidateQueries({ queryKey: ['ai', 'guardian-replies'] });
     },
-    onError: (e) => setMessages((m) => [...m, { id: Date.now(), from: 'bot', text: errorMessage(e, t('Sorry, something went wrong. Please try again.')) }]),
+    onError: (e) => setMessages((m) => [...m, { id: Date.now(), from: 'bot', text: errorMessage(e, t('Something went wrong. Please try again.')) }]),
   });
 
   useEffect(() => {
