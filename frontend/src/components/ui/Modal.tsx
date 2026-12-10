@@ -118,12 +118,13 @@ export const Modal: React.FC<ModalProps> = ({
   const descId = React.useId();
   useDialogBehaviour(isOpen, onClose, panelRef);
 
+  // B023: z-[60] keeps a dialog opened from a Drawer (z-50, portalled) on top.
   // Rendered in place (not portalled): some callers wrap a Modal inside a
   // <form>, and native submit needs the button to be a DOM descendant.
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

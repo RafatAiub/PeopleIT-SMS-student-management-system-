@@ -5,7 +5,7 @@ import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import apiClient from '@/api/client';
-import { PageHeader, StatCard, SkeletonStatGrid, Skeleton, ErrorState, IncompleteNotice } from '@/components/ui';
+import { PageHeader, StatCard, SkeletonStatGrid, Skeleton, ErrorState } from '@/components/ui';
 import { DataTable, Column } from '@/components/DataTable/DataTable';
 import { chartColors, chartAxis, chartGrid, chartTooltipStyle } from '@/lib/chartTheme';
 import { useT, formatCurrency, formatNumber, formatDate } from '@/i18n';
@@ -15,14 +15,15 @@ interface DashboardStats {
   totalTeachers: number;
   totalRevenue: number;
   attendanceRate: number;
-  attendanceTrend: number[];
+  attendanceTrend: (number | null)[];
   feeTrend: number[];
 }
 
 interface TrendRow {
   id: string;
   date: string;
-  attendancePercent: number;
+  /** null = no attendance taken that day. */
+  attendancePercent: number | null;
   feesCollected: number;
 }
 
@@ -53,7 +54,7 @@ export default function Reports() {
       rows.push({
         id: String(i),
         date: day.toISOString().slice(0, 10),
-        attendancePercent: attendanceTrend[i] ?? 0,
+        attendancePercent: attendanceTrend[i] ?? null,
         feesCollected: feeTrend[i] ?? 0,
       });
     }
@@ -73,8 +74,8 @@ export default function Reports() {
       key: 'attendancePercent',
       header: 'Attendance %',
       align: 'right',
-      exportValue: (r) => r.attendancePercent,
-      render: (r) => `${formatNumber(r.attendancePercent)}%`,
+      exportValue: (r) => r.attendancePercent ?? '',
+      render: (r) => (r.attendancePercent === null ? '—' : `${formatNumber(r.attendancePercent)}%`),
     },
     {
       key: 'feesCollected',
@@ -156,8 +157,6 @@ export default function Reports() {
           emptyDescription={t('Attendance and fee records will appear here once recorded.')}
         />
       </div>
-
-      <IncompleteNotice reason={t('Branch, class, section and date-range filters need report endpoint parameters (planned).')} />
     </div>
   );
 }

@@ -35,6 +35,8 @@ router.get('/meta/session-years', READ_ROLES, examsController.listSessionYears);
 
 // Static paths before the /:id wildcards.
 router.get('/timetable', READ_ROLES, validate({ query: TimetableQueryDto }), examsController.listTimetable);
+// B007: students and guardians read their own class's routine.
+router.get('/timetable/mine', requireRole(UserRole.STUDENT, UserRole.GUARDIAN), examsController.listMyTimetable);
 router.post('/timetable', WRITE_ROLES, validate({ body: CreateTimetableDto }), examsController.createTimetable);
 router.put(
   '/timetable/:id',

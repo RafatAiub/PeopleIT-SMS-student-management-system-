@@ -87,6 +87,20 @@ export async function listTimetable(institutionId: string, query: TimetableQuery
   return examsRepository.findTimetable(institutionId, query);
 }
 
+// B007: read-only exam routine for a student, or for each of a guardian's
+// children. The class comes from the student's own record, never the client.
+export async function listMyTimetable(institutionId: string, userId: string, role: string) {
+  const students = await examsRepository.findOwnStudentsForRoutine(institutionId, userId, role);
+  const classIds = [...new Set(students.map((s) => s.classId).filter((id): id is string => !!id))];
+  const entries = classIds.length ? await examsRepository.findTimetableForClasses(institutionId, classIds) : [];
+  return students.map((s) => ({
+    studentId: s.id,
+    name: `${s.firstName} ${s.lastName}`.trim(),
+    className: s.class?.name ?? null,
+    entries: s.classId ? entries.filter((e) => e.classId === s.classId) : [],
+  }));
+}
+
 // The class must be one the exam is held for (or the exam is open to all
 // classes), and every subject must be the tenant's own.
 async function assertTimetableRefs(institutionId: string, examId: string, classId: string, subjectIds: string[]) {
