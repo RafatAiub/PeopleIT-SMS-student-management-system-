@@ -17,6 +17,7 @@ import ContactsPanel from './ContactsPanel';
 import DuplicatesPanel from './DuplicatesPanel';
 import ConversionReport from './ConversionReport';
 import PipelineSettingsModal from './PipelineSettingsModal';
+import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
 import type { Enquiry, EnquiryFormValues } from './enquiries.types';
 
 type ViewTab = 'board' | 'list' | 'followups' | 'tasks' | 'contacts' | 'duplicates' | 'report';
@@ -119,6 +120,7 @@ export default function EnquiriesPage() {
         description={t('Track prospective students from first contact through admission.')}
         actions={
           <>
+            <ManagePropertiesLink object="ENQUIRY" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#c2550a] hover:underline self-center" />
             <Button variant="secondary" leftIcon={<Settings2 className="w-4 h-4" />} onClick={() => setPipelineOpen(true)}>
               {t('Pipeline stages')}
             </Button>

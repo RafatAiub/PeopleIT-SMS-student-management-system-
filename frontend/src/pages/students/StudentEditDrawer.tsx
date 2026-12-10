@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import apiClient from '../../api/client';
 import { Drawer } from '../../components/ui/Drawer';
+import { PropertyFieldsForm, useFormProperties } from '../../components/properties/PropertyFieldsForm';
+import { fieldErrors } from '../../lib/properties.api';
+import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '../../lib/properties';
 import { Button } from '../../components/ui/Button';
 import { Input, Select, Textarea } from '../../components/ui/Input';
 import {
@@ -66,6 +69,10 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
   const [availableSections, setAvailableSections] = useState<SectionMeta[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selfExtras, setSelfExtras] = useState<SelfEditExtras>(emptySelfExtras);
+  // T17 custom properties (staff mode only).
+  const { definitions: propertyDefs } = useFormProperties('STUDENT');
+  const [props, setProps] = useState<PropertyValues>({});
+  const [propErrors, setPropErrors] = useState<Record<string, string>>({});
 
   const fetchSectionsForEdit = async (classId: string, selectFirst: boolean) => {
     if (!classId) {
@@ -88,6 +95,8 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
   useEffect(() => {
     if (!isOpen || !student) return;
     setErrors({});
+    setPropErrors({});
+    setProps(student.customFields && typeof student.customFields === 'object' ? { ...student.customFields } : {});
     const studentClassId = student.class?.id || '';
 
     // Students only edit their own personal fields — class/section are
@@ -176,6 +185,12 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
       }
     }
     const invalidFields = [...fieldsToValidate, 'phone', 'emergencyContactPhone'];
+    const nextPropErrors = isStudentMode ? {} : validateProperties(propertyDefs, props, 'edit');
+    setPropErrors(nextPropErrors);
+    if (Object.keys(nextPropErrors).length > 0 && Object.keys(nextErrors).length === 0) {
+      toast.error('Please fix the highlighted fields');
+      return;
+    }
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       const firstInvalidField = invalidFields.find((f) => nextErrors[f]);
@@ -219,6 +234,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
           religion: formData.religion || undefined,
           nationality: formData.nationality || undefined,
           avatarUrl: formData.avatarUrl || undefined,
+          ...(propertyDefs.length ? { customFields: propertyPayload(propertyDefs, props, 'edit') } : {}),
         };
 
     try {
@@ -228,7 +244,8 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
       onSaved();
     } catch (error: any) {
       console.error('Failed to update student', error);
-      toast.error(error.response?.data?.message || 'Failed to update student');
+      setPropErrors(fieldErrors(error));
+      toast.error(error.response?.data?.errors?.[0]?.message || error.response?.data?.message || 'Failed to update student');
     } finally {
       setIsSubmitting(false);
     }
@@ -470,6 +487,17 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
               </div>
             </div>
           </>
+        )}
+        {!isStudentMode && student && (
+          <PropertyFieldsForm
+            entity="STUDENT"
+            mode="edit"
+            values={props}
+            onChange={setProps}
+            errors={propErrors}
+            recordId={student.id}
+            recordBranchId={student.branch?.id ?? null}
+          />
         )}
       </form>
     </Drawer>

@@ -11,6 +11,12 @@ import { translate } from '@/i18n';
 import AuthedImage from '@/components/common/AuthedImage';
 import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
 import { useAllowed } from '@/hooks/usePermissions';
+import { PropertyFieldsForm, useFormProperties } from '@/components/properties/PropertyFieldsForm';
+import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
+import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
+import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
+import { fieldErrors, useRecordValues } from '@/lib/properties.api';
+import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 
 interface TeacherRow {
   id: string;
@@ -20,6 +26,8 @@ interface TeacherRow {
   phone?: string | null;
   avatarUrl?: string | null;
   teacherProfile?: {
+    /** Teacher.id — the record that carries TEACHER custom properties. */
+    id?: string;
     gender?: string | null;
     dateOfBirth?: string | null;
     qualification?: string | null;
@@ -62,6 +70,16 @@ const TeacherDetails = () => {
   const [deleteTarget, setDeleteTarget] = useState<TeacherRow | null>(null);
   const [docsTarget, setDocsTarget] = useState<TeacherRow | null>(null);
   const canEditStaffDocs = useAllowed(['SUPER_ADMIN', 'ADMIN'], 'staff', 'edit');
+  // T17 custom properties of TEACHER (values loaded from the generic endpoint).
+  const { definitions: propertyDefs } = useFormProperties('TEACHER');
+  const editTeacherId = editTarget?.teacherProfile?.id;
+  const editValues = useRecordValues('TEACHER', editTeacherId, !!editTeacherId && propertyDefs.length > 0);
+  const [props, setProps] = useState<PropertyValues>({});
+  const [propErrors, setPropErrors] = useState<Record<string, string>>({});
+  React.useEffect(() => {
+    setProps(editValues.data?.values ? { ...editValues.data.values } : {});
+    setPropErrors({});
+  }, [editValues.data, editTarget]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: [TEACHERS_KEY] });
 
@@ -74,7 +92,8 @@ const TeacherDetails = () => {
     },
     onError: (error: any) => {
       console.error('Failed to update teacher', error);
-      toast.error(error.response?.data?.message || 'Failed to update teacher');
+      setPropErrors(fieldErrors(error));
+      toast.error(error.response?.data?.errors?.[0]?.message || error.response?.data?.message || 'Failed to update teacher');
     },
   });
 
@@ -115,7 +134,9 @@ const TeacherDetails = () => {
     if (!editData.firstName.trim()) errs.firstName = 'First name is required';
     if (!editData.lastName.trim()) errs.lastName = 'Last name is required';
     setEditErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    const pErrs = validateProperties(propertyDefs, props, 'edit');
+    setPropErrors(pErrs);
+    if (Object.keys(errs).length > 0 || Object.keys(pErrs).length > 0) return;
 
     updateMutation.mutate({
       id: editTarget.id,
@@ -129,6 +150,7 @@ const TeacherDetails = () => {
         address: editData.address || undefined,
         permanentAddress: editData.permanentAddress || undefined,
         canManageStudents: editData.canManageStudents,
+        ...(propertyDefs.length && editValues.data ? { customFields: propertyPayload(propertyDefs, props, 'edit') } : {}),
       },
     });
   };
@@ -176,13 +198,13 @@ const TeacherDetails = () => {
 
   const actions: RowAction<TeacherRow>[] = [
     { label: 'Edit', icon: 'edit', onClick: openEdit },
-    { label: translate('Documents'), onClick: (row) => setDocsTarget(row) },
+    { label: translate('Details & documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Delete', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },
   ];
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Manage Teacher" description="List Teacher" />
+      <PageHeader title="Manage Teacher" description="List Teacher" actions={<ManagePropertiesLink object="TEACHER" />} />
 
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
         <div className="p-4">
@@ -297,6 +319,9 @@ const TeacherDetails = () => {
             <input type="checkbox" checked={editData.canManageStudents} onChange={(e) => setEditData((p) => ({ ...p, canManageStudents: e.target.checked }))} className="w-4 h-4 rounded-sm accent-primary-500 cursor-pointer" />
             Grant permission to manage students and parents
           </label>
+          {editTeacherId && (
+            <PropertyFieldsForm entity="TEACHER" mode="edit" values={props} onChange={setProps} errors={propErrors} recordId={editTeacherId} />
+          )}
         </form>
       </Drawer>
 
@@ -306,6 +331,12 @@ const TeacherDetails = () => {
         title={docsTarget ? `${translate('Documents')}: ${docsTarget.firstName} ${docsTarget.lastName}` : ''}
         width="lg"
       >
+        {docsTarget?.teacherProfile?.id && (
+          <div className="space-y-6 mb-6">
+            <PropertyValuesView entity="TEACHER" recordId={docsTarget.teacherProfile.id} editable={canEditStaffDocs} />
+            <ActivityTimeline entityType="TEACHER" entityId={docsTarget.teacherProfile.id} />
+          </div>
+        )}
         {docsTarget && (
           <DocumentsPanel
             entityType="staff"

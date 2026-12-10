@@ -2,7 +2,9 @@ import React from 'react';
 import { DescriptionList } from '@/components/ui';
 import type { AdmissionFormApi } from './useAdmissionForm';
 import type { WizardStep } from './types';
-import { formatCustomFieldValue } from '@/pages/settings/custom-fields/CustomFieldInputs';
+import { useDisplayValue } from '@/components/properties/PropertyValuesView';
+import { propertyLabel } from '@/lib/properties';
+import { useLocaleStore } from '@/i18n';
 
 // Step 5: read-only summary of everything entered on the previous steps,
 // grouped the same way, each group linking back to its step for edits.
@@ -22,6 +24,8 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
     customFieldValues,
   } = form;
 
+  const display = useDisplayValue();
+  const lang = useLocaleStore((s) => s.lang);
   const section = allSections.find((s) => s.id === data.sectionId);
   const category = categories.find((c) => c.id === data.categoryId);
 
@@ -86,10 +90,12 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
             { label: 'Admission Date', value: data.admissionDate },
             { label: 'Previous School', value: data.previousSchool || '—' },
             { label: 'Previous Class', value: data.previousClass || '—' },
-            ...customFieldDefs.map((def) => ({
-              label: def.label,
-              value: formatCustomFieldValue(def, customFieldValues[def.key]),
-            })),
+            ...customFieldDefs
+              .filter((def) => !def.archivedAt && def.showOnCreate && def.type !== 'formula' && def.type !== 'autoId')
+              .map((def) => ({
+                label: propertyLabel(def, lang),
+                value: display(def, customFieldValues[def.key]) || '—',
+              })),
           ]}
         />
       </section>

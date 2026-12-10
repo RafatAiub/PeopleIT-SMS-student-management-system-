@@ -13,6 +13,13 @@ import { useAuthStore } from '../../store/authStore';
 import { useT } from '../../i18n';
 import FileUrlField from '@/components/common/FileUrlField';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
+import { PropertyFieldsForm, useFormProperties } from '@/components/properties/PropertyFieldsForm';
+import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
+import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
+import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
+import { usePropertyColumns } from '@/components/properties/PropertyColumns';
+import { fieldErrors } from '@/lib/properties.api';
+import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 
 interface ParentRow {
   id: string;
@@ -25,6 +32,7 @@ interface ParentRow {
   dateOfBirth: string | null;
   occupation: string | null;
   avatarUrl: string | null;
+  customFields?: Record<string, unknown> | null;
 }
 
 const emptyEdit = () => ({
@@ -49,6 +57,12 @@ const ParentsList = () => {
   const [editTarget, setEditTarget] = useState<ParentRow | null>(null);
   const [editData, setEditData] = useState(emptyEdit());
   const [saving, setSaving] = useState(false);
+  // T17 custom properties of GUARDIAN.
+  const { definitions: propertyDefs } = useFormProperties('GUARDIAN');
+  const propertyCols = usePropertyColumns('GUARDIAN', 'guardians-list');
+  const [props, setProps] = useState<PropertyValues>({});
+  const [propErrors, setPropErrors] = useState<Record<string, string>>({});
+  const [detailTarget, setDetailTarget] = useState<ParentRow | null>(null);
 
   const fetchParents = async () => {
     setLoading(true);
@@ -73,6 +87,8 @@ const ParentsList = () => {
 
   const openEdit = (row: ParentRow) => {
     setEditTarget(row);
+    setProps(row.customFields ? { ...row.customFields } : {});
+    setPropErrors({});
     setEditData({
       firstName: row.firstName,
       lastName: row.lastName,
@@ -97,9 +113,16 @@ const ParentsList = () => {
       toast.error('Enter a valid email address');
       return;
     }
+    const pErrs = validateProperties(propertyDefs, props, 'edit');
+    setPropErrors(pErrs);
+    if (Object.keys(pErrs).length) {
+      toast.error(t('Please fix the highlighted fields'));
+      return;
+    }
     setSaving(true);
     try {
       await apiClient.put(`/guardians/${editTarget.id}`, {
+        ...(propertyDefs.length ? { customFields: propertyPayload(propertyDefs, props, 'edit') } : {}),
         firstName: editData.firstName.trim(),
         lastName: editData.lastName.trim(),
         email: editData.email.trim() || undefined,
@@ -115,7 +138,8 @@ const ParentsList = () => {
       fetchParents();
     } catch (error: any) {
       console.error('Failed to update parent', error);
-      toast.error(error.response?.data?.message || 'Failed to update parent');
+      setPropErrors(fieldErrors(error));
+      toast.error(error.response?.data?.errors?.[0]?.message || error.response?.data?.message || 'Failed to update parent');
     } finally {
       setSaving(false);
     }
@@ -151,10 +175,12 @@ const ParentsList = () => {
     { key: 'gender', header: 'Gender', render: (row) => (row.gender ? row.gender.charAt(0) + row.gender.slice(1).toLowerCase() : '—') },
     { key: 'dob', header: 'Date of Birth', render: (row) => formatDate(row.dateOfBirth) },
     { key: 'occupation', header: 'Occupation', render: (row) => row.occupation || '—' },
+    ...propertyCols.dataColumns<ParentRow>(),
   ];
 
   const openFamily = useOpenFamily();
   const actions: RowAction<ParentRow>[] = [
+    { label: t('Details'), icon: 'view', onClick: (row) => setDetailTarget(row) },
     { label: 'Edit', icon: 'edit', onClick: openEdit },
     // T3: the guardian's household (children, combined fees, notes)
     { label: 'Family', icon: 'view', onClick: (row) => { void openFamily({ guardianId: row.id }); } },
@@ -196,6 +222,9 @@ const ParentsList = () => {
         <div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Parents</h2>
           <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">List Parents</p>
+        </div>
+        <div className="ml-auto">
+          <ManagePropertiesLink object="GUARDIAN" />
         </div>
       </div>
 
@@ -276,11 +305,35 @@ const ParentsList = () => {
             </div>
           </div>
           <FileUrlField label="Image" value={editData.avatarUrl} onChange={(u) => setEditData((p) => ({ ...p, avatarUrl: u }))} purpose="avatar" accept={ACCEPT_IMAGES} capture />
+          {editTarget && (
+            <PropertyFieldsForm entity="GUARDIAN" mode="edit" values={props} onChange={setProps} errors={propErrors} recordId={editTarget.id} />
+          )}
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal isOpen={!!detailTarget} onClose={() => setDetailTarget(null)} className="max-w-2xl space-y-5">
+        {detailTarget && (
+          <>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">
+              {detailTarget.firstName} {detailTarget.lastName}
+            </h3>
+            <PropertyValuesView
+              entity="GUARDIAN"
+              recordId={detailTarget.id}
+              values={detailTarget.customFields ?? undefined}
+              editable
+              onSaved={() => fetchParents()}
+            />
+            <ActivityTimeline entityType="GUARDIAN" entityId={detailTarget.id} />
+            <div className="flex justify-end">
+              <Button type="button" variant="ghost" onClick={() => setDetailTarget(null)}>{t('Close')}</Button>
+            </div>
+          </>
+        )}
       </Modal>
     </div>
   );

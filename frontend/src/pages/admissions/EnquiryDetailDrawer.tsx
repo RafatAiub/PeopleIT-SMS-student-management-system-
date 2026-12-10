@@ -9,6 +9,8 @@ import { useEnquiryAssignees, useUpdateEnquiry, useDeleteEnquiry, useConvertEnqu
 import { useDuplicateCheck, useLogActivity, useMerge, useMoveStage, useStages, useTimeline } from './crm.api';
 import { ACTIVITY_LABELS, stageLabel } from './crm.logic';
 import ConvertEnquiryModal from './ConvertEnquiryModal';
+import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
+import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
 import TaskList, { AddTaskForm } from './TaskList';
 import { PRIORITY_OPTIONS, SOURCE_OPTIONS, enquiryToFormValues, toLocalInput, type ConvertFormValues, type Enquiry, type Priority } from './enquiries.types';
 
@@ -252,6 +254,9 @@ export default function EnquiryDetailDrawer({ isOpen, onClose, enquiry, onEdit, 
                   </Button>
                 )}
               </section>
+
+              {/* T17 custom properties (edited inline, recorded in the property history). */}
+              {enquiry && <PropertyValuesView entity="ENQUIRY" recordId={enquiry.id} values={enquiry.customFields ?? undefined} editable />}
             </div>
           </TabPanel>
 
@@ -294,6 +299,7 @@ export default function EnquiryDetailDrawer({ isOpen, onClose, enquiry, onEdit, 
                   ))}
                 </ol>
               )}
+              <ActivityTimeline entityType="ENQUIRY" entityId={enquiry?.id} title={t('Property history')} />
             </div>
           </TabPanel>
 

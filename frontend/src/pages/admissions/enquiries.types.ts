@@ -61,6 +61,8 @@ export interface ConvertedStudentRef {
 
 export interface Enquiry {
   id: string;
+  /** T17 custom property values (stripped per viewer by the server). */
+  customFields?: Record<string, unknown> | null;
   studentName: string;
   guardianName: string | null;
   phone: string;
@@ -155,6 +157,8 @@ export interface EnquiryFormValues {
   priority: Priority;
   /** T6: branch ('' = not chosen; a single-branch user's new enquiry is filed under their branch). */
   branchId: string;
+  /** T17 custom properties, already shaped by toPayload (omitted = untouched). */
+  customFields?: Record<string, unknown>;
 }
 
 export const EMPTY_ENQUIRY_FORM: EnquiryFormValues = {
@@ -190,6 +194,7 @@ export interface EnquiryPayload {
   nextStep: string | null;
   priority: Priority;
   branchId?: string;
+  customFields?: Record<string, unknown>;
 }
 
 /** ISO -> value for <input type="datetime-local"> in the browser's local time. */
@@ -223,6 +228,7 @@ export function toEnquiryPayload(values: EnquiryFormValues): EnquiryPayload {
     nextStep: values.nextStep.trim() || null,
     priority: values.priority,
     ...(values.branchId ? { branchId: values.branchId } : {}),
+    ...(values.customFields ? { customFields: values.customFields } : {}),
   };
 }
 
