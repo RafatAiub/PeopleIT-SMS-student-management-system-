@@ -9,6 +9,7 @@ import { provisionInstitutionAndAdmin } from '../institution/institution.service
 import { checkEmailAuthorized } from '../authorized-email/authorized-email.service';
 import type { SubmitApplicationDtoType } from './institution-application.dto';
 import { sendEmail } from '../email/sender';
+import { currentTransportMode } from '../email/transport';
 import { issuePasswordSetupToken } from '../auth/auth.registration.service'; // P7
 import { institutionApprovedEmail, institutionRejectedEmail } from '../email/templates/institution-application.templates';
 
@@ -109,46 +110,96 @@ export async function approveApplication(id: string, actorUserId: string) {
       });
     });
 
-  // Fire-and-forget, P0 (security/credentials): the set-password link. A
-  // failure here must not fail the approval itself (the institution is already
-  // provisioned); the approver can re-send it with the admin's own "Forgot
-  // password" flow.
+  const link = await sendSetupLink({
+    institutionId: result.institution.id,
+    institutionName: result.institution.name,
+    adminId: result.admin.id,
+    adminEmail: result.admin.email,
+    adminFirstName: application.applicantFirstName,
+  });
+
+  // B043: there is no password to show. The SUPER_ADMIN gets the one-time
+  // set-password link itself (it is what the email carries) so it can be
+  // handed over by phone/WhatsApp while email delivery is off.
+  return { institution: result.institution, admin: result.admin, ...link };
+}
+
+/**
+ * Mint a fresh one-time set-password link for a school admin and email it.
+ * The raw link is also returned — only ever to a SUPER_ADMIN — because while
+ * email is off it is the only way to get it to the new admin.
+ */
+async function sendSetupLink(p: {
+  institutionId: string;
+  institutionName: string;
+  adminId: string;
+  adminEmail: string;
+  adminFirstName: string;
+}): Promise<{ passwordSetupEmailed: boolean; setPasswordUrl: string | null; setupLinkExpiresInHours: number }> {
   let setupToken: string | null = null;
   try {
-    setupToken = await issuePasswordSetupToken(result.admin.id, result.admin.email, SETUP_LINK_TTL_HOURS * 60);
+    setupToken = await issuePasswordSetupToken(p.adminId, p.adminEmail, SETUP_LINK_TTL_HOURS * 60);
   } catch (error) {
     logger.error('Failed to create set-password link for new school admin', {
-      institutionId: result.institution.id,
+      institutionId: p.institutionId,
       error: error instanceof Error ? error.message : String(error),
     });
   }
+  const setPasswordUrl = setupToken
+    ? `${env.FRONTEND_URL}/reset-password?token=${encodeURIComponent(setupToken)}`
+    : null;
   const approvalMail = institutionApprovedEmail({
-    institutionName: result.institution.name,
-    adminFirstName: application.applicantFirstName,
-    adminEmail: result.admin.email,
+    institutionName: p.institutionName,
+    adminFirstName: p.adminFirstName,
+    adminEmail: p.adminEmail,
     // No token (DB hiccup) -> sign-in page, where "Forgot password" mints a fresh link.
-    setPasswordUrl: setupToken
-      ? `${env.FRONTEND_URL}/reset-password?token=${encodeURIComponent(setupToken)}`
-      : `${env.FRONTEND_URL}/login`,
+    setPasswordUrl: setPasswordUrl ?? `${env.FRONTEND_URL}/login`,
     expiresInHours: SETUP_LINK_TTL_HOURS,
     loginUrl: `${env.FRONTEND_URL}/login`,
   });
+  const emailOn = currentTransportMode() !== 'demo';
   sendEmail({
-    to: result.admin.email,
+    to: p.adminEmail,
     subject: approvalMail.subject,
     html: approvalMail.html,
     text: approvalMail.text,
     template: 'institution-application.approved',
     priority: EmailPriority.P0_SECURITY,
-    institutionId: result.institution.id,
+    institutionId: p.institutionId,
   }).catch((error) => {
     logger.error('Failed to send institution-approved set-password email', {
-      institutionId: result.institution.id,
+      institutionId: p.institutionId,
       error: error instanceof Error ? error.message : String(error),
     });
   });
+  return { passwordSetupEmailed: emailOn, setPasswordUrl, setupLinkExpiresInHours: SETUP_LINK_TTL_HOURS };
+}
 
-  return { institution: result.institution, admin: result.admin, passwordSetupEmailed: true };
+/** B043: "Resend link" on an approved application (SUPER_ADMIN only). */
+export async function resendSetupLink(id: string, actorUserId: string) {
+  const application = await applicationRepository.findById(id);
+  if (!application) throw new NotFoundError(`Application with ID '${id}' not found`);
+  if (application.status !== 'APPROVED' || !application.createdInstitutionId) {
+    throw new BadRequestError('Only an approved application has a set-password link to resend');
+  }
+  const institutionId = application.createdInstitutionId;
+  const [institution, admin] = await Promise.all([
+    prisma.institution.findUnique({ where: { id: institutionId }, select: { id: true, name: true, slug: true } }),
+    prisma.user.findFirst({
+      where: { institutionId, email: { equals: application.applicantEmail, mode: 'insensitive' } },
+      select: { id: true, email: true, firstName: true, lastName: true },
+    }),
+  ]);
+  if (!institution || !admin) throw new NotFoundError('The school admin account for this application was not found');
+  const link = await sendSetupLink({
+    institutionId,
+    institutionName: institution.name,
+    adminId: admin.id,
+    adminEmail: admin.email,
+    adminFirstName: admin.firstName,
+  });
+  logger.info('Set-password link re-sent', { applicationId: id, actorUserId });
+  return { institution, admin, ...link };
 }
 
 export async function rejectApplication(id: string, reason: string, actorUserId: string) {

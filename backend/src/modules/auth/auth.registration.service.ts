@@ -308,7 +308,7 @@ export async function forgotPassword(dto: ForgotPasswordDtoType): Promise<{ mess
 export async function resetPassword(dto: ResetPasswordDtoType): Promise<{ message: string }> {
   const record = await prisma.verificationToken.findUnique({
     where: { token: hashToken(dto.token) },
-    select: { id: true, userId: true, purpose: true, expiresAt: true, consumedAt: true },
+    select: { id: true, userId: true, email: true, purpose: true, expiresAt: true, consumedAt: true },
   });
 
   if (!record || record.purpose !== VerificationPurpose.PASSWORD_RESET || record.consumedAt) {
@@ -339,6 +339,12 @@ export async function resetPassword(dto: ResetPasswordDtoType): Promise<{ messag
         lockedUntil: null,
       },
       select: { id: true },
+    });
+    // B041: following a one-time link sent to this address proves the person
+    // controls it, so the account counts as email-verified from now on.
+    await tx.user.updateMany({
+      where: { id: record.userId, email: record.email, emailVerifiedAt: null },
+      data: { emailVerifiedAt: new Date() },
     });
     // Revoke every existing session — the whole point of a reset is to evict
     // whoever might already be signed in.

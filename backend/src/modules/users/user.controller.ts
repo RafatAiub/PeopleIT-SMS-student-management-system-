@@ -22,6 +22,7 @@ export class UserController {
         req.tenantId!,
         req.params.id,
         req.body.role as UserRole | undefined,
+        req.user!.sub,
       );
       return successResponse(res, result, result.message);
     } catch (error) {

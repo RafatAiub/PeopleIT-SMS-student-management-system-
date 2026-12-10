@@ -9,6 +9,7 @@ import { bnFeeManualPay } from './bn.feeManualPay'; // P1b parent → school Trx
 import { bnToday } from './bn.today'; // principal Today screen
 import { bnHifz } from './bn.hifz'; // T15 Hifz + Madrasa mode
 import { bnLegal } from '../pages/legal/legal.i18n'; // legal pages chrome
+import { bnP0Fix } from './bn.p0fix'; // Track A P0 fixes
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -18,6 +19,7 @@ export const bn: Record<string, string> = {
   ...bnToday, // principal Today screen
   ...bnHifz, // T15 Hifz + Madrasa mode
   ...bnLegal, // legal pages
+  ...bnP0Fix, // Track A P0 fixes
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

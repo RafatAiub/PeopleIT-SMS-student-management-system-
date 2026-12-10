@@ -36,6 +36,7 @@ import type { JwtPayload } from '../../middleware/auth.middleware';
 import { recordSessionMeta } from './sessions.service';
 import type { SessionContext } from './sessions.logic';
 import { assertPortalLoginAllowed } from '../fee-dues/restriction.middleware'; // P4
+import { currentTransportMode } from '../email/transport';
 
 // =============================================================================
 // Auth Service — Login, Refresh, Logout
@@ -215,6 +216,7 @@ export async function login(dto: LoginDtoType, ctx?: SessionContext): Promise<Lo
   // Password was correct — from here the account definitely exists, so the
   // remaining checks can be specific without leaking anything new.
   assertAccountUsable(user);
+  await assertEmailVerifiedIfRequired(user);
   // P4: school may pause student/guardian portal sign-in for unpaid fees (403 FEE_RESTRICTED). Staff never.
   await assertPortalLoginAllowed(user);
 
@@ -241,7 +243,7 @@ export async function login(dto: LoginDtoType, ctx?: SessionContext): Promise<Lo
  * Ordered most-actionable first: a user who is both unapproved and unverified
  * is told about approval, because verifying their email would not let them in.
  */
-function assertAccountUsable(user: { status: string; isActive: boolean; emailVerifiedAt: Date | null; email: string }): void {
+function assertAccountUsable(user: { status: string; isActive: boolean }): void {
   if (user.status === 'PENDING_APPROVAL') {
     throw new AuthRequirementError(
       'ACCOUNT_PENDING_APPROVAL',
@@ -260,15 +262,56 @@ function assertAccountUsable(user: { status: string; isActive: boolean; emailVer
       'Your account has been deactivated. Please contact your institution.',
     );
   }
-  if (!user.emailVerifiedAt) {
-    // `email` is echoed back so the sign-in page can offer "resend to <addr>"
-    // without a second round-trip. Safe: they just proved they own the account.
-    throw new AuthRequirementError(
-      'EMAIL_NOT_VERIFIED',
-      'Please confirm your email address before signing in. Check your inbox for the confirmation link.',
-      { email: user.email },
-    );
-  }
+}
+
+/**
+ * B059/B041/B060: the email-confirmation gate applies ONLY to self sign-ups,
+ * and only while the platform can actually send email. Accounts an admin
+ * created (Users, Add Teacher, Staff, HR, school approval) are trusted — the
+ * admin vouches for them — and so is anyone who set a password through a
+ * one-time link (that proves mailbox control; resetPassword stamps
+ * emailVerifiedAt). A self sign-up is recognised by the EMAIL_VERIFICATION
+ * token that register() writes in the same transaction as the user row;
+ * a "resend link" token minted later does not count, so a legacy admin-made
+ * account that once pressed "Send a new link" is not re-locked. A self
+ * sign-up an admin approved without waiting for confirmation (recorded in
+ * the audit log as REGISTRATION_APPROVED) is vouched for by that admin.
+ */
+async function assertEmailVerifiedIfRequired(user: {
+  id: string;
+  emailVerifiedAt: Date | null;
+  email: string;
+}): Promise<void> {
+  if (user.emailVerifiedAt) return;
+  if (currentTransportMode() === 'demo') return; // email is off: nobody could ever confirm
+  if (!(await isUnvouchedSelfSignup(user.id))) return;
+  // `email` is echoed back so the sign-in page can offer "resend to <addr>"
+  // without a second round-trip. Safe: they just proved they own the account.
+  throw new AuthRequirementError(
+    'EMAIL_NOT_VERIFIED',
+    'Please confirm your email address before signing in. Check your inbox for the confirmation link.',
+    { email: user.email },
+  );
+}
+
+/** True for a self sign-up (token written with the row) that no admin has approved. */
+export async function isUnvouchedSelfSignup(userId: string): Promise<boolean> {
+  const row = await prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } });
+  if (!row) return false;
+  const signupToken = await prisma.verificationToken.findFirst({
+    where: {
+      userId,
+      purpose: 'EMAIL_VERIFICATION',
+      createdAt: { lte: new Date(row.createdAt.getTime() + 60_000) },
+    },
+    select: { id: true },
+  });
+  if (!signupToken) return false;
+  const approval = await prisma.auditLog.findFirst({
+    where: { resource: 'User', resourceId: userId, action: 'REGISTRATION_APPROVED' },
+    select: { id: true },
+  });
+  return !approval;
 }
 
 /** Mint the access + refresh pair and record the login. */
@@ -460,6 +503,7 @@ export async function verifyTwoFactor(dto: VerifyTwoFactorDtoType, ctx?: Session
   // Re-check the gates: an admin may have suspended the account during the
   // few minutes between the password step and this one.
   assertAccountUsable(user);
+  await assertEmailVerifiedIfRequired(user);
 
   // P6: at most MAX_CHALLENGE_ATTEMPTS codes per challenge, for every method
   // (TOTP and backup codes have no per-code counter of their own).

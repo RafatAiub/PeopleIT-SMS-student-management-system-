@@ -91,6 +91,7 @@ const ApplyInstitution = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [rateLimitMessage, setRateLimitMessage] = useState<string | null>(null);
+  const [notAuthorized, setNotAuthorized] = useState(false);
   const [consent, setConsent] = useState(false);
   const [formData, setFormData] = useState({
     institutionName: '',
@@ -136,6 +137,7 @@ const ApplyInstitution = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setRateLimitMessage(null);
+    setNotAuthorized(false);
     if (!consent) return;
     if (!validate()) return;
 
@@ -154,17 +156,10 @@ const ApplyInstitution = () => {
       });
       setSubmitted(true);
     } catch (err: any) {
-      if (err.response?.status === 401) {
-        const message = err.response?.data?.message || "This email isn't authorized to apply yet.";
-        toast.error(
-          <span>
-            {message}{' '}
-            <a href="mailto:sales@peopleit.io" className="underline font-semibold">
-              Email sales@peopleit.io
-            </a>
-          </span>,
-          { duration: 8000 },
-        );
+      const code = err.response?.data?.errors?.code;
+      if (code === 'EMAIL_NOT_AUTHORIZED' || err.response?.status === 401) {
+        // B042: shown on the form itself (EN + BN), never a redirect.
+        setNotAuthorized(true);
       } else if (err.response?.status === 429) {
         // The rate limiter's own message is already a friendly, specific
         // sentence (see backend/src/app.ts applicationLimiter) — keep it
@@ -206,7 +201,7 @@ const ApplyInstitution = () => {
               <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                 {t('Thank you. Our Super Admin will review your application and contact')}{' '}
                 <span className="font-semibold text-slate-800 dark:text-slate-200">{formData.applicantEmail}</span>{' '}
-                {t("with your login credentials once it's approved.")}
+                {t("with a link to set your password once it's approved.")}
               </p>
               <Link
                 to="/login"
@@ -217,6 +212,19 @@ const ApplyInstitution = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {notAuthorized && (
+                <div
+                  role="alert"
+                  data-testid="apply-not-authorized"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-300/60 bg-red-50 dark:bg-red-500/10 dark:border-red-500/30 p-3.5 text-red-800 dark:text-red-300"
+                >
+                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <p className="text-xs font-medium leading-relaxed">
+                    {t('This email is not yet approved to apply. Contact PeopleNIT to request access:')}{' '}
+                    <a href="mailto:sales@peopleit.io" className="underline font-semibold">sales@peopleit.io</a>
+                  </p>
+                </div>
+              )}
               {rateLimitMessage && (
                 <div
                   role="alert"

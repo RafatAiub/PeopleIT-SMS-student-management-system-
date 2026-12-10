@@ -73,6 +73,9 @@ export class UserRepository {
       data: {
         ...data,
         institutionId: tenantId || null,
+        // B059: an account an administrator creates is trusted — it must be
+        // able to sign in even while email delivery is off.
+        emailVerifiedAt: new Date(),
       },
       select: userSelect,
     });

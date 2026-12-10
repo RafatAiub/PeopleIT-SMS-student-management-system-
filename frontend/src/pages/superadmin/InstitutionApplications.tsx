@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/Input';
 import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { DescriptionList } from '@/components/ui/Display';
-import { formatDate } from '@/i18n';
+import { formatDate, useT } from '@/i18n';
 import {
   institutionApplicationApi,
   type ApproveApplicationResult,
@@ -24,7 +24,9 @@ const STATUS_TABS = [
 ];
 
 export const InstitutionApplications: React.FC = () => {
+  const t = useT();
   const [statusFilter, setStatusFilter] = useState<string>('PENDING');
+  const [resendingId, setResendingId] = useState<string | null>(null);
   const [applications, setApplications] = useState<InstitutionApplication[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -74,6 +76,20 @@ export const InstitutionApplications: React.FC = () => {
       toast.error(err.response?.data?.message || 'Failed to approve application');
     } finally {
       setApprovingId(null);
+    }
+  };
+
+  // B043: mint and email a fresh set-password link for an approved school.
+  const handleResend = async (applicationId: string) => {
+    setResendingId(applicationId);
+    try {
+      const result = await institutionApplicationApi.resendSetupLink(applicationId);
+      setApprovalResult(result);
+      toast.success(t('A new set-password link was created.'));
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('Could not create a new link.'));
+    } finally {
+      setResendingId(null);
     }
   };
 
@@ -204,6 +220,14 @@ export const InstitutionApplications: React.FC = () => {
                 <CheckCircle2 className="w-4 h-4" /> Approve
               </Button>
             </>
+          ) : detailTarget?.status === 'APPROVED' ? (
+            <Button
+              variant="secondary"
+              isLoading={resendingId === detailTarget.id}
+              onClick={() => handleResend(detailTarget.id)}
+            >
+              <LinkIcon className="w-4 h-4" /> {t('Resend set-password link')}
+            </Button>
           ) : undefined
         }
       >
@@ -262,52 +286,81 @@ export const InstitutionApplications: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Approval credentials reveal modal */}
-      <Modal isOpen={!!approvalResult} onClose={() => setApprovalResult(null)} title="Institution approved" size="lg">
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl flex items-center gap-3 mb-5">
-          <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-          <p className="text-xs text-emerald-700 dark:text-emerald-300">
-            Save or copy these login credentials now — the password won't be shown again.
-          </p>
-        </div>
-
+      {/* B043: approval result — a set-password link, never a password. */}
+      <Modal isOpen={!!approvalResult} onClose={() => setApprovalResult(null)} title={t('Institution approved')} size="lg">
         {approvalResult && (
-          <div className="p-5 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-white/5 space-y-3">
-            <div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Institution</span>
-              <p className="text-base font-bold text-slate-900 dark:text-white">{approvalResult.institution.name}</p>
-              <p className="text-xs font-mono text-blue-600 dark:text-blue-400">EIIN / Code: {approvalResult.institution.slug}</p>
+          <>
+            <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl flex items-start gap-3 mb-5">
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+              <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                {approvalResult.passwordSetupEmailed
+                  ? t('A set-password link was emailed to {email}. It works once and is valid for {hours} hours.', {
+                      email: approvalResult.admin.email,
+                      hours: approvalResult.setupLinkExpiresInHours,
+                    })
+                  : t('Email is not switched on, so nothing was emailed. Copy the set-password link below and send it to {email} yourself. It works once and is valid for {hours} hours.', {
+                      email: approvalResult.admin.email,
+                      hours: approvalResult.setupLinkExpiresInHours,
+                    })}
+              </p>
             </div>
 
-            <div className="border-t border-slate-200 dark:border-white/5 pt-3 space-y-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Admin login credentials</span>
+            <div className="p-5 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-white/5 space-y-3">
               <div>
-                <span className="text-xs text-slate-500 block">Email address:</span>
-                <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">{approvalResult.admin.email}</span>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">{t('Institution')}</span>
+                <p className="text-base font-bold text-slate-900 dark:text-white">{approvalResult.institution.name}</p>
+                <p className="text-xs font-mono text-blue-600 dark:text-blue-400">EIIN / Code: {approvalResult.institution.slug}</p>
               </div>
-              <div>
-                <span className="text-xs text-slate-500 block">Password:</span>
-                <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-sm border border-emerald-200 dark:border-emerald-500/20 inline-block">
-                  {approvalResult.adminPassword}
-                </span>
+              <div className="border-t border-slate-200 dark:border-white/5 pt-3 space-y-2">
+                <div>
+                  <span className="text-xs text-slate-500 block">{t('Admin email')}</span>
+                  <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">{approvalResult.admin.email}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-slate-500 block">{t('Set-password link')}</span>
+                  {approvalResult.setPasswordUrl ? (
+                    <span data-testid="setup-link" className="text-xs font-mono break-all text-slate-900 dark:text-white">
+                      {approvalResult.setPasswordUrl}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-amber-700 dark:text-amber-300">
+                      {t('The link could not be created. Press Resend link to try again.')}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
 
         <div className="flex justify-end gap-3 pt-4 mt-4 border-t border-slate-200 dark:border-white/5">
-          <Button
-            variant="gradient"
-            onClick={() => {
-              if (!approvalResult) return;
-              const text = `Institution: ${approvalResult.institution.name}\nEIIN / Code: ${approvalResult.institution.slug}\nAdmin Email: ${approvalResult.admin.email}\nPassword: ${approvalResult.adminPassword}\nPortal Login URL: ${window.location.origin}/login`;
-              navigator.clipboard.writeText(text);
-              toast.success('Credentials copied to clipboard!');
-            }}
-          >
-            <Copy className="w-4 h-4" /> Copy all credentials
-          </Button>
-          <Button variant="secondary" onClick={() => setApprovalResult(null)}>Done</Button>
+          {approvalResult?.setPasswordUrl && (
+            <Button
+              variant="gradient"
+              onClick={() => {
+                if (!approvalResult?.setPasswordUrl) return;
+                const text = `${t('Institution')}: ${approvalResult.institution.name}\nEIIN / Code: ${approvalResult.institution.slug}\n${t('Admin email')}: ${approvalResult.admin.email}\n${t('Set-password link')}: ${approvalResult.setPasswordUrl}\n${t('Sign-in page')}: ${window.location.origin}/login`;
+                navigator.clipboard.writeText(text);
+                toast.success(t('Copied'));
+              }}
+            >
+              <Copy className="w-4 h-4" /> {t('Copy link')}
+            </Button>
+          )}
+          {approvalResult && (
+            <Button
+              variant="secondary"
+              isLoading={resendingId !== null}
+              onClick={() => {
+                const app = applications.find((a) => a.createdInstitutionId === approvalResult.institution.id);
+                if (app) handleResend(app.id);
+                else toast.error(t('Open the Approved tab and use Resend set-password link.'));
+              }}
+            >
+              <LinkIcon className="w-4 h-4" /> {t('Resend link')}
+            </Button>
+          )}
+          <Button variant="secondary" onClick={() => setApprovalResult(null)}>{t('Done')}</Button>
         </div>
       </Modal>
     </div>

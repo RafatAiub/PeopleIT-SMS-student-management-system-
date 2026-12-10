@@ -351,6 +351,9 @@ export async function provisionInstitutionAndAdmin(data: {
         email: data.adminEmail,
         passwordHash,
         role: UserRole.ADMIN,
+        // B041: created by the platform for the approved school; the set-password
+        // link is the proof of mailbox control, the account itself is trusted.
+        emailVerifiedAt: new Date(),
         firstName: data.adminFirstName,
         lastName: data.adminLastName,
       },
