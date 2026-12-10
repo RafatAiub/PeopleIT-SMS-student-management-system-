@@ -43,7 +43,7 @@ export class MessagesController {
       const userId = req.user!.sub;
       const institutionId = req.tenantId || req.user!.institutionId || '';
       const validatedData = SendMessageSchema.parse(req.body);
-      const message = await messagesService.sendMessage(institutionId, userId, validatedData);
+      const message = await messagesService.sendMessage(institutionId, userId, validatedData, req.user!.role);
       return successResponse(res, message, 'Message sent successfully', 201);
     } catch (error) {
       next(error);

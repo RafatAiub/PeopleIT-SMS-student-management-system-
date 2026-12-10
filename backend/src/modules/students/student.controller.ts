@@ -24,6 +24,7 @@ export async function listStudents(
     const { students, total } = await studentService.listStudents(
       req.tenantId!,
       req.query as never,
+      req.user?.role,
     );
     // T17: custom properties the viewer may see (list columns / CSV export).
     const visible = await presentRows(req.tenantId!, 'STUDENT', await actorOf(req), students as WithBranch[], branchOfRow);
@@ -45,7 +46,7 @@ export async function getStudent(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const student = await studentService.getStudent(req.tenantId!, req.params.id);
+    const student = await studentService.getStudent(req.tenantId!, req.params.id, req.user?.role);
     successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student, branchOfRow(student as WithBranch)));
   } catch (error) {
     next(error);
@@ -210,79 +211,12 @@ export async function listClasses(
 ): Promise<void> {
   try {
     const { prisma } = require('../../config/prisma');
-    let classes = await prisma.class.findMany({
+    // B044: a GET never writes. An empty school gets an empty list; starter
+    // classes are created only from the setup wizard (POST
+    // /saas/onboarding/starter-data).
+    const classes = await prisma.class.findMany({
       where: { branch: { institutionId: req.tenantId! } }
     });
-
-    // Self-healing: if no classes exist, auto-seed default ones
-    if (classes.length === 0) {
-      // Find or create default branch
-      let branch = await prisma.branch.findFirst({
-        where: { institutionId: req.tenantId! }
-      });
-      if (!branch) {
-        branch = await prisma.branch.create({
-          data: {
-            institutionId: req.tenantId!,
-            name: 'Main Branch'
-          }
-        });
-      }
-
-      // Reuse the default session year (Session Year page), else find or
-      // create one for the current calendar year
-      const currentYear = new Date().getFullYear().toString();
-      let academicYear =
-        (await prisma.academicYear.findFirst({ where: { institutionId: req.tenantId!, isCurrent: true } })) ??
-        (await prisma.academicYear.findFirst({
-          where: { institutionId: req.tenantId!, label: currentYear }
-        }));
-      if (!academicYear) {
-        academicYear = await prisma.academicYear.create({
-          data: {
-            institutionId: req.tenantId!,
-            label: currentYear,
-            startDate: new Date(`${currentYear}-01-01`),
-            endDate: new Date(`${currentYear}-12-31`),
-            isCurrent: true
-          }
-        });
-      }
-
-      // Seed default classes. Batched (createMany) instead of one
-      // sequential await per class/section — the previous version issued
-      // ~104 sequential round trips to the database on a single GET
-      // request (13 classes + 13*7 sections), which against a remote DB
-      // can turn one request into many seconds. IDs are generated
-      // client-side so sections can reference their class in the same
-      // batch without needing the created rows back (createMany doesn't
-      // return them).
-      const classesToSeed = [
-        'KG', 'Nursery', 'Junior One',
-        'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
-        'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'
-      ];
-      const sectionsToSeed = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-
-      const { randomUUID } = require('crypto');
-      const classRows = classesToSeed.map((name, i) => ({
-        id: randomUUID(),
-        branchId: branch.id,
-        name,
-        level: i + 1,
-      }));
-      await prisma.class.createMany({ data: classRows });
-
-      const sectionRows = classRows.flatMap((cls) =>
-        sectionsToSeed.map((name) => ({ id: randomUUID(), classId: cls.id, name })),
-      );
-      await prisma.section.createMany({ data: sectionRows });
-
-      // Query classes again
-      classes = await prisma.class.findMany({
-        where: { branch: { institutionId: req.tenantId! } }
-      });
-    }
 
     successResponse(res, classes);
   } catch (error) {
@@ -304,8 +238,8 @@ export async function listSections(
       return;
     }
 
-    // Verify the class belongs to the caller's tenant before reading or
-    // self-healing any sections — classId is client-supplied and must never
+    // Verify the class belongs to the caller's tenant before reading any
+    // sections — classId is client-supplied and must never
     // be trusted across institutions.
     const ownedClass = await prisma.class.findFirst({
       where: { id: classId as string, branch: { institutionId: req.tenantId! } },
@@ -315,7 +249,8 @@ export async function listSections(
       throw new NotFoundError('Class not found');
     }
 
-    let sections = await prisma.section.findMany({
+    // B044: read only — sections are no longer auto-created (A–G) here.
+    const sections = await prisma.section.findMany({
       where: { classId: classId as string },
       include: {
         classTeacher: {
@@ -331,37 +266,6 @@ export async function listSections(
         }
       }
     });
-
-    // Self-healing: Ensure sections A to G exist for this class
-    const requiredSections = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-    const existingSectionNames = sections.map((s: any) => s.name);
-    const missingSections = requiredSections.filter(name => !existingSectionNames.includes(name));
-
-    if (missingSections.length > 0) {
-      // Batched — was one sequential await per missing section (up to 7
-      // round trips) for what should be a single insert.
-      await prisma.section.createMany({
-        data: missingSections.map((name) => ({ classId: classId as string, name })),
-      });
-
-      // Re-fetch updated list
-      sections = await prisma.section.findMany({
-        where: { classId: classId as string },
-        include: {
-          classTeacher: {
-            include: {
-              user: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  email: true
-                }
-              }
-            }
-          }
-        }
-      });
-    }
 
     successResponse(res, sections);
   } catch (error) {

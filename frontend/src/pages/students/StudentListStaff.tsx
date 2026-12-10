@@ -250,7 +250,8 @@ const StudentListStaff = () => {
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
           toolbar={toolbar}
-          exportFileName="students"
+          // B052: the librarian gets a lookup (name, ID, class), never a bulk export.
+          exportFileName={user?.role === 'LIBRARIAN' ? undefined : 'students'}
           emptyTitle="No students found"
           emptyDescription="Try adjusting your search or filters, or add a new student."
         />

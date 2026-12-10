@@ -25,9 +25,11 @@ export const CreateStaffMemberDto = z.object({
   dateOfBirth: z.coerce.date().optional().nullable(),
   avatarUrl: z.string().optional().nullable(),
   address: z.string().trim().max(500).optional().nullable(),
+  // B063: explicit login choice; omitted ⇒ derived from the designation.
+  loginRole: z.enum(['TEACHER', 'LIBRARIAN', 'ACCOUNTANT', 'TRANSPORT_OFFICER', 'NONE']).optional().nullable(),
 });
 
-export const UpdateStaffMemberDto = CreateStaffMemberDto.omit({ email: true }).partial();
+export const UpdateStaffMemberDto = CreateStaffMemberDto.omit({ email: true, loginRole: true }).partial();
 
 export type StaffRoleDtoType = z.infer<typeof StaffRoleDto>;
 export type ListQueryDtoType = z.infer<typeof ListQueryDto>;

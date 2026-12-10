@@ -14,6 +14,18 @@ import { Drawer } from '../../components/ui/Drawer';
 import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
 import { useAllowed } from '@/hooks/usePermissions';
 import { translate } from '@/i18n';
+import { useT } from '../../i18n';
+
+// B063: which login the new staff member gets. "Auto" follows the designation
+// (Teacher → teacher login; guard, cleaner… → none). Never MANAGEMENT/ADMIN.
+const LOGIN_OPTIONS = [
+  { value: '', label: 'Auto (from the role name)' },
+  { value: 'TEACHER', label: 'Teacher login' },
+  { value: 'ACCOUNTANT', label: 'Accountant login' },
+  { value: 'LIBRARIAN', label: 'Librarian login' },
+  { value: 'TRANSPORT_OFFICER', label: 'Transport officer login' },
+  { value: 'NONE', label: 'No login (cannot sign in)' },
+];
 
 interface StaffRow {
   id: string;
@@ -125,6 +137,8 @@ const StaffList = () => {
   const [form, setForm] = useState(emptyForm());
   const [submitting, setSubmitting] = useState(false);
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
+  const [loginRole, setLoginRole] = useState('');
+  const t = useT();
 
   const [editTarget, setEditTarget] = useState<StaffRow | null>(null);
   const [editForm, setEditForm] = useState(emptyForm());
@@ -177,9 +191,12 @@ const StaffList = () => {
         dateOfBirth: form.dateOfBirth,
         avatarUrl: form.avatarUrl || undefined,
         address: form.address.trim(),
+        ...(loginRole ? { loginRole } : {}),
       });
-      toast.success('Staff member created successfully');
-      setCredentials({ email: res.data.data.email, password: res.data.data.password });
+      toast.success(t('Staff member created successfully'));
+      if (res.data.data.password) setCredentials({ email: res.data.data.email, password: res.data.data.password });
+      else toast(t('Added without a login. They cannot sign in until an admin gives them one on the Users page.'), { duration: 7000 });
+      setLoginRole('');
       setForm(emptyForm());
       fetchStaff();
     } catch (error: any) {
@@ -294,6 +311,12 @@ const StaffList = () => {
         )}
         <form onSubmit={handleCreate} className="space-y-4">
           <StaffFields data={form} setData={setForm} roles={roles} />
+          <div>
+            <label htmlFor="staff-login-role" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Login access')}</label>
+            <select id="staff-login-role" value={loginRole} onChange={(e) => setLoginRole(e.target.value)} className="input-field">
+              {LOGIN_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
+            </select>
+          </div>
           <div className="pt-2">
             <Button type="submit" variant="gradient" isLoading={submitting}>{submitting ? 'Submitting…' : 'Submit'}</Button>
           </div>

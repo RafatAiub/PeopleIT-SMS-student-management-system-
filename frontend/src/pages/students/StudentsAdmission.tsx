@@ -48,7 +48,7 @@ const StudentsAdmission = () => {
   // only let Enter submit once the reviewer is actually on the last step.
   const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     const target = e.target as HTMLElement;
-    if (e.key === 'Enter' && form.step < 5 && target.tagName !== 'TEXTAREA') {
+    if (e.key === 'Enter' && target.tagName !== 'TEXTAREA') {
       e.preventDefault();
     }
   };
@@ -63,7 +63,11 @@ const StudentsAdmission = () => {
       <Card>
         <StepIndicator step={form.step} highestStepReached={form.highestStepReached} onStepClick={form.goToStep} />
 
-        <form onSubmit={form.handleCreateSubmit} onKeyDown={handleFormKeyDown} className="max-w-5xl mt-2">
+        {/* B045: the form never submits by itself (no native submit) — the
+            student is saved only by the explicit Submit button on step 5.
+            Previously Next turned into type="submit" mid-click on step 4 and
+            saved the student before the review was shown. */}
+        <form onSubmit={(e) => e.preventDefault()} onKeyDown={handleFormKeyDown} className="max-w-5xl mt-2">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">{STEP_TITLES[form.step]}</h3>
 
           {form.step === 1 && <Step1StudentDetails form={form} />}
@@ -78,11 +82,11 @@ const StudentsAdmission = () => {
               Back
             </Button>
             {form.step < 5 ? (
-              <Button type="button" variant="primary" onClick={form.goNext}>
+              <Button key="next" type="button" variant="primary" onClick={form.goNext}>
                 Next
               </Button>
             ) : (
-              <Button type="submit" variant="gradient" isLoading={form.isSubmitting}>
+              <Button key="submit" type="button" variant="gradient" isLoading={form.isSubmitting} onClick={form.handleCreateSubmit}>
                 {form.isSubmitting ? 'Adding...' : 'Submit'}
               </Button>
             )}

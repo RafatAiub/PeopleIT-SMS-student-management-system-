@@ -38,9 +38,22 @@ describe('Timetable branch resolution (Bug 4 regression)', () => {
     await disconnectFixtures();
   }, 30_000);
 
-  it('meta classes self-heals a real Branch and returns a real branchId not the placeholder on each class row', async () => {
+  it('meta classes returns a real branchId (not the placeholder) once starter classes exist; the GET itself never writes', async () => {
     const branchesBefore = await prisma.branch.findMany({ where: { institutionId: fixtureA.institutionId } });
     expect(branchesBefore.length).toBe(0);
+
+    // B044: a GET on an empty school returns [] and creates nothing.
+    const empty = await request(app)
+      .get('/api/v1/students/meta/classes')
+      .set('Authorization', `Bearer ${fixtureA.usersByRole[UserRole.ADMIN].token}`);
+    expect(empty.body.data).toEqual([]);
+    expect(await prisma.branch.count({ where: { institutionId: fixtureA.institutionId } })).toBe(0);
+
+    // Starter classes are created only on request (setup wizard).
+    await request(app)
+      .post('/api/v1/saas/onboarding/starter-data')
+      .set('Authorization', `Bearer ${fixtureA.usersByRole[UserRole.ADMIN].token}`)
+      .send({ sections: ['A', 'B'] });
 
     const res = await request(app)
       .get('/api/v1/students/meta/classes')

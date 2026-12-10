@@ -1498,6 +1498,9 @@ model Notice {
   sectionId     String?
   section       Section?    @relation(fields: [sectionId], references: [id])
   scheduledAt   DateTime?
+  // B003: who wrote it. Authors may edit/delete their own notice; anyone else
+  // needs the notices edit/delete right. Null for notices written before this.
+  createdById   String?
 
   // T5 trash: set while the row is in the recycle bin (hidden everywhere by
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
@@ -1507,6 +1510,7 @@ model Notice {
   @@index([institutionId])
   @@index([classId])
   @@index([sectionId])
+  @@index([createdById])
 }
 
 // ── Notifications ────────────────────────────────────────────────────

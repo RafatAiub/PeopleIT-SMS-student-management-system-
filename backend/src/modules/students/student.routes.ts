@@ -10,7 +10,7 @@ import { rights } from '../../middleware/permission.middleware';
 import { rebindRequestContext } from '../../config/requestContext';
 import { UserRole } from '@prisma/client';
 import {
-  CreateStudentDto,
+  AdmitStudentDto,
   UpdateStudentDto,
   StudentQueryDto,
   StudentIdParamDto,
@@ -26,6 +26,10 @@ import { checkLimit } from '../saas/entitlements.middleware';
 
 const READ_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER, UserRole.ACCOUNTANT, UserRole.LIBRARIAN];
 const WRITE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER];
+// B061: deleting a student or approving an online application is an admin
+// decision. A staff role gets it only when an ADMIN ticks the right (T6
+// elevation), never from the built-in Teacher default.
+const ADMIN_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN];
 
 // Memory storage (never written to disk) — 5MB cap is generous for a
 // spreadsheet of a few thousand rows and keeps the request handler bounded.
@@ -82,7 +86,7 @@ router.get('/meta/sections', requireRole(...READ_ROLES), studentController.listS
 router.post(
   '/',
   requireRole(...WRITE_ROLES),
-  validate({ body: CreateStudentDto }),
+  validate({ body: AdmitStudentDto }),
   // Plan limit on active students — no plan / no configured limit ⇒ no-op.
   checkLimit('students'),
   studentController.createStudent,
@@ -132,7 +136,7 @@ router.put(
 
 router.delete(
   '/:id',
-  requireRole(...WRITE_ROLES),
+  requireRole(...ADMIN_ROLES),
   validate({ params: StudentIdParamDto }),
   studentController.deleteStudent,
 );
@@ -148,7 +152,7 @@ router.post(
 // (provisions its login) or removes it via the existing DELETE /:id.
 router.post(
   '/:id/approve',
-  requireRole(...WRITE_ROLES),
+  requireRole(...ADMIN_ROLES),
   validate({ params: StudentIdParamDto, body: ApproveStudentApplicationDto }),
   // Approval turns a PENDING application into an ACTIVE student.
   checkLimit('students'),
@@ -157,7 +161,8 @@ router.post(
 
 router.get(
   '/:id/documents',
-  requireRole(...READ_ROLES),
+  // B052: the librarian's student lookup never includes documents.
+  requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER, UserRole.ACCOUNTANT),
   validate({ params: StudentIdParamDto }),
   studentController.getStudentDocuments,
 );

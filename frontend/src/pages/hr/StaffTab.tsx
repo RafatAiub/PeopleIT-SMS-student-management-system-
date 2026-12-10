@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import { Plus, DollarSign, Edit2, UserCheck, UserX, Users, UserPlus, Landmark, Building2, Layers } from 'lucide-react';
 import { useTableParams } from '@/hooks/useTableParams';
 import { DataTable, Column } from '@/components/DataTable/DataTable';
@@ -8,7 +9,7 @@ import { Modal, Drawer, Input, Select, Button, StatCard, DescriptionList, ErrorS
 import { formatCurrency, formatDate, useT } from '@/i18n';
 import { useStaffList, useCreateStaff, useUpdateStaff } from './hr.queries';
 import StaffComponentsDrawer from './StaffComponentsDrawer';
-import { DEPARTMENT_OPTIONS, ROLE_OPTIONS, type EditStaffForm, type NewStaffForm, type StaffProfile } from './hr.types';
+import { DEPARTMENT_OPTIONS, LOGIN_ROLE_OPTIONS, ROLE_OPTIONS, type EditStaffForm, type NewStaffForm, type StaffProfile } from './hr.types';
 
 const EMPTY_NEW_STAFF: NewStaffForm = {
   name: '',
@@ -45,6 +46,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
 
   const [newStaff, setNewStaff] = useState<NewStaffForm>(EMPTY_NEW_STAFF);
   const [newErrors, setNewErrors] = useState<Record<string, string>>({});
+  const [newLogin, setNewLogin] = useState<{ role: string; email: string; temporaryPassword: string } | null>(null);
 
   const [editForm, setEditForm] = useState<EditStaffForm>({ department: 'Science', designation: '', baseSalary: 0, status: 'ACTIVE' });
   const [editErrors, setEditErrors] = useState<Record<string, string>>({});
@@ -74,7 +76,11 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
     const errs = validateNewStaff(newStaff);
     setNewErrors(errs);
     if (Object.keys(errs).length > 0) return;
-    await createMutation.mutateAsync(newStaff);
+    const res = await createMutation.mutateAsync(newStaff);
+    // B062: show the login that was made (password shown once), or that none was.
+    const created = res?.data?.data;
+    if (created?.login) setNewLogin(created.login);
+    else if (created?.noLogin) toast(t('Added without a login. They cannot sign in until an admin gives them one on the Users page.'), { duration: 7000 });
     setIsAddOpen(false);
     setNewStaff(EMPTY_NEW_STAFF);
     setNewErrors({});
@@ -274,6 +280,25 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
         )}
       </Drawer>
 
+      {/* B062: the one-time password of a login made here */}
+      <Modal isOpen={!!newLogin} onClose={() => setNewLogin(null)} title={t('Staff login created')} size="md">
+        {newLogin && (
+          <div className="space-y-3">
+            <p className="text-xs text-amber-700 dark:text-amber-300">{t('This password is shown only once. Share it with the staff member securely.')}</p>
+            <DescriptionList
+              items={[
+                { label: t('Login role'), value: newLogin.role },
+                { label: t('Email'), value: <code className="font-mono break-all">{newLogin.email}</code> },
+                { label: t('Temporary password'), value: <code data-testid="hr-temp-password" className="font-mono break-all">{newLogin.temporaryPassword}</code> },
+              ]}
+            />
+            <div className="flex justify-end">
+              <Button type="button" variant="gradient" onClick={() => setNewLogin(null)}>{t('Done')}</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
       {/* Add staff modal */}
       <Modal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} title="Add New Staff Profile" size="lg">
         <form onSubmit={handleAddStaff} className="space-y-4">
@@ -293,6 +318,12 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
               value={newStaff.role}
               onChange={(e) => setNewStaff((prev) => ({ ...prev, role: e.target.value }))}
               options={ROLE_OPTIONS.map((r) => ({ value: r, label: r }))}
+            />
+            <Select
+              label={t('Login access')}
+              value={newStaff.loginRole ?? ''}
+              onChange={(e) => setNewStaff((prev) => ({ ...prev, loginRole: e.target.value as NewStaffForm['loginRole'] }))}
+              options={LOGIN_ROLE_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
             />
             <Select
               label="Department"

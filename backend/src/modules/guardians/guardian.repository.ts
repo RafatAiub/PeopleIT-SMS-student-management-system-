@@ -20,12 +20,18 @@ const guardianSelect = {
   createdAt: true,
 } as const;
 
-export async function findAll(institutionId: string, query: GuardianQueryDtoType) {
+/** B028: optional narrowing — only guardians with a child in these sections. */
+export interface GuardianScope {
+  sectionIds?: string[];
+}
+
+export async function findAll(institutionId: string, query: GuardianQueryDtoType, scope: GuardianScope = {}) {
   const { page, pageSize, search } = query;
   const skip = (page - 1) * pageSize;
 
   const where = {
     institutionId,
+    ...(scope.sectionIds ? { students: { some: { student: { sectionId: { in: scope.sectionIds } } } } } : {}),
     ...(search
       ? {
           OR: [
@@ -52,9 +58,13 @@ export async function findAll(institutionId: string, query: GuardianQueryDtoType
   return { guardians, total };
 }
 
-export async function findById(institutionId: string, id: string) {
+export async function findById(institutionId: string, id: string, scope: GuardianScope = {}) {
   return prisma.guardian.findFirst({
-    where: { id, institutionId },
+    where: {
+      id,
+      institutionId,
+      ...(scope.sectionIds ? { students: { some: { student: { sectionId: { in: scope.sectionIds } } } } } : {}),
+    },
     select: {
       ...guardianSelect,
       students: {

@@ -218,11 +218,13 @@ export function allRights(): Rights {
  */
 export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
   TEACHER: {
-    students: ['view', 'create', 'edit', 'delete', 'approve'],
+    // B061: no students delete/approve. B003: notices edit/delete only for
+    // the teacher's own notices (author rule in notices.routes.ts).
+    students: ['view', 'create', 'edit'],
     guardians: ['view'],
     attendance: ['view', 'create'],
     exams: ['view', 'create', 'edit', 'delete'],
-    notices: ['view', 'create', 'edit', 'delete'],
+    notices: ['view', 'create'],
     events: ['view'],
     website: ['view', 'create', 'edit'],
     families: ['view'],
@@ -267,6 +269,36 @@ export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
     reports: ['view', 'export'],
   },
 };
+
+/**
+ * Earlier system defaults that were later tightened (B061, B003). A school
+ * grid saved while one of these was the default — i.e. identical to it — was
+ * never really customised, so it resolves to today's default instead of
+ * keeping the old, wider rights (which would now count as elevation).
+ */
+export const LEGACY_DEFAULTS: Partial<Record<StaffRole, Rights[]>> = {
+  TEACHER: [
+    {
+      students: ['view', 'create', 'edit', 'delete', 'approve'],
+      guardians: ['view'],
+      attendance: ['view', 'create'],
+      exams: ['view', 'create', 'edit', 'delete'],
+      notices: ['view', 'create', 'edit', 'delete'],
+      events: ['view'],
+      website: ['view', 'create', 'edit'],
+      families: ['view'],
+      hifz: ['view', 'create', 'edit', 'delete', 'export'],
+      trash: ['edit'],
+      reports: ['view', 'export'],
+    },
+  ],
+};
+
+/** True when a stored grid is exactly an earlier system default of the role. */
+export function isLegacyDefault(role: string, rights: Rights): boolean {
+  if (!isStaffRole(role)) return false;
+  return (LEGACY_DEFAULTS[role] ?? []).some((old) => sameRights(old, rights));
+}
 
 /**
  * Cleans an untrusted grid: known features and actions only, each action

@@ -217,7 +217,12 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (error.response?.status === 403) {
+    // Sign-in / apply pages render their own message for a coded 403
+    // (EMAIL_NOT_VERIFIED, EMAIL_NOT_AUTHORIZED…); a second generic
+    // "Access denied" toast on top only confuses (B041, B042).
+    const reqUrl = String(originalRequest?.url ?? '');
+    const handledByPage = reqUrl.includes('/auth/') || reqUrl.includes('/institution-applications/apply');
+    if (error.response?.status === 403 && !handledByPage) {
       toast.error('Access denied. You do not have permission to perform this action.', { id: 'api-403' });
     } else if (error.response?.status === 500) {
       toast.error('Server error. Please try again later.', { id: 'api-500' });

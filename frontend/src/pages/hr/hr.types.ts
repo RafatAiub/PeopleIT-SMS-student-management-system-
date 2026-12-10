@@ -84,6 +84,9 @@ export interface PayrollBatchResult {
   failed: number;
   totalNet: number;
   errors: { staffId: string; staffName: string; message: string }[];
+  /** B066: active staff skipped because no base salary is set. */
+  noSalarySkipped?: number;
+  noSalary?: { staffId: string; staffName: string }[];
 }
 
 export interface PayrollReport {
@@ -122,7 +125,18 @@ export interface NewStaffForm {
   department: string;
   joiningDate: string;
   basicSalary: number;
+  /** B062: '' = from the role; NONE = no login. Never ADMIN/MANAGEMENT. */
+  loginRole?: '' | 'TEACHER' | 'ACCOUNTANT' | 'LIBRARIAN' | 'TRANSPORT_OFFICER' | 'NONE';
 }
+
+export const LOGIN_ROLE_OPTIONS = [
+  { value: '', label: 'Auto (from the role name)' },
+  { value: 'TEACHER', label: 'Teacher login' },
+  { value: 'ACCOUNTANT', label: 'Accountant login' },
+  { value: 'LIBRARIAN', label: 'Librarian login' },
+  { value: 'TRANSPORT_OFFICER', label: 'Transport officer login' },
+  { value: 'NONE', label: 'No login (cannot sign in)' },
+] as const;
 
 export interface EditStaffForm {
   department: string;

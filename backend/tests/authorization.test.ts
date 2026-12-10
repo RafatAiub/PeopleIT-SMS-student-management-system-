@@ -80,7 +80,8 @@ describe('Authorization matrix — previously-unprotected routes', () => {
     {
       method: 'delete',
       path: '/api/v1/students/does-not-exist',
-      allowedRoles: STAFF_RW,
+      // B061: deleting a student is an admin decision (teachers only via an explicit grid right).
+      allowedRoles: ADMIN_ONLY,
       label: 'DELETE /students/:id',
     },
 
@@ -119,7 +120,8 @@ describe('Authorization matrix — previously-unprotected routes', () => {
     {
       method: 'delete',
       path: '/api/v1/notices/does-not-exist',
-      allowedRoles: STAFF_RW,
+      // B003: a teacher may delete only notices they wrote (covered in p0-security.test.ts).
+      allowedRoles: ADMIN_ONLY,
       label: 'DELETE /notices/:id',
     },
 

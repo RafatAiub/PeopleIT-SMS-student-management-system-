@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
 const emptyToNull = (v: unknown) => (v === '' ? null : v);
+// B015: z.coerce.boolean() turns the string 'false' into true. Parse it.
+const queryBool = z.preprocess(
+  (v) => (v === 'true' || v === '1' ? true : v === 'false' || v === '0' ? false : v === '' ? undefined : v),
+  z.boolean().optional(),
+);
 
 export const NoticeAudienceEnum = z.enum(['ALL', 'TEACHERS', 'GUARDIANS', 'STUDENTS']);
 
@@ -23,7 +28,7 @@ export const UpdateNoticeDto = CreateNoticeDto.partial();
 export const NoticeQueryDto = z.object({
   search: z.string().optional(),
   audience: NoticeAudienceEnum.optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: queryBool,
   classId: z.string().min(1).optional(),
   sectionId: z.string().min(1).optional(),
   /** Staff filter: 'scheduled' = not yet visible to students/guardians. */

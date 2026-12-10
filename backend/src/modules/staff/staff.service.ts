@@ -5,6 +5,7 @@ import { prisma } from '../../config/prisma';
 import { env } from '../../config/env';
 import { logger } from '../../utils/logger';
 import { NotFoundError, ConflictError } from '../../utils/AppError';
+import { resolveStaffLoginRole, NO_LOGIN_PLACEHOLDER_ROLE } from './staff.loginRole';
 import type {
   StaffRoleDtoType,
   ListQueryDtoType,
@@ -129,7 +130,7 @@ function generatePassword(): string {
 }
 
 /**
- * Creates the staff member's login (base role MANAGEMENT) plus their
+ * Creates the staff member's login (role from the designation, B063) plus their
  * StaffProfile. The password is generated server-side and returned once so
  * it never travels in the request body (and so never reaches the audit log).
  */
@@ -139,6 +140,9 @@ export async function createStaff(institutionId: string, data: CreateStaffMember
   const existingUser = await prisma.user.findUnique({ where: { email: data.email } });
   if (existingUser) throw new ConflictError(`Email '${data.email}' is already in use`);
 
+  // B063: the login follows the designation (a Security Guard gets none, a
+  // Teacher gets TEACHER); MANAGEMENT/ADMIN are never granted implicitly.
+  const loginRole = resolveStaffLoginRole(data.loginRole ?? null, role.name);
   const password = generatePassword();
   const passwordHash = await bcrypt.hash(password, env.BCRYPT_ROUNDS ?? 12);
 
@@ -148,7 +152,9 @@ export async function createStaff(institutionId: string, data: CreateStaffMember
         institutionId,
         email: data.email,
         passwordHash,
-        role: 'MANAGEMENT',
+        role: loginRole ?? NO_LOGIN_PLACEHOLDER_ROLE,
+        ...(loginRole ? {} : { isActive: false, status: 'SUSPENDED' as const }),
+        emailVerifiedAt: new Date(), // B059: admin-created accounts are trusted
         firstName: data.firstName,
         lastName: data.lastName,
         phone: data.phone,
@@ -173,8 +179,9 @@ export async function createStaff(institutionId: string, data: CreateStaffMember
     });
   });
 
-  logger.info('Staff member created', { staffId: staff.id, institutionId });
-  return { staff, email: data.email, password };
+  logger.info('Staff member created', { staffId: staff.id, institutionId, loginRole });
+  // No login ⇒ no password to show.
+  return { staff, email: data.email, password: loginRole ? password : null, loginRole };
 }
 
 async function findStaff(institutionId: string, id: string) {

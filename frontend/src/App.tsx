@@ -223,7 +223,7 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
   const { data: subscription } = useMySubscription();
   // P1: platform billing status (every school role) — DISABLED gate below.
   const { data: platformStatus } = usePlatformBillingStatus();
-  const { data: perms } = useMyPermissions();
+  const { data: perms, isLoading: permsLoading } = useMyPermissions();
 
   // The auth store hydrates from sessionStorage asynchronously — on a hard
   // refresh, isAuthenticated is briefly false before hydration completes.
@@ -245,6 +245,9 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
   // right ticked beyond the role's default opens pages ADMIN may use — the
   // same rule the API applies. While /me/permissions loads, roles decide.
   if (user && !canOpen(location.pathname, allowedRoles, user.role, perms)) {
+    // B065: wait for /me/permissions before refusing — a custom role's extra
+    // rights are only known once it arrives (a hard refresh used to bounce).
+    if (permsLoading && user.institutionId) return <PermsLoading />;
     return <Navigate to="/" replace />;
   }
 
@@ -302,6 +305,21 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
   return <>{children}</>;
 };
 
+const PermsLoading = () => (
+  <div className="h-screen w-screen flex items-center justify-center bg-slate-50 dark:bg-surface-900">
+    <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+  </div>
+);
+
+/** B065: role-branching routes use the resolved rights too, not only the base role. */
+function useRouteAllowed(path: string, roles: string[]): boolean | null {
+  const { user } = useAuthStore();
+  const { data: perms, isLoading } = useMyPermissions();
+  if (!user) return false;
+  if (canOpen(path, roles, user.role, perms)) return true;
+  return isLoading && user.institutionId ? null : false;
+}
+
 // Library route branches by role: staff manage the catalog, students/guardians see a read-only issues view
 const LibraryRoute = () => {
   const { user } = useAuthStore();
@@ -348,12 +366,12 @@ const LectureRoute = () => {
 // Fees route branches by role: staff/accountant manage invoices & categories, students/guardians see a read-only "my invoices" + pay view
 const FeesRoute = () => {
   const { user } = useAuthStore();
+  const ok = useRouteAllowed('/fees', ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT']);
   if (user?.role === 'STUDENT' || user?.role === 'GUARDIAN') {
     return <MyInvoices />;
   }
-  if (!user || !['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'].includes(user.role)) {
-    return <Navigate to="/" replace />;
-  }
+  if (ok === null) return <PermsLoading />;
+  if (!ok) return <Navigate to="/" replace />;
   return <InvoiceList />;
 };
 

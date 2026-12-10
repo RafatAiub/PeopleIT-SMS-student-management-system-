@@ -1,10 +1,11 @@
-import { ConflictError, NotFoundError, UnauthorizedError } from '../../utils/AppError';
+import { AuthRequirementError, ConflictError, NotFoundError } from '../../utils/AppError';
 import { logger } from '../../utils/logger';
 import * as authorizedEmailRepository from './authorized-email.repository';
 import type { AddAuthorizedEmailDtoType } from './authorized-email.dto';
 
 /**
- * Gate for any self-service registration entry point: throws 401 if the
+ * Gate for any self-service registration entry point: throws 403
+ * EMAIL_NOT_AUTHORIZED if the
  * given email has not been pre-approved by a Super Admin. Callers must
  * invoke this (and let it throw) *before* creating any record tied to the
  * email, so an unauthorized attempt never leaves a row behind.
@@ -13,8 +14,11 @@ export async function checkEmailAuthorized(email: string): Promise<void> {
   const normalized = email.trim().toLowerCase();
   const authorized = await authorizedEmailRepository.findByEmail(normalized);
   if (!authorized) {
-    throw new UnauthorizedError(
-      "This email isn't authorized to apply yet. Contact sales@peopleit.io to request access.",
+    // B042: 403 with a code, never 401 — a 401 makes the web client treat the
+    // visitor as signed out and bounce them to /login with no explanation.
+    throw new AuthRequirementError(
+      'EMAIL_NOT_AUTHORIZED',
+      "This email is not yet approved to apply. Contact PeopleNIT at sales@peopleit.io to request access.",
     );
   }
 }

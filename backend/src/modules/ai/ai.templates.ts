@@ -175,13 +175,14 @@ export function smsNote(info: SmsInfo): string {
 export interface DashboardFacts {
   studentCount: number;
   staffCount: number;
-  totalOutstandingDue: number;
-  unpaidInvoiceCount: number;
-  overdueInvoiceCount: number;
+  /** B002: null when the viewer may not see fees (finance facts withheld). */
+  totalOutstandingDue: number | null;
+  unpaidInvoiceCount: number | null;
+  overdueInvoiceCount: number | null;
   noticesCount: number;
   attendanceAvg: number | null;
   attendancePrevAvg: number | null;
-  collectedThisMonth: number;
+  collectedThisMonth: number | null;
   newAdmissionsThisMonth: number;
   pendingDrafts: number | null;
 }
@@ -194,10 +195,12 @@ export function templateDashboardSummary(f: DashboardFacts): string {
   const lines = ['Executive Summary for Institution:'];
   lines.push(`- Enrolled Active Students: ${fmtNum(f.studentCount)}`);
   lines.push(`- Active Staff Members: ${fmtNum(f.staffCount)}`);
-  lines.push(
-    `- Outstanding Collections: ${fmtBdt(f.totalOutstandingDue)} across ${fmtNum(f.unpaidInvoiceCount)} unpaid or partial invoices (${fmtNum(f.overdueInvoiceCount)} past due).`,
-  );
-  lines.push(`- Collected This Month: ${fmtBdt(f.collectedThisMonth)}`);
+  if (f.totalOutstandingDue !== null && f.unpaidInvoiceCount !== null && f.overdueInvoiceCount !== null) {
+    lines.push(
+      `- Outstanding Collections: ${fmtBdt(f.totalOutstandingDue)} across ${fmtNum(f.unpaidInvoiceCount)} unpaid or partial invoices (${fmtNum(f.overdueInvoiceCount)} past due).`,
+    );
+  }
+  if (f.collectedThisMonth !== null) lines.push(`- Collected This Month: ${fmtBdt(f.collectedThisMonth)}`);
   if (f.attendanceAvg !== null) {
     const trend =
       f.attendancePrevAvg !== null
@@ -212,9 +215,9 @@ export function templateDashboardSummary(f: DashboardFacts): string {
 
   lines.push('', 'Recommendations:');
   const recs: string[] = [];
-  if (f.overdueInvoiceCount > 0) {
+  if (f.overdueInvoiceCount !== null && f.overdueInvoiceCount > 0) {
     recs.push(`Collections: ${fmtNum(f.overdueInvoiceCount)} invoices are past due. Review the fee-risk list and send reminders to the highest-risk families first.`);
-  } else if (f.unpaidInvoiceCount > 0) {
+  } else if (f.unpaidInvoiceCount !== null && f.unpaidInvoiceCount > 0) {
     recs.push(`Collections: ${fmtNum(f.unpaidInvoiceCount)} invoices are open but none past due. Schedule friendly reminders before their due dates.`);
   }
   if (f.attendanceAvg !== null && f.attendancePrevAvg !== null && f.attendanceAvg < f.attendancePrevAvg - 2) {
