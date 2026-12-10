@@ -121,7 +121,13 @@ export function useFileUpload(opts: UploadOptions) {
   const xhrRef = useRef<XMLHttpRequest | null>(null);
   const cancelledRef = useRef(false);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; cancelledRef.current = true; xhrRef.current?.abort(); }, []);
+  // React StrictMode runs cleanup then re-runs this effect. Reset both flags on (re)mount,
+  // or an upload started on the first mount is treated as cancelled and silently dropped.
+  useEffect(() => {
+    mounted.current = true;
+    cancelledRef.current = false;
+    return () => { mounted.current = false; cancelledRef.current = true; xhrRef.current?.abort(); };
+  }, []);
   const safe = useCallback((fn: () => void) => { if (mounted.current) fn(); }, []);
 
   const cancel = useCallback(() => {

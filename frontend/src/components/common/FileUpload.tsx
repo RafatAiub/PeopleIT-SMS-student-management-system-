@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   Camera, File as FileIcon, FileArchive, FileSpreadsheet, FileText, Film, Image as ImageIcon, Link2, Music, Presentation, RotateCcw, UploadCloud, X,
 } from 'lucide-react';
@@ -57,11 +57,15 @@ function UploadRow({
   const lang = useLocaleStore((s) => s.lang);
   const { upload, progress, status, error, cancel, saving } = useFileUpload({ purpose, entityType, entityId, category });
   const started = useRef<number>(-1);
-  const preview = useMemo(
-    () => (isImageFile(pending.file.name, pending.file.type) && !/heic/i.test(pending.file.name) ? URL.createObjectURL(pending.file) : null),
-    [pending.file],
-  );
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  // Create and revoke the preview URL in the same effect, so a StrictMode remount
+  // does not leave the <img> pointing at a revoked blob: URL.
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isImageFile(pending.file.name, pending.file.type) || /heic/i.test(pending.file.name)) { setPreview(null); return; }
+    const url = URL.createObjectURL(pending.file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pending.file]);
 
   useEffect(() => {
     if (started.current === pending.attempt) return;
