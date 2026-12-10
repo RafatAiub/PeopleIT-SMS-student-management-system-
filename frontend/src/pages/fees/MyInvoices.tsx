@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
@@ -13,6 +14,7 @@ import { PayOnlineModal } from './PayOnlineModal';
 import { PrintInvoiceModal, PrintReceiptModal } from './PrintDocuments';
 import { SubmitTrxIdModal } from './manualPay/SubmitTrxIdModal';
 import { MyTrxSubmissions } from './manualPay/MyTrxSubmissions';
+import { FEE_MANUAL_MINE_KEY, feeManualPayApi } from './manualPay/feeManualPay.api';
 import { receivingNumbers, useFeeManualSettings } from './manualPay/feeManualPay.api';
 import type { InvoiceListItem, Payment } from './types';
 
@@ -43,6 +45,11 @@ const MyInvoices: React.FC = () => {
   const [receipt, setReceipt] = useState<{ invoiceId: string; payment: Payment } | null>(null);
   const [printInvoice, setPrintInvoice] = useState<InvoiceListItem | null>(null); // P3
   const [trxInvoice, setTrxInvoice] = useState<InvoiceListItem | null>(null); // P1b
+  // B005: invoices with a TrxID waiting for the school's check (same query as MyTrxSubmissions).
+  const { data: mySubmissions = [] } = useQuery({ queryKey: [FEE_MANUAL_MINE_KEY], queryFn: feeManualPayApi.mine });
+  const pendingTrxByInvoice = new Map(
+    mySubmissions.filter((sub) => sub.status === 'PENDING').map((sub) => [sub.invoice.id, sub.trxId] as const),
+  );
   const { data: manualSettings } = useFeeManualSettings();
   const manualPayOn = !!manualSettings?.enabled && receivingNumbers(manualSettings).length > 0;
   const { data: receiptInvoiceDetail } = useInvoiceDetail(receipt?.invoiceId ?? null);
@@ -129,6 +136,7 @@ const MyInvoices: React.FC = () => {
               onPrintReceipt={(payment) => setReceipt({ invoiceId: invoice.id, payment })}
               onPrintInvoice={setPrintInvoice}
               onSubmitTrx={manualPayOn ? setTrxInvoice : undefined}
+              pendingTrxId={pendingTrxByInvoice.get(invoice.id) ?? null}
             />
           ))}
         </div>

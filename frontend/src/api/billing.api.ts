@@ -239,7 +239,8 @@ export const billingApi = {
     return data.data;
   },
 
-  getMySubscription: async (): Promise<MySubscription> => {
+  /** null when the school has no subscription yet (B036). */
+  getMySubscription: async (): Promise<MySubscription | null> => {
     const { data } = await apiClient.get('/billing/subscription');
     return data.data;
   },
