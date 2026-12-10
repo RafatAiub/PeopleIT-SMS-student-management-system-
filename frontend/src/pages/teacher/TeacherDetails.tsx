@@ -15,6 +15,7 @@ import { PropertyFieldsForm, useFormProperties } from '@/components/properties/P
 import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
 import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
 import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
+import { EmployeeBdDetails } from '@/components/employee/EmployeeBdDetails'; // Track D
 import { fieldErrors, useRecordValues } from '@/lib/properties.api';
 import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 
@@ -322,6 +323,7 @@ const TeacherDetails = () => {
           {editTeacherId && (
             <PropertyFieldsForm entity="TEACHER" mode="edit" values={props} onChange={setProps} errors={propErrors} recordId={editTeacherId} />
           )}
+          {editTarget && <EmployeeBdDetails userId={editTarget.id} />}
         </form>
       </Drawer>
 

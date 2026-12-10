@@ -18,6 +18,8 @@ export class FeeRepository {
     description?: string;
     amount: number;
     frequency: string;
+    feeHeadType?: string | null; // Track D
+    nameBn?: string | null;
   }) {
     return prisma.feeCategory.create({
       data: {
@@ -34,6 +36,8 @@ export class FeeRepository {
     amount?: number;
     frequency?: string;
     isActive?: boolean;
+    feeHeadType?: string | null; // Track D
+    nameBn?: string | null;
   }) {
     return prisma.feeCategory.update({
       where: {

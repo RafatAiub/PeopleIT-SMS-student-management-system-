@@ -268,12 +268,16 @@ export async function updatePayrollStatus(
   id: string,
   status: 'PAID' | 'UNPAID' | 'PENDING',
   paidAt?: Date | null,
+  payment?: { paymentMethod?: string | null; paymentRef?: string | null },
 ) {
   return prisma.payrollRecord.update({
     where: { id, institutionId },
     data: {
       status,
       ...(paidAt !== undefined ? { paidAt } : {}),
+      // Track D: how the salary was paid
+      ...(payment?.paymentMethod !== undefined ? { paymentMethod: payment.paymentMethod } : {}),
+      ...(payment?.paymentRef !== undefined ? { paymentRef: payment.paymentRef } : {}),
     },
     include: {
       staff: {

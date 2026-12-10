@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Modal, Button, Input, Textarea, Select } from '../../components/ui';
+import { useT } from '../../i18n';
+import { checkBanglaName, enumOptions } from '../../lib/bdFields';
 import { useCreateFeeCategory, useUpdateFeeCategory } from './hooks';
 import type { FeeCategory } from './types';
 
@@ -11,6 +13,19 @@ const FREQUENCY_OPTIONS = [
   { value: 'ANNUAL', label: 'Annual' },
 ];
 
+const FEE_HEAD_TYPES = [
+  { value: 'TUITION', label: 'Tuition' },
+  { value: 'ADMISSION', label: 'Admission' },
+  { value: 'SESSION', label: 'Session' },
+  { value: 'DEVELOPMENT', label: 'Development' },
+  { value: 'EXAM', label: 'Exam' },
+  { value: 'BOARD_REGISTRATION', label: 'Board Registration' },
+  { value: 'ID_CARD', label: 'ID Card' },
+  { value: 'TRANSPORT', label: 'Transport' },
+  { value: 'HOSTEL', label: 'Hostel' },
+  { value: 'OTHER', label: 'Other' },
+];
+
 interface CategoryModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -18,6 +33,9 @@ interface CategoryModalProps {
 }
 
 export const CategoryModal: React.FC<CategoryModalProps> = ({ isOpen, onClose, category }) => {
+  const t = useT();
+  const [feeHeadType, setFeeHeadType] = useState('');
+  const [nameBn, setNameBn] = useState('');
   const createCategory = useCreateFeeCategory();
   const updateCategory = useUpdateFeeCategory();
   const isEdit = !!category;
@@ -34,6 +52,8 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({ isOpen, onClose, c
       setDescription(category?.description ?? '');
       setAmount(category ? String(Number(category.amount)) : '');
       setFrequency(category?.frequency ?? 'MONTHLY');
+      setFeeHeadType(category?.feeHeadType ?? '');
+      setNameBn(category?.nameBn ?? '');
       setErrors({});
     }
   }, [isOpen, category]);
@@ -44,10 +64,12 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({ isOpen, onClose, c
     if (!name.trim()) next.name = 'Name is required';
     const numeric = Number(amount);
     if (!amount || Number.isNaN(numeric) || numeric <= 0) next.amount = 'Amount must be greater than ৳ 0';
+    const bnErr = checkBanglaName(nameBn);
+    if (bnErr) next.nameBn = bnErr;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const payload = { name: name.trim(), description: description.trim() || undefined, amount: numeric, frequency };
+    const payload = { name: name.trim(), description: description.trim() || undefined, amount: numeric, frequency, feeHeadType, nameBn: nameBn.trim() };
     try {
       if (isEdit && category) {
         await updateCategory.mutateAsync({ id: category.id, ...payload });
@@ -75,6 +97,24 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({ isOpen, onClose, c
           onChange={(e) => setName(e.target.value)}
           error={errors.name}
         />
+        <div className="grid grid-cols-2 gap-3">
+          <Input
+            label={t('Name (Bangla)')}
+            lang="bn"
+            maxLength={100}
+            placeholder="বাংলায় লিখুন"
+            value={nameBn}
+            onChange={(e) => setNameBn(e.target.value)}
+            error={errors.nameBn}
+          />
+          <Select
+            label={t('Fee head type')}
+            value={feeHeadType}
+            onChange={(e) => setFeeHeadType(e.target.value)}
+            placeholder={t('Select')}
+            options={enumOptions(FEE_HEAD_TYPES)}
+          />
+        </div>
         <Textarea
           label="Description"
           placeholder="Optional brief description..."

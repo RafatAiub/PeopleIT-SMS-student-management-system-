@@ -15,6 +15,7 @@ const guardianSelect = {
   email: true,
   occupation: true,
   nidNumber: true,
+  nameBn: true, // Track D
   dateOfBirth: true,
   gender: true,
   avatarUrl: true,

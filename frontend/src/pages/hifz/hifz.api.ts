@@ -71,7 +71,12 @@ export interface Enrollment {
   status: EnrollmentStatus;
   completedAt?: string | null;
   note?: string | null;
+  // Track D: level at admission
+  entryParas?: number | null;
+  nazeraCompleted?: boolean | null;
+  tajweedLevel?: TajweedLevel | null;
 }
+export type TajweedLevel = 'BASIC' | 'INTERMEDIATE' | 'ADVANCED';
 export interface RosterRow extends Enrollment {
   student: StudentRef;
   memorizedParas: number;
@@ -255,7 +260,7 @@ export const useAddStudents = () =>
     send<Enrollment[]>('post', `/hifz/halaqas/${v.halaqaId}/students`, { studentIds: v.studentIds, startDate: v.startDate, direction: v.direction }),
   );
 export const usePatchEnrollment = () =>
-  useInvalidating((v: { id: string; body: { status?: EnrollmentStatus; halaqaId?: string; direction?: Direction; note?: string } }) =>
+  useInvalidating((v: { id: string; body: { status?: EnrollmentStatus; halaqaId?: string; direction?: Direction; note?: string; entryParas?: number | null; nazeraCompleted?: boolean | null; tajweedLevel?: TajweedLevel | null } }) =>
     send<Enrollment>('patch', `/hifz/enrollments/${v.id}`, v.body),
   );
 

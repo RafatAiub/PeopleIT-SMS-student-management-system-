@@ -242,7 +242,14 @@ export async function getIssues(
       take: pageSize,
       include: {
         book: { select: { title: true, author: true, isbn: true, category: true, shelfLocation: true } },
-        student: true,
+        // Track D: a lean projection, never the full row (parents' NIDs, address).
+        student: {
+          select: {
+            id: true, studentId: true, firstName: true, lastName: true, rollNumber: true,
+            classId: true, sectionId: true, avatarUrl: true,
+            class: { select: { id: true, name: true } }, section: { select: { id: true, name: true } },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     }),

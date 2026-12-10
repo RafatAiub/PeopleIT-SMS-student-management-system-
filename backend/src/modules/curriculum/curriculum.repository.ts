@@ -1,6 +1,6 @@
 import { prisma } from '../../config/prisma';
 import { StudentGroup } from '@prisma/client';
-import type { CreateSubjectDtoType, UpdateSubjectDtoType } from './curriculum.dto';
+import type { CreateSubjectDtoType, UpdateSubjectDtoType, UpdateOfferingDtoType } from './curriculum.dto';
 
 // Class 1-8 offerings are seeded with group: NONE (no group split). Class 9+
 // callers pass a specific group and see both that group's subjects AND any
@@ -37,7 +37,7 @@ export async function listSubjects(institutionId: string) {
 }
 
 export async function createSubject(institutionId: string, data: CreateSubjectDtoType) {
-  return prisma.subject.create({ data: { institutionId, name: data.name } });
+  return prisma.subject.create({ data: { institutionId, name: data.name, code: data.code ?? null, nameBn: data.nameBn ?? null } });
 }
 
 export async function findSubjectById(institutionId: string, id: string) {
@@ -54,4 +54,11 @@ export async function deleteSubject(id: string) {
 
 export async function countOfferingsBySubject(subjectId: string) {
   return prisma.subjectOffering.count({ where: { subjectId } });
+}
+
+// Track D: subject type + mark distribution on one offering (tenant-scoped write).
+export async function updateOffering(institutionId: string, id: string, data: UpdateOfferingDtoType) {
+  const result = await prisma.subjectOffering.updateMany({ where: { id, institutionId }, data });
+  if (result.count === 0) return null;
+  return prisma.subjectOffering.findFirst({ where: { id, institutionId }, include: { subject: true } });
 }

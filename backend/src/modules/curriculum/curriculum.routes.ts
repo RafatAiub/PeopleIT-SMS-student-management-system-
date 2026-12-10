@@ -11,6 +11,8 @@ import {
   CreateSubjectDto,
   UpdateSubjectDto,
   SubjectIdParamDto,
+  UpdateOfferingDto,
+  OfferingIdParamDto,
 } from './curriculum.dto';
 import * as curriculumController from './curriculum.controller';
 
@@ -56,6 +58,14 @@ router.delete(
   WRITE_ROLES,
   validate({ params: SubjectIdParamDto }),
   curriculumController.deleteSubject,
+);
+
+// Track D: subject type + board mark distribution (CQ/MCQ/practical/CA).
+router.patch(
+  '/offerings/:id',
+  WRITE_ROLES,
+  validate({ params: OfferingIdParamDto, body: UpdateOfferingDto }),
+  curriculumController.updateOffering,
 );
 
 export default router;

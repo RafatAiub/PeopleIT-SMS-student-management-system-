@@ -129,6 +129,7 @@ export class UserService {
           relationship: data.relationship || 'GUARDIAN',
           occupation: data.occupation || null,
           nidNumber: data.nidNumber || null,
+          nameBn: data.nameBn || null, // Track D
           emergencyPhone: data.emergencyPhone || null,
         },
       });
@@ -307,6 +308,7 @@ export class UserService {
         relationship: data.relationship || 'GUARDIAN',
         occupation: data.occupation,
         nidNumber: data.nidNumber,
+        nameBn: data.nameBn, // Track D
         emergencyPhone: data.emergencyPhone,
       };
 

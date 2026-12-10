@@ -7,9 +7,44 @@ import {
 import { NotFoundError } from '../../utils/AppError';
 import { emitStudentCreatedWebhook } from '../webhooks/webhooks.hooks';
 import { actorOf, presentRow, presentRows } from '../custom-fields/properties.service';
+import { getAccess } from '../permissions/permissions.access';
+import { hasRight } from '../permissions/permissions.catalog';
+import { STUDENT_NID_FIELDS } from './student.dto';
 
 type WithBranch = { customFields?: unknown; branch?: { id: string } | null; class?: unknown };
 const branchOfRow = (r: WithBranch) => r.branch?.id ?? null;
+
+/**
+ * Track D (same rule as B028 for guardians): parents' NID numbers are shown
+ * only to ADMIN/SUPER_ADMIN or a staff role whose grid grants guardians edit.
+ * Everyone else gets null plus `nidHidden: true`, and any NID they send on a
+ * write is ignored so a re-saved form never wipes the stored value.
+ */
+async function canSeeParentNid(req: Request): Promise<boolean> {
+  const role = req.user!.role;
+  if (role === 'ADMIN' || role === 'SUPER_ADMIN') return true;
+  const access = req.access ?? (await getAccess(req.user!.sub, req.tenantId!, role));
+  return access.governed && hasRight(access.rights, 'guardians', 'edit');
+}
+
+function redactParentNid<T>(row: T, canSee: boolean): T {
+  if (canSee || !row || typeof row !== 'object') return row;
+  const out = { ...(row as Record<string, unknown>) };
+  let hidden = false;
+  for (const k of STUDENT_NID_FIELDS) {
+    if (k in out) {
+      out[k] = null;
+      hidden = true;
+    }
+  }
+  if (hidden) out.nidHidden = true;
+  return out as T;
+}
+
+function stripParentNid(body: Record<string, unknown> | undefined, canSee: boolean) {
+  if (canSee || !body) return;
+  for (const k of STUDENT_NID_FIELDS) delete body[k];
+}
 
 // =============================================================================
 // Student Controller — thin layer, delegates to student.service.ts
@@ -47,7 +82,8 @@ export async function getStudent(
 ): Promise<void> {
   try {
     const student = await studentService.getStudent(req.tenantId!, req.params.id, req.user?.role);
-    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student as typeof student & { customFields?: unknown }, branchOfRow(student as WithBranch)));
+    const shown = redactParentNid(student, await canSeeParentNid(req));
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), shown as typeof student & { customFields?: unknown }, branchOfRow(student as WithBranch)));
   } catch (error) {
     next(error);
   }
@@ -60,8 +96,10 @@ export async function createStudent(
 ): Promise<void> {
   try {
     const actor = await actorOf(req);
+    const canSee = await canSeeParentNid(req);
+    stripParentNid(req.body, canSee);
     const student = await studentService.createStudent(req.tenantId!, req.body, actor);
-    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', actor, student, branchOfRow(student as WithBranch)), 'Student created successfully', 201);
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', actor, redactParentNid(student, canSee), branchOfRow(student as WithBranch)), 'Student created successfully', 201);
     emitStudentCreatedWebhook(req.tenantId!, student);
   } catch (error) {
     next(error);
@@ -75,13 +113,15 @@ export async function updateStudent(
 ): Promise<void> {
   try {
     const actor = await actorOf(req);
+    const canSee = await canSeeParentNid(req);
+    stripParentNid(req.body, canSee);
     const student = await studentService.updateStudent(
       req.tenantId!,
       req.params.id,
       req.body,
       actor,
     );
-    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', actor, student, branchOfRow(student as WithBranch)), 'Student updated successfully');
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', actor, redactParentNid(student, canSee), branchOfRow(student as WithBranch)), 'Student updated successfully');
   } catch (error) {
     next(error);
   }
@@ -327,7 +367,7 @@ export async function updateMe(
 ): Promise<void> {
   try {
     const student = await studentService.updateMe(req.tenantId!, req.user!.sub, req.body);
-    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student), 'Profile updated successfully');
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), redactParentNid(student, false)), 'Profile updated successfully');
   } catch (error) {
     next(error);
   }
@@ -354,7 +394,8 @@ export async function getMe(
       return;
     }
     // T17: only properties shown to students.
-    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student, student.branchId));
+    // Track D: parents' NIDs never go to the student portal.
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), redactParentNid(student, false), student.branchId));
   } catch (error) {
     next(error);
   }

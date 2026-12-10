@@ -13,9 +13,11 @@ import { bnProperties } from './bn.properties'; // T17 Settings → Properties
 import { bnPropertyFields } from './bn.propertyFields'; // T17 property forms + timeline
 import { bnLegal } from '../pages/legal/legal.i18n'; // legal pages chrome
 import { bnP0Fix } from './bn.p0fix'; // Track A P0 fixes
+import { bnBdFields } from './bn.bdFields'; // Track D
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
+  ...bnBdFields, // Track D (first, so every other dictionary wins on a shared key)
   ...bnAppointments,
   ...bnManualPay, // P1b
   ...bnFeeManualPay, // P1b parent → school TrxIDs
