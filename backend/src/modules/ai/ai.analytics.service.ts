@@ -338,6 +338,7 @@ export async function draftFeeReminder(ctx: AiCallContext, studentId: string, la
       overdue ? `Status: overdue (oldest by ${row.oldestOverdueDays} days)` : `Status: due${dueDate ? ` by ${fmtDay(dueDate)}` : ''}`,
     ].join('\n'),
     demoText,
+    language: language === 'bn' ? 'bn' : 'en',
     maxTokens: 200,
     postProcess: (t) => t.replace(/^["']|["']$/g, '').trim(),
   });

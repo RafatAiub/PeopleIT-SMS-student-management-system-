@@ -13,6 +13,7 @@ import { bnProperties } from './bn.properties'; // T17 Settings → Properties
 import { bnPropertyFields } from './bn.propertyFields'; // T17 property forms + timeline
 import { bnLegal } from '../pages/legal/legal.i18n'; // legal pages chrome
 import { bnP0Fix } from './bn.p0fix'; // Track A P0 fixes
+import { bnAiConfig } from './bn.aiConfig'; // Track H AI settings + usage
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -26,6 +27,7 @@ export const bn: Record<string, string> = {
   ...bnPropertyFields, // T17 property forms + timeline
   ...bnLegal, // legal pages
   ...bnP0Fix, // Track A P0 fixes
+  ...bnAiConfig, // Track H AI settings + usage
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

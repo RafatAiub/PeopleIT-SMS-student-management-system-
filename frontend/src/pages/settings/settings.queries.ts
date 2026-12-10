@@ -145,6 +145,7 @@ export const NOTIFICATION_TYPE_GROUPS: NotificationTypeGroup[] = [
       { type: 'INVOICE_ISSUED', label: 'Invoice issued' },
       { type: 'PAYMENT_RECEIVED', label: 'Payment received' },
       { type: 'FEE_REMINDER', label: 'Fee reminder' },
+      { type: 'FEE_TRX_REJECTED', label: 'bKash / Nagad payment not accepted' },
     ],
   },
   {
