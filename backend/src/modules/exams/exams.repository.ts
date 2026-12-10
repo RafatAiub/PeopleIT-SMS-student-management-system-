@@ -141,6 +141,27 @@ export async function findTimetable(institutionId: string, query: TimetableQuery
   });
 }
 
+export async function findTimetableForClasses(institutionId: string, classIds: string[]) {
+  return prisma.examTimetable.findMany({
+    where: { institutionId, classId: { in: classIds } },
+    include: timetableInclude,
+    orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+  });
+}
+
+// The student's own record (STUDENT) or the guardian's linked children.
+export async function findOwnStudentsForRoutine(institutionId: string, userId: string, role: string) {
+  const select = { id: true, firstName: true, lastName: true, classId: true, class: { select: { name: true } } } as const;
+  if (role === 'STUDENT') {
+    return prisma.student.findMany({ where: { institutionId, userId }, select });
+  }
+  return prisma.student.findMany({
+    where: { institutionId, guardians: { some: { guardian: { userId, institutionId } } } },
+    select,
+    orderBy: { firstName: 'asc' },
+  });
+}
+
 export async function findTimetableEntry(institutionId: string, id: string) {
   return prisma.examTimetable.findFirst({ where: { id, institutionId } });
 }

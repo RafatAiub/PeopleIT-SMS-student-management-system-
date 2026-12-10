@@ -30,15 +30,16 @@ const imageDataUrl = z
 
 const EventFields = z.object({
   title: z.string().trim().min(2).max(150),
-  description: z.string().trim().max(2000).optional(),
+  description: z.string().trim().max(2000).nullable().optional(),
   academicYearId: z.string().min(1),
   category: EventCategoryEnum.default('OTHER'),
   type: EventTypeEnum.default('SINGLE'),
   startDate: isoDate,
-  endDate: isoDate.optional(),
-  startTime: time.optional(),
-  endTime: time.optional(),
-  venue: z.string().trim().max(150).optional(),
+  endDate: isoDate.nullable().optional(),
+  // B006: the form sends null for an all-day event.
+  startTime: time.nullable().optional(),
+  endTime: time.nullable().optional(),
+  venue: z.string().trim().max(150).nullable().optional(),
   audience: z.array(EventAudienceEnum).min(1, 'Choose at least one audience'),
   imageUrl: imageDataUrl.nullable().optional(),
 });
@@ -46,7 +47,7 @@ const EventFields = z.object({
 interface RangeFields {
   type?: 'SINGLE' | 'MULTIPLE';
   startDate?: string;
-  endDate?: string;
+  endDate?: string | null;
   startTime?: string | null;
   endTime?: string | null;
 }

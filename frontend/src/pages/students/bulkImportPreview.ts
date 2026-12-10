@@ -30,7 +30,11 @@ export interface PreviewRow {
 
 function cell(value: unknown): string {
   if (value === null || value === undefined) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) {
+    // Local calendar day (toISOString would shift Dhaka midnight to the day before).
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${value.getFullYear()}-${p(value.getMonth() + 1)}-${p(value.getDate())}`;
+  }
   return String(value).trim();
 }
 
@@ -54,8 +58,12 @@ function validateRow(row: Omit<PreviewRow, 'rowNumber' | 'issues'>): string[] {
 /** Parses the first sheet of an .xlsx/.xls/.csv file into preview rows. */
 export async function parseBulkImportFile(file: File): Promise<PreviewRow[]> {
   const XLSX = await import('xlsx');
-  const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: 'array' });
+  // B024: read a CSV as UTF-8 text with cells kept as typed (Bangla names,
+  // leading zeros, ISO dates); Excel date cells come back as Date objects.
+  const isCsv = /\.csv$/i.test(file.name) || file.type === 'text/csv';
+  const workbook = isCsv
+    ? XLSX.read((await file.text()).replace(/^\uFEFF/, ''), { type: 'string', raw: true })
+    : XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   if (!sheet) return [];
 

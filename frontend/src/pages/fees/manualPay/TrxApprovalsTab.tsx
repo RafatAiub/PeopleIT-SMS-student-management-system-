@@ -215,7 +215,7 @@ const RejectModal: React.FC<{ row: FeeSubmission; onClose: () => void; onDone: (
     setSaving(true);
     try {
       await feeManualPayApi.reject(row.id, reason.trim());
-      toast.success(t('Rejected. The parent will see the reason'));
+      toast.success(t('Rejected. The parent has been notified with the reason'));
       onClose();
     } catch (err) {
       toast.error(manualApiError(err, t('Could not reject')));

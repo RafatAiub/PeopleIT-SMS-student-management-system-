@@ -52,6 +52,10 @@ export const listTimetable = handle(async (req, res) => {
   successResponse(res, await examsService.listTimetable(req.tenantId!, req.query as any));
 });
 
+export const listMyTimetable = handle(async (req, res) => {
+  successResponse(res, await examsService.listMyTimetable(req.tenantId!, req.user!.sub, req.user!.role));
+});
+
 export const createTimetable = handle(async (req, res) => {
   const rows = await examsService.createTimetable(req.tenantId!, req.body);
   successResponse(res, rows, 'Exam timetable saved successfully', 201);

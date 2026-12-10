@@ -639,7 +639,7 @@ async function main() {
       enabled: true,
       bkashNumber: '01711000000',
       nagadNumber: '01811000000',
-      instructions: '১. bKash/Nagad অ্যাপ থেকে উপরের নম্বরে "Send Money" করুন।\n২. রেফারেন্সে শিক্ষার্থীর আইডি লিখুন।\n৩. পেমেন্টের পর TrxID এখানে জমা দিন। স্কুল অফিস যাচাই করে ২৪ ঘণ্টার মধ্যে রসিদ দেবে।',
+      instructions: '১. bKash/Nagad অ্যাপ থেকে উপরের নম্বরে "Send Money" করুন।\n২. রেফারেন্সে ইনভয়েস নম্বর লিখুন।\n৩. পেমেন্টের পর TrxID এখানে জমা দিন। স্কুল অফিস যাচাই করে ২৪ ঘণ্টার মধ্যে রসিদ দেবে।',
     },
   });
   const famOfStudent = new Map<string, Fam>();

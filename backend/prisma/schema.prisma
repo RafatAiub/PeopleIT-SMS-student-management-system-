@@ -120,6 +120,8 @@ model Institution {
   onboardingProgress     OnboardingProgress?
   dataExportJobs         DataExportJob[]
   aiInteractions         AiInteraction[]
+  aiSettings             AiSettings?
+  aiUsageLogs            AiUsageLog[]
   aiDrafts               AiDraft[]
   knowledgeDocuments     KnowledgeDocument[]
   savedReportViews       SavedReportView[]
@@ -6231,4 +6233,49 @@ model FileObject {
   @@index([institutionId, purpose])
   @@index([institutionId, entityType, entityId])
   @@index([status, createdAt])
+}
+
+// Track H: AI provider/model choice per task, on/off per task and monthly caps.
+// One row per school (institutionId) plus one platform-default row
+// (scopeKey = 'PLATFORM', institutionId NULL) that super admins edit.
+// No API keys here: keys stay in the server environment.
+model AiSettings {
+  id                String       @id @default(cuid())
+  /// institutionId, or 'PLATFORM' for the platform default row.
+  scopeKey          String       @unique
+  institutionId     String?      @unique
+  institution       Institution? @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  /// { [task]: { enabled: boolean, provider: 'auto'|'anthropic'|'openrouter'|'gemini', model: string|null } }
+  tasks             Json         @default("{}")
+  monthlyRequestCap Int?
+  monthlyTokenCap   Int?
+  updatedById       String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+// Track H: one row per AI provider attempt (or template fallback), for the
+// usage page, cost estimates and the monthly cap.
+model AiUsageLog {
+  id               String      @id @default(cuid())
+  institutionId    String
+  institution      Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  userId           String?
+  task             String
+  feature          String
+  /// anthropic | openrouter | gemini | template
+  provider         String
+  model            String?
+  inputTokens      Int?
+  outputTokens     Int?
+  latencyMs        Int         @default(0)
+  success          Boolean
+  errorCode        String?
+  estimatedCostUsd Decimal     @default(0) @db.Decimal(12, 6)
+  /// Bangla check result when the output language was Bangla: BN_OK | BN_RETRIED | BN_LOW
+  qualityFlag      String?
+  createdAt        DateTime    @default(now())
+
+  @@index([institutionId, createdAt])
+  @@index([institutionId, task, createdAt])
 }

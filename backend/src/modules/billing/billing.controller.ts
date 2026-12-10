@@ -16,7 +16,8 @@ export async function getPlans(_req: Request, res: Response, next: NextFunction)
 
 export async function getMySubscription(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const subscription = await billingService.getMySubscription(req.tenantId!);
+    // B036: a school with no subscription is a normal state, not a 404 on every page.
+    const subscription = await billingService.findMySubscription(req.tenantId!);
     successResponse(res, subscription);
   } catch (error) {
     next(error);

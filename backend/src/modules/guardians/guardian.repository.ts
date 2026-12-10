@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { wordSearch } from '../../utils/nameSearch';
 import { prisma } from '../../config/prisma';
 import type { CreateGuardianDtoType, UpdateGuardianDtoType, GuardianQueryDtoType, LinkGuardianDtoType } from './guardian.dto';
 
@@ -36,16 +37,7 @@ export async function findAll(institutionId: string, query: GuardianQueryDtoType
   const where = {
     institutionId,
     ...(scope.sectionIds ? { students: { some: { student: { sectionId: { in: scope.sectionIds } } } } } : {}),
-    ...(search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { phone: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-          ],
-        }
-      : {}),
+    ...wordSearch(search, ['firstName', 'lastName', 'phone', 'email']), // B026
   };
 
   const [guardians, total] = await prisma.$transaction([
