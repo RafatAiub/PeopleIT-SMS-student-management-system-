@@ -57,6 +57,7 @@ export async function generateComment(ctx: AiCallContext, data: GenerateCommentD
     demoText: templateComment(subject, marks, grade, maxMarks),
     maxTokens: 200,
     postProcess: tidyComment,
+    language,
   });
   return {
     subject,
@@ -67,6 +68,7 @@ export async function generateComment(ctx: AiCallContext, data: GenerateCommentD
     demo: ai.demo,
     model: ai.model,
     ...(ai.aiError ? { aiError: ai.aiError } : {}),
+    ...(ai.qualityFlag ? { qualityFlag: ai.qualityFlag } : {}),
   };
 }
 
@@ -142,6 +144,7 @@ export async function bulkGenerateComments(ctx: AiCallContext, data: BulkComment
       demoText: templateComment(r.subject, marks, grade, max),
       maxTokens: 200,
       postProcess: tidyComment,
+      language: data.language,
     });
     if (ai.demo) demo = true;
     if (ai.aiError) aiError = ai.aiError;
@@ -333,6 +336,7 @@ export async function draftMessage(ctx: AiCallContext, data: DraftMessageDtoType
       .join('\n'),
     demoText: demo.subject ? `Subject: ${demo.subject}\n\n${demo.body}` : demo.body,
     maxTokens: 600,
+    language: data.language === 'bn' ? 'bn' : 'en',
   });
 
   let subject: string | null = null;
@@ -363,6 +367,7 @@ export async function draftMessage(ctx: AiCallContext, data: DraftMessageDtoType
     demo: ai.demo,
     model: ai.model,
     ...(ai.aiError ? { aiError: ai.aiError } : {}),
+    ...(ai.qualityFlag ? { qualityFlag: ai.qualityFlag } : {}),
   };
 }
 
@@ -467,6 +472,7 @@ export async function getDashboardInsights(ctx: AiCallContext, refresh = false, 
     demo: ai.demo,
     model: ai.model,
     ...(ai.aiError ? { aiError: ai.aiError } : {}),
+    ...(ai.qualityFlag ? { qualityFlag: ai.qualityFlag } : {}),
   };
   if (!ai.demo) insightCache.set(cacheKey, { at: Date.now(), value });
   return value;

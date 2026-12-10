@@ -760,6 +760,37 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
   'APPOINTMENT_REMINDER:SMS': {
     body: 'Reminder: meeting with {{teacherName}} {{when}}, {{date}} {{time}}, {{place}}. - {{institutionName}}',
   },
+
+  // ── FEE_TRX_REJECTED (Track H) ──────────────────────────────────────────
+  // English and Bangla together, like the appointment notices: the school's
+  // language setting is not known at render time.
+  'FEE_TRX_REJECTED:IN_APP': {
+    subject: '{{providerName}} payment not accepted / পেমেন্ট গ্রহণ করা হয়নি',
+    body: 'Your {{providerName}} payment of Tk {{amount}} (TrxID {{trxId}}) for invoice {{invoiceNo}} ({{studentName}}) was not accepted. Reason: {{reason}}. Please check and submit again. আপনার {{providerName}} পেমেন্ট (TrxID {{trxId}}) গ্রহণ করা হয়নি। কারণ: {{reason}}',
+  },
+  'FEE_TRX_REJECTED:EMAIL': {
+    subject: 'Your {{providerName}} payment for invoice {{invoiceNo}} was not accepted',
+    body: [
+      'Dear Guardian,',
+      '',
+      'We could not accept the {{providerName}} payment you submitted.',
+      '',
+      '  Invoice number : {{invoiceNo}}',
+      '  Student        : {{studentName}}',
+      '  Amount         : Tk {{amount}}',
+      '  TrxID          : {{trxId}}',
+      '  Reason         : {{reason}}',
+      '',
+      'Please check the TrxID and amount and submit again from the Fees page, or contact the school office.',
+      '',
+      'আপনার পাঠানো {{providerName}} পেমেন্ট (TrxID {{trxId}}) গ্রহণ করা যায়নি। কারণ: {{reason}}। ফি পেজ থেকে আবার জমা দিন বা স্কুল অফিসে যোগাযোগ করুন।',
+      '',
+      '{{institutionName}}',
+    ].join('\n'),
+  },
+  'FEE_TRX_REJECTED:SMS': {
+    body: '{{providerName}} TrxID {{trxId}} for {{invoiceNo}} not accepted: {{reason}}. Please resubmit. - {{institutionName}}',
+  },
 };
 
 export function defaultTemplateKey(type: NotificationType, channel: string): string {

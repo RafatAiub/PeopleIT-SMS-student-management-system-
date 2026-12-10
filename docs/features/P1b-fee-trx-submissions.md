@@ -14,7 +14,7 @@ This is separate from platform billing's manual pay, where schools pay PeopleNIT
    - the time they paid (taken as Dhaka time)
 3. **Staff review:** the tab lists waiting submissions, oldest first, with a count on the tab.
    - **Approve:** the reviewer must tick "I found this TrxID and amount in our statement". This creates a normal `Payment` (method BKASH, NAGAD or ROCKET, `transactionRef` = TrxID) with a receipt number and credits the invoice. The student and guardians get the usual "payment received" notification.
-   - **Reject:** needs a reason of at least 5 characters. The parent sees the reason in their **bKash / Nagad payments you submitted** list.
+   - **Reject:** needs a reason of at least 5 characters. The parent sees the reason in their **bKash / Nagad payments you submitted** list, and (Track H) the student's guardians get a `FEE_TRX_REJECTED` notice with the reason: in-app at once, email and SMS queued through the notification queue (sent only where those channels are configured; SMS uses the school's credits). If no guardian has a login, the student's own account gets it.
 
 ## Rules
 
@@ -35,10 +35,9 @@ This is separate from platform billing's manual pay, where schools pay PeopleNIT
 - Database: `FeeManualPaySettings`, `StudentFeeSubmission`; migration `20261130120000_p1b_student_fee_submissions`.
 - Frontend: `frontend/src/pages/fees/manualPay/` (API, `SubmitTrxIdModal`, `MyTrxSubmissions`, `TrxApprovalsTab`), wired into `MyInvoices.tsx`, `InvoiceCard.tsx`, `InvoiceList.tsx`.
 - Bangla: `frontend/src/i18n/bn.feeManualPay.ts`.
-- Tests: `backend/tests/p1b-fee-trx-submissions.test.ts`.
+- Tests: `backend/tests/p1b-fee-trx-submissions.test.ts`, `backend/tests/p1b-trx-reject-notice.test.ts` (rejection notice).
 
 ## Not done yet
 
-- No SMS or notification goes out on **reject**. The parent sees it in the app only. Adding a notification type touches the notification files the Hifz branch is changing, so it waits until Hifz is merged.
 - No screenshot upload. The column exists but nothing in the app fills it yet.
 - TrxID formats still need checking against real bKash and Nagad receipts (STATUS "Next up" #1).

@@ -101,6 +101,8 @@ const AiInsights = lazyWithRetry(() => import('./pages/ai/AiInsights'));
 const AiHub = lazyWithRetry(() => import('./pages/ai/AiHub'));
 const AiDrafts = lazyWithRetry(() => import('./pages/ai/AiDrafts'));
 const KnowledgeBase = lazyWithRetry(() => import('./pages/ai/KnowledgeBase'));
+const AiSettingsPage = lazyWithRetry(() => import('./pages/ai/AiSettingsPage')); // Track H
+const AiUsagePage = lazyWithRetry(() => import('./pages/ai/AiUsagePage')); // Track H
 const GuardianChat = lazyWithRetry(() => import('./pages/ai/GuardianChat'));
 const AdmissionAssistant = lazyWithRetry(() => import('./pages/ai/AdmissionAssistant'));
 const WebsiteBuilder = lazyWithRetry(() => import('./pages/website/WebsiteBuilder'));
@@ -1391,6 +1393,23 @@ const App = () => {
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
             <DashboardLayout>
               <KnowledgeBase />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* Track H: AI provider/model per task, caps, usage and cost */}
+        <Route path="/ai/settings" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
+            <DashboardLayout>
+              <AiSettingsPage />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/ai/usage" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
+            <DashboardLayout>
+              <AiUsagePage />
             </DashboardLayout>
           </ProtectedRoute>
         } />

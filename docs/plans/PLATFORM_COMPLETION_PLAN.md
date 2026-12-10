@@ -43,7 +43,7 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 | E | Record pages: Student and Teacher (tabs, documents, timeline, associations) | `feat/record-pages` | B, C, D | Not started |
 | F | Remaining major/minor bugs by module | `fix/uat-bugs` | A | Partial: 25 bugs fixed + 1 partial (B055); 16 API tests pass, 6 need an owner decision, 6 left to Tracks L/H; open minor/cosmetic bugs remain. Branch `fix/uat-bugs` (`925cfc1`, `e199f16`), not merged |
 | G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Not started |
-| H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Partial (OpenRouter provider merged locally) |
+| H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Built on `feat/ai-config`, waiting for `/verify` merge (migration `20261214100000_ai_config_usage`; see docs/features/H-ai-config.md) |
 | I | AI agents with approval, in-app assistant | `feat/ai-agents` | H | Not started |
 | J | Finish UAT for academics, fees, AI/website/madrasa; automated tenant-isolation tests | n/a | A | Partial |
 | L | UI/UX pass with the `ui-ux-pro-max` and `ui-styling` skills (+ product-design agent): record pages, tables, forms, empty/loading/error states, mobile 390px, Bangla typography; also translate the ~1,009 UI strings that have no Bangla yet | `feat/ui-pass` | C, E | Not started (owner asked 2026-12-11; Track C already applies both skills) |

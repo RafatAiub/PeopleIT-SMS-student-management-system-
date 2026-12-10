@@ -82,6 +82,10 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   APPOINTMENT_DECLINED: ['IN_APP', 'EMAIL', 'SMS'],
   APPOINTMENT_CANCELLED: ['IN_APP', 'EMAIL', 'SMS'],
   APPOINTMENT_REMINDER: ['IN_APP', 'EMAIL', 'SMS'],
+  // Track H: the parent must act (pay again or send the right TrxID), so it
+  // goes out on every channel. EMAIL/SMS are queued and only leave when that
+  // channel is configured for the deployment.
+  FEE_TRX_REJECTED: ['IN_APP', 'EMAIL', 'SMS'],
 };
 
 /**

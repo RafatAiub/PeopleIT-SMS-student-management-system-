@@ -65,6 +65,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | AI hub (insights, ask, compose, risk, forecast, workload tabs) | /ai, /ai-insights | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiHub.tsx](../frontend/src/pages/ai/AiHub.tsx) |
 | AI drafts review (report-card comments, generated text) | /ai/review | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiDrafts.tsx](../frontend/src/pages/ai/AiDrafts.tsx) |
 | AI knowledge base, guardian chat and public admission assistant | /ai/knowledge, /ai/assistant, /admission-assistant/:slug | [modules/ai](../backend/src/modules/ai) | [pages/ai/KnowledgeBase.tsx](../frontend/src/pages/ai/KnowledgeBase.tsx) |
+| AI settings per task (provider/model, on/off, monthly cap; super admin platform defaults) and AI usage/cost (Track H) | /ai/settings, /ai/usage | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiSettingsPage.tsx](../frontend/src/pages/ai/AiSettingsPage.tsx) |
 | **People & access** | | | |
 | Log in, sign up, verify email, reset password | /login, /register, /verify-email, /reset-password | [modules/auth](../backend/src/modules/auth) | [pages/Login.tsx](../frontend/src/pages/Login.tsx) |
 | Two-factor login and active sessions (log out everywhere) | /settings?tab=security | [modules/auth](../backend/src/modules/auth) | [pages/settings/SecuritySettings.tsx](../frontend/src/pages/settings/SecuritySettings.tsx) |
@@ -654,6 +655,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `AiInteraction`, `UsageRecord`, `Student`, `Attendance`, `ExamResult`, `Invoice`, `Payment`, `TimetableSlot`, `StaffProfile`
 - **Tests:** [ai-logic.test.ts](../backend/tests/ai-logic.test.ts)
 - **Note:** Reads across fees, attendance, exams and HR; rate-limited; AI/attendance WIP is parked on branch wip/ai-attendance per memory.
+
+### AI settings per task, usage and cost, Bangla check (Track H)
+
+- **App URL:** /ai/settings, /ai/usage
+- **API:** `/api/v1/ai/settings`, `/api/v1/ai/settings/platform` (SUPER_ADMIN), `/api/v1/ai/usage`
+- **Backend:** [ai.settings.service.ts](../backend/src/modules/ai/ai.settings.service.ts), [ai.settings.logic.ts](../backend/src/modules/ai/ai.settings.logic.ts), [ai.quality.ts](../backend/src/modules/ai/ai.quality.ts), [ai.client.ts](../backend/src/modules/ai/ai.client.ts) (`runAi`, `completeRouted`, `aiProviders`)
+- **Frontend:** [pages/ai/AiSettingsPage.tsx](../frontend/src/pages/ai/AiSettingsPage.tsx), [pages/ai/AiUsagePage.tsx](../frontend/src/pages/ai/AiUsagePage.tsx), [pages/ai/aiConfig.api.ts](../frontend/src/pages/ai/aiConfig.api.ts), [i18n/bn.aiConfig.ts](../frontend/src/i18n/bn.aiConfig.ts)
+- **DB models:** `AiSettings` (one per school + `scopeKey='PLATFORM'`), `AiUsageLog`
+- **Tests:** [ai-config-logic.test.ts](../backend/tests/ai-config-logic.test.ts), [ai-config-api.test.ts](../backend/tests/ai-config-api.test.ts)
+- **Feature doc:** [docs/features/H-ai-config.md](features/H-ai-config.md)
+- **Note:** ADMIN/SUPER_ADMIN only (requireRole, like the knowledge base); no API keys in the DB. Every `runAi` call reads these settings and writes `AiUsageLog`; tests mock providers with `jest.spyOn(aiProviders, ...)`.
 
 ### AI drafts review (report-card comments, generated text)
 

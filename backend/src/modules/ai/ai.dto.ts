@@ -163,3 +163,32 @@ export type AdmissionAssistantDtoType = z.infer<typeof AdmissionAssistantDto>;
 // ── 12. Data clean-up ───────────────────────────────────────────────────────
 
 export const CleanupQueryDto = z.object({ page, pageSize });
+export type CleanupQueryDtoType = z.infer<typeof CleanupQueryDto>;
+
+// ── Track H: AI settings and usage ──────────────────────────────────────────
+
+const TASK_KEYS = ['LESSON_PLAN', 'QUESTION_PAPER', 'REPORT_COMMENT', 'TRANSLATION', 'CHAT', 'GENERAL'] as const;
+const taskSetting = z.object({
+  enabled: z.boolean(),
+  provider: z.enum(['auto', 'anthropic', 'openrouter', 'gemini']),
+  model: z
+    .string()
+    .trim()
+    .max(120)
+    .regex(/^[A-Za-z0-9._:/-]*$/, 'Model ids use letters, digits and . _ : / - only')
+    .nullable()
+    .optional()
+    .transform((v) => (v ? v : null)),
+});
+const cap = z.number().int().min(0).max(100_000_000).nullable();
+
+export const SaveAiSettingsDto = z.object({
+  tasks: z.object(Object.fromEntries(TASK_KEYS.map((k) => [k, taskSetting.optional()])) as Record<(typeof TASK_KEYS)[number], z.ZodOptional<typeof taskSetting>>).strict(),
+  monthlyRequestCap: cap,
+  monthlyTokenCap: cap,
+});
+export type SaveAiSettingsDtoType = z.infer<typeof SaveAiSettingsDto>;
+
+export const AiUsageQueryDto = z.object({
+  months: z.coerce.number().int().min(1).max(24).default(6),
+});
