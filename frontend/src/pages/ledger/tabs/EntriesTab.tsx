@@ -9,6 +9,8 @@ import {
   useRestoreEntry, useSaveEntry, type Entry, type EntryKind, type EntryStatus,
 } from '../ledger.api';
 import { Money, fmtDay, todayDay, useBi, useIsLedgerAdmin } from '../shared';
+import FileLink from '@/components/common/FileLink';
+import FileUrlField from '@/components/common/FileUrlField';
 
 const TITLES: Record<EntryKind, { add: string; edit: string; empty: string; emptyHint: string }> = {
   EXPENSE: { add: 'Add expense', edit: 'Edit expense', empty: 'No expenses yet', emptyHint: 'Record rent, bills, repairs and other spending. Salaries, SMS packs and stock purchases are added automatically from their modules.' },
@@ -100,7 +102,7 @@ export const EntryModal: React.FC<{ kind: EntryKind; entry: Entry | null; isOpen
           <Select label={t('Branch')} value={f.branchId} onChange={(e) => set({ branchId: e.target.value })} options={[{ value: '', label: t('All / not specific') }, ...branches.map((b) => ({ value: b.id, label: b.name }))]} />
         )}
         {kind !== 'TRANSFER' && (
-          <Input label={t('Attachment link (receipt / bill)')} type="url" placeholder="https://" value={f.attachmentUrl} onChange={(e) => set({ attachmentUrl: e.target.value })} containerClassName="sm:col-span-2" />
+          <div className="sm:col-span-2"><FileUrlField label={t('Attachment (receipt / bill)')} value={f.attachmentUrl} onChange={(u) => set({ attachmentUrl: u })} purpose="ledger_attachment" allowLink /></div>
         )}
         <Textarea label={t('Note (optional)')} rows={2} maxLength={1000} value={f.note} onChange={(e) => set({ note: e.target.value })} containerClassName="sm:col-span-2" />
       </form>
@@ -180,7 +182,7 @@ const EntriesTab: React.FC<{ kind: EntryKind }> = ({ kind }) => {
                     <TableCell className="max-w-64">
                       <span className="block truncate">{[e.party, e.reference].filter(Boolean).join(' · ') || '—'}</span>
                       {e.note && <span className="block text-xs text-slate-500 truncate">{e.note}</span>}
-                      {e.attachmentUrl && <a href={e.attachmentUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 dark:text-primary-400 hover:underline"><ExternalLink className="w-3 h-3" />{t('Attachment')}</a>}
+                      {e.attachmentUrl && <FileLink href={e.attachmentUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 dark:text-primary-400 hover:underline"><ExternalLink className="w-3 h-3" />{t('Attachment')}</FileLink>}
                     </TableCell>
                     <TableCell className="text-right font-semibold"><Money value={e.amount} /></TableCell>
                     <TableCell>

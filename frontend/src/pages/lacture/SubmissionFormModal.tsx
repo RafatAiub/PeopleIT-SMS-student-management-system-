@@ -62,7 +62,7 @@ export default function SubmissionFormModal({ isOpen, assignment, onClose, form,
         <Select label={t('Attachment Type')} required value={form.resourceType} onChange={(e) => onChange({ resourceType: e.target.value })}>
           {SUBMISSION_RESOURCE_TYPES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </Select>
-        <AttachmentField resourceType={form.resourceType} value={form.fileUrl} onChange={(url) => onChange({ fileUrl: url })} required label="Your Work" />
+        <AttachmentField resourceType={form.resourceType} value={form.fileUrl} onChange={(url) => onChange({ fileUrl: url })} required label="Your Work" purpose="submission" />
       </form>
     </Modal>
   );

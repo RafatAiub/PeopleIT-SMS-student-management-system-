@@ -13,6 +13,7 @@ import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { Badge } from '../../components/ui/Badge';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
+import AuthedImage from '@/components/common/AuthedImage';
 
 interface GuardianInfo {
   relationship: string;
@@ -211,7 +212,7 @@ const OnlineRegistrations = () => {
         return (
           <div className="flex items-center gap-2">
             {g.avatarUrl ? (
-              <img src={g.avatarUrl} alt="Guardian" className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-white/10" />
+              <AuthedImage src={g.avatarUrl} alt="Guardian" className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-white/10" />
             ) : (
               <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400 flex items-center justify-center font-bold text-[10px] shrink-0">
                 {g.firstName?.[0] || '?'}

@@ -3,6 +3,8 @@ import { User, Phone, Briefcase, ShieldCheck, Upload } from 'lucide-react';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { Button, Card, CardHeader, Input, Checkbox, PageHeader, Alert } from '../../components/ui';
+import FileUrlField from '@/components/common/FileUrlField';
+import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
 const emptyFormData = () => ({
   firstName: '',
@@ -23,44 +25,11 @@ const AddNewTeacher = () => {
   const [formData, setFormData] = useState(emptyFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [photoFileName, setPhotoFileName] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
-  };
-
-  const compressImage = (file: File): Promise<string> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX = 400;
-          let { width, height } = img;
-          if (width > height) {
-            if (width > MAX) { height = Math.round((height * MAX) / width); width = MAX; }
-          } else if (height > MAX) { width = Math.round((width * MAX) / height); height = MAX; }
-          canvas.width = width; canvas.height = height;
-          canvas.getContext('2d')?.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.7));
-        };
-        img.onerror = () => resolve(event.target?.result as string);
-        img.src = event.target?.result as string;
-      };
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const compressed = await compressImage(file);
-    setFormData((prev) => ({ ...prev, avatarUrl: compressed }));
-    setPhotoFileName(file.name);
   };
 
   const validate = () => {
@@ -98,7 +67,6 @@ const AddNewTeacher = () => {
       });
       toast.success('Teacher added successfully');
       setFormData(emptyFormData());
-      setPhotoFileName('');
       setErrors({});
     } catch (error: any) {
       console.error('Failed to create teacher', error);
@@ -163,23 +131,7 @@ const AddNewTeacher = () => {
               onChange={handleChange}
             />
             <div className="sm:col-span-2">
-              <label className="field-label">Photo</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={photoFileName}
-                  placeholder="No file chosen"
-                  onClick={() => document.getElementById('teacher-photo-input')?.click()}
-                  className="input-field flex-1 cursor-pointer bg-slate-50 dark:bg-white/5"
-                />
-                <Button type="button" variant="secondary" onClick={() => document.getElementById('teacher-photo-input')?.click()}>
-                  <Upload className="w-4 h-4" />
-                  Upload
-                </Button>
-                <input id="teacher-photo-input" type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
-              </div>
-              <p className="field-hint">Recommended image size: 120x120px (square)</p>
+              <FileUrlField label="Photo" value={formData.avatarUrl} onChange={(u) => setFormData((prev) => ({ ...prev, avatarUrl: u }))} purpose="avatar" accept={ACCEPT_IMAGES} capture />
             </div>
           </div>
         </Card>

@@ -1,6 +1,8 @@
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/authStore';
 import { translate } from '@/i18n';
+import { uploadFile } from '@/hooks/useFileUpload';
+import { absoluteFileUrl } from '@/api/files.api';
 import type { MediaKind, PuckData, SitePageSummary } from './sites.types';
 
 // ── Roles ────────────────────────────────────────────────────────────────────
@@ -88,10 +90,11 @@ export async function copyText(value: string, what = translate('Copied')) {
   }
 }
 
-// ── Media upload (browser → Cloudinary, unsigned preset) ─────────────────────
+// ── Media upload (browser → T16 file storage, PUBLIC website_media) ──────────
 
+/** T16: storage is core, so uploads are always available. */
 export function isMediaUploadConfigured(): boolean {
-  return Boolean(import.meta.env.VITE_CLOUDINARY_CLOUD_NAME && import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET);
+  return true;
 }
 
 export interface UploadedMedia {
@@ -102,42 +105,19 @@ export interface UploadedMedia {
   height?: number;
 }
 
-/** Same unsigned-preset flow as utils/cloudinaryUpload.ts, but keeps the size/dimension metadata. */
-export function uploadMediaFile(file: File, onProgress?: (percent: number) => void): Promise<UploadedMedia> {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const preset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-  if (!cloudName || !preset) return Promise.reject(new Error(translate('Media uploads are not configured.')));
-
-  return new Promise((resolve, reject) => {
-    const form = new FormData();
-    form.append('file', file);
-    form.append('upload_preset', preset);
-    form.append('folder', 'sites');
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`);
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
-    };
-    xhr.onload = () => {
-      try {
-        const body = JSON.parse(xhr.responseText);
-        if (xhr.status >= 200 && xhr.status < 300 && body.secure_url) {
-          const rt = body.resource_type as string | undefined;
-          resolve({
-            url: body.secure_url,
-            kind: rt === 'image' ? 'IMAGE' : rt === 'video' ? 'VIDEO' : 'FILE',
-            size: typeof body.bytes === 'number' ? body.bytes : file.size,
-            width: typeof body.width === 'number' ? body.width : undefined,
-            height: typeof body.height === 'number' ? body.height : undefined,
-          });
-        } else reject(new Error(body.error?.message || translate('Upload failed')));
-      } catch {
-        reject(new Error(translate('Upload failed: unexpected response from storage provider')));
-      }
-    };
-    xhr.onerror = () => reject(new Error(translate('Upload failed: network error')));
-    xhr.send(form);
-  });
+/**
+ * Uploads through POST /files/upload-url (R2 / local) and returns the stored
+ * absolute file URL. Public website files need no login to be displayed.
+ */
+export async function uploadMediaFile(file: File, onProgress?: (percent: number) => void): Promise<UploadedMedia> {
+  const dto = await uploadFile(file, { purpose: 'website_media' }, { onProgress });
+  const t = dto.contentType || file.type;
+  return {
+    // Stored absolute: the website DTOs require an http(s) URL.
+    url: new URL(absoluteFileUrl(dto.url), window.location.origin).href,
+    kind: t.startsWith('image/') ? 'IMAGE' : t.startsWith('video/') ? 'VIDEO' : 'FILE',
+    size: dto.size ?? file.size,
+  };
 }
 
 export function guessKind(file: File): MediaKind {

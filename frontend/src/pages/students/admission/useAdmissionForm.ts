@@ -26,6 +26,8 @@ import {
   validateCreateField,
   validateFields,
 } from './validation';
+import { uploadFile } from '@/hooks/useFileUpload';
+import type { FilePurpose } from '@/lib/files.logic';
 
 /**
  * All state and handlers for the Students Admission wizard. Logic is carried
@@ -196,70 +198,31 @@ export function useAdmissionForm() {
     markDirty();
   };
 
-  const compressImage = (file: File): Promise<string> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 400;
-          const MAX_HEIGHT = 400;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > height) {
-            if (width > MAX_WIDTH) {
-              height = Math.round((height * MAX_WIDTH) / width);
-              width = MAX_WIDTH;
-            }
-          } else {
-            if (height > MAX_HEIGHT) {
-              width = Math.round((width * MAX_HEIGHT) / height);
-              height = MAX_HEIGHT;
-            }
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx?.drawImage(img, 0, 0, width, height);
-
-          // Get base64 string compressed
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-          resolve(dataUrl);
-        };
-        img.onerror = () => {
-          resolve(event.target?.result as string);
-        };
-        img.src = event.target?.result as string;
-      };
-      reader.onerror = () => {
-        resolve('');
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const fileToDataUrl = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
+  // T16: files are uploaded to storage straight away; the form keeps only the returned URL.
+  const uploadOrToast = async (file: File, purpose: FilePurpose): Promise<string | null> => {
+    const tid = toast.loading(`Uploading ${file.name}…`);
+    try {
+      const dto = await uploadFile(file, { purpose });
+      toast.success('File uploaded', { id: tid });
+      return dto.url;
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed', { id: tid });
+      return null;
+    }
   };
 
   const handlePhotoSelected = async (file: File) => {
-    const compressed = await compressImage(file);
-    setCreateFormData((prev) => ({ ...prev, avatarUrl: compressed }));
+    const url = await uploadOrToast(file, 'avatar');
+    if (!url) return;
+    setCreateFormData((prev) => ({ ...prev, avatarUrl: url }));
     setPhotoFileName(file.name);
     markDirty();
   };
 
   const handleGuardianPhotoSelected = async (file: File) => {
-    const compressed = await compressImage(file);
-    setGuardianData((prev) => ({ ...prev, avatarUrl: compressed }));
+    const url = await uploadOrToast(file, 'avatar');
+    if (!url) return;
+    setGuardianData((prev) => ({ ...prev, avatarUrl: url }));
     setGuardianPhotoFileName(file.name);
     markDirty();
   };
@@ -268,11 +231,9 @@ export function useAdmissionForm() {
     file: File,
     setter: React.Dispatch<React.SetStateAction<UploadedFile | null>>,
   ) => {
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error('File must be under 4MB');
-      return;
-    }
-    const dataUrl = await fileToDataUrl(file);
+    // `dataUrl` now holds the stored file URL (/api/v1/files/:id/open), not base64.
+    const dataUrl = await uploadOrToast(file, 'student_document');
+    if (!dataUrl) return;
     setter({ dataUrl, name: file.name, mimeType: file.type });
     markDirty();
   };

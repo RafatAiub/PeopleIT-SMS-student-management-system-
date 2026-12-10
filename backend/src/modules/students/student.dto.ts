@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { httpUrl } from '../../utils/url';
+import { fileOrHttpUrl } from '../../utils/url';
 
 // =============================================================================
 // Student DTOs — Zod schemas for student endpoints
@@ -99,7 +99,7 @@ export const StudentIdParamDto = z.object({
 export const CreateStudentDocumentDto = z.object({
   name: z.string().min(1, 'Document name is required'),
   type: z.string().min(1, 'Document type is required'),
-  fileUrl: httpUrl('Invalid file URL'),
+  fileUrl: fileOrHttpUrl('Invalid file URL'),
   fileSize: z.number().int().positive().optional(),
   mimeType: z.string().optional(),
 });

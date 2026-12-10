@@ -20,7 +20,7 @@ export const MediaUploadModal: React.FC<{
   onClose: () => void;
   onUploaded?: (media: SiteMedia) => void;
   accept?: string;
-}> = ({ isOpen, onClose, onUploaded, accept = 'image/*,video/*,application/pdf' }) => {
+}> = ({ isOpen, onClose, onUploaded, accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip' }) => {
   const t = useT();
   const configured = isMediaUploadConfigured();
   const [mode, setMode] = React.useState<'file' | 'url'>(configured ? 'file' : 'url');
@@ -121,12 +121,6 @@ export const MediaUploadModal: React.FC<{
           ]}
         />
 
-        {!configured && (
-          <Alert tone="warning" title={t('Uploads not configured')}>
-            {t('Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET (an unsigned preset) in the frontend environment to upload files. You can still add files that are already online by URL.')}
-          </Alert>
-        )}
-
         {mode === 'file' ? (
           <div className="space-y-3">
             <label
@@ -138,7 +132,7 @@ export const MediaUploadModal: React.FC<{
                 {file ? file.name : t('Choose a file')}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {file ? formatBytes(file.size) : t('JPG, PNG, WebP, SVG, MP4 or PDF, up to 25 MB')}
+                {file ? formatBytes(file.size) : t('JPG, PNG, WebP, MP4, PDF and more, up to 25 MB')}
               </span>
               <input
                 id="site-media-file"

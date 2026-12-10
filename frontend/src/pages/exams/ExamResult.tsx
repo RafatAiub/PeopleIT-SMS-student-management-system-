@@ -13,6 +13,7 @@ import {
   fetchClasses,
   fetchSections,
 } from '../../api/exams.api';
+import AuthedImage from '@/components/common/AuthedImage';
 
 /** "classId|sectionId" — sectionId is empty for a class with no sections. */
 interface ClassSectionOption {
@@ -133,7 +134,7 @@ const ExamResult = () => {
       render: (r) => (
         <div className="flex items-center gap-3">
           {r.avatarUrl ? (
-            <img src={r.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+            <AuthedImage src={r.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
           ) : (
             <div className="w-8 h-8 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-bold flex-shrink-0">
               {r.firstName.charAt(0)}

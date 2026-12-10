@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import AuthedImage from '../common/AuthedImage';
 
 /* ─────────────────────────────────────────────────────────────────────────
  * PageHeader — title, description, breadcrumbs, actions. Stacks on mobile.
@@ -112,13 +113,15 @@ export const Avatar: React.FC<{ name?: string; src?: string | null; size?: 'xs' 
 }) => {
   const s = { xs: 'w-6 h-6 text-[10px]', sm: 'w-8 h-8 text-xs', md: 'w-10 h-10 text-sm', lg: 'w-14 h-14 text-lg' }[size];
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
-  return src ? (
-    <img src={src} alt={name} className={cn(s, 'rounded-full object-cover ring-1 ring-slate-200 dark:ring-white/10', className)} />
-  ) : (
+  const fallback = (
     <span aria-label={name || undefined} className={cn(s, 'rounded-full inline-flex items-center justify-center font-semibold bg-primary-100 text-primary-800 dark:bg-primary-500/20 dark:text-primary-200 shrink-0', className)}>
       {initials}
     </span>
   );
+  // T16: private /api/v1/files/... avatars need the auth header, so go through AuthedImage.
+  return src ? (
+    <AuthedImage src={src} alt={name} fallback={fallback} className={cn(s, 'rounded-full object-cover ring-1 ring-slate-200 dark:ring-white/10', className)} />
+  ) : fallback;
 };
 
 /* ─────────────────────────────────────────────────────────────────────────

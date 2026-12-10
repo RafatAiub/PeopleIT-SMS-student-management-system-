@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { httpUrl } from '../../utils/url';
+import { fileOrHttpUrl } from '../../utils/url';
 
 export const ResourceTypeEnum = z.enum(['NOTE', 'SLIDE', 'VIDEO', 'PDF', 'LINK', 'IMAGE']);
 
@@ -16,7 +16,7 @@ export const CreateLectureMaterialDto = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   description: z.string().max(2000).optional().nullable(),
   resourceType: ResourceTypeEnum.default('NOTE'),
-  fileUrl: httpUrl('Must be a valid URL'),
+  fileUrl: fileOrHttpUrl('Must be an uploaded file or a valid URL'),
 });
 export type CreateLectureMaterialInput = z.infer<typeof CreateLectureMaterialDto>;
 

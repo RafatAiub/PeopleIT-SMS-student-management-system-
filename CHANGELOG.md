@@ -6,7 +6,10 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
-- Nothing yet.
+- T16 file storage (branch `feat/files`, not merged yet): real uploads up to 25 MB through one storage layer (`STORAGE_PROVIDER=local` disk or `s3` for Cloudflare R2 / S3 / B2 / MinIO). New `/api/v1/files` API, `FileObject` table (migration `20261210100000_t16_file_storage`), private files only through 5-minute signed links, other schools get 404, storage quota (`limit.storage_mb`), daily cleanup of abandoned and deleted files.
+- Documents tab on the student profile and a Documents drawer on teachers and staff: categories, drag-and-drop multi upload, preview of images and PDFs, download, rename, recategorise, delete and restore within 30 days. Medical documents only for record editors and the student's guardians.
+- Images are compressed in the browser before upload (long side 2000 px, avatars and logos 600 px, WebP or JPEG at 85%); the upload row shows the saving.
+- Lecture, assignment, student document, ledger and event image fields accept uploaded files as well as links.
 
 ## 2026-12-10
 

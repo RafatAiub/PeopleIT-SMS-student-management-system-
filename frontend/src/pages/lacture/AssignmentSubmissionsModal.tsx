@@ -6,6 +6,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { useT } from '../../i18n';
+import FileLink from '@/components/common/FileLink';
 
 const RESOURCE_TYPES = [
   { value: 'NOTE', label: 'Notes', icon: FileText, color: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/20' },
@@ -132,14 +133,14 @@ export default function AssignmentSubmissionsModal({ assignment, onClose }: Assi
                     <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-wrap break-words">{submission.instructions}</p>
                   )}
                   {submission.fileUrl && (
-                    <a
+                    <FileLink
                       href={submission.fileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border mt-2 ${meta.color}`}
                     >
                       <Icon className="w-3.5 h-3.5" /> {t('Open submission')} <ExternalLink className="w-3 h-3" />
-                    </a>
+                    </FileLink>
                   )}
                 </div>
               </div>

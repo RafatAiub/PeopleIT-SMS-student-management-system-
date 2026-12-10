@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isOwnFileUrl } from '../../utils/url';
 
 // T8 ledger — request validation.
 
@@ -11,7 +12,7 @@ const httpUrl = z
   .string()
   .trim()
   .max(1000)
-  .refine((v) => /^https?:\/\//i.test(v), 'Use an http(s) link')
+  .refine((v) => /^https?:\/\//i.test(v) || isOwnFileUrl(v), 'Use an uploaded file or an http(s) link')
   .optional()
   .nullable()
   .or(z.literal('').transform(() => null));

@@ -74,6 +74,7 @@ import { feeDuesRouter } from './modules/fee-dues/dues.routes'; // P4
 import { printTemplatesRouter } from './modules/print-templates/printTemplate.routes'; // P3
 import { smsCreditsRouter, smsCreditsAdminRouter, smsCreditsGatewayRouter, smsDlrRouter } from './modules/sms-credits/smsCredits.routes';
 import { ledgerRouter } from './modules/ledger/ledger.routes'; // T8
+import { filesPublicRouter, filesRouter } from './modules/files/files.routes'; // T16
 import { errorTrackingHandler } from './config/errorTracking';
 import { requestContextMiddleware } from './config/requestContext';
 import { meRouter, permissionsRouter } from './modules/permissions/permissions.routes';
@@ -186,6 +187,9 @@ app.use('/api/v1/fee-dues', feeDuesRouter);
 app.use('/api/v1/print-templates', printTemplatesRouter); // P3
 // T8 general ledger (every school): accounts, expenses, cash book, income vs expense.
 app.use('/api/v1/ledger', ledgerRouter);
+// T16 file storage: public/signed opens first (PUBLIC files need no login), then the signed-in API.
+app.use('/api/v1/files', filesPublicRouter);
+app.use('/api/v1/files', filesRouter);
 // P5 SMS credits: public callbacks/DLR first, then super-admin, then the school's own routes.
 app.use('/api/v1/sms-credits/gateway', smsCreditsGatewayRouter);
 app.use('/api/v1/sms-credits/dlr', smsDlrRouter);

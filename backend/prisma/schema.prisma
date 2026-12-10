@@ -240,6 +240,7 @@ model Institution {
   manualPaySubmissions    ManualPaymentSubmission[] // P1b
   feeManualPaySettings    FeeManualPaySettings?     // P1b student fee manual pay
   studentFeeSubmissions   StudentFeeSubmission[]    // P1b parent TrxID submissions
+  fileObjects             FileObject[]              // T16 file storage
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -804,6 +805,7 @@ model User {
   customRoleId   String?
   customRole     CustomRole?  @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
   scopedBranches UserBranch[]
+  uploadedFiles  FileObject[] @relation("FileUploadedBy") // T16
 
   // T5 trash: set while the row is in the recycle bin (hidden everywhere by
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
@@ -5900,4 +5902,49 @@ model StudentFeeSubmission {
   @@index([institutionId, status])
   @@index([institutionId, studentId])
   @@index([invoiceId])
+}
+
+// ── T16 File storage ──
+// One row per stored object (local disk or S3-compatible bucket). Business
+// tables keep storing a URL string (/api/v1/files/:id/open); documents attached
+// to a record (student, staff, ...) use entityType/entityId + category.
+enum FileVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum FileStatus {
+  PENDING
+  READY
+  DELETED
+}
+
+model FileObject {
+  id            String         @id @default(cuid())
+  institutionId String
+  institution   Institution    @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  uploadedById  String?
+  uploadedBy    User?          @relation("FileUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  // inst/<institutionId>/<purpose>/<yyyy>/<mm>/<cuid>-<slug>.<ext>
+  key           String         @unique
+  originalName  String
+  title         String?
+  description   String?        @db.Text
+  category      String?
+  contentType   String
+  size          Int
+  purpose       String
+  visibility    FileVisibility @default(PRIVATE)
+  status        FileStatus     @default(PENDING)
+  entityType    String?
+  entityId      String?
+  checksum      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+  deletedById   String?
+
+  @@index([institutionId, purpose])
+  @@index([institutionId, entityType, entityId])
+  @@index([status, createdAt])
 }

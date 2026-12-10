@@ -5,7 +5,9 @@ import toast from 'react-hot-toast';
 import { Alert, Badge, Button, Card, CardHeader, ErrorState, SkeletonStatGrid, SkeletonText } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useAuthStore } from '@/store/authStore';
-import { formatDate, formatNumber, useT } from '@/i18n';
+import { formatDate, formatNumber, useLocaleStore, useT } from '@/i18n';
+import { useFileUsage } from '@/api/files.api';
+import { formatFileSize, usageRatio } from '@/lib/files.logic';
 import { cn } from '@/lib/cn';
 import {
   apiErrorMessage,
@@ -59,8 +61,32 @@ const UsageBar: React.FC<{ limit: LimitWithUsage }> = ({ limit }) => {
   );
 };
 
+/** T16: storage used (from GET /files/usage). Rendered only when the plan sets a limit. */
+const StorageUsage: React.FC<{ usedBytes: number; limitBytes: number }> = ({ usedBytes, limitBytes }) => {
+  const t = useT();
+  const lang = useLocaleStore((s) => s.lang);
+  const ratio = usageRatio(usedBytes, limitBytes) ?? 0;
+  const pct = Math.round(ratio * 100);
+  const tone = pct >= 100 ? 'bg-red-600' : pct >= 80 ? 'bg-amber-500' : 'bg-primary-600';
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-white/8 p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{t('File storage')}</span>
+        <span className="text-sm tabular-nums text-slate-900 dark:text-white">
+          {t('{used} of {limit}', { used: formatFileSize(usedBytes, lang), limit: formatFileSize(limitBytes, lang) })}
+        </span>
+      </div>
+      <div className="h-2 mt-2 rounded-full bg-slate-100 dark:bg-white/8 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t('File storage')}>
+        <div className={cn('h-full rounded-full', tone)} style={{ width: `${pct}%` }} />
+      </div>
+      {pct >= 100 && <p className="text-xs text-red-700 dark:text-red-300 mt-1.5">{t('Storage limit reached. New uploads are blocked until you free space or upgrade.')}</p>}
+    </div>
+  );
+};
+
 const PlanUsageTab: React.FC = () => {
   const t = useT();
+  const fileUsage = useFileUsage();
   const navigate = useNavigate();
   const role = useAuthStore((s) => s.user?.role);
   const { data, isLoading, isError, refetch } = useEntitlements();
@@ -79,7 +105,8 @@ const PlanUsageTab: React.FC = () => {
     return <ErrorState title={t('Could not load your plan')} onRetry={() => refetch()} />;
   }
 
-  const limits = Object.values(data.limits);
+  const storage = fileUsage.data && fileUsage.data.limitBytes ? fileUsage.data : null;
+  const limits = Object.values(data.limits).filter((l) => !(storage && l.resource === 'storage_mb'));
   const features = Object.values(data.features).sort((a, b) => Number(b.enabled) - Number(a.enabled) || a.label.localeCompare(b.label));
   const sub = data.subscription;
 
@@ -132,13 +159,14 @@ const PlanUsageTab: React.FC = () => {
 
       <section aria-labelledby="usage-heading" className="space-y-3">
         <h4 id="usage-heading" className="text-sm font-semibold text-slate-900 dark:text-white">{t('Usage')}</h4>
-        {limits.length === 0 ? (
+        {limits.length === 0 && !storage ? (
           <EmptyState compact title={t('No limits')} description={t('Your plan has no usage limits.')} />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {limits.map((l) => (
               <UsageBar key={l.resource} limit={l} />
             ))}
+            {storage && <StorageUsage usedBytes={storage.usedBytes} limitBytes={storage.limitBytes as number} />}
           </div>
         )}
       </section>

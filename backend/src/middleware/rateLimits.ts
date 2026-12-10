@@ -173,6 +173,11 @@ const EXEMPT_PREFIXES = [
   '/api/v1/billing/platform-gateway/',
 ];
 
+/** T16: GET /api/v1/files/:id/open or /raw (may be anonymous for PUBLIC files and signed links). */
+export function isPublicFileUrl(url: string): boolean {
+  return /^\/api\/v1\/files\/[A-Za-z0-9_-]+\/(open|raw)(\?|$)/.test(url);
+}
+
 export function isRateLimitExempt(url: string): boolean {
   return EXEMPT_PREFIXES.some((p) => url.startsWith(p));
 }
@@ -244,7 +249,30 @@ export function applyRateLimits(app: Express): void {
       max: 100,
       key: ipKey,
       message: 'Too many requests from this IP, please try again after a minute',
-      skip: (req) => isRateLimitExempt(req.originalUrl) || !anon(req),
+      skip: (req) => isRateLimitExempt(req.originalUrl) || !anon(req) || isPublicFileUrl(req.originalUrl),
+    }),
+  );
+
+  // T16: anonymous file opens (public website images, signed /raw links) get
+  // their own, larger bucket so one page full of images is not throttled;
+  // upload slots are limited per user.
+  app.use(
+    '/api/v1/files',
+    makeLimiter({
+      name: 'files-public-ip',
+      windowMs: MIN,
+      max: 1000,
+      key: ipKey,
+      message: 'Too many file requests from this IP, please try again after a minute',
+      skip: (req) => !anon(req) || !isPublicFileUrl(req.originalUrl),
+    }),
+    makeLimiter({
+      name: 'files-upload-user',
+      windowMs: MIN,
+      max: 60,
+      key: userOrIpKey,
+      message: 'Too many uploads, please wait a minute and try again',
+      skip: (req) => !(req.method === 'POST' && req.path === '/upload-url'),
     }),
   );
 

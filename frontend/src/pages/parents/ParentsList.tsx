@@ -11,6 +11,8 @@ import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { showUndoToast } from '../../components/common/undoToast';
 import { useAuthStore } from '../../store/authStore';
 import { useT } from '../../i18n';
+import FileUrlField from '@/components/common/FileUrlField';
+import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
 interface ParentRow {
   id: string;
@@ -33,30 +35,6 @@ const emptyEdit = () => ({
 const formatDate = (value: string | null) =>
   value ? new Date(value).toLocaleDateString('en-GB').replace(/\//g, '-') : '—';
 
-const compressImage = (file: File): Promise<string> =>
-  new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX = 400;
-        let { width, height } = img;
-        if (width > height) {
-          if (width > MAX) { height = Math.round((height * MAX) / width); width = MAX; }
-        } else if (height > MAX) { width = Math.round((width * MAX) / height); height = MAX; }
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext('2d')?.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.7));
-      };
-      img.onerror = () => resolve(event.target?.result as string);
-      img.src = event.target?.result as string;
-    };
-    reader.onerror = () => resolve('');
-    reader.readAsDataURL(file);
-  });
-
 const ParentsList = () => {
   const [parents, setParents] = useState<ParentRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -71,7 +49,6 @@ const ParentsList = () => {
   const [editTarget, setEditTarget] = useState<ParentRow | null>(null);
   const [editData, setEditData] = useState(emptyEdit());
   const [saving, setSaving] = useState(false);
-  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const fetchParents = async () => {
     setLoading(true);
@@ -107,14 +84,6 @@ const ParentsList = () => {
       occupation: row.occupation || '',
       avatarUrl: row.avatarUrl || '',
     });
-  };
-
-  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    const compressed = await compressImage(file);
-    setEditData((p) => ({ ...p, avatarUrl: compressed }));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -306,17 +275,7 @@ const ParentsList = () => {
               <input type="text" value={editData.occupation} onChange={(e) => setEditData((p) => ({ ...p, occupation: e.target.value }))} className="input-field" />
             </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Image</label>
-            <div className="flex items-center gap-3">
-              {editData.avatarUrl && (
-                <img src={editData.avatarUrl} alt="Preview" className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-white/10" />
-              )}
-              <button type="button" onClick={() => photoInputRef.current?.click()}
-                className="px-5 py-2 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-sm font-semibold">Upload</button>
-              <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
-            </div>
-          </div>
+          <FileUrlField label="Image" value={editData.avatarUrl} onChange={(u) => setEditData((p) => ({ ...p, avatarUrl: u }))} purpose="avatar" accept={ACCEPT_IMAGES} capture />
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>

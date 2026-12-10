@@ -64,7 +64,7 @@ export default function AssignmentFormModal({
           {RESOURCE_TYPES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </Select>
         {form.resourceType && (
-          <AttachmentField resourceType={form.resourceType} value={form.fileUrl} onChange={(url) => onChange({ fileUrl: url })} label="Attachment" />
+          <AttachmentField resourceType={form.resourceType} value={form.fileUrl} onChange={(url) => onChange({ fileUrl: url })} label="Attachment" purpose="assignment" />
         )}
       </form>
     </Modal>

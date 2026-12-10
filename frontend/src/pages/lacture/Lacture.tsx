@@ -27,6 +27,7 @@ import {
   emptyMaterialForm, emptyAssignmentForm,
   type LectureMaterial, type Assignment,
 } from './lectureShared';
+import FileLink from '@/components/common/FileLink';
 
 export default function Lacture() {
   const t = useT();
@@ -525,7 +526,7 @@ export default function Lacture() {
                     </span>
                     <div className="flex items-center gap-1">
                       {assignment.fileUrl && meta && Icon && (
-                        <a
+                        <FileLink
                           href={assignment.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -534,7 +535,7 @@ export default function Lacture() {
                           className="p-1.5 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         >
                           <Icon className="w-4 h-4" />
-                        </a>
+                        </FileLink>
                       )}
                       {canManageAssignment(assignment) && (
                         <>

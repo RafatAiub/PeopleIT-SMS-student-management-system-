@@ -12,6 +12,9 @@ import { useEvents, useCreateEvent, useUpdateEvent, useDeleteEvent } from '@/hoo
 import { compressImage } from '@/utils/imageCompressor';
 import type { SchoolEvent, EventAudience, EventCategory, EventType, EventWhen } from '@/api/event.api';
 import EventMonthCalendar from './EventMonthCalendar';
+import FileUrlField from '@/components/common/FileUrlField';
+import AuthedImage from '@/components/common/AuthedImage';
+import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
 const CATEGORIES: { value: EventCategory; label: string; style: string }[] = [
   { value: 'ACADEMIC', label: 'Academic', style: 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/20' },
@@ -160,22 +163,6 @@ export default function Events() {
       audience: prev.audience.includes(value) ? prev.audience.filter((a) => a !== value) : [...prev.audience, value],
     }));
 
-  const handleImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please choose a picture (JPG, PNG or WebP).');
-      return;
-    }
-    try {
-      const { dataUrl } = await compressImage(file, { maxWidth: 1000, maxHeight: 700, quality: 0.78, format: 'image/jpeg' });
-      set('imageUrl', dataUrl);
-    } catch (err: any) {
-      toast.error(err.message || 'Could not read that picture.');
-    }
-  };
-
   const resetForm = () => {
     setEditingId(null);
     setForm(emptyForm(defaultSession?.id ?? ''));
@@ -294,7 +281,7 @@ export default function Events() {
       render: (ev) =>
         ev.imageUrl ? (
           <button type="button" onClick={() => setPreview(ev)} aria-label={`View picture for ${ev.title}`}>
-            <img src={ev.imageUrl} alt="" className="w-16 h-11 object-cover rounded-lg border border-slate-200 dark:border-white/10" />
+            <AuthedImage isPublic src={ev.imageUrl} alt="" className="w-16 h-11 object-cover rounded-lg border border-slate-200 dark:border-white/10" />
           </button>
         ) : (
           <span className="text-xs text-slate-400">—</span>
@@ -354,7 +341,7 @@ export default function Events() {
       {nextEvent && nextIn !== null && when !== 'past' && (
         <div className="glass-card rounded-2xl overflow-hidden flex flex-col sm:flex-row border border-amber-200/60 dark:border-amber-500/20 bg-gradient-to-r from-amber-50 to-sky-50 dark:from-amber-500/5 dark:to-sky-500/5">
           {nextEvent.imageUrl && (
-            <img src={nextEvent.imageUrl} alt="" className="w-full sm:w-48 h-32 sm:h-auto object-cover flex-shrink-0" />
+            <AuthedImage isPublic src={nextEvent.imageUrl} alt="" className="w-full sm:w-48 h-32 sm:h-auto object-cover flex-shrink-0" />
           )}
           <div className="p-5 min-w-0">
             <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
@@ -453,30 +440,8 @@ export default function Events() {
                     className="input-field"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <span className={labelClass}>Image</span>
-                  <div className="flex items-center gap-3">
-                    {form.imageUrl ? (
-                      <div className="relative">
-                        <img src={form.imageUrl} alt="Event" className="w-20 h-12 object-cover rounded-lg border border-slate-200 dark:border-white/10" />
-                        <button
-                          type="button"
-                          onClick={() => set('imageUrl', null)}
-                          aria-label="Remove picture"
-                          className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="text-xs text-slate-400">No picture</span>
-                    )}
-                    <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} className="hidden" />
-                    <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()} className="px-4 py-2 text-sm">
-                      <ImagePlus className="w-4 h-4" />
-                      {form.imageUrl ? 'Change' : 'Upload'}
-                    </Button>
-                  </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <FileUrlField label="Image" value={form.imageUrl ?? ''} onChange={(u) => set('imageUrl', u || null)} purpose="event" accept={ACCEPT_IMAGES} publicFiles />
                 </div>
               </div>
 
@@ -688,7 +653,7 @@ export default function Events() {
       <Modal isOpen={!!preview} onClose={() => setPreview(null)} className="max-w-2xl p-0 overflow-hidden">
         {preview && (
           <div>
-            {preview.imageUrl && <img src={preview.imageUrl} alt={preview.title} className="w-full max-h-[60vh] object-contain bg-slate-900" />}
+            {preview.imageUrl && <AuthedImage isPublic src={preview.imageUrl} alt={preview.title} className="w-full max-h-[60vh] object-contain bg-slate-900" />}
             <div className="p-5 space-y-1">
               <p className="text-lg font-bold text-slate-900 dark:text-white">{preview.title}</p>
               <p className="text-sm text-slate-600 dark:text-slate-400">

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Drawer, Button, Alert } from '@/components/ui';
-import { compressImage } from './imageCompression';
 import UserAccessSection from '@/pages/settings/permissions/UserAccessSection';
 import UserFormFields, { type UserFormValuesShape } from './UserFormFields';
 import {
@@ -128,16 +127,10 @@ export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUse
     setErrors((prev) => ({ ...prev, [name]: err }));
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const compressed = await compressImage(file);
-    setValues((prev) => ({ ...prev, avatarUrl: compressed }));
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (blockedBySuperAdminGuard) return;
+    if (mode === 'create' && !values.avatarUrl) { toast.error('Please add a profile photo'); return; }
 
     const fieldsToValidate = mode === 'create' ? ['firstName', 'lastName', 'email', 'password'] : ['firstName', 'lastName'];
     const nextErrors: Record<string, string> = {};
@@ -247,7 +240,7 @@ export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUse
             errors={errors}
             onFieldChange={handleFieldChange}
             onFieldBlur={handleFieldBlur}
-            onAvatarChange={handleAvatarChange}
+            onAvatarUrl={(avatarUrl) => setValues((prev) => ({ ...prev, avatarUrl }))}
             roleOptions={roleOptions}
             classes={classes}
             sections={sections}

@@ -8,6 +8,9 @@ import { Drawer, Button, Input, PageHeader, ErrorState } from '../../components/
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
+import AuthedImage from '@/components/common/AuthedImage';
+import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
+import { useAllowed } from '@/hooks/usePermissions';
 
 interface TeacherRow {
   id: string;
@@ -57,6 +60,8 @@ const TeacherDetails = () => {
   const [editTarget, setEditTarget] = useState<TeacherRow | null>(null);
   const [editData, setEditData] = useState(emptyEdit());
   const [deleteTarget, setDeleteTarget] = useState<TeacherRow | null>(null);
+  const [docsTarget, setDocsTarget] = useState<TeacherRow | null>(null);
+  const canEditStaffDocs = useAllowed(['SUPER_ADMIN', 'ADMIN'], 'staff', 'edit');
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: [TEACHERS_KEY] });
 
@@ -139,7 +144,7 @@ const TeacherDetails = () => {
       render: (row) => (
         <div className="flex items-center gap-3">
           {row.avatarUrl ? (
-            <img src={row.avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10" />
+            <AuthedImage src={row.avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10" />
           ) : (
             <div className="w-8 h-8 rounded-full bg-primary-500/10 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
               {row.firstName?.[0] || '?'}
@@ -171,6 +176,7 @@ const TeacherDetails = () => {
 
   const actions: RowAction<TeacherRow>[] = [
     { label: 'Edit', icon: 'edit', onClick: openEdit },
+    { label: translate('Documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Delete', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },
   ];
 
@@ -292,6 +298,24 @@ const TeacherDetails = () => {
             Grant permission to manage students and parents
           </label>
         </form>
+      </Drawer>
+
+      <Drawer
+        isOpen={!!docsTarget}
+        onClose={() => setDocsTarget(null)}
+        title={docsTarget ? `${translate('Documents')}: ${docsTarget.firstName} ${docsTarget.lastName}` : ''}
+        width="lg"
+      >
+        {docsTarget && (
+          <DocumentsPanel
+            entityType="staff"
+            entityId={docsTarget.id}
+            purpose="staff_document"
+            categories={STAFF_DOCUMENT_CATEGORIES}
+            canUpload={canEditStaffDocs}
+            canManage={canEditStaffDocs}
+          />
+        )}
       </Drawer>
 
       <ConfirmModal

@@ -24,6 +24,9 @@ import StudentHifzTab from '../../hifz/StudentHifzTab';
 import StudentMeetingsTab from '../../appointments/StudentMeetingsTab'; // T9
 import { StudentFeeProfilePanel } from '../../fees/studentFees/StudentFeeProfilePanel'; // P2
 import { OpenFamilyButton } from '../../families/useOpenFamily';
+import FileLink from '@/components/common/FileLink';
+import DocumentsPanel, { STUDENT_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
+import { useAllowed } from '@/hooks/usePermissions';
 
 // ─────────────────────────────────────────────────────────────────────────
 // Types (only the fields this page actually reads — the real payload has
@@ -573,134 +576,55 @@ interface DocumentRow {
   uploadedAt: string;
 }
 
+// T16: documents live in file storage (DocumentsPanel). Older link-only rows
+// from /students/:id/documents stay visible, read-only, under "Earlier links".
 const DocumentsTab: React.FC<{ studentId: string; canWrite: boolean }> = ({ studentId, canWrite }) => {
-  const [docs, setDocs] = useState<DocumentRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [addOpen, setAddOpen] = useState(false);
-
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiClient.get(`/students/${studentId}/documents`);
-      setDocs(res.data.data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load documents');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const t = useT();
+  const canEdit = useAllowed(['SUPER_ADMIN', 'ADMIN', 'TEACHER'], 'students', 'edit');
+  const [legacy, setLegacy] = useState<DocumentRow[]>([]);
 
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let alive = true;
+    apiClient
+      .get(`/students/${studentId}/documents`)
+      .then((res) => alive && setLegacy(res.data.data || []))
+      .catch(() => alive && setLegacy([]));
+    return () => { alive = false; };
   }, [studentId]);
 
-  if (loading) return <Skeleton className="h-48 w-full rounded-2xl" />;
-  if (error) return <ErrorState message={error} onRetry={load} />;
-
   return (
-    <div className="space-y-4">
-      {canWrite && (
-        <div className="flex justify-end">
-          <Button size="sm" leftIcon={<Upload className="w-4 h-4" />} onClick={() => setAddOpen(true)}>
-            Add document
-          </Button>
-        </div>
-      )}
-      {!docs || docs.length === 0 ? (
-        <EmptyState title="No documents" description="Uploaded student documents will appear here." />
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {docs.map((d) => (
-            <a
-              key={d.id}
-              href={d.fileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="glass-card p-4 rounded-xl border border-slate-200/50 dark:border-white/5 flex items-start gap-3 hover:border-primary-300 dark:hover:border-primary-500/40 transition-colors"
-            >
-              <FileText className="w-5 h-5 text-primary-500 shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{d.name}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{d.type} · {formatDate(d.uploadedAt)}</p>
-              </div>
-            </a>
-          ))}
-        </div>
-      )}
-
-      {canWrite && (
-        <AddDocumentModal
-          isOpen={addOpen}
-          onClose={() => setAddOpen(false)}
-          studentId={studentId}
-          onSaved={() => {
-            setAddOpen(false);
-            load();
-          }}
-        />
+    <div className="space-y-6">
+      <DocumentsPanel
+        entityType="student"
+        entityId={studentId}
+        purpose="student_document"
+        categories={STUDENT_DOCUMENT_CATEGORIES}
+        canUpload={canWrite && canEdit}
+        canManage={canWrite && canEdit}
+      />
+      {legacy.length > 0 && (
+        <section>
+          <h3 className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{t('Earlier links')}</h3>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {legacy.map((d) => (
+              <FileLink
+                key={d.id}
+                href={d.fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="glass-card p-4 rounded-xl border border-slate-200/50 dark:border-white/5 flex items-start gap-3 hover:border-primary-300 dark:hover:border-primary-500/40 transition-colors"
+              >
+                <FileText className="w-5 h-5 text-primary-500 shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{d.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{d.type} · {formatDate(d.uploadedAt)}</p>
+                </div>
+              </FileLink>
+            ))}
+          </div>
+        </section>
       )}
     </div>
-  );
-};
-
-const AddDocumentModal: React.FC<{ isOpen: boolean; onClose: () => void; studentId: string; onSaved: () => void }> = ({
-  isOpen,
-  onClose,
-  studentId,
-  onSaved,
-}) => {
-  const [name, setName] = useState('');
-  const [type, setType] = useState('');
-  const [fileUrl, setFileUrl] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setName('');
-      setType('');
-      setFileUrl('');
-      setErrors({});
-    }
-  }, [isOpen]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const nextErrors: Record<string, string> = {};
-    if (!name.trim()) nextErrors.name = 'Document name is required';
-    if (!type.trim()) nextErrors.type = 'Document type is required';
-    if (!/^https?:\/\/.+/.test(fileUrl.trim())) nextErrors.fileUrl = 'Enter a valid file URL (http/https)';
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await apiClient.post(`/students/${studentId}/documents`, { name, type, fileUrl });
-      toast.success('Document added');
-      onSaved();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to add document');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Add document" size="sm">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-        <Input label="Type" required placeholder="e.g. Birth Certificate" value={type} onChange={(e) => setType(e.target.value)} error={errors.type} />
-        <Input label="File URL" required placeholder="https://…" value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} error={errors.fileUrl} />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" isLoading={submitting}>Save</Button>
-        </div>
-      </form>
-    </Modal>
   );
 };
 

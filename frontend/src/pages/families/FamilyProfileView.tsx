@@ -15,6 +15,7 @@ import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { showUndoToast } from '@/components/common/undoToast';
 import { useAuthStore } from '@/store/authStore';
 import { BadgeIconTile } from '../character/shared';
+import FileLink from '@/components/common/FileLink';
 
 // =============================================================================
 // T3 family profile — one view for staff (everything), teachers (read-only:
@@ -391,7 +392,7 @@ export const FamilyProfileView: React.FC<{ profile: FamilyProfile }> = ({ profil
               <ul className="mt-3 divide-y divide-slate-100 dark:divide-white/6 text-sm">
                 {p.documents.map((d) => (
                   <li key={d.id} className="flex justify-between gap-2 py-2">
-                    <a href={d.fileUrl} target="_blank" rel="noopener noreferrer" className="truncate text-primary-700 dark:text-primary-400 hover:underline">{d.name}</a>
+                    <FileLink href={d.fileUrl} target="_blank" rel="noopener noreferrer" className="truncate text-primary-700 dark:text-primary-400 hover:underline">{d.name}</FileLink>
                     <span className="text-xs text-slate-500 shrink-0">{nameOf(d.studentId)} · {formatDate(d.uploadedAt)}</span>
                   </li>
                 ))}

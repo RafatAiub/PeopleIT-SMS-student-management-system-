@@ -33,6 +33,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Overdue fee reminders (automatic overdue marking and notices) | - | [modules/fees/overdue](../backend/src/modules/fees/overdue) | - |
 | Fee dues, defaulters, due reminders and fee reports | /fees/dues, /fees/reports | [modules/fee-dues](../backend/src/modules/fee-dues) | [pages/fees/dues/DuesPage.tsx](../frontend/src/pages/fees/dues/DuesPage.tsx) |
 | Student fee restriction (FEE_RESTRICTED: blocks portal login, results and ID cards when fees are unpaid) | /fees/dues (Restricted tab), /settings?tab=fees&section=dues | [modules/fee-dues](../backend/src/modules/fee-dues) | [pages/fees/dues/RestrictedTab.tsx](../frontend/src/pages/fees/dues/RestrictedTab.tsx) |
+| File storage, uploads and record documents (T16) | student profile Documents tab, teacher/staff Documents drawer, every upload field | [modules/files](../backend/src/modules/files) | [components/common/DocumentsPanel.tsx](../frontend/src/components/common/DocumentsPanel.tsx) |
 | General ledger, cash book and income vs expense | /ledger | [modules/ledger](../backend/src/modules/ledger) | [pages/ledger/LedgerPage.tsx](../frontend/src/pages/ledger/LedgerPage.tsx) |
 | Donations, funds, campaigns, pledges and payouts (Islamic: zakat/sadaqah) | /donations, /donations/mine, /donations/receipt/:id | [modules/donations](../backend/src/modules/donations) | [pages/donations/DonationsPage.tsx](../frontend/src/pages/donations/DonationsPage.tsx) |
 | Payroll salary components (allowances and deductions per staff member) | /hr | [modules/payroll-components](../backend/src/modules/payroll-components) | [pages/hr/SalaryComponentsTab.tsx](../frontend/src/pages/hr/SalaryComponentsTab.tsx) |
@@ -355,6 +356,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Tests:** [p4-dues.test.ts](../backend/tests/p4-dues.test.ts), [p4-dues-logic.test.ts](../backend/tests/p4-dues-logic.test.ts)
 - **Feature doc:** [docs/features/P4-dues-reports.md](features/P4-dues-reports.md)
 - **Note:** Cross-module: assertPortalLoginAllowed is called from auth login and requireFeeClearance guards results and id-cards routes.
+
+### File storage, uploads and record documents (T16)
+
+- **App URL:** student profile → Documents, Manage Teacher / Staff → Documents, every upload field
+- **API:** `/api/v1/files`
+- **Backend:** [backend/src/modules/files/](../backend/src/modules/files): [files.routes.ts](../backend/src/modules/files/files.routes.ts), [files.service.ts](../backend/src/modules/files/files.service.ts), [files.logic.ts](../backend/src/modules/files/files.logic.ts), [files.dto.ts](../backend/src/modules/files/files.dto.ts), [files.scheduler.ts](../backend/src/modules/files/files.scheduler.ts), [storage/index.ts](../backend/src/modules/files/storage/index.ts), [storage/local.provider.ts](../backend/src/modules/files/storage/local.provider.ts), [storage/s3.provider.ts](../backend/src/modules/files/storage/s3.provider.ts), [storage/storage.types.ts](../backend/src/modules/files/storage/storage.types.ts)
+- **Frontend:** [components/common/DocumentsPanel.tsx](../frontend/src/components/common/DocumentsPanel.tsx), [components/common/FileUpload.tsx](../frontend/src/components/common/FileUpload.tsx), [components/common/FileUrlField.tsx](../frontend/src/components/common/FileUrlField.tsx), [components/common/AuthedImage.tsx](../frontend/src/components/common/AuthedImage.tsx), [components/common/FileLink.tsx](../frontend/src/components/common/FileLink.tsx), [hooks/useFileUpload.ts](../frontend/src/hooks/useFileUpload.ts), [hooks/useAuthedFileUrl.ts](../frontend/src/hooks/useAuthedFileUrl.ts), [api/files.api.ts](../frontend/src/api/files.api.ts), [lib/files.logic.ts](../frontend/src/lib/files.logic.ts), [lib/imageCompress.ts](../frontend/src/lib/imageCompress.ts), [lib/imageCompress.core.ts](../frontend/src/lib/imageCompress.core.ts), [lib/imageCompress.worker.ts](../frontend/src/lib/imageCompress.worker.ts), [i18n/bn.files.ts](../frontend/src/i18n/bn.files.ts)
+- **DB models:** `FileObject` (enums `FileVisibility`, `FileStatus`)
+- **Tests:** [t16-files.test.ts](../backend/tests/t16-files.test.ts), [t16-files-logic.test.ts](../backend/tests/t16-files-logic.test.ts), [frontend lib/__tests__/files-logic.test.ts](../frontend/src/lib/__tests__/files-logic.test.ts)
+- **Feature doc:** [docs/features/T16-file-storage.md](features/T16-file-storage.md)
+- **Note:** Business code calls `getStorage()` only, never a provider. No module switch (storage is core); upload rights follow the feature of the purpose (files.logic.ts `PURPOSE_RULES`). Storage quota is the `storage_mb` limit in modules/saas.
 
 ### General ledger, cash book and income vs expense
 

@@ -15,6 +15,7 @@ import { ModuleGate } from '../../components/common/ModuleGate';
 import { CharacterDashboardCard } from '../character/shared';
 import { AttendanceHeatmap, type HeatmapDay } from '../../components/Charts/AttendanceHeatmap';
 import { formatCurrency, formatDate, useT } from '../../i18n';
+import AuthedImage from '@/components/common/AuthedImage';
 
 interface ChildSummary {
   id: string;
@@ -295,7 +296,7 @@ const GuardianDashboard: React.FC = () => {
               }`}
             >
               {child.avatarUrl ? (
-                <img src={child.avatarUrl} alt="" className="w-9 h-9 rounded-full object-cover" />
+                <AuthedImage src={child.avatarUrl} alt="" className="w-9 h-9 rounded-full object-cover" />
               ) : (
                 <span className={`w-9 h-9 rounded-full flex items-center justify-center font-black ${activeChildId === child.id ? 'bg-white/20' : 'bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400'}`}>
                   {child.firstName.charAt(0)}
@@ -310,7 +311,7 @@ const GuardianDashboard: React.FC = () => {
       {selectedChild && (
         <div className="glass-card p-6 flex items-center gap-4">
           {selectedChild.avatarUrl ? (
-            <img src={selectedChild.avatarUrl} alt="" className="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-white/10" />
+            <AuthedImage src={selectedChild.avatarUrl} alt="" className="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-white/10" />
           ) : (
             <div className="w-16 h-16 rounded-2xl bg-primary-50 dark:bg-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 text-2xl font-black">
               {selectedChild.firstName.charAt(0)}
