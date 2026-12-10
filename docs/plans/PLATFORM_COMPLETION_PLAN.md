@@ -46,6 +46,7 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 | H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Partial (OpenRouter provider merged locally) |
 | I | AI agents with approval, in-app assistant | `feat/ai-agents` | H | Not started |
 | J | Finish UAT for academics, fees, AI/website/madrasa; automated tenant-isolation tests | n/a | A | Partial |
+| L | UI/UX pass with the `ui-ux-pro-max` and `ui-styling` skills (+ product-design agent): record pages, tables, forms, empty/loading/error states, mobile 390px, Bangla typography; also translate the ~1,009 UI strings that have no Bangla yet | `feat/ui-pass` | C, E | Not started (owner asked 2026-12-11; Track C already applies both skills) |
 | K | Production readiness: monitoring, backups + restore test, deploy sync | n/a | owner keys | Blocked |
 
 Running copy pass: `copy-polish` (writing rules from no-ai-slop / Not-Ai) in `../sms-copy`; merge before tracks that touch the same screens.
