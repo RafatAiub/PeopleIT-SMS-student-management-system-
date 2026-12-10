@@ -130,9 +130,18 @@ export async function getUsage(institutionId: string, resource: string): Promise
       return prisma.user.count({ where: { institutionId, isActive: true, role: { in: STAFF_ROLES } } });
     case 'branches':
       return prisma.branch.count({ where: { institutionId, isActive: true } });
+    case 'storage_mb': {
+      // T16: READY + PENDING uploads (deleted files stop counting), in whole MB.
+      const agg = await withSchemaFallback<{ _sum: { size: number | null } } | null>(
+        'fileObject',
+        () => prisma.fileObject.aggregate({ where: { institutionId, status: { in: ['READY', 'PENDING'] } }, _sum: { size: true } }),
+        null,
+      );
+      return agg ? Math.ceil((agg._sum.size ?? 0) / (1024 * 1024)) : null;
+    }
     default: {
       const metric = MONTHLY_METRIC[resource];
-      if (!metric) return null; // e.g. storage_mb — not tracked yet
+      if (!metric) return null; // not measurable
       return withSchemaFallback<number | null>(
         'usageRecord',
         async () => {

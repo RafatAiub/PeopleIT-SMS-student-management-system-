@@ -68,3 +68,51 @@ export function productionEnvIssues(e: ProdEnvInput): Array<{ key: keyof ProdEnv
 
   return issues;
 }
+
+// =============================================================================
+// T16 — storage settings. With STORAGE_PROVIDER=s3 a missing bucket, keys or
+// endpoint/region is a production boot error. STORAGE_PROVIDER=local in
+// production is only a warning (files vanish on Render redeploys) — see
+// storageEnvWarnings(), logged at boot by modules/files/storage/index.ts.
+// =============================================================================
+
+export interface StorageEnvInput {
+  STORAGE_PROVIDER?: string;
+  S3_ENDPOINT?: string;
+  S3_REGION?: string;
+  S3_BUCKET?: string;
+  S3_ACCESS_KEY_ID?: string;
+  S3_SECRET_ACCESS_KEY?: string;
+  S3_PUBLIC_BASE_URL?: string;
+  AWS_ACCESS_KEY_ID?: string;
+  AWS_SECRET_ACCESS_KEY?: string;
+  AWS_REGION?: string;
+  AWS_S3_BUCKET?: string;
+}
+
+export function storageEnvIssues(e: StorageEnvInput): Array<{ key: keyof StorageEnvInput; message: string }> {
+  const issues: Array<{ key: keyof StorageEnvInput; message: string }> = [];
+  if (e.STORAGE_PROVIDER !== 's3') return issues;
+  if (!(e.S3_BUCKET || e.AWS_S3_BUCKET)) issues.push({ key: 'S3_BUCKET', message: 'S3_BUCKET is required when STORAGE_PROVIDER=s3.' });
+  if (!(e.S3_ACCESS_KEY_ID || e.AWS_ACCESS_KEY_ID)) {
+    issues.push({ key: 'S3_ACCESS_KEY_ID', message: 'S3_ACCESS_KEY_ID is required when STORAGE_PROVIDER=s3.' });
+  }
+  if (!(e.S3_SECRET_ACCESS_KEY || e.AWS_SECRET_ACCESS_KEY)) {
+    issues.push({ key: 'S3_SECRET_ACCESS_KEY', message: 'S3_SECRET_ACCESS_KEY is required when STORAGE_PROVIDER=s3.' });
+  }
+  if (!e.S3_ENDPOINT && !(e.S3_REGION || e.AWS_REGION)) {
+    issues.push({ key: 'S3_ENDPOINT', message: 'S3_ENDPOINT (R2/B2/MinIO) or S3_REGION (AWS) is required when STORAGE_PROVIDER=s3.' });
+  }
+  for (const key of ['S3_ENDPOINT', 'S3_PUBLIC_BASE_URL'] as const) {
+    const v = e[key];
+    if (v && !/^https?:\/\/\S+$/i.test(v)) issues.push({ key, message: `${key} must be an http(s) URL.` });
+  }
+  return issues;
+}
+
+export function storageEnvWarnings(e: StorageEnvInput & { NODE_ENV?: string }): string[] {
+  if (e.NODE_ENV === 'production' && e.STORAGE_PROVIDER !== 's3') {
+    return ["STORAGE_PROVIDER=local in production: uploaded files live on this server's disk and are lost on a redeploy (Render). Set STORAGE_PROVIDER=s3 (Cloudflare R2)."];
+  }
+  return [];
+}

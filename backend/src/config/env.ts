@@ -11,7 +11,7 @@ if (process.env.SKIP_DOTENV !== 'true') {
 }
 
 import { z } from 'zod';
-import { productionEnvIssues } from './envChecks'; // P6 (B4)
+import { productionEnvIssues, storageEnvIssues } from './envChecks'; // P6 (B4), T16
 
 
 // =============================================================================
@@ -181,6 +181,27 @@ const envSchema = z.object({
   TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
+  // T16 file storage (docs/features/T16-file-storage.md). `local` writes to
+  // STORAGE_LOCAL_PATH; `s3` talks to any S3-compatible bucket (Cloudflare
+  // R2, Backblaze B2, MinIO). The old AWS_* names are read as fallbacks.
+  STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
+  STORAGE_LOCAL_PATH: z.string().default('./uploads'),
+  STORAGE_MAX_FILE_MB: z.coerce.number().positive().max(1024).default(25),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().optional(),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_PUBLIC_BASE_URL: z.string().optional(),
+  S3_FORCE_PATH_STYLE: z
+    .string()
+    .transform((v) => v === 'true')
+    .default('false'),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
+  AWS_REGION: z.string().optional(),
+  AWS_S3_BUCKET: z.string().optional(),
+
   // Logging
   LOG_LEVEL: z.enum(['error', 'warn', 'info', 'http', 'debug']).default('info'),
   LOG_FORMAT: z.enum(['pretty', 'json']).default('json'),
@@ -242,6 +263,10 @@ const envSchema = z.object({
   if (data.NODE_ENV === 'production') {
     // P6 (B4): real, distinct secrets; ENCRYPTION_KEY, QR_SECRET; webhook token with Brevo.
     for (const issue of productionEnvIssues(data)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue.message, path: [issue.key] });
+    }
+    // T16: STORAGE_PROVIDER=s3 needs a bucket, keys and an endpoint/region.
+    for (const issue of storageEnvIssues(data)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue.message, path: [issue.key] });
     }
     for (const key of ['APP_URL', 'FRONTEND_URL'] as const) {

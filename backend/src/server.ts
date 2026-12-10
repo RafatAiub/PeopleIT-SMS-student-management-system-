@@ -17,6 +17,7 @@ import { startDomainCheckJob, stopDomainCheckJob } from './modules/sites/sites.s
 import { startEmailDeferredRetryJob, stopEmailDeferredRetryJob } from './modules/email/scheduler';
 import { startCrmDigestJob, stopCrmDigestJob } from './modules/crm/crm.scheduler';
 import { startTrashPurgeJob, stopTrashPurgeJob } from './modules/trash/trash.scheduler';
+import { startFileCleanupJob, stopFileCleanupJob } from './modules/files/files.scheduler'; // T16
 import { startFeeDuesRefreshJob, stopFeeDuesRefreshJob } from './modules/fee-dues/dues.scheduler'; // P4
 import { startPlatformBillingJob, stopPlatformBillingJob } from './modules/platformBilling/platformBilling.scheduler';
 import { describeGatewayModes } from './modules/fees/gateways/config';
@@ -61,6 +62,8 @@ function startSchedulers() {
   startCrmDigestJob();
   // T5: daily permanent delete of trash items older than 30 days (audit-logged).
   startTrashPurgeJob();
+  // T16: daily removal of abandoned uploads (24 h) and deleted files (30 days).
+  startFileCleanupJob();
   // P4: nightly refresh of cached student dues (restriction checks), ~02:00 Dhaka.
   startFeeDuesRefreshJob();
   // P1: platform billing — monthly invoices on the 1st (Dhaka), overdue
@@ -164,6 +167,7 @@ async function gracefulShutdown(signal: string, exitCode = 0) {
   stopEmailDeferredRetryJob();
   stopCrmDigestJob();
   stopTrashPurgeJob();
+  stopFileCleanupJob();
   stopFeeDuesRefreshJob();
   stopPlatformBillingJob();
   stopSmsStatusPollJob();

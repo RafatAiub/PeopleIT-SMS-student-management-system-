@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isOwnFileUrl } from '../../utils/url';
 
 export const EventTypeEnum = z.enum(['SINGLE', 'MULTIPLE']);
 export const EventCategoryEnum = z.enum([
@@ -22,7 +23,10 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be in HH:M
 const imageDataUrl = z
   .string()
   .max(1_400_000, 'Image is too large — please use a smaller picture')
-  .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'Image must be a PNG, JPEG or WebP picture');
+  .refine(
+    (v) => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) || isOwnFileUrl(v), // T16: or an uploaded file
+    'Image must be a PNG, JPEG or WebP picture',
+  );
 
 const EventFields = z.object({
   title: z.string().trim().min(2).max(150),
