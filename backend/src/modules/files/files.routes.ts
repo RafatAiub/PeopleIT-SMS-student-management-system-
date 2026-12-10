@@ -6,6 +6,7 @@ import { auditLog } from '../../middleware/audit.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { successResponse } from '../../utils/response';
 import { NotFoundError } from '../../utils/AppError';
+import { env } from '../../config/env';
 import { getStorage } from './storage';
 import { contentDisposition } from './storage/s3.provider';
 import { ListFilesSchema, UpdateFileSchema, UploadUrlSchema } from './files.dto';
@@ -44,12 +45,23 @@ async function streamFile(res: Response, file: { key: string; contentType: strin
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', file.visibility === 'PUBLIC' ? 'public, max-age=86400' : 'private, max-age=300');
   // PDFs keep the browser viewer; everything else is inert even if opened directly.
-  if (file.contentType !== 'application/pdf') res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; media-src 'self'; sandbox");
+  if (file.contentType !== 'application/pdf') {
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; media-src 'self'; sandbox");
+  } else {
+    // The documents panel previews PDFs in an iframe on the app's origin.
+    res.removeHeader('X-Frame-Options');
+    res.setHeader('Content-Security-Policy', `frame-ancestors ${frameAncestors()}`);
+  }
   await new Promise<void>((resolve, reject) => {
     obj.stream.on('error', reject);
     res.on('close', resolve);
     obj.stream.pipe(res);
   });
+}
+
+function frameAncestors(): string {
+  const extra = (env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter((o) => /^https?:\/\/[^\s;]+$/.test(o));
+  return ["'self'", env.FRONTEND_URL, ...extra].join(' ');
 }
 
 const wantsJson = (req: Request) => req.query.json === '1' || /application\/json/i.test(String(req.headers.accept || ''));

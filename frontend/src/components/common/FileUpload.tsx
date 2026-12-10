@@ -7,7 +7,7 @@ import { useFileUpload, isUploadCancelled } from '@/hooks/useFileUpload';
 import type { FileDto } from '@/api/files.api';
 import AuthedImage from '@/components/common/AuthedImage';
 import {
-  ACCEPT_ALL, FILE_ERROR_TEXT, ICON_BY_KIND, MAX_FILE_BYTES, fileKind, formatFileSize, isHttpUrl, isImageFile, validateFile, type FilePurpose,
+  ACCEPT_ALL, FILE_ERROR_TEXT, compressionPlan, formatSaving, ICON_BY_KIND, MAX_FILE_BYTES, fileKind, formatFileSize, isHttpUrl, isImageFile, validateFile, type FilePurpose,
 } from '@/lib/files.logic';
 
 const ICONS = { Image: ImageIcon, FileText, FileSpreadsheet, Presentation, Music, Film, FileArchive, File: FileIcon } as const;
@@ -23,6 +23,8 @@ export interface FileUploadProps {
   purpose: FilePurpose;
   entityType?: string;
   entityId?: string;
+  /** Document category stored with each upload (DocumentsPanel). */
+  category?: string;
   multiple?: boolean;
   /** `accept` attribute. Defaults to every allowed type. Use ACCEPT_IMAGES for photo-only fields. */
   accept?: string;
@@ -46,14 +48,14 @@ interface Pending {
 }
 
 function UploadRow({
-  pending, purpose, entityType, entityId, onDone, onDismiss, onRetry,
+  pending, purpose, entityType, entityId, category, onDone, onDismiss, onRetry,
 }: {
-  pending: Pending; purpose: FilePurpose; entityType?: string; entityId?: string; publicFiles?: boolean;
+  pending: Pending; purpose: FilePurpose; entityType?: string; entityId?: string; category?: string; publicFiles?: boolean;
   onDone: (key: string, dto: FileDto) => void; onDismiss: (key: string) => void; onRetry: (key: string) => void;
 }) {
   const t = useT();
   const lang = useLocaleStore((s) => s.lang);
-  const { upload, progress, status, error, cancel } = useFileUpload({ purpose, entityType, entityId });
+  const { upload, progress, status, error, cancel, saving } = useFileUpload({ purpose, entityType, entityId, category });
   const started = useRef<number>(-1);
   const preview = useMemo(
     () => (isImageFile(pending.file.name, pending.file.type) && !/heic/i.test(pending.file.name) ? URL.createObjectURL(pending.file) : null),
@@ -76,7 +78,11 @@ function UploadRow({
       <Thumb preview={preview} name={pending.file.name} type={pending.file.type} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{pending.file.name}</p>
-        <p className="text-xs text-slate-500 dark:text-slate-400">{formatFileSize(pending.file.size, lang)}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {saving ? (
+            <span title={t('Image made smaller before upload')}>{t('Compressed')}: {formatSaving(saving.from, saving.to, lang)}</span>
+          ) : formatFileSize(pending.file.size, lang)}
+        </p>
         {failed ? (
           <p role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>
         ) : (
@@ -127,7 +133,7 @@ function Thumb({ preview, name, type, src, isPublic }: { preview?: string | null
 }
 
 export default function FileUpload({
-  value, onChange, purpose, entityType, entityId, multiple = false, accept = ACCEPT_ALL, capture = false, label, hint, disabled = false,
+  value, onChange, purpose, entityType, entityId, category, multiple = false, accept = ACCEPT_ALL, capture = false, label, hint, disabled = false,
   allowLink = false, linkValue = '', onLinkChange, publicFiles = false,
 }: FileUploadProps) {
   const t = useT();
@@ -148,7 +154,9 @@ export default function FileUpload({
     const ok: Pending[] = [];
     const bad: string[] = [];
     for (const f of multiple ? files : files.slice(0, 1)) {
-      const code = validateFile(f, MAX_FILE_BYTES);
+      let code = validateFile(f, MAX_FILE_BYTES);
+      // Big photos are compressed in the browser first; the size is re-checked after that.
+      if (code === 'too_large' && compressionPlan(f, purpose, true)) code = null;
       if (code) bad.push(`${f.name}: ${t(FILE_ERROR_TEXT[code])}`);
       else { counter.current += 1; ok.push({ key: `${Date.now()}-${counter.current}`, file: f, attempt: 0 }); }
     }
@@ -157,7 +165,7 @@ export default function FileUpload({
       if (!multiple) onChange([]);
       setPending((p) => (multiple ? [...p, ...ok] : ok));
     }
-  }, [disabled, multiple, onChange, t]);
+  }, [disabled, multiple, onChange, t, purpose]);
 
   const onDone = useCallback((key: string, dto: FileDto) => {
     setPending((p) => p.filter((x) => x.key !== key));
@@ -255,7 +263,7 @@ export default function FileUpload({
               ))}
               {pending.map((p) => (
                 <UploadRow
-                  key={`${p.key}-${p.attempt}`} pending={p} purpose={purpose} entityType={entityType} entityId={entityId}
+                  key={`${p.key}-${p.attempt}`} pending={p} purpose={purpose} entityType={entityType} entityId={entityId} category={category}
                   publicFiles={publicFiles} onDone={onDone} onDismiss={dismiss} onRetry={retry}
                 />
               ))}

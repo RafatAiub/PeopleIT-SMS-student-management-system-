@@ -9,6 +9,8 @@ import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
 import AuthedImage from '@/components/common/AuthedImage';
+import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
+import { useAllowed } from '@/hooks/usePermissions';
 
 interface TeacherRow {
   id: string;
@@ -58,6 +60,8 @@ const TeacherDetails = () => {
   const [editTarget, setEditTarget] = useState<TeacherRow | null>(null);
   const [editData, setEditData] = useState(emptyEdit());
   const [deleteTarget, setDeleteTarget] = useState<TeacherRow | null>(null);
+  const [docsTarget, setDocsTarget] = useState<TeacherRow | null>(null);
+  const canEditStaffDocs = useAllowed(['SUPER_ADMIN', 'ADMIN'], 'staff', 'edit');
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: [TEACHERS_KEY] });
 
@@ -172,6 +176,7 @@ const TeacherDetails = () => {
 
   const actions: RowAction<TeacherRow>[] = [
     { label: 'Edit', icon: 'edit', onClick: openEdit },
+    { label: translate('Documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Delete', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },
   ];
 
@@ -293,6 +298,24 @@ const TeacherDetails = () => {
             Grant permission to manage students and parents
           </label>
         </form>
+      </Drawer>
+
+      <Drawer
+        isOpen={!!docsTarget}
+        onClose={() => setDocsTarget(null)}
+        title={docsTarget ? `${translate('Documents')}: ${docsTarget.firstName} ${docsTarget.lastName}` : ''}
+        width="lg"
+      >
+        {docsTarget && (
+          <DocumentsPanel
+            entityType="staff"
+            entityId={docsTarget.id}
+            purpose="staff_document"
+            categories={STAFF_DOCUMENT_CATEGORIES}
+            canUpload={canEditStaffDocs}
+            canManage={canEditStaffDocs}
+          />
+        )}
       </Drawer>
 
       <ConfirmModal

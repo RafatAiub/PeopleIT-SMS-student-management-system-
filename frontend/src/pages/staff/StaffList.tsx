@@ -10,6 +10,10 @@ import { ConfirmModal } from '../../components/common/ConfirmModal';
 import FileUrlField from '@/components/common/FileUrlField';
 import AuthedImage from '@/components/common/AuthedImage';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
+import { Drawer } from '../../components/ui/Drawer';
+import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
+import { useAllowed } from '@/hooks/usePermissions';
+import { translate } from '@/i18n';
 
 interface StaffRow {
   id: string;
@@ -126,6 +130,8 @@ const StaffList = () => {
   const [editForm, setEditForm] = useState(emptyForm());
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<StaffRow | null>(null);
+  const [docsTarget, setDocsTarget] = useState<StaffRow | null>(null);
+  const canEditStaffDocs = useAllowed(['SUPER_ADMIN', 'ADMIN'], 'staff', 'edit');
   const [deleting, setDeleting] = useState(false);
 
   const fetchStaff = async () => {
@@ -275,6 +281,7 @@ const StaffList = () => {
 
   const actions: RowAction<StaffRow>[] = [
     { label: 'Edit', icon: 'edit', onClick: openEdit },
+    { label: translate('Documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Remove', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },
   ];
 
@@ -356,6 +363,24 @@ const StaffList = () => {
           <Button type="button" variant="gradient" onClick={() => setCredentials(null)}>Done</Button>
         </div>
       </Modal>
+
+      <Drawer
+        isOpen={!!docsTarget}
+        onClose={() => setDocsTarget(null)}
+        title={docsTarget ? `${translate('Documents')}: ${docsTarget.user.firstName} ${docsTarget.user.lastName}` : ''}
+        width="lg"
+      >
+        {docsTarget && (
+          <DocumentsPanel
+            entityType="staff"
+            entityId={docsTarget.user.id}
+            purpose="staff_document"
+            categories={STAFF_DOCUMENT_CATEGORIES}
+            canUpload={canEditStaffDocs}
+            canManage={canEditStaffDocs}
+          />
+        )}
+      </Drawer>
 
       <ConfirmModal
         isOpen={!!deleteTarget}

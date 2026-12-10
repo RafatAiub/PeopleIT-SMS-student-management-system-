@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import {
+  compressionPlan, targetDimensions, renameForType, keepCompressed, formatSaving, IMAGE_MAX_SIDE_DOC, IMAGE_MAX_SIDE_SMALL,
   MAX_FILE_BYTES, validateFile, formatFileSize, toBanglaDigits, fileKind, usageRatio, isOwnFileUrl, fileIdFromUrl, isHttpUrl, fileExtension,
 } from '../files.logic';
 
@@ -71,5 +72,46 @@ test('isHttpUrl', () => {
   assert.equal(isHttpUrl('https://youtube.com/x'), true);
   assert.equal(isHttpUrl('javascript:alert(1)'), false);
   assert.equal(isHttpUrl('ftp://a'), false);
+});
+test('compression: which files compress', () => {
+  for (const n of ['a.jpg', 'a.JPEG', 'a.png', 'a.webp', 'a.heic']) assert.ok(compressionPlan({ name: n, type: '' }, 'student_document', true), n);
+  for (const n of ['a.gif', 'a.svg', 'a.pdf', 'a.docx', 'a.mp3', 'a.mp4', 'a.zip', 'a.xlsx']) assert.equal(compressionPlan({ name: n, type: '' }, 'general', true), null, n);
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/gif' }, 'general', true), null);
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'application/pdf' }, 'general', true), null);
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, 'import', true), null);
+  assert.equal(compressionPlan({ name: 'a.heic', type: 'image/heic' }, 'general', true)!.needsDecoderCheck, true);
+});
+test('compression: target side per purpose and output type', () => {
+  for (const p of ['student_document', 'website_media', 'notice', 'event', 'general', 'support', 'message', 'hifz', 'course_lesson', 'ledger_attachment', 'assignment', 'submission', 'lecture']) {
+    assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, p, true)!.maxSide, IMAGE_MAX_SIDE_DOC, p);
+  }
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, 'avatar', true)!.maxSide, IMAGE_MAX_SIDE_SMALL);
+  assert.equal(compressionPlan({ name: 'a.png', type: 'image/png' }, 'logo', true)!.maxSide, IMAGE_MAX_SIDE_SMALL);
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, 'general', true)!.outType, 'image/webp');
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, 'general', false)!.outType, 'image/jpeg');
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, 'general', true)!.quality, 0.85);
+  assert.equal(compressionPlan({ name: 'a.png', type: 'image/png' }, 'logo', true)!.keepPngIfTransparent, true);
+  assert.equal(compressionPlan({ name: 'a.png', type: 'image/png' }, 'student_document', true)!.keepPngIfTransparent, false);
+  assert.equal(compressionPlan({ name: 'a.jpg', type: 'image/jpeg' }, 'logo', true)!.keepPngIfTransparent, false);
+});
+test('compression: dimensions never upscale and keep aspect', () => {
+  assert.deepEqual(targetDimensions(4000, 3000, 2000), { width: 2000, height: 1500 });
+  assert.deepEqual(targetDimensions(3000, 6000, 2000), { width: 1000, height: 2000 });
+  assert.deepEqual(targetDimensions(800, 600, 2000), { width: 800, height: 600 });
+  assert.deepEqual(targetDimensions(1200, 1200, 600), { width: 600, height: 600 });
+  assert.deepEqual(targetDimensions(600, 10, 600), { width: 600, height: 10 });
+});
+test('compression: extension/type mapping and keep-original-if-bigger', () => {
+  assert.equal(renameForType('photo.jpg', 'image/webp'), 'photo.webp');
+  assert.equal(renameForType('scan.PNG', 'image/jpeg'), 'scan.jpg');
+  assert.equal(renameForType('a.jpeg', 'image/jpeg'), 'a.jpeg');
+  assert.equal(renameForType('logo.png', 'image/png'), 'logo.png');
+  assert.equal(renameForType('my.photo.heic', 'image/webp'), 'my.photo.webp');
+  assert.equal(keepCompressed(5_000_000, 420_000), true);
+  assert.equal(keepCompressed(100_000, 100_000), false);
+  assert.equal(keepCompressed(100_000, 120_000), false);
+  assert.equal(keepCompressed(100_000, null), false);
+  assert.equal(formatSaving(5_033_165, 430_080), '4.8 MB → 420 KB');
+  assert.equal(formatSaving(5_033_165, 430_080, 'bn'), '৪.৮ এমবি → ৪২০ কেবি');
 });
 console.log(`files-logic: ${passed} tests passed`);

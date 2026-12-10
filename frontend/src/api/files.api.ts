@@ -28,6 +28,9 @@ export interface UploadUrlRequest {
   purpose: FilePurpose;
   entityType?: string;
   entityId?: string;
+  category?: string;
+  title?: string;
+  description?: string;
 }
 
 export interface UploadUrlResponse {
@@ -101,4 +104,70 @@ export function useDeleteFile() {
     mutationFn: deleteFileById,
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
+}
+
+// ── T16 documents attached to a record (DocumentsPanel) ──────────────────────
+
+export interface DocumentFile extends FileDto {
+  title: string | null;
+  description: string | null;
+  category: string | null;
+  entityType: string | null;
+  entityId: string | null;
+  deletedAt: string | null;
+  /** Server decision: may this user rename / recategorise / delete / restore it? */
+  canManage?: boolean;
+}
+
+export interface DocumentQuery {
+  entityType: string;
+  entityId: string;
+  deleted?: boolean;
+}
+
+export function useDocuments(q: DocumentQuery, enabled = true) {
+  return useQuery({
+    queryKey: [...KEY, 'docs', q.entityType, q.entityId, q.deleted ? 'trash' : 'live'],
+    enabled: enabled && !!q.entityId,
+    queryFn: async () => {
+      const res = await apiClient.get('/files', {
+        params: { entityType: q.entityType, entityId: q.entityId, deleted: q.deleted ? '1' : undefined, pageSize: 100 },
+      });
+      return unwrap<DocumentFile[]>(res.data) || [];
+    },
+  });
+}
+
+export function useUpdateDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { id: string; title?: string | null; description?: string | null; category?: string | null }) => {
+      const { id, ...body } = v;
+      return unwrap<DocumentFile>((await apiClient.patch(`/files/${id}`, body)).data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useRestoreDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => unwrap<DocumentFile>((await apiClient.post(`/files/${id}/restore`)).data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+/** Short-lived URL for one file; `download` asks the server for Content-Disposition: attachment. */
+export async function getSignedFileUrl(id: string, download = false): Promise<string> {
+  const res = await apiClient.get(`/files/${id}/open`, {
+    params: download ? { download: 1 } : undefined,
+    headers: { Accept: 'application/json' },
+  });
+  return absoluteFileUrl(unwrap<{ url: string }>(res.data).url);
+}
+
+/** Re-fetch every file list (after uploads finish). */
+export function useInvalidateFiles() {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: KEY });
 }

@@ -7,7 +7,7 @@ export const MAX_FILE_MB = 25;
 export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 
 export const FILE_PURPOSES = [
-  'general', 'student_document', 'avatar', 'logo', 'lecture', 'assignment', 'submission', 'notice', 'event',
+  'general', 'student_document', 'staff_document', 'avatar', 'logo', 'lecture', 'assignment', 'submission', 'notice', 'event',
   'website_media', 'website_download', 'course_lesson', 'ledger_attachment', 'support', 'message', 'hifz', 'import',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
@@ -125,4 +125,86 @@ export function fileIdFromUrl(url: string | null | undefined): string | null {
 /** True for links worth accepting in the "paste a link" box. */
 export function isHttpUrl(v: string): boolean {
   return /^https?:\/\/\S+$/i.test(v.trim());
+}
+
+// ── Image compression (client-side, before upload-url) ───────────────────────
+// Uploads go browser → R2 by presigned PUT, so images are shrunk here. The
+// runtime part (canvas / worker) lives in lib/imageCompress.ts.
+
+export const IMAGE_MAX_SIDE_DOC = 2000;
+export const IMAGE_MAX_SIDE_SMALL = 600;
+export const IMAGE_QUALITY = 0.85;
+
+/** Purposes whose images become avatars / logos (small). Everything else: documents/photos. */
+const SMALL_IMAGE_PURPOSES = new Set<string>(['avatar', 'logo']);
+/** Never re-encoded: data files where the original bytes matter. */
+const NO_COMPRESS_PURPOSES = new Set<string>(['import', 'website_download']);
+
+const COMPRESSIBLE_EXT: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic',
+};
+
+export interface CompressionPlan {
+  maxSide: number;
+  /** Output type; 'image/png' only for a logo PNG that turns out to be transparent (decided after decoding). */
+  outType: 'image/webp' | 'image/jpeg';
+  quality: number;
+  /** Logo PNG: keep PNG if the decoded image has transparency. */
+  keepPngIfTransparent: boolean;
+  /** HEIC only when the browser can decode it (createImageBitmap); otherwise upload unchanged. */
+  needsDecoderCheck: boolean;
+}
+
+/** Which images get compressed, and how. null = upload the file unchanged. */
+export function compressionPlan(
+  file: { name: string; type?: string },
+  purpose: string,
+  canEncodeWebp: boolean,
+): CompressionPlan | null {
+  if (NO_COMPRESS_PURPOSES.has(purpose)) return null;
+  const ext = fileExtension(file.name);
+  const type = (file.type || '').toLowerCase();
+  const inType = COMPRESSIBLE_EXT[ext];
+  if (!inType) return null; // gif, svg, pdf, office, audio, video, zip, ...
+  if (type && type !== 'application/octet-stream' && !type.startsWith('image/')) return null;
+  if (type === 'image/gif' || type === 'image/svg+xml') return null;
+  return {
+    maxSide: SMALL_IMAGE_PURPOSES.has(purpose) ? IMAGE_MAX_SIDE_SMALL : IMAGE_MAX_SIDE_DOC,
+    outType: canEncodeWebp ? 'image/webp' : 'image/jpeg',
+    quality: IMAGE_QUALITY,
+    keepPngIfTransparent: purpose === 'logo' && inType === 'image/png',
+    needsDecoderCheck: inType === 'image/heic',
+  };
+}
+
+/** Fit inside maxSide x maxSide, keeping the aspect ratio. Never upscales. */
+export function targetDimensions(width: number, height: number, maxSide: number): { width: number; height: number } {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  const long = Math.max(w, h);
+  if (long <= maxSide) return { width: w, height: h };
+  const scale = maxSide / long;
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+}
+
+const EXT_FOR_TYPE: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+
+/** Keeps the name, fixes the extension when the type changed (photo.jpg → photo.webp). */
+export function renameForType(name: string, type: string): string {
+  const want = EXT_FOR_TYPE[type];
+  if (!want) return name;
+  const ext = fileExtension(name);
+  if (ext === want || (want === 'jpg' && ext === 'jpeg')) return name;
+  const base = ext ? name.slice(0, name.length - ext.length - 1) : name;
+  return `${base || 'image'}.${want}`;
+}
+
+/** Upload the compressed version only when it is actually smaller. */
+export function keepCompressed(originalBytes: number, compressedBytes: number | null | undefined): boolean {
+  return typeof compressedBytes === 'number' && compressedBytes > 0 && compressedBytes < originalBytes;
+}
+
+/** "4.8 MB → 420 KB" (Bangla digits/units in Bangla). */
+export function formatSaving(fromBytes: number, toBytes: number, lang: 'en' | 'bn' = 'en'): string {
+  return `${formatFileSize(fromBytes, lang)} → ${formatFileSize(toBytes, lang)}`;
 }
