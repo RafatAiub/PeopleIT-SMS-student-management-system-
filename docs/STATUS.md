@@ -33,7 +33,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## In progress
 
-- **T16 File uploads and storage** (up to 25 MB, Cloudflare R2, S3-compatible): branch `feat/files`, worktree `../sms-files`. Spec: `docs/features/T16-file-storage.md` on that branch.
+- **T16 File uploads and storage** (up to 25 MB, Cloudflare R2, S3-compatible): built on branch `feat/files` (worktree `../sms-files`), waiting for `/verify` merge. Backend API, local + S3 providers, DocumentsPanel (student, teacher, staff), browser image compression, tests. Owner has an R2 bucket `peoplenit`; set the `S3_*` env vars on Render to switch. See `docs/features/T16-file-storage.md`.
 
 ## Strategy (2026-11-30)
 
