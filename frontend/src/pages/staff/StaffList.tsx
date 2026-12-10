@@ -15,6 +15,13 @@ import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/D
 import { useAllowed } from '@/hooks/usePermissions';
 import { translate } from '@/i18n';
 import { useT } from '../../i18n';
+import { PropertyFieldsForm, useFormProperties } from '@/components/properties/PropertyFieldsForm';
+import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
+import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
+import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
+import { usePropertyColumns } from '@/components/properties/PropertyColumns';
+import { fieldErrors } from '@/lib/properties.api';
+import { initialValues, toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 
 // B063: which login the new staff member gets. "Auto" follows the designation
 // (Teacher → teacher login; guard, cleaner… → none). Never MANAGEMENT/ADMIN.
@@ -34,6 +41,7 @@ interface StaffRow {
   address: string | null;
   staffRole: { id: string; name: string } | null;
   user: { id: string; firstName: string; lastName: string; email: string; phone: string | null; avatarUrl: string | null };
+  customFields?: Record<string, unknown> | null;
 }
 
 const emptyForm = () => ({
@@ -147,6 +155,17 @@ const StaffList = () => {
   const [docsTarget, setDocsTarget] = useState<StaffRow | null>(null);
   const canEditStaffDocs = useAllowed(['SUPER_ADMIN', 'ADMIN'], 'staff', 'edit');
   const [deleting, setDeleting] = useState(false);
+  // T17 custom properties of STAFF (sent with create/update).
+  const { definitions: propertyDefs } = useFormProperties('STAFF');
+  const propertyCols = usePropertyColumns('STAFF', 'staff-list');
+  const [createProps, setCreateProps] = useState<PropertyValues>({});
+  const [createPropErrors, setCreatePropErrors] = useState<Record<string, string>>({});
+  const [editProps, setEditProps] = useState<PropertyValues>({});
+  const [editPropErrors, setEditPropErrors] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (propertyDefs.length) setCreateProps((p) => (Object.keys(p).length ? p : initialValues(propertyDefs)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [propertyDefs.length]);
 
   const fetchStaff = async () => {
     setLoading(true);
@@ -179,6 +198,9 @@ const StaffList = () => {
     e.preventDefault();
     const err = validate(form);
     if (err) { toast.error(err); return; }
+    const pErrs = validateProperties(propertyDefs, createProps, 'create');
+    setCreatePropErrors(pErrs);
+    if (Object.keys(pErrs).length) { toast.error(t('Please fix the highlighted fields')); return; }
     setSubmitting(true);
     try {
       const res = await apiClient.post('/staff-management/staff', {
@@ -192,16 +214,20 @@ const StaffList = () => {
         avatarUrl: form.avatarUrl || undefined,
         address: form.address.trim(),
         ...(loginRole ? { loginRole } : {}),
+        ...(propertyDefs.length ? { customFields: propertyPayload(propertyDefs, createProps, 'create') } : {}),
       });
       toast.success(t('Staff member created successfully'));
       if (res.data.data.password) setCredentials({ email: res.data.data.email, password: res.data.data.password });
       else toast(t('Added without a login. They cannot sign in until an admin gives them one on the Users page.'), { duration: 7000 });
       setLoginRole('');
       setForm(emptyForm());
+      setCreateProps(initialValues(propertyDefs));
+      setCreatePropErrors({});
       fetchStaff();
     } catch (error: any) {
       console.error('Failed to create staff', error);
-      toast.error(error.response?.data?.message || 'Failed to create staff member');
+      setCreatePropErrors(fieldErrors(error));
+      toast.error(error.response?.data?.errors?.[0]?.message || error.response?.data?.message || 'Failed to create staff member');
     } finally {
       setSubmitting(false);
     }
@@ -209,6 +235,8 @@ const StaffList = () => {
 
   const openEdit = (row: StaffRow) => {
     setEditTarget(row);
+    setEditProps(row.customFields ? { ...row.customFields } : {});
+    setEditPropErrors({});
     setEditForm({
       staffRoleId: row.staffRole?.id || '',
       firstName: row.user.firstName,
@@ -227,6 +255,9 @@ const StaffList = () => {
     if (!editTarget) return;
     const err = validate(editForm);
     if (err) { toast.error(err); return; }
+    const pErrs = validateProperties(propertyDefs, editProps, 'edit');
+    setEditPropErrors(pErrs);
+    if (Object.keys(pErrs).length) { toast.error(t('Please fix the highlighted fields')); return; }
     setSaving(true);
     try {
       await apiClient.put(`/staff-management/staff/${editTarget.id}`, {
@@ -238,13 +269,15 @@ const StaffList = () => {
         dateOfBirth: editForm.dateOfBirth,
         avatarUrl: editForm.avatarUrl || null,
         address: editForm.address.trim(),
+        ...(propertyDefs.length ? { customFields: propertyPayload(propertyDefs, editProps, 'edit') } : {}),
       });
       toast.success('Staff member updated successfully');
       setEditTarget(null);
       fetchStaff();
     } catch (error: any) {
       console.error('Failed to update staff', error);
-      toast.error(error.response?.data?.message || 'Failed to update staff member');
+      setEditPropErrors(fieldErrors(error));
+      toast.error(error.response?.data?.errors?.[0]?.message || error.response?.data?.message || 'Failed to update staff member');
     } finally {
       setSaving(false);
     }
@@ -294,18 +327,22 @@ const StaffList = () => {
     { key: 'dob', header: 'Date of Birth', render: (row) => formatDate(row.dateOfBirth) },
     { key: 'gender', header: 'Gender', render: (row) => (row.gender ? row.gender.charAt(0) + row.gender.slice(1).toLowerCase() : '—') },
     { key: 'address', header: 'Address', render: (row) => row.address || '—' },
+    ...propertyCols.dataColumns<StaffRow>(),
   ];
 
   const actions: RowAction<StaffRow>[] = [
     { label: 'Edit', icon: 'edit', onClick: openEdit },
-    { label: translate('Documents'), onClick: (row) => setDocsTarget(row) },
+    { label: translate('Details & documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Remove', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="glass-card p-6 rounded-2xl">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Create Staff</h3>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Create Staff</h3>
+          <ManagePropertiesLink object="STAFF" />
+        </div>
         {roles.length === 0 && (
           <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">Create a role under Roles &amp; Permissions first. Every staff member needs one.</p>
         )}
@@ -317,6 +354,7 @@ const StaffList = () => {
               {LOGIN_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
             </select>
           </div>
+          <PropertyFieldsForm entity="STAFF" mode="create" values={createProps} onChange={setCreateProps} errors={createPropErrors} />
           <div className="pt-2">
             <Button type="submit" variant="gradient" isLoading={submitting}>{submitting ? 'Submitting…' : 'Submit'}</Button>
           </div>
@@ -352,6 +390,9 @@ const StaffList = () => {
         <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">Edit Staff</h3>
         <form onSubmit={handleSaveEdit} className="space-y-4">
           <StaffFields data={editForm} setData={setEditForm} roles={roles} emailReadOnly />
+          {editTarget && (
+            <PropertyFieldsForm entity="STAFF" mode="edit" values={editProps} onChange={setEditProps} errors={editPropErrors} recordId={editTarget.id} />
+          )}
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
@@ -393,6 +434,12 @@ const StaffList = () => {
         title={docsTarget ? `${translate('Documents')}: ${docsTarget.user.firstName} ${docsTarget.user.lastName}` : ''}
         width="lg"
       >
+        {docsTarget && (
+          <div className="space-y-6 mb-6">
+            <PropertyValuesView entity="STAFF" recordId={docsTarget.id} values={docsTarget.customFields ?? undefined} editable={canEditStaffDocs} onSaved={() => fetchStaff()} />
+            <ActivityTimeline entityType="STAFF" entityId={docsTarget.id} />
+          </div>
+        )}
         {docsTarget && (
           <DocumentsPanel
             entityType="staff"

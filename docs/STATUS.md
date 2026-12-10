@@ -35,6 +35,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 - **Track A: blockers and security bugs** (22 tracker IDs): merged into Habib 2026-12-11.
 - **T16 File uploads and storage** (25 MB, local or Cloudflare R2): merged into Habib 2026-12-11. See [features/T16-file-storage.md](features/T16-file-storage.md).
+- **Track C / T17 Property engine** (custom properties on 26 objects, 20 types, Settings → Properties, activity timeline): built on `feat/properties` (worktree `../sms-props`), waiting for `/verify`. See [features/T17-properties.md](features/T17-properties.md).
 
 ## Strategy (2026-11-30)
 

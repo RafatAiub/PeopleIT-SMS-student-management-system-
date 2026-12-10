@@ -241,6 +241,9 @@ model Institution {
   feeManualPaySettings    FeeManualPaySettings?     // P1b student fee manual pay
   studentFeeSubmissions   StudentFeeSubmission[]    // P1b parent TrxID submissions
   fileObjects             FileObject[]              // T16 file storage
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -467,6 +470,10 @@ model Branch {
   enquiries        AdmissionEnquiry[]
   hifzHalaqas      HifzHalaqa[]
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([institutionId])
 }
 
@@ -520,6 +527,10 @@ model Class {
   promotionsFrom PromotionRecord[] @relation("PromotionFromClass")
   promotionsTo   PromotionRecord[] @relation("PromotionToClass")
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([branchId])
   @@index([mediumId])
   @@index([streamId])
@@ -539,6 +550,10 @@ model Section {
   notices        Notice[]
   promotionsFrom PromotionRecord[] @relation("PromotionFromSection")
   promotionsTo   PromotionRecord[] @relation("PromotionToSection")
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([classId])
   @@index([classTeacherId])
@@ -643,6 +658,10 @@ model Subject {
   createdAt          DateTime            @default(now())
   subjectAttendances SubjectAttendance[]
   examTimetables     ExamTimetable[]
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@unique([institutionId, name])
   @@index([institutionId])
@@ -1051,6 +1070,10 @@ model Guardian {
   deletedAt       DateTime?
   deletedByUserId String?
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([userId])
   @@index([institutionId])
 }
@@ -1089,6 +1112,10 @@ model Teacher {
   appointmentExceptions   AppointmentException[]
   appointments            Appointment[]
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([userId])
 }
 
@@ -1109,6 +1136,10 @@ model FeeCategory {
   feeSchedules  FeeSchedule[]
   feeProfiles   StudentFeeProfile[] // P2
   lateFineRules LateFineRule[] // P2
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
 }
@@ -1143,6 +1174,10 @@ model Invoice {
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
   deletedAt       DateTime?
   deletedByUserId String?
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
   @@index([studentId])
@@ -1184,6 +1219,10 @@ model Payment {
   familyAllocation      FamilyPaymentAllocation?
   // P2: set when the payment was reversed
   reversal              PaymentReversal?
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([invoiceId])
 }
@@ -1271,6 +1310,10 @@ model Exam {
   results        ExamResult[]
   classes        ExamClass[]
   timetable      ExamTimetable[]
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
   @@index([academicYearId])
@@ -1585,6 +1628,10 @@ model LibraryBook {
   updatedAt       DateTime       @updatedAt
   issues          LibraryIssue[]
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([institutionId])
 }
 
@@ -1627,6 +1674,10 @@ model TransportVehicle {
   lastLng            Float?
   lastLocationAt     DateTime?
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([institutionId])
 }
 
@@ -1642,6 +1693,10 @@ model TransportRoute {
   updatedAt     DateTime              @updatedAt
   assignments   TransportAssignment[]
   stopPoints    TransportStop[]
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
 }
@@ -1692,6 +1747,10 @@ model StaffProfile {
   idCards          IdCard[]
   salaryComponents StaffSalaryComponent[]
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([institutionId])
   @@index([userId])
   @@index([staffRoleId])
@@ -1730,6 +1789,10 @@ model PayrollRecord {
   updatedAt     DateTime     @updatedAt
   breakdown     Json?
   payslipNo     String?      @unique
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
   @@index([staffId])
@@ -1784,6 +1847,10 @@ model LeaveRequest {
   cancelledAt      DateTime?
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
   @@index([applicantUserId])
@@ -1990,6 +2057,10 @@ model Event {
   deletedAt       DateTime?
   deletedByUserId String?
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([institutionId, startDate])
   @@index([academicYearId])
 }
@@ -2068,6 +2139,10 @@ model Concession {
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   studentConcessions StudentConcession[]
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
   @@index([feeCategoryId])
@@ -2384,6 +2459,10 @@ model Asset {
   allocations   AssetAllocation[]
   maintenances  AssetMaintenance[]
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@unique([institutionId, code])
   @@index([institutionId])
   @@index([categoryId])
@@ -2542,6 +2621,10 @@ model AdmissionEnquiry {
   branchId String?
   branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
 
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
+
   @@index([institutionId])
   @@index([branchId])
   @@index([status])
@@ -2566,8 +2649,71 @@ model CustomFieldDefinition {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
+  // ── T17 property engine (additive; see docs/features/T17-properties.md) ──
+  groupId      String?
+  group        PropertyGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  labelBn      String?
+  description  String?
+  placeholder  String?
+  helpText     String?
+  defaultValue Json?
+  isUnique     Boolean        @default(false)
+  isSystem     Boolean        @default(false)
+  archivedAt   DateTime?
+  // ALL_STAFF | ROLES | ADMIN_ONLY
+  visibility   String         @default("ALL_STAFF")
+  viewRoles    Json?
+  editRoles    Json?
+  branchIds    Json?
+  showOnCreate Boolean        @default(true)
+  showOnEdit   Boolean        @default(true)
+  showInTable  Boolean        @default(false)
+  // { min, max, minLength, maxLength, pattern, decimals, currency }
+  validation   Json?
+  // { options: [{value,label,labelBn}], target, format, counter, expression, maxFiles }
+  config       Json?
+  createdById  String?
+  updatedById  String?
+
   @@unique([institutionId, entity, key])
   @@index([institutionId])
+  @@index([institutionId, entity, groupId])
+}
+
+// T17: property groups ("Personal", "Contact & address", ...) per object.
+model PropertyGroup {
+  id            String                  @id @default(cuid())
+  institutionId String
+  entity        String
+  name          String
+  nameBn        String?
+  sortOrder     Int                     @default(0)
+  isSystem      Boolean                 @default(false)
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  properties    CustomFieldDefinition[]
+
+  @@unique([institutionId, entity, name])
+  @@index([institutionId, entity])
+}
+
+// T17: shared activity timeline of any record (property changes, documents,
+// status changes, notes). Only changed keys are written.
+model RecordActivity {
+  id            String   @id @default(cuid())
+  institutionId String
+  entityType    String
+  entityId      String
+  // created | updated | property_changed | document_uploaded | document_deleted | status_changed | note | custom
+  action        String
+  field         String?
+  oldValue      Json?
+  newValue      Json?
+  summary       String?
+  actorId       String?
+  createdAt     DateTime @default(now())
+
+  @@index([institutionId, entityType, entityId, createdAt])
 }
 
 // ── Communication ─────────────────────────────────────────────────────
@@ -2810,6 +2956,10 @@ model SupportTicket {
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
   messages         SupportTicketMessage[]
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId])
   @@index([status])
@@ -3291,6 +3441,10 @@ model SiteCourse {
   updatedAt       DateTime           @updatedAt
   lessons         SiteCourseLesson[]
   enrollments     SiteEnrollment[]
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@unique([siteId, slug])
   @@index([institutionId])
@@ -4185,6 +4339,10 @@ model Family {
   // the soft-delete layer in src/config/softDelete.ts; purged after 30 days).
   deletedAt       DateTime?
   deletedByUserId String?
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId, name])
 }
@@ -5437,6 +5595,10 @@ model LedgerEntry {
   deletedById   String?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
+
+
+  // T17 property engine: custom property values { key: value }
+  customFields Json?
 
   @@index([institutionId, date])
   @@index([institutionId, kind, status])

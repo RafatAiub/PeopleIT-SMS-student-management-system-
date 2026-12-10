@@ -1,3 +1,4 @@
+import { prepareValues, recordPropertyChanges } from '../custom-fields/properties.service';
 import bcrypt from 'bcryptjs';
 import { moveToTrash } from '../trash/trash.service';
 import { UserRepository } from './user.repository';
@@ -49,6 +50,12 @@ export class UserService {
     if (existing) {
       throw new ConflictError('Email already in use');
     }
+
+    // T17: teacher custom properties are validated before anything is written.
+    const teacherProps =
+      data.role === 'TEACHER'
+        ? await prepareValues('TEACHER', tenantId, data.customFields ?? undefined, { isCreate: true, actor: { userId: null, role: actingRole } })
+        : { values: undefined };
 
     const rounds = env.BCRYPT_ROUNDS ?? 12;
     const passwordHash = await bcrypt.hash(data.password, rounds);
@@ -104,6 +111,7 @@ export class UserService {
           address: data.address,
           permanentAddress: data.permanentAddress,
           canManageStudents: data.canManageStudents ?? false,
+          ...(teacherProps.values !== undefined ? { customFields: teacherProps.values } : {}),
         }
       });
     }
@@ -269,6 +277,16 @@ export class UserService {
         permanentAddress: data.permanentAddress,
         canManageStudents: data.canManageStudents,
       };
+      // T17: custom properties merged over the stored ones.
+      const current = await prisma.teacher.findUnique({ where: { userId: id }, select: { id: true, customFields: true } });
+      const props = await prepareValues('TEACHER', tenantId, data.customFields ?? undefined, {
+        isCreate: !current,
+        existing: current?.customFields,
+        actor: { userId: null, role: actingRole },
+        recordId: current?.id,
+      });
+      if (props.values !== undefined) (teacherData as Record<string, unknown>).customFields = props.values;
+      if (current) await recordPropertyChanges(tenantId, 'TEACHER', current.id, props.changes, null);
 
       await prisma.teacher.upsert({
         where: { userId: id },

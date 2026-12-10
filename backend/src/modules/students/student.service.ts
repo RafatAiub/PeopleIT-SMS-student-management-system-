@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import * as studentRepository from './student.repository';
@@ -9,6 +10,7 @@ import { moveToTrash } from '../trash/trash.service';
 import { env } from '../../config/env';
 import { BulkImportRowDto } from './student.dto';
 import { resolveStudentCustomFields } from '../custom-fields/customFields.service';
+import { prepareValues, recordPropertyChanges, type PropertyActor } from '../custom-fields/properties.service';
 import type {
   CreateStudentDtoType,
   UpdateStudentDtoType,
@@ -158,6 +160,7 @@ export async function getStudent(institutionId: string, id: string, viewerRole?:
 export async function createStudent(
   institutionId: string,
   data: CreateStudentDtoType & { password: string },
+  actor?: PropertyActor,
 ) {
   // Check for duplicate studentId within this institution
   const existing = await studentRepository.findByStudentId(institutionId, data.studentId);
@@ -183,7 +186,11 @@ export async function createStudent(
 
   // Validated against the tenant's CustomFieldDefinitions (types + required);
   // undefined when nothing is configured and nothing was sent.
-  const customFields = await resolveStudentCustomFields(institutionId, data.customFields, { isCreate: true });
+  const customFields = await resolveStudentCustomFields(institutionId, data.customFields, {
+    isCreate: true,
+    actor,
+    recordBranchId: data.branchId ?? null,
+  });
 
   const { password, customFields: _submittedCustomFields, ...studentFields } = data;
   // New admissions land in the school's default session year unless one was picked.
@@ -232,6 +239,7 @@ export async function updateStudent(
   institutionId: string,
   id: string,
   data: UpdateStudentDtoType,
+  actor?: PropertyActor,
 ) {
   // Confirm student belongs to this institution
   const existing = await studentRepository.findById(institutionId, id);
@@ -248,16 +256,22 @@ export async function updateStudent(
 
   // Only touched when the payload carries customFields; merged over the
   // stored values so a partial update never wipes other fields.
-  const customFields = await resolveStudentCustomFields(institutionId, data.customFields, {
+  // T17: validated by the property engine (types, roles, unique, auto IDs);
+  // changed keys go to the record's activity timeline.
+  const { values: customFields, changes } = await prepareValues('STUDENT', institutionId, data.customFields, {
     isCreate: false,
     existing: existing.customFields,
+    actor,
+    recordBranchId: (existing as { branch?: { id: string } | null }).branch?.id ?? null,
+    recordId: id,
   });
   const { customFields: _submittedCustomFields, ...rest } = data;
 
   const updated = await studentRepository.update(institutionId, id, {
     ...rest,
-    ...(customFields !== undefined ? { customFields } : {}),
+    ...(customFields !== undefined ? { customFields: customFields as Prisma.InputJsonValue } : {}),
   });
+  await recordPropertyChanges(institutionId, 'STUDENT', id, changes, actor?.userId);
   logger.info('Student updated', { studentId: id, institutionId });
   return updated;
 }

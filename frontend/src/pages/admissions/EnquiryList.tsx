@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ENQUIRIES_KEY } from './enquiries.queries';
 import { filtersToQuery, type CrmFilters } from './crm.api';
 import { stageLabel } from './crm.logic';
+import { usePropertyColumns } from '@/components/properties/PropertyColumns';
 import { isFollowUpOverdue, SOURCE_OPTIONS, type Enquiry } from './enquiries.types';
 
 interface EnquiryListProps {
@@ -42,6 +43,8 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
   const total = data?.total || 0;
   const sourceLabel = (s: string) => t(SOURCE_OPTIONS.find((o) => o.value === s)?.label ?? s);
 
+  // T17: custom properties marked "show in table" (also exported).
+  const propertyCols = usePropertyColumns('ENQUIRY', 'enquiries-list');
   const columns: Column<Enquiry>[] = [
     { key: 'studentName', header: t('Student'), accessor: 'studentName', primary: true },
     { key: 'guardianName', header: t('Guardian'), render: (row) => row.guardianName || '—', hideOnMobile: true },
@@ -77,6 +80,7 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
         ),
     },
     { key: 'createdAt', header: t('Created'), render: (row) => formatDate(row.createdAt), hideOnMobile: true },
+    ...propertyCols.dataColumns<Enquiry>(),
   ];
 
   if (isError) {

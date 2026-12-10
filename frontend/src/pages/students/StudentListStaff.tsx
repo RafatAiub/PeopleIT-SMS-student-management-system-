@@ -18,6 +18,8 @@ import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
 import { useCan, useCanOpen, useMyPermissions } from '@/hooks/usePermissions';
 import { useBranches } from '@/components/saas/saas.api';
+import { usePropertyColumns } from '@/components/properties/PropertyColumns';
+import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
 
 const STATUS_OPTIONS = [
   { value: 'ACTIVE', label: 'Active' },
@@ -121,6 +123,8 @@ const StudentListStaff = () => {
     }
   };
 
+  // T17: custom properties marked "show in table" (also in the CSV/Excel export).
+  const propertyCols = usePropertyColumns('STUDENT', 'students-list');
   const studentColumns: Column<any>[] = [
     {
       key: 'name',
@@ -176,6 +180,7 @@ const StudentListStaff = () => {
         </Badge>
       ),
     },
+    ...propertyCols.dataColumns<any>(),
   ];
 
   const studentActions: RowAction<any>[] = [
@@ -223,11 +228,14 @@ const StudentListStaff = () => {
         title="Students"
         description="Manage student enrollments and profiles."
         actions={
-          canAdmit ? (
-            <Button variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => navigate('/students/admission')}>
-              Add Student
-            </Button>
-          ) : undefined
+          <div className="flex items-center gap-3">
+            <ManagePropertiesLink object="STUDENT" />
+            {canAdmit && (
+              <Button variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => navigate('/students/admission')}>
+                Add Student
+              </Button>
+            )}
+          </div>
         }
       />
 

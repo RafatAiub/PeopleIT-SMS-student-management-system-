@@ -11,12 +11,14 @@ import {
   UploadedFile,
   WizardStep,
 } from './types';
-import { useCustomFieldDefinitions } from '@/pages/settings/custom-fields/customFields.queries';
+import { useFormProperties } from '@/components/properties/PropertyFieldsForm';
+import { fieldErrors } from '@/lib/properties.api';
 import {
+  initialValues,
   toPayload as customFieldsToPayload,
-  validateCustomFields,
-  type CustomFieldFormState,
-} from '@/pages/settings/custom-fields/customFields.types';
+  validateForm,
+  type PropertyValues,
+} from '@/lib/properties';
 import {
   SUBMIT_VALIDATION_FIELDS,
   STEP_FIELDS,
@@ -68,29 +70,40 @@ export function useAdmissionForm() {
   const [showGuardianDropdown, setShowGuardianDropdown] = useState(false);
   const [guardianSearchError, setGuardianSearchError] = useState(false);
 
-  // Institution-defined custom fields (Settings -> Custom fields). Rendered on
+  // T17 custom properties of STUDENT (Settings -> Properties). Rendered on
   // the Academic Placement step; a load failure simply hides the section.
-  const customFieldsQuery = useCustomFieldDefinitions();
-  const customFieldDefs = customFieldsQuery.data || [];
-  const [customFieldValues, setCustomFieldValues] = useState<CustomFieldFormState>({});
+  const customFieldsQuery = useFormProperties('STUDENT');
+  const customFieldDefs = customFieldsQuery.definitions;
+  const [customFieldValues, setCustomFieldValues] = useState<PropertyValues>({});
   const [customFieldErrors, setCustomFieldErrors] = useState<Record<string, string>>({});
+
+  // Default values fill in once the definitions arrive.
+  const defsLoaded = customFieldDefs.length;
+  useEffect(() => {
+    if (defsLoaded) setCustomFieldValues((prev) => (Object.keys(prev).length ? prev : initialValues(customFieldDefs)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defsLoaded]);
 
   const markDirty = () => setIsDirty(true);
 
-  const handleCustomFieldChange = (key: string, value: string) => {
-    setCustomFieldValues((prev) => ({ ...prev, [key]: value }));
-    if (customFieldErrors[key]) setCustomFieldErrors((prev) => ({ ...prev, [key]: '' }));
+  const handleCustomFieldsChange = (next: PropertyValues) => {
+    setCustomFieldValues((prev) => {
+      const changed = Object.keys(next).filter((k) => next[k] !== prev[k]);
+      if (changed.some((k) => customFieldErrors[k])) {
+        setCustomFieldErrors((errs) => {
+          const copy = { ...errs };
+          for (const k of changed) delete copy[k];
+          return copy;
+        });
+      }
+      return next;
+    });
     setIsDirty(true);
-  };
-
-  const handleCustomFieldBlur = (key: string) => {
-    const errs = validateCustomFields(customFieldDefs, customFieldValues);
-    setCustomFieldErrors((prev) => ({ ...prev, [key]: errs[key] || '' }));
   };
 
   /** True when valid; otherwise shows errors, jumps to the step and focuses the first bad field. */
   const checkCustomFields = (): boolean => {
-    const errs = validateCustomFields(customFieldDefs, customFieldValues);
+    const errs = validateForm(customFieldDefs, customFieldValues, 'create');
     setCustomFieldErrors(errs);
     const firstKey = customFieldDefs.find((d) => errs[d.key])?.key;
     if (!firstKey) return true;
@@ -313,7 +326,7 @@ export function useAdmissionForm() {
   const resetAllState = () => {
     setCreateFormData(emptyCreateFormData());
     setCreateErrors({});
-    setCustomFieldValues({});
+    setCustomFieldValues(initialValues(customFieldDefs));
     setCustomFieldErrors({});
     setPhotoFileName('');
     setBirthCertificate(null);
@@ -409,7 +422,7 @@ export function useAdmissionForm() {
         emergencyContactPhone: createFormData.emergencyContactPhone.trim() || undefined,
         emergencyContactRelation: createFormData.emergencyContactRelation.trim() || undefined,
         // Only sent when the institution has defined custom fields.
-        customFields: customFieldDefs.length > 0 ? customFieldsToPayload(customFieldDefs, customFieldValues) : undefined,
+        customFields: customFieldDefs.length > 0 ? customFieldsToPayload(customFieldDefs, customFieldValues, 'create') : undefined,
       };
       const created = await apiClient.post('/students', payload);
       const studentId: string = created.data?.data?.id;
@@ -505,11 +518,7 @@ export function useAdmissionForm() {
       const serverErrors: { field?: string; message?: string }[] = Array.isArray(error.response?.data?.errors)
         ? error.response.data.errors
         : [];
-      const customErrs: Record<string, string> = {};
-      for (const item of serverErrors) {
-        const match = item.field ? /customFields\.(.+)$/.exec(item.field) : null;
-        if (match && item.message) customErrs[match[1]] = item.message;
-      }
+      const customErrs = fieldErrors(error);
       if (Object.keys(customErrs).length > 0) {
         setCustomFieldErrors(customErrs);
         setStep(CUSTOM_FIELDS_STEP);
@@ -587,8 +596,7 @@ export function useAdmissionForm() {
     customFieldsError: customFieldsQuery.isError,
     customFieldValues,
     customFieldErrors,
-    handleCustomFieldChange,
-    handleCustomFieldBlur,
+    handleCustomFieldsChange,
 
     handleCreateSubmit,
   };

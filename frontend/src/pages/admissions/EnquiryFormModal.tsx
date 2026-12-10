@@ -7,6 +7,8 @@ import { useLocale, useT } from '@/i18n';
 import { useEnquiryAssignees } from './enquiries.queries';
 import { useDuplicateCheck, useStages } from './crm.api';
 import { stageLabel } from './crm.logic';
+import { PropertyFieldsForm, useFormProperties } from '@/components/properties/PropertyFieldsForm';
+import { initialValues, toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 import {
   EMPTY_ENQUIRY_FORM,
   PRIORITY_OPTIONS,
@@ -26,6 +28,8 @@ interface EnquiryFormModalProps {
   isSubmitting: boolean;
   /** T4: open an existing enquiry flagged as a likely duplicate. */
   onOpenExisting?: (id: string) => void;
+  /** T17: server field errors for custom properties (key → message). */
+  propertyErrors?: Record<string, string>;
 }
 
 type FormErrors = Partial<Record<'studentName' | 'phone' | 'email', string>>;
@@ -43,7 +47,7 @@ function validate(values: EnquiryFormValues): FormErrors {
   return errors;
 }
 
-export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, isSubmitting, onOpenExisting }: EnquiryFormModalProps) {
+export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, isSubmitting, onOpenExisting, propertyErrors }: EnquiryFormModalProps) {
   const t = useT();
   const { lang } = useLocale();
   const { data: assignees = [] } = useEnquiryAssignees();
@@ -52,10 +56,19 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
   const [values, setValues] = useState<EnquiryFormValues>(EMPTY_ENQUIRY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  // T17 custom properties of ENQUIRY.
+  const { definitions: propertyDefs } = useFormProperties('ENQUIRY');
+  const [props, setProps] = useState<PropertyValues>({});
+  const [propErrors, setPropErrors] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (propertyErrors) setPropErrors(propertyErrors);
+  }, [propertyErrors]);
 
   useEffect(() => {
     if (!isOpen) return;
     setValues(enquiry ? enquiryToFormValues(enquiry) : EMPTY_ENQUIRY_FORM);
+    setProps(enquiry ? { ...(enquiry.customFields ?? {}) } : initialValues(propertyDefs));
+    setPropErrors({});
     setErrors({});
     setTouched({});
     setProbe({ studentName: '', guardianName: '', phone: '', email: '' });
@@ -82,8 +95,11 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
     const nextErrors = validate(values);
     setErrors(nextErrors);
     setTouched({ studentName: true, phone: true, email: true });
-    if (Object.keys(nextErrors).length > 0) return;
-    onSubmit(values);
+    const mode = enquiry ? 'edit' : 'create';
+    const pErrs = validateProperties(propertyDefs, props, mode);
+    setPropErrors(pErrs);
+    if (Object.keys(nextErrors).length > 0 || Object.keys(pErrs).length > 0) return;
+    onSubmit(propertyDefs.length ? { ...values, customFields: propertyPayload(propertyDefs, props, mode) } : values);
   };
 
   // T6: file the enquiry under a branch (shown when there is more than one to choose).
@@ -243,6 +259,16 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
           value={values.notes}
           onChange={(e) => setValues((p) => ({ ...p, notes: e.target.value }))}
           placeholder={t('Any details about this enquiry...')}
+        />
+
+        <PropertyFieldsForm
+          entity="ENQUIRY"
+          mode={enquiry ? 'edit' : 'create'}
+          values={props}
+          onChange={setProps}
+          errors={propErrors}
+          recordId={enquiry?.id}
+          recordBranchId={values.branchId || null}
         />
       </form>
     </Modal>

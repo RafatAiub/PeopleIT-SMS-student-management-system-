@@ -170,6 +170,8 @@ export const FEATURES = [
     actionLabels: { approve: { en: 'Pay bills (online or bKash/Nagad manual)', bn: 'বিল পরিশোধ (অনলাইন বা বিকাশ/নগদ ম্যানুয়াল)' } },
   },
   { key: 'reports', label: 'Reports & analytics', labelBn: 'রিপোর্ট ও বিশ্লেষণ', actions: ['view', 'export'] },
+  // T17: Settings → Properties (custom properties of every object). ADMIN only by default.
+  { key: 'properties', label: 'Properties (custom fields)', labelBn: 'প্রপার্টি (কাস্টম ফিল্ড)', actions: ['view', 'create', 'edit', 'delete'] },
 ] as const satisfies readonly FeatureDefinition[];
 
 export type FeatureKey = (typeof FEATURES)[number]['key'];

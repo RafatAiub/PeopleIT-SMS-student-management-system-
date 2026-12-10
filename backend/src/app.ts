@@ -46,6 +46,7 @@ import { feeGatewayRouter } from './modules/fees/online/feeGateway.routes';
 import { campaignsRouter, messageGroupsRouter } from './modules/campaigns/campaigns.routes';
 import { enquiriesRouter, admissionsPublicRouter } from './modules/enquiries/enquiries.routes';
 import customFieldsRouter from './modules/custom-fields/customFields.routes';
+import { propertiesRouter } from './modules/custom-fields/properties.routes';
 import gradingRouter from './modules/grading/grading.routes';
 import promotionRouter from './modules/promotion/promotion.routes';
 import staffAttendanceRouter from './modules/staff-attendance/staff-attendance.routes';
@@ -140,6 +141,7 @@ app.use('/api/v1/message-groups', messageGroupsRouter);
 app.use('/api/v1/enquiries', enquiriesRouter);
 app.use('/api/v1/admissions-public', admissionsPublicRouter);
 app.use('/api/v1/custom-fields', customFieldsRouter);
+app.use('/api/v1/properties', propertiesRouter); // T17 property engine
 app.use('/api/v1/grading', gradingRouter);
 app.use('/api/v1/promotion', promotionRouter);
 app.use('/api/v1/subject-attendance', subjectAttendanceRouter);

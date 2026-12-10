@@ -1,21 +1,12 @@
 import React from 'react';
-import { Input, ErrorState, Skeleton } from '@/components/ui';
-import { CustomFieldInputs } from '@/pages/settings/custom-fields/CustomFieldInputs';
+import { Input, ErrorState } from '@/components/ui';
+import { PropertyFieldsForm } from '@/components/properties/PropertyFieldsForm';
 import type { AdmissionFormApi } from './useAdmissionForm';
 
 // Previous schooling + institution-defined custom fields. Rendered even when
 // the class list fails to load, so a required custom field is never hidden.
 const AdditionalDetails: React.FC<{ form: AdmissionFormApi }> = ({ form }) => {
-  const {
-    createFormData: data,
-    handleCreateChange,
-    customFieldDefs,
-    customFieldsLoading,
-    customFieldValues,
-    customFieldErrors,
-    handleCustomFieldChange,
-    handleCustomFieldBlur,
-  } = form;
+  const { createFormData: data, handleCreateChange, customFieldValues, customFieldErrors, handleCustomFieldsChange } = form;
 
   return (
     <>
@@ -41,21 +32,13 @@ const AdditionalDetails: React.FC<{ form: AdmissionFormApi }> = ({ form }) => {
         </div>
       </div>
 
-      {customFieldsLoading ? (
-        <Skeleton className="h-16 w-full rounded-xl" />
-      ) : customFieldDefs.length > 0 ? (
-        <div className="pt-1">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Additional Details</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Fields defined by your institution.</p>
-          <CustomFieldInputs
-            definitions={customFieldDefs}
-            values={customFieldValues}
-            errors={customFieldErrors}
-            onChange={handleCustomFieldChange}
-            onBlur={handleCustomFieldBlur}
-          />
-        </div>
-      ) : null}
+      <PropertyFieldsForm
+        entity="STUDENT"
+        mode="create"
+        values={customFieldValues}
+        onChange={handleCustomFieldsChange}
+        errors={customFieldErrors}
+      />
     </>
   );
 };

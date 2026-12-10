@@ -6,6 +6,10 @@ import {
 } from '../../utils/response';
 import { NotFoundError } from '../../utils/AppError';
 import { emitStudentCreatedWebhook } from '../webhooks/webhooks.hooks';
+import { actorOf, presentRow, presentRows } from '../custom-fields/properties.service';
+
+type WithBranch = { customFields?: unknown; branch?: { id: string } | null; class?: unknown };
+const branchOfRow = (r: WithBranch) => r.branch?.id ?? null;
 
 // =============================================================================
 // Student Controller — thin layer, delegates to student.service.ts
@@ -22,9 +26,11 @@ export async function listStudents(
       req.query as never,
       req.user?.role,
     );
+    // T17: custom properties the viewer may see (list columns / CSV export).
+    const visible = await presentRows(req.tenantId!, 'STUDENT', await actorOf(req), students as WithBranch[], branchOfRow);
     paginatedResponse(
       res,
-      students,
+      visible,
       total,
       Number(req.query.page) || 1,
       Number(req.query.pageSize) || 20,
@@ -41,7 +47,7 @@ export async function getStudent(
 ): Promise<void> {
   try {
     const student = await studentService.getStudent(req.tenantId!, req.params.id, req.user?.role);
-    successResponse(res, student);
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student as typeof student & { customFields?: unknown }, branchOfRow(student as WithBranch)));
   } catch (error) {
     next(error);
   }
@@ -53,8 +59,9 @@ export async function createStudent(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const student = await studentService.createStudent(req.tenantId!, req.body);
-    successResponse(res, student, 'Student created successfully', 201);
+    const actor = await actorOf(req);
+    const student = await studentService.createStudent(req.tenantId!, req.body, actor);
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', actor, student, branchOfRow(student as WithBranch)), 'Student created successfully', 201);
     emitStudentCreatedWebhook(req.tenantId!, student);
   } catch (error) {
     next(error);
@@ -67,12 +74,14 @@ export async function updateStudent(
   next: NextFunction,
 ): Promise<void> {
   try {
+    const actor = await actorOf(req);
     const student = await studentService.updateStudent(
       req.tenantId!,
       req.params.id,
       req.body,
+      actor,
     );
-    successResponse(res, student, 'Student updated successfully');
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', actor, student, branchOfRow(student as WithBranch)), 'Student updated successfully');
   } catch (error) {
     next(error);
   }
@@ -318,7 +327,7 @@ export async function updateMe(
 ): Promise<void> {
   try {
     const student = await studentService.updateMe(req.tenantId!, req.user!.sub, req.body);
-    successResponse(res, student, 'Profile updated successfully');
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student), 'Profile updated successfully');
   } catch (error) {
     next(error);
   }
@@ -344,7 +353,8 @@ export async function getMe(
       res.status(404).json({ success: false, message: 'Student profile not found' });
       return;
     }
-    successResponse(res, student);
+    // T17: only properties shown to students.
+    successResponse(res, await presentRow(req.tenantId!, 'STUDENT', await actorOf(req), student, student.branchId));
   } catch (error) {
     next(error);
   }

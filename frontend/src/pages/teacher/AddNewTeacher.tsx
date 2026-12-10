@@ -5,6 +5,10 @@ import toast from 'react-hot-toast';
 import { Button, Card, CardHeader, Input, Checkbox, PageHeader, Alert } from '../../components/ui';
 import FileUrlField from '@/components/common/FileUrlField';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
+import { PropertyFieldsForm, useFormProperties } from '@/components/properties/PropertyFieldsForm';
+import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
+import { fieldErrors } from '@/lib/properties.api';
+import { initialValues, toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 
 const emptyFormData = () => ({
   firstName: '',
@@ -25,6 +29,14 @@ const AddNewTeacher = () => {
   const [formData, setFormData] = useState(emptyFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  // T17 custom properties of TEACHER.
+  const { definitions: propertyDefs } = useFormProperties('TEACHER');
+  const [props, setProps] = useState<PropertyValues>({});
+  const [propErrors, setPropErrors] = useState<Record<string, string>>({});
+  React.useEffect(() => {
+    if (propertyDefs.length) setProps((p) => (Object.keys(p).length ? p : initialValues(propertyDefs)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [propertyDefs.length]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -39,7 +51,9 @@ const AddNewTeacher = () => {
     if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) errs.email = 'Enter a valid email address';
     if (!formData.password || formData.password.length < 8) errs.password = 'Password must be at least 8 characters';
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    const pErrs = validateProperties(propertyDefs, props, 'create');
+    setPropErrors(pErrs);
+    return Object.keys(errs).length === 0 && Object.keys(pErrs).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,13 +78,17 @@ const AddNewTeacher = () => {
         address: formData.address || undefined,
         permanentAddress: formData.permanentAddress || undefined,
         canManageStudents: formData.canManageStudents,
+        ...(propertyDefs.length ? { customFields: propertyPayload(propertyDefs, props, 'create') } : {}),
       });
       toast.success('Teacher added successfully');
       setFormData(emptyFormData());
       setErrors({});
+      setProps(initialValues(propertyDefs));
+      setPropErrors({});
     } catch (error: any) {
       console.error('Failed to create teacher', error);
-      toast.error(error.response?.data?.message || 'Failed to create teacher');
+      setPropErrors(fieldErrors(error));
+      toast.error(error.response?.data?.errors?.[0]?.message || error.response?.data?.message || 'Failed to create teacher');
     } finally {
       setSubmitting(false);
     }
@@ -78,7 +96,7 @@ const AddNewTeacher = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Add New Teacher" description="Register a new teacher account." />
+      <PageHeader title="Add New Teacher" description="Register a new teacher account." actions={<ManagePropertiesLink object="TEACHER" />} />
 
       <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
         {/* Personal */}
@@ -221,6 +239,15 @@ const AddNewTeacher = () => {
             />
           </div>
         </Card>
+
+        <PropertyFieldsForm
+          entity="TEACHER"
+          mode="create"
+          values={props}
+          onChange={setProps}
+          errors={propErrors}
+          className="glass-card rounded-2xl p-5 space-y-4"
+        />
 
         <div className="flex justify-end">
           <Button type="submit" variant="gradient" isLoading={submitting} fullWidth className="sm:w-auto">

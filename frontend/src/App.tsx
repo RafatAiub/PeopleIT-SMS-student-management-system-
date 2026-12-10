@@ -116,7 +116,9 @@ const CampaignsPage = lazyWithRetry(() => import('./pages/communication/campaign
 const EnquiriesPage = lazyWithRetry(() => import('./pages/admissions/EnquiriesPage'));
 const MyCrmTasksPage = lazyWithRetry(() => import('./pages/admissions/MyTasksPage'));
 const TrashPage = lazyWithRetry(() => import('./pages/settings/trash/TrashPage'));
-const CustomFieldsSettings = lazyWithRetry(() => import('./pages/settings/custom-fields/CustomFieldsSettings'));
+// T17: Settings → Properties replaces the Wave C custom fields page (old URL redirects).
+const PropertiesSettings = lazyWithRetry(() => import('./pages/settings/properties/PropertiesSettings'));
+const CustomFieldsRedirect = lazyWithRetry(() => import('./pages/settings/properties/CustomFieldsRedirect'));
 const GradingScales = lazyWithRetry(() => import('./pages/grading/GradingScales'));
 const Promotion = lazyWithRetry(() => import('./pages/promotion/Promotion'));
 const MeritList = lazyWithRetry(() => import('./pages/results/MeritList'));
@@ -647,13 +649,14 @@ const App = () => {
           </ProtectedRoute>
         } />
 
-        <Route path="/settings/custom-fields" element={
+        <Route path="/settings/properties" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
             <DashboardLayout>
-              <CustomFieldsSettings />
+              <PropertiesSettings />
             </DashboardLayout>
           </ProtectedRoute>
         } />
+        <Route path="/settings/custom-fields" element={<CustomFieldsRedirect />} />
 
         <Route path="/grading" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>

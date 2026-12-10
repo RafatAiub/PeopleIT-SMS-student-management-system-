@@ -27,6 +27,8 @@ export const CreateStaffMemberDto = z.object({
   address: z.string().trim().max(500).optional().nullable(),
   // B063: explicit login choice; omitted ⇒ derived from the designation.
   loginRole: z.enum(['TEACHER', 'LIBRARIAN', 'ACCOUNTANT', 'TRANSPORT_OFFICER', 'NONE']).optional().nullable(),
+  // T17 custom properties (validated by the property engine)
+  customFields: z.record(z.unknown()).optional().nullable(),
 });
 
 export const UpdateStaffMemberDto = CreateStaffMemberDto.omit({ email: true, loginRole: true }).partial();

@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import type { CreateGuardianDtoType, UpdateGuardianDtoType, GuardianQueryDtoType, LinkGuardianDtoType } from './guardian.dto';
 
@@ -18,6 +19,8 @@ const guardianSelect = {
   gender: true,
   avatarUrl: true,
   createdAt: true,
+  // T17 custom properties (stripped per viewer by the controller)
+  customFields: true,
 } as const;
 
 /** B028: optional narrowing — only guardians with a child in these sections. */
@@ -85,14 +88,14 @@ export async function findById(institutionId: string, id: string, scope: Guardia
   });
 }
 
-export async function create(institutionId: string, data: CreateGuardianDtoType) {
+export async function create(institutionId: string, data: Omit<CreateGuardianDtoType, 'customFields'> & { customFields?: Prisma.InputJsonValue }) {
   return prisma.guardian.create({
     data: { ...data, institutionId },
     select: guardianSelect,
   });
 }
 
-export async function update(institutionId: string, id: string, data: UpdateGuardianDtoType) {
+export async function update(institutionId: string, id: string, data: Omit<UpdateGuardianDtoType, 'customFields'> & { customFields?: Prisma.InputJsonValue }) {
   return prisma.guardian.update({
     where: { id },
     data: { ...data, institutionId },

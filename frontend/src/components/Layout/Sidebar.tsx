@@ -413,7 +413,8 @@ const NAV_ENTRIES: NavEntry[] = [
     children: [
       // User Accounts: backend (user.routes.ts) only permits SUPER_ADMIN/ADMIN.
       { to: '/users', label: 'Users', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/settings/custom-fields', label: 'Custom Fields', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // T17: custom properties of every object (was Custom Fields).
+      { to: '/settings/properties', label: 'Properties', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // T5: deleted records for 30 days — restore or delete permanently.
       { to: '/settings/trash', label: 'Trash', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/onboarding/setup', label: 'Setup Wizard', roles: ['SUPER_ADMIN', 'ADMIN'] },

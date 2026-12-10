@@ -1,3 +1,4 @@
+import { prepareValues, recordPropertyChanges, type PropertyActor } from '../custom-fields/properties.service';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { Prisma } from '@prisma/client';
@@ -93,6 +94,8 @@ const staffSelect = {
   status: true,
   staffRole: { select: { id: true, name: true } },
   user: { select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatarUrl: true } },
+  // T17 custom properties
+  customFields: true,
 } satisfies Prisma.StaffProfileSelect;
 
 export async function listStaff(institutionId: string, query: ListQueryDtoType) {
@@ -134,8 +137,10 @@ function generatePassword(): string {
  * StaffProfile. The password is generated server-side and returned once so
  * it never travels in the request body (and so never reaches the audit log).
  */
-export async function createStaff(institutionId: string, data: CreateStaffMemberDtoType) {
+export async function createStaff(institutionId: string, data: CreateStaffMemberDtoType, actor?: PropertyActor) {
   const role = await findRole(institutionId, data.staffRoleId);
+  // T17: custom properties (types, required, unique, auto IDs).
+  const { values: customFields } = await prepareValues('STAFF', institutionId, data.customFields ?? undefined, { isCreate: true, actor });
 
   const existingUser = await prisma.user.findUnique({ where: { email: data.email } });
   if (existingUser) throw new ConflictError(`Email '${data.email}' is already in use`);
@@ -174,6 +179,7 @@ export async function createStaff(institutionId: string, data: CreateStaffMember
         gender: data.gender,
         dateOfBirth: data.dateOfBirth ?? undefined,
         address: data.address || undefined,
+        ...(customFields !== undefined ? { customFields: customFields as Prisma.InputJsonValue } : {}),
       },
       select: staffSelect,
     });
@@ -185,13 +191,19 @@ export async function createStaff(institutionId: string, data: CreateStaffMember
 }
 
 async function findStaff(institutionId: string, id: string) {
-  const staff = await prisma.staffProfile.findFirst({ where: { id, institutionId, status: 'ACTIVE' }, select: { id: true, userId: true } });
+  const staff = await prisma.staffProfile.findFirst({ where: { id, institutionId, status: 'ACTIVE' }, select: { id: true, userId: true, customFields: true } });
   if (!staff) throw new NotFoundError(`Staff member with ID '${id}' not found`);
   return staff;
 }
 
-export async function updateStaff(institutionId: string, id: string, data: UpdateStaffMemberDtoType) {
+export async function updateStaff(institutionId: string, id: string, data: UpdateStaffMemberDtoType, actor?: PropertyActor) {
   const staff = await findStaff(institutionId, id);
+  const { values: customFields, changes } = await prepareValues('STAFF', institutionId, data.customFields ?? undefined, {
+    isCreate: false,
+    existing: staff.customFields,
+    actor,
+    recordId: id,
+  });
   const role = data.staffRoleId ? await findRole(institutionId, data.staffRoleId) : null;
 
   await prisma.$transaction([
@@ -211,9 +223,11 @@ export async function updateStaff(institutionId: string, id: string, data: Updat
         gender: data.gender,
         ...(data.dateOfBirth !== undefined ? { dateOfBirth: data.dateOfBirth } : {}),
         ...(data.address !== undefined ? { address: data.address || null } : {}),
+        ...(customFields !== undefined ? { customFields: customFields as Prisma.InputJsonValue } : {}),
       },
     }),
   ]);
+  await recordPropertyChanges(institutionId, 'STAFF', id, changes, actor?.userId);
 
   return prisma.staffProfile.findUnique({ where: { id }, select: staffSelect });
 }

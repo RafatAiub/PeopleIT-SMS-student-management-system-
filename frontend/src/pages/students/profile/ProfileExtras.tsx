@@ -2,21 +2,17 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Edit2 } from 'lucide-react';
 import apiClient from '../../../api/client';
-import { Button, Card, DescriptionList, ErrorState, Input, Modal, Skeleton, Textarea } from '../../../components/ui';
+import { Button, Card, DescriptionList, Input, Modal, Textarea } from '../../../components/ui';
 import { useT } from '../../../i18n';
-import { useCustomFieldDefinitions } from '../../settings/custom-fields/customFields.queries';
-import { CustomFieldInputs, formatCustomFieldValue } from '../../settings/custom-fields/CustomFieldInputs';
-import {
-  toFormState,
-  toPayload,
-  validateCustomFields,
-  type CustomFieldDefinition,
-  type CustomFieldFormState,
-} from '../../settings/custom-fields/customFields.types';
+import { PropertyValuesView } from '../../../components/properties/PropertyValuesView';
+import { ActivityTimeline } from '../../../components/properties/ActivityTimeline';
+import { useFormProperties } from '../../../components/properties/PropertyFieldsForm';
+import { ManagePropertiesLink } from '../../../components/properties/ManagePropertiesLink';
 
 // Overview-tab cards for the Wave C profile extras (health, emergency
-// contact, previous schooling) and institution-defined custom fields, plus a
-// staff edit modal that saves them through PUT /students/:id.
+// contact, previous schooling) with a staff edit modal (PUT /students/:id),
+// plus the T17 custom properties (PropertyValuesView, edited inline through
+// PATCH /properties/STUDENT/:id/values) and the record's activity timeline.
 
 export interface StudentExtras {
   id: string;
@@ -27,7 +23,7 @@ export interface StudentExtras {
   emergencyContactName?: string | null;
   emergencyContactPhone?: string | null;
   emergencyContactRelation?: string | null;
-  customFields?: Record<string, string | number | null> | null;
+  customFields?: Record<string, unknown> | null;
 }
 
 const SectionTitle: React.FC<{ title: string; action?: React.ReactNode }> = ({ title, action }) => (
@@ -43,8 +39,8 @@ export const ProfileExtras: React.FC<{ student: StudentExtras; canWrite: boolean
   onSaved,
 }) => {
   const t = useT();
-  const defsQuery = useCustomFieldDefinitions();
-  const defs = defsQuery.data || [];
+  const { definitions } = useFormProperties('STUDENT');
+  const hasProperties = definitions.some((d) => !d.archivedAt);
   const [editOpen, setEditOpen] = useState(false);
 
   const emergency = [
@@ -78,24 +74,24 @@ export const ProfileExtras: React.FC<{ student: StudentExtras; canWrite: boolean
       </Card>
 
       <Card className="p-5 sm:p-6">
-        <SectionTitle title={t('Additional details')} action={defs.length ? editButton : undefined} />
-        {defsQuery.isLoading ? (
-          <Skeleton className="h-16 w-full rounded-xl" />
-        ) : defsQuery.isError ? (
-          <ErrorState message={t('Could not load custom fields.')} onRetry={() => defsQuery.refetch()} />
-        ) : defs.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t('No custom fields are configured for this institution.')}
-          </p>
-        ) : (
-          <DescriptionList
-            columns={3}
-            items={defs.map((def) => ({
-              label: def.label,
-              value: formatCustomFieldValue(def, student.customFields?.[def.key]),
-            }))}
+        {hasProperties ? (
+          <PropertyValuesView
+            entity="STUDENT"
+            recordId={student.id}
+            values={student.customFields ?? {}}
+            editable={canWrite}
+            onSaved={onSaved}
           />
+        ) : (
+          <>
+            <SectionTitle title={t('Additional details')} action={<ManagePropertiesLink object="STUDENT" />} />
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('No custom fields are configured for this institution.')}</p>
+          </>
         )}
+      </Card>
+
+      <Card className="p-5 sm:p-6">
+        <ActivityTimeline entityType="STUDENT" entityId={student.id} />
       </Card>
 
       {canWrite && (
@@ -103,7 +99,6 @@ export const ProfileExtras: React.FC<{ student: StudentExtras; canWrite: boolean
           isOpen={editOpen}
           onClose={() => setEditOpen(false)}
           student={student}
-          definitions={defs}
           onSaved={() => {
             setEditOpen(false);
             onSaved();
@@ -138,22 +133,17 @@ const EditExtrasModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   student: StudentExtras;
-  definitions: CustomFieldDefinition[];
   onSaved: () => void;
-}> = ({ isOpen, onClose, student, definitions, onSaved }) => {
+}> = ({ isOpen, onClose, student, onSaved }) => {
   const t = useT();
   const [form, setForm] = useState<ExtrasForm>(toForm(student));
-  const [custom, setCustom] = useState<CustomFieldFormState>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [customErrors, setCustomErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setForm(toForm(student));
-    setCustom(toFormState(student.customFields));
     setErrors({});
-    setCustomErrors({});
   }, [isOpen, student]);
 
   const set = (key: keyof ExtrasForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -164,10 +154,8 @@ const EditExtrasModal: React.FC<{
     const nextErrors: Record<string, string> = {};
     const phone = form.emergencyContactPhone.trim();
     if (phone && !/^[+]?[\d\s()-]{7,20}$/.test(phone)) nextErrors.emergencyContactPhone = t('Enter a valid phone number');
-    const nextCustomErrors = validateCustomFields(definitions, custom);
     setErrors(nextErrors);
-    setCustomErrors(nextCustomErrors);
-    if (Object.keys(nextErrors).length || Object.keys(nextCustomErrors).length) return;
+    if (Object.keys(nextErrors).length) return;
 
     // Empty inputs clear the stored value (null), so staff can remove data.
     const nullable = (v: string) => (v.trim() ? v.trim() : null);
@@ -181,7 +169,6 @@ const EditExtrasModal: React.FC<{
         emergencyContactName: nullable(form.emergencyContactName),
         emergencyContactPhone: nullable(form.emergencyContactPhone),
         emergencyContactRelation: nullable(form.emergencyContactRelation),
-        ...(definitions.length ? { customFields: toPayload(definitions, custom) } : {}),
       });
       toast.success(t('Profile updated'));
       onSaved();
@@ -189,12 +176,6 @@ const EditExtrasModal: React.FC<{
       const serverErrors: { field?: string; message?: string }[] = Array.isArray(err.response?.data?.errors)
         ? err.response.data.errors
         : [];
-      const mapped: Record<string, string> = {};
-      for (const item of serverErrors) {
-        const match = item.field ? /customFields\.(.+)$/.exec(item.field) : null;
-        if (match && item.message) mapped[match[1]] = item.message;
-      }
-      if (Object.keys(mapped).length) setCustomErrors(mapped);
       toast.error(serverErrors[0]?.message || err.response?.data?.message || t('Failed to update student'));
     } finally {
       setSubmitting(false);
@@ -238,20 +219,6 @@ const EditExtrasModal: React.FC<{
           <Input label={t('Previous school')} maxLength={200} value={form.previousSchool} onChange={set('previousSchool')} />
           <Input label={t('Previous class')} maxLength={100} value={form.previousClass} onChange={set('previousClass')} />
         </div>
-        {definitions.length > 0 && (
-          <div className="pt-1">
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">{t('Additional details')}</h4>
-            <CustomFieldInputs
-              definitions={definitions}
-              values={custom}
-              errors={customErrors}
-              onChange={(key, value) => {
-                setCustom((p) => ({ ...p, [key]: value }));
-                if (customErrors[key]) setCustomErrors((p) => ({ ...p, [key]: '' }));
-              }}
-            />
-          </div>
-        )}
       </form>
     </Modal>
   );

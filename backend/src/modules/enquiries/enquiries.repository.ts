@@ -36,6 +36,8 @@ export const enquirySelect = {
   branchId: true,
   branch: { select: { id: true, name: true, nameBn: true } },
   _count: { select: { tasks: { where: { done: false } } } },
+  // T17 custom properties (stripped per viewer by the controller)
+  customFields: true,
 } as const;
 
 function startOfTomorrow(): Date {

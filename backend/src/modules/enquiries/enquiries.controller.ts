@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { paginatedResponse, successResponse } from '../../utils/response';
 import { ValidationError } from '../../utils/AppError';
 import * as service from './enquiries.service';
+import { actorOf, presentRow, presentRows } from '../custom-fields/properties.service';
 
 // =============================================================================
 // Admission Enquiry controller
@@ -29,7 +30,9 @@ function tenant(req: Request): string {
 export const list = wrap(async (req, res) => {
   const query = req.query as never as { page: number; pageSize: number };
   const { items, total } = await service.listEnquiries(tenant(req), query as never, actor(req));
-  paginatedResponse(res, items, total, query.page, query.pageSize);
+  // T17: custom properties the viewer may see (list columns / CSV export).
+  const visible = await presentRows(tenant(req), 'ENQUIRY', await actorOf(req), items as { customFields?: unknown; branchId?: string | null }[], (r) => r.branchId);
+  paginatedResponse(res, visible, total, query.page, query.pageSize);
 });
 
 export const board = wrap(async (req, res) => {
@@ -45,15 +48,20 @@ export const assignees = wrap(async (req, res) => {
 });
 
 export const get = wrap(async (req, res) => {
-  successResponse(res, await service.getEnquiry(tenant(req), req.params.id));
+  const row = await service.getEnquiry(tenant(req), req.params.id);
+  successResponse(res, await presentRow(tenant(req), 'ENQUIRY', await actorOf(req), row, row.branchId));
 });
 
 export const create = wrap(async (req, res) => {
-  successResponse(res, await service.createEnquiry(tenant(req), req.body, actor(req)), 'Enquiry created', 201);
+  const pa = await actorOf(req);
+  const row = await service.createEnquiry(tenant(req), req.body, actor(req), pa);
+  successResponse(res, await presentRow(tenant(req), 'ENQUIRY', pa, row, row.branchId), 'Enquiry created', 201);
 });
 
 export const update = wrap(async (req, res) => {
-  successResponse(res, await service.updateEnquiry(tenant(req), req.params.id, req.body, actor(req)), 'Enquiry updated');
+  const pa = await actorOf(req);
+  const row = await service.updateEnquiry(tenant(req), req.params.id, req.body, actor(req), pa);
+  successResponse(res, await presentRow(tenant(req), 'ENQUIRY', pa, row, row.branchId), 'Enquiry updated');
 });
 
 export const updateStatus = wrap(async (req, res) => {

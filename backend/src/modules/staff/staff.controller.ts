@@ -1,3 +1,4 @@
+import { actorOf } from '../custom-fields/properties.service';
 import { Request, Response, NextFunction } from 'express';
 import * as staffService from './staff.service';
 import { successResponse, paginatedResponse } from '../../utils/response';
@@ -40,11 +41,11 @@ export const listStaff = wrap(async (req, res) => {
 });
 
 export const createStaff = wrap(async (req, res) => {
-  successResponse(res, await staffService.createStaff(req.tenantId!, req.body), 'Staff member created successfully', 201);
+  successResponse(res, await staffService.createStaff(req.tenantId!, req.body, await actorOf(req)), 'Staff member created successfully', 201);
 });
 
 export const updateStaff = wrap(async (req, res) => {
-  successResponse(res, await staffService.updateStaff(req.tenantId!, req.params.id, req.body), 'Staff member updated successfully');
+  successResponse(res, await staffService.updateStaff(req.tenantId!, req.params.id, req.body, await actorOf(req)), 'Staff member updated successfully');
 });
 
 export const deleteStaff = wrap(async (req, res) => {
