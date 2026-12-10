@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { wordSearch } from '../../utils/nameSearch';
 import { prisma } from '../../config/prisma';
 import { studentScope } from '../../config/branchScope';
 import type {
@@ -125,20 +126,13 @@ export async function findAll(
     ...(classId ? { classId } : {}),
     ...(sectionId ? { sectionId } : {}),
     // T6: a student's branch is its class's branch (see config/branchScope.ts).
-    ...(branchId ? { AND: [studentScope([branchId])] } : {}),
     ...(academicYearId ? { academicYearId } : {}),
     ...(status ? { status } : {}),
-    ...(search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { studentId: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-            { phone: { contains: search, mode: 'insensitive' as const } },
-          ],
-        }
-      : {}),
+    // B026: each word of the search must match some field, so a full name works.
+    AND: [
+      ...(branchId ? [studentScope([branchId])] : []),
+      wordSearch(search, ['firstName', 'lastName', 'studentId', 'email', 'phone']),
+    ],
   };
 
   const [students, total] = await prisma.$transaction([

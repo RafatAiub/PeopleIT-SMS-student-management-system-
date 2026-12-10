@@ -9,6 +9,8 @@ import { rights } from '../../middleware/permission.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { UserRole } from '@prisma/client';
 import { CreateUserSchema, UpdateUserSchema, ChangePasswordSchema } from './user.dto';
+import * as userSecurity from './user.security.service';
+import { successResponse } from '../../utils/response';
 
 const router = Router();
 
@@ -93,6 +95,38 @@ router.put(
   requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN),
   validate({ body: UpdateUserSchema }),
   UserController.updateUser
+);
+
+// B078: school admin resets a user's two-step verification or password.
+const AdminResetPasswordSchema = z.object({
+  password: z.string().min(8, 'Password must be at least 8 characters long').max(128).optional(),
+});
+
+router.post(
+  '/:id/reset-2fa',
+  requireRole(UserRole.ADMIN),
+  async (req, res, next) => {
+    try {
+      const out = await userSecurity.resetTwoFactor(req.tenantId!, req.params.id, req.user!.sub);
+      successResponse(res, out, 'Two-step verification has been turned off for this user.');
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  '/:id/reset-password',
+  requireRole(UserRole.ADMIN),
+  validate({ body: AdminResetPasswordSchema }),
+  async (req, res, next) => {
+    try {
+      const out = await userSecurity.resetPassword(req.tenantId!, req.params.id, req.user!.sub, req.body.password);
+      successResponse(res, out, 'Password reset. Share the new password with the user.');
+    } catch (err) {
+      next(err);
+    }
+  },
 );
 
 router.delete(
