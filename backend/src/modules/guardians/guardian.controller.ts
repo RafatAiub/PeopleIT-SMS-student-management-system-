@@ -1,6 +1,16 @@
 import { Request, Response, NextFunction } from 'express';
 import * as guardianService from './guardian.service';
 import { successResponse, paginatedResponse } from '../../utils/response';
+import { getAccess } from '../permissions/permissions.access';
+import { hasRight } from '../permissions/permissions.catalog';
+
+/** B028: role scope + NID visibility for guardian reads. */
+async function viewerOf(req: Request): Promise<guardianService.GuardianViewer> {
+  const role = req.user!.role;
+  const access = req.access ?? (await getAccess(req.user!.sub, req.tenantId!, role));
+  const canSeeNid = role === 'ADMIN' || role === 'SUPER_ADMIN' || (access.governed && hasRight(access.rights, 'guardians', 'edit'));
+  return { userId: req.user!.sub, role, canSeeNid };
+}
 
 // =============================================================================
 // Guardian Controller
@@ -8,14 +18,14 @@ import { successResponse, paginatedResponse } from '../../utils/response';
 
 export async function listGuardians(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { guardians, total } = await guardianService.listGuardians(req.tenantId!, req.query as never);
+    const { guardians, total } = await guardianService.listGuardians(req.tenantId!, req.query as never, await viewerOf(req));
     paginatedResponse(res, guardians, total, Number(req.query.page) || 1, Number(req.query.pageSize) || 20);
   } catch (error) { next(error); }
 }
 
 export async function getGuardian(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const guardian = await guardianService.getGuardian(req.tenantId!, req.params.id);
+    const guardian = await guardianService.getGuardian(req.tenantId!, req.params.id, await viewerOf(req));
     successResponse(res, guardian);
   } catch (error) { next(error); }
 }

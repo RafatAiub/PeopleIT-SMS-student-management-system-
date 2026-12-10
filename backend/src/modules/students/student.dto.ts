@@ -77,6 +77,12 @@ export const SelfUpdateStudentDto = z.object({
   ...emergencyContactFields(),
 });
 
+// B045: POST /students (the admission form) must place the student in a
+// class section. Update keeps the base (optional, clearable) field.
+export const AdmitStudentDto = CreateStudentDto.extend({
+  sectionId: z.string().min(1, 'Class section is required'),
+});
+
 export const UpdateStudentDto = CreateStudentDto.partial().extend({
   status: z.enum(['ACTIVE', 'INACTIVE', 'GRADUATED', 'TRANSFERRED', 'PENDING']).optional(),
 });

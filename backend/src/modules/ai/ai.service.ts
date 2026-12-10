@@ -380,9 +380,11 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-export async function getDashboardInsights(ctx: AiCallContext, refresh = false) {
+export async function getDashboardInsights(ctx: AiCallContext, refresh = false, includeFinance = true) {
   const { institutionId } = ctx;
-  const cached = insightCache.get(institutionId);
+  // B002: finance figures are cached separately from the finance-free view.
+  const cacheKey = `${institutionId}:${includeFinance ? 'fin' : 'nofin'}`;
+  const cached = insightCache.get(cacheKey);
   // Real-model summaries are cached per institution so every dashboard load doesn't cost an API call.
   if (!refresh && cached && Date.now() - cached.at < INSIGHT_TTL_MS && getAiConfig().configured) return cached.value;
 
@@ -391,18 +393,24 @@ export async function getDashboardInsights(ctx: AiCallContext, refresh = false) 
   const d60 = new Date(now.getTime() - 60 * 86400000);
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const [studentCount, staffCount, openAgg, overdueCount, noticesCount, att30, present30, att60, present60, collected, newAdmissions, pendingDrafts] =
+  // B002: fee/collection queries run only for viewers with the fees view right.
+  const finance = includeFinance
+    ? await Promise.all([
+        prisma.invoice.aggregate({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL'] } }, _sum: { dueAmount: true }, _count: { _all: true } }),
+        prisma.invoice.count({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL', 'OVERDUE'] }, dueDate: { lt: now } } }),
+        prisma.payment.aggregate({ where: { invoice: { institutionId }, status: 'COMPLETED', paidAt: { gte: monthStart } }, _sum: { amount: true } }),
+      ])
+    : null;
+
+  const [studentCount, staffCount, noticesCount, att30, present30, att60, present60, newAdmissions, pendingDrafts] =
     await Promise.all([
       prisma.student.count({ where: { institutionId, status: 'ACTIVE' } }),
       prisma.staffProfile.count({ where: { institutionId, status: 'ACTIVE' } }),
-      prisma.invoice.aggregate({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL'] } }, _sum: { dueAmount: true }, _count: { _all: true } }),
-      prisma.invoice.count({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL', 'OVERDUE'] }, dueDate: { lt: now } } }),
       prisma.notice.count({ where: { institutionId, isActive: true } }),
       prisma.attendance.count({ where: { institutionId, date: { gte: d30 } } }),
       prisma.attendance.count({ where: { institutionId, date: { gte: d30 }, status: { in: ['PRESENT', 'LATE'] } } }),
       prisma.attendance.count({ where: { institutionId, date: { gte: d60, lt: d30 } } }),
       prisma.attendance.count({ where: { institutionId, date: { gte: d60, lt: d30 }, status: { in: ['PRESENT', 'LATE'] } } }),
-      prisma.payment.aggregate({ where: { invoice: { institutionId }, status: 'COMPLETED', paidAt: { gte: monthStart } }, _sum: { amount: true } }),
       prisma.student.count({ where: { institutionId, admissionDate: { gte: monthStart } } }),
       safe(() => prisma.aiDraft.count({ where: { institutionId, status: AiDraftStatus.DRAFT } }), null as number | null),
     ]);
@@ -411,16 +419,19 @@ export async function getDashboardInsights(ctx: AiCallContext, refresh = false) 
   const facts: DashboardFacts = {
     studentCount,
     staffCount,
-    totalOutstandingDue: Number(openAgg._sum.dueAmount ?? 0),
-    unpaidInvoiceCount: openAgg._count._all,
-    overdueInvoiceCount: overdueCount,
+    totalOutstandingDue: finance ? Number(finance[0]._sum.dueAmount ?? 0) : null,
+    unpaidInvoiceCount: finance ? finance[0]._count._all : null,
+    overdueInvoiceCount: finance ? finance[1] : null,
     noticesCount,
     attendanceAvg: rate(present30, att30),
     attendancePrevAvg: rate(present60, att60),
-    collectedThisMonth: Number(collected._sum.amount ?? 0),
+    collectedThisMonth: finance ? Number(finance[2]._sum.amount ?? 0) : null,
     newAdmissionsThisMonth: newAdmissions,
     pendingDrafts,
   };
+  const promptFacts = includeFinance
+    ? facts
+    : Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== null));
 
   const ai = await runAi(ctx, {
     feature: 'dashboard_insights',
@@ -429,7 +440,8 @@ export async function getDashboardInsights(ctx: AiCallContext, refresh = false) 
       'one line "Executive Summary for Institution:", then 4–7 lines starting with "- " stating key facts, then a blank line, ' +
       'a line "Recommendations:", then 2–4 numbered lines like "1. Title: advice". Money is in BDT. ' +
       GROUNDING_RULES,
-    prompt: `School facts (attendance rates are PRESENT+LATE over recorded days; null = no records):\n${JSON.stringify(facts, null, 2)}`,
+    prompt: `School facts (attendance rates are PRESENT+LATE over recorded days; null = no records):\n${JSON.stringify(promptFacts, null, 2)}` +
+      (includeFinance ? '' : '\nThis reader is a teacher: do not mention fees, dues, collections or money at all.'),
     demoText: templateDashboardSummary(facts),
     maxTokens: 700,
   });
@@ -456,7 +468,7 @@ export async function getDashboardInsights(ctx: AiCallContext, refresh = false) 
     model: ai.model,
     ...(ai.aiError ? { aiError: ai.aiError } : {}),
   };
-  if (!ai.demo) insightCache.set(institutionId, { at: Date.now(), value });
+  if (!ai.demo) insightCache.set(cacheKey, { at: Date.now(), value });
   return value;
 }
 

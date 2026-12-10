@@ -86,6 +86,10 @@ async function assertStudentLookupsBelongToInstitution(
       where: { id: data.sectionId, class: { branch: { institutionId } } },
     });
     if (!section) throw new NotFoundError(`Section with ID '${data.sectionId}' not found`);
+    // B045: the section decides the class; a mismatched pair is refused.
+    if (data.classId && data.classId !== section.classId) {
+      throw new ValidationError('The section does not belong to the selected class');
+    }
   }
   if (data.academicYearId) {
     const academicYear = await prisma.academicYear.findFirst({
@@ -95,15 +99,53 @@ async function assertStudentLookupsBelongToInstitution(
   }
 }
 
-export async function listStudents(institutionId: string, query: StudentQueryDtoType) {
-  return studentRepository.findAll(institutionId, query);
+/**
+ * B052/B093: a LIBRARIAN only needs to find a student to issue a book — name,
+ * ID, roll and class/section. Phone, DOB, address, blood group, guardians and
+ * the rest never leave the server for that role.
+ */
+export const MINIMAL_LOOKUP_ROLES = new Set(['LIBRARIAN']);
+
+type LookupSource = {
+  id: string;
+  studentId: string;
+  firstName: string;
+  lastName: string;
+  rollNumber?: string | number | null;
+  status?: unknown;
+  avatarUrl?: string | null;
+  class?: { id: string; name: string } | null;
+  section?: { id: string; name: string } | null;
+};
+
+export function toStudentLookup(s: LookupSource) {
+  return {
+    id: s.id,
+    studentId: s.studentId,
+    firstName: s.firstName,
+    lastName: s.lastName,
+    rollNumber: s.rollNumber ?? null,
+    status: s.status,
+    avatarUrl: s.avatarUrl ?? null,
+    class: s.class ? { id: s.class.id, name: s.class.name } : null,
+    section: s.section ? { id: s.section.id, name: s.section.name } : null,
+  };
 }
 
-export async function getStudent(institutionId: string, id: string) {
+export async function listStudents(institutionId: string, query: StudentQueryDtoType, viewerRole?: string) {
+  const result = await studentRepository.findAll(institutionId, query);
+  if (viewerRole && MINIMAL_LOOKUP_ROLES.has(viewerRole)) {
+    return { ...result, students: result.students.map((st) => toStudentLookup(st as LookupSource)) };
+  }
+  return result;
+}
+
+export async function getStudent(institutionId: string, id: string, viewerRole?: string) {
   const student = await studentRepository.findById(institutionId, id);
   if (!student) {
     throw new NotFoundError(`Student with ID '${id}' not found`);
   }
+  if (viewerRole && MINIMAL_LOOKUP_ROLES.has(viewerRole)) return toStudentLookup(student as LookupSource);
   return student;
 }
 
@@ -130,9 +172,14 @@ export async function createStudent(
     throw new ConflictError(`Email '${data.email}' is already in use`);
   }
 
+  await assertStudentLookupsBelongToInstitution(institutionId, data);
+  // B045: a section implies its class — never store a section without one.
+  if (data.sectionId && !data.classId) {
+    const section = await prisma.section.findFirst({ where: { id: data.sectionId }, select: { classId: true } });
+    data = { ...data, classId: section?.classId ?? null };
+  }
   await assertDepartmentIfRequired(institutionId, data.classId, data.department);
   await assertCategoryBelongsToInstitution(institutionId, data.categoryId);
-  await assertStudentLookupsBelongToInstitution(institutionId, data);
 
   // Validated against the tenant's CustomFieldDefinitions (types + required);
   // undefined when nothing is configured and nothing was sent.
@@ -158,6 +205,7 @@ export async function createStudent(
         email: data.email,
         passwordHash,
         role: 'STUDENT',
+        emailVerifiedAt: new Date(), // B059: admin-created accounts are trusted
         firstName: data.firstName,
         lastName: data.lastName,
         phone: data.phone ?? undefined,
@@ -444,6 +492,30 @@ const BULK_WRITE_CHUNK_SIZE = 500;
  * up front (both that they belong to this institution AND to this section):
  * the whole request is rejected if any id doesn't belong — no silent skips.
  */
+/**
+ * B029 (pure): the first roll number held by two students of the same session
+ * in one section, or null. Rolls compare trimmed and case-insensitively;
+ * "012" and "12" are the same roll.
+ */
+export function findDuplicateRoll(
+  rows: { id: string; name: string; session: string | null; roll: string | null | undefined }[],
+): { roll: string; names: string[] } | null {
+  const seen = new Map<string, { roll: string; names: string[] }>();
+  for (const r of rows) {
+    const raw = (r.roll ?? '').trim();
+    if (!raw) continue;
+    const norm = /^\d+$/.test(raw) ? String(Number(raw)) : raw.toLowerCase();
+    const key = `${r.session ?? ''}|${norm}`;
+    const hit = seen.get(key);
+    if (hit) {
+      hit.names.push(r.name);
+      return hit;
+    }
+    seen.set(key, { roll: raw, names: [r.name] });
+  }
+  return null;
+}
+
 export async function updateRollNumbers(
   institutionId: string,
   actorUserId: string,
@@ -474,13 +546,33 @@ export async function updateRollNumbers(
     );
   }
 
+  // B029: a roll number is unique per class + section + session. Check the
+  // final state of the whole section (rolls being saved plus everyone else's
+  // current roll), not only the submitted rows.
+  const sectionStudents = await prisma.student.findMany({
+    where: { institutionId, sectionId: data.sectionId, status: { in: ['ACTIVE', 'PENDING', 'INACTIVE'] } },
+    select: { id: true, rollNumber: true, academicYearId: true, firstName: true, lastName: true },
+  });
+  const incoming = new Map(data.assignments.map((a) => [a.studentId, a.rollNumber.trim()]));
+  const duplicate = findDuplicateRoll(
+    sectionStudents.map((st) => ({
+      id: st.id,
+      name: `${st.firstName} ${st.lastName}`.trim(),
+      session: st.academicYearId,
+      roll: incoming.has(st.id) ? incoming.get(st.id)! : st.rollNumber,
+    })),
+  );
+  if (duplicate) {
+    throw new ConflictError(`Roll ${duplicate.roll} is used twice in this section (${duplicate.names.join(', ')}).`);
+  }
+
   for (let i = 0; i < data.assignments.length; i += BULK_WRITE_CHUNK_SIZE) {
     const chunk = data.assignments.slice(i, i + BULK_WRITE_CHUNK_SIZE);
     await prisma.$transaction(
       chunk.map((a) =>
         prisma.student.update({
           where: { id: a.studentId },
-          data: { rollNumber: a.rollNumber },
+          data: { rollNumber: a.rollNumber.trim() },
         }),
       ),
     );
@@ -772,6 +864,7 @@ export async function approveStudentApplication(institutionId: string, id: strin
         email,
         passwordHash,
         role: 'STUDENT',
+        emailVerifiedAt: new Date(), // B059: admin-created accounts are trusted
         firstName: student.firstName,
         lastName: student.lastName,
         phone: student.phone ?? undefined,

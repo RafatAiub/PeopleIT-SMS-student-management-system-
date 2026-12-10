@@ -1,6 +1,6 @@
 import { UserRole } from '@prisma/client';
 import { prisma } from '../../config/prisma';
-import { allRights, isAllPowerful, isStaffRole, normalizeRights, systemDefault, type Rights } from './permissions.catalog';
+import { allRights, isAllPowerful, isLegacyDefault, isStaffRole, normalizeRights, systemDefault, type Rights } from './permissions.catalog';
 
 // =============================================================================
 // T6 effective access of one user in one school, cached in memory.
@@ -93,7 +93,12 @@ async function load(userId: string, institutionId: string, role: string): Promis
     where: { institutionId_role: { institutionId, role: role as UserRole } },
     select: { rights: true },
   });
-  if (row) return { ...base, governed: true, source: 'school', rights: normalizeRights(row.rights), branchIds };
+  if (row) {
+    const stored = normalizeRights(row.rights);
+    // B061: a grid saved as the old default was never customised — use today's.
+    if (isLegacyDefault(role, stored)) return { ...base, governed: true, source: 'default', rights: systemDefault(role), branchIds };
+    return { ...base, governed: true, source: 'school', rights: stored, branchIds };
+  }
   return { ...base, governed: true, source: 'default', rights: systemDefault(role), branchIds };
 }
 

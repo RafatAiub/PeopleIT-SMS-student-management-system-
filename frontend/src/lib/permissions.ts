@@ -289,7 +289,11 @@ export function canOpen(path: string, roles: readonly string[] | undefined, role
   if (!perm || !perms || !perms.governed) return roleOk;
   const [feature, action] = perm;
   if (roleOk) return hasRight(perms.rights, feature, action);
-  return !!roles?.includes('ADMIN') && hasRight(perms.elevated, feature, action);
+  // B065: a custom role that ADDS any right on this feature (e.g. Exams:
+  // Publish for a teacher) opens the feature's ADMIN page as long as the
+  // page's own right (usually view) is in the grid — the server then gates
+  // each action separately.
+  return !!roles?.includes('ADMIN') && hasRight(perms.rights, feature, action) && (perms.elevated?.[feature]?.length ?? 0) > 0;
 }
 
 /**

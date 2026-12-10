@@ -4,6 +4,8 @@ import * as analytics from './ai.analytics.service';
 import * as knowledge from './ai.knowledge.service';
 import { successResponse, paginatedResponse } from '../../utils/response';
 import type { AiCallContext } from './ai.client';
+import { getAccess } from '../permissions/permissions.access';
+import { hasRight } from '../permissions/permissions.catalog';
 
 type Handler = (req: Request, res: Response) => Promise<unknown>;
 
@@ -93,7 +95,11 @@ export const draftMessage = wrap(async (req, res) => {
 
 // ── 6. Dashboard ────────────────────────────────────────────────────────────
 export const getDashboardInsights = wrap(async (req, res) => {
-  successResponse(res, await aiService.getDashboardInsights(ctxOf(req), Boolean(q(req).refresh)), 'Dashboard insights generated successfully');
+  // B002: fee figures only for ADMIN/SUPER_ADMIN or a role whose grid grants fees view.
+  const role = req.user!.role;
+  const access = req.access ?? (await getAccess(req.user!.sub, req.tenantId!, role));
+  const includeFinance = role === 'ADMIN' || role === 'SUPER_ADMIN' || (access.governed && hasRight(access.rights, 'fees', 'view'));
+  successResponse(res, await aiService.getDashboardInsights(ctxOf(req), Boolean(q(req).refresh), includeFinance), 'Dashboard insights generated successfully');
 });
 
 // ── 7. Workload ─────────────────────────────────────────────────────────────

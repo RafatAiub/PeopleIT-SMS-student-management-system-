@@ -10,15 +10,16 @@ import { errorMessage, type AiMode } from '../aiUtils';
 interface InsightsData extends AiMode {
   studentCount: number;
   staffCount: number;
-  totalOutstandingDue: number;
+  /** B002: null when the viewer has no fees view right. */
+  totalOutstandingDue: number | null;
   summary: string;
   generatedAt: string;
   statistics: {
     attendanceAvg: number;
     attendancePrevAvg: number | null;
-    unpaidInvoiceCount?: number;
-    overdueInvoiceCount?: number;
-    collectedThisMonth?: number;
+    unpaidInvoiceCount?: number | null;
+    overdueInvoiceCount?: number | null;
+    collectedThisMonth?: number | null;
     newAdmissionsThisMonth?: number;
     pendingDrafts?: number | null;
     hasAttendanceData?: boolean;
@@ -73,13 +74,15 @@ export default function OverviewTab() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard label={t('Active students')} value={formatNumber(d.studentCount)} icon={<Users className="w-5 h-5" />} tone="primary" />
         <StatCard label={t('Active staff')} value={formatNumber(d.staffCount)} icon={<Briefcase className="w-5 h-5" />} tone="info" />
-        <StatCard
-          label={t('Outstanding due')}
-          value={formatCurrency(d.totalOutstandingDue)}
-          icon={<Wallet className="w-5 h-5" />}
-          tone="danger"
-          hint={s.overdueInvoiceCount !== undefined ? t('{n} invoices past due', { n: formatNumber(s.overdueInvoiceCount) }) : undefined}
-        />
+        {d.totalOutstandingDue != null && (
+          <StatCard
+            label={t('Outstanding due')}
+            value={formatCurrency(d.totalOutstandingDue)}
+            icon={<Wallet className="w-5 h-5" />}
+            tone="danger"
+            hint={s.overdueInvoiceCount != null ? t('{n} invoices past due', { n: formatNumber(s.overdueInvoiceCount) }) : undefined}
+          />
+        )}
         <StatCard
           label={t('Attendance (30 days)')}
           value={s.hasAttendanceData === false ? t('No records') : `${formatNumber(s.attendanceAvg, { maximumFractionDigits: 1 })}%`}

@@ -9,21 +9,44 @@ import type {
   LinkGuardianDtoType,
 } from './guardian.dto';
 import { moveToTrash } from '../trash/trash.service';
+import { teacherSectionIds } from '../reports/analytics.scope';
 
 // =============================================================================
 // Guardian Service — Business logic
 // =============================================================================
 
-export async function listGuardians(institutionId: string, query: GuardianQueryDtoType) {
-  return guardianRepository.findAll(institutionId, query);
+/**
+ * B028: who is reading. A TEACHER sees only guardians of students in their
+ * own sections (class-teacher + timetable). The NID number is shown only to
+ * ADMIN/SUPER_ADMIN or a role whose grid grants guardians edit.
+ */
+export interface GuardianViewer {
+  userId: string;
+  role: string;
+  canSeeNid: boolean;
 }
 
-export async function getGuardian(institutionId: string, id: string) {
-  const guardian = await guardianRepository.findById(institutionId, id);
+async function scopeFor(institutionId: string, viewer?: GuardianViewer): Promise<guardianRepository.GuardianScope> {
+  if (viewer?.role !== 'TEACHER') return {};
+  return { sectionIds: [...(await teacherSectionIds(institutionId, viewer.userId))] };
+}
+
+function redact<T extends { nidNumber?: string | null }>(row: T, viewer?: GuardianViewer): T {
+  if (!viewer || viewer.canSeeNid) return row;
+  return { ...row, nidNumber: null };
+}
+
+export async function listGuardians(institutionId: string, query: GuardianQueryDtoType, viewer?: GuardianViewer) {
+  const { guardians, total } = await guardianRepository.findAll(institutionId, query, await scopeFor(institutionId, viewer));
+  return { guardians: guardians.map((g) => redact(g, viewer)), total };
+}
+
+export async function getGuardian(institutionId: string, id: string, viewer?: GuardianViewer) {
+  const guardian = await guardianRepository.findById(institutionId, id, await scopeFor(institutionId, viewer));
   if (!guardian) {
     throw new NotFoundError(`Guardian with ID '${id}' not found`);
   }
-  return guardian;
+  return redact(guardian, viewer);
 }
 
 export async function createGuardian(institutionId: string, data: CreateGuardianDtoType) {
