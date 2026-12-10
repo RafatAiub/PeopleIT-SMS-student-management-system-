@@ -10,6 +10,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useModules, useUpdateModules } from '@/hooks/useModules';
 import { apiErrorMessage, useOnboarding, useUpdateOnboarding, type OnboardingItem } from '@/components/saas/saas.api';
 import { InstitutionDefaultsCard } from '../settings/tabs/InstitutionDefaultsCard';
+import { StarterDataCard } from './StarterDataCard';
 
 // =============================================================================
 // Setup wizard (SUPER_ADMIN, ADMIN) — /onboarding/setup
@@ -270,6 +271,8 @@ const SetupWizard: React.FC = () => {
               )}
             </Card>
           )}
+          {/* B044: starter classes are opt-in, never created by viewing a page. */}
+          {current.kind === 'item' && current.item.key === 'classes' && !current.item.done && <StarterDataCard />}
 
           {current.kind === 'finish' && (
             <Card className="text-center py-10">

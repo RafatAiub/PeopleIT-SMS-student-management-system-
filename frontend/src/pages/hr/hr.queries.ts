@@ -52,7 +52,10 @@ export function useStaffList(params: StaffListParams) {
 export function useCreateStaff() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (dto: NewStaffForm) => apiClient.post('/hr/staff', dto),
+    mutationFn: (dto: NewStaffForm) => {
+      const { loginRole, ...rest } = dto;
+      return apiClient.post('/hr/staff', loginRole ? { ...rest, loginRole } : rest);
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [STAFF_KEY] });
       toast.success('New staff profile created successfully.');

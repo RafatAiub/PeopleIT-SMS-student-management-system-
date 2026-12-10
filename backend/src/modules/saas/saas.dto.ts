@@ -14,3 +14,20 @@ export const UpdateOnboardingDto = z
   });
 
 export type UpdateOnboardingDtoType = z.infer<typeof UpdateOnboardingDto>;
+
+// B044: opt-in starter data from the setup wizard. Every part is optional;
+// omitted classes/sections use the defaults, `classes: []` creates none.
+export const StarterDataDto = z.object({
+  classes: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+  sections: z.array(z.string().trim().min(1).max(20)).max(12).optional(),
+  sessionYear: z
+    .object({
+      label: z.string().trim().min(1).max(40),
+      startDate: z.coerce.date(),
+      endDate: z.coerce.date(),
+    })
+    .optional(),
+  standardExams: z.boolean().optional(),
+});
+
+export type StarterDataDtoType = z.infer<typeof StarterDataDto>;

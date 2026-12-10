@@ -7,6 +7,8 @@ export const CreateStaffDto = z
     email: z.string().trim().toLowerCase().email('Invalid email format').optional().nullable().or(z.literal('')),
     phone: z.string().optional().nullable(),
     role: z.string().optional().nullable(),
+    // B062: explicit login choice; omitted ⇒ derived from the role/title.
+    loginRole: z.enum(['TEACHER', 'LIBRARIAN', 'ACCOUNTANT', 'TRANSPORT_OFFICER', 'NONE']).optional().nullable(),
     title: z.string().optional().nullable(),
     designation: z.string().optional().nullable(),
     department: z.string().optional().nullable().default('General'),
@@ -63,6 +65,7 @@ export const CreateStaffDto = z
       email: data.email || undefined,
       phone: data.phone || undefined,
       role: data.role || undefined,
+      loginRole: data.loginRole || undefined,
       designation: finalDesignation,
       department: data.department || 'General',
       joiningDate: data.joiningDate || undefined,

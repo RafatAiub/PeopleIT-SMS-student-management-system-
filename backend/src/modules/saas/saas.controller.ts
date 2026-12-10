@@ -3,6 +3,7 @@ import { successResponse } from '../../utils/response';
 import { ValidationError } from '../../utils/AppError';
 import * as entitlementsService from './entitlements.service';
 import * as onboardingService from './onboarding.service';
+import * as starterData from './starterData.service';
 
 function tenantOf(req: Request): string {
   if (!req.tenantId) {
@@ -44,6 +45,15 @@ export async function getOnboarding(req: Request, res: Response, next: NextFunct
 export async function updateOnboarding(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     successResponse(res, await onboardingService.updateOnboarding(tenantOf(req), req.body), 'Onboarding updated');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** B044: POST /saas/onboarding/starter-data — explicit, opt-in seeding. */
+export async function createStarterData(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    successResponse(res, await starterData.createStarterData(req.tenantId!, req.body), 'Starter data created', 201);
   } catch (error) {
     next(error);
   }

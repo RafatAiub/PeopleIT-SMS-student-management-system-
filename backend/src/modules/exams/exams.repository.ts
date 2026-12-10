@@ -33,20 +33,6 @@ export async function findAcademicYears(institutionId: string) {
   });
 }
 
-// Same default-year convention as students' /meta/classes self-heal: the
-// calendar year as the label, marked current.
-export async function createDefaultAcademicYear(institutionId: string) {
-  const year = new Date().getFullYear().toString();
-  return prisma.academicYear.create({
-    data: {
-      institutionId,
-      label: year,
-      startDate: new Date(`${year}-01-01`),
-      endDate: new Date(`${year}-12-31`),
-      isCurrent: true,
-    },
-  });
-}
 
 export async function findAcademicYearById(institutionId: string, id: string) {
   return prisma.academicYear.findFirst({ where: { id, institutionId }, select: { id: true } });
