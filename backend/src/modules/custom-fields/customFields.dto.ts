@@ -1,12 +1,15 @@
 import { z } from 'zod';
-import { CUSTOM_FIELD_KEY_PATTERN, CUSTOM_FIELD_TYPES } from './customFields.validation';
+import { CUSTOM_FIELD_KEY_PATTERN } from './customFields.validation';
+import { ENTITY_KEYS } from './properties.entities';
+import { PROPERTY_TYPES } from './properties.logic';
 
 // =============================================================================
 // Custom field definition DTOs
 // =============================================================================
 
-export const CustomFieldEntityEnum = z.enum(['STUDENT']);
-export const CustomFieldTypeEnum = z.enum(CUSTOM_FIELD_TYPES);
+// T17: every object of the property engine, every property type.
+export const CustomFieldEntityEnum = z.enum(ENTITY_KEYS);
+export const CustomFieldTypeEnum = z.enum(PROPERTY_TYPES);
 
 const options = z
   .array(z.string().trim().min(1).max(100))
@@ -29,7 +32,7 @@ export const CreateCustomFieldDto = z
     sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
   })
   .superRefine((v, ctx) => {
-    if (v.type === 'select' && (!v.options || v.options.length === 0)) {
+    if (['select', 'radio', 'multiselect'].includes(v.type) && (!v.options || v.options.length === 0)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: 'A select field needs at least one option' });
     }
   });
@@ -48,6 +51,7 @@ export const CustomFieldQueryDto = z.object({
 });
 
 export const ReorderCustomFieldsDto = z.object({
+  entity: CustomFieldEntityEnum.optional(),
   ids: z.array(z.string().min(1)).min(1).max(200),
 });
 

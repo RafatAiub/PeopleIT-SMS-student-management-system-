@@ -1,109 +1,102 @@
-import { Prisma } from '@prisma/client';
-import { ConflictError, NotFoundError, ValidationError } from '../../utils/AppError';
-import { logger } from '../../utils/logger';
-import * as repo from './customFields.repository';
-import { CustomFieldDef, CustomFieldValues, keyFromLabel, validateCustomFieldValues } from './customFields.validation';
+import { ConflictError } from '../../utils/AppError';
+import * as engine from './properties.service';
+import type { PropertyActor } from './properties.service';
+import type { CustomFieldValues } from './customFields.validation';
 import type { CreateCustomFieldDtoType, UpdateCustomFieldDtoType } from './customFields.dto';
 
 // =============================================================================
-// Custom field definitions (entity STUDENT for now)
+// Wave C custom fields API (/api/v1/custom-fields) — kept working on top of
+// the T17 property engine (properties.service.ts). Same request/response
+// shapes as before: options are a string[] of values, archived properties are
+// not listed, and DELETE archives a property that still has values.
 // =============================================================================
 
-export function listDefinitions(institutionId: string, entity = 'STUDENT') {
-  return repo.list(institutionId, entity);
+type Row = Awaited<ReturnType<typeof engine.createDefinition>>;
+
+/** Legacy shape: options as string[] (values). */
+function legacy(row: Row) {
+  return { ...row, options: row.options.length ? row.options.map((o) => o.value) : null };
 }
 
-export async function createDefinition(institutionId: string, data: CreateCustomFieldDtoType) {
-  const key = data.key ?? keyFromLabel(data.label);
-  if (await repo.findByKey(institutionId, data.entity, key)) {
-    throw new ConflictError(`A custom field with key '${key}' already exists`);
-  }
-  const created = await repo.create({
+export async function listDefinitions(institutionId: string, entity = 'STUDENT') {
+  const rows = (await engine.loadDefinitions(institutionId, entity)).filter((d) => !d.archivedAt);
+  return rows.map((r) => legacy(engine.toDefinitionDto(r)));
+}
+
+export async function createDefinition(institutionId: string, data: CreateCustomFieldDtoType, actor?: PropertyActor) {
+  const created = await engine.createDefinition(
     institutionId,
-    entity: data.entity,
-    key,
-    label: data.label,
-    type: data.type,
-    options: data.type === 'select' && data.options ? data.options : Prisma.DbNull,
-    required: data.required,
-    sortOrder: data.sortOrder,
-  });
-  logger.info('Custom field created', { institutionId, key, entity: data.entity });
-  return created;
+    {
+      entity: data.entity,
+      key: data.key,
+      label: data.label,
+      type: data.type,
+      required: data.required,
+      sortOrder: data.sortOrder,
+      options: data.options ?? null,
+      isUnique: false,
+      showOnCreate: true,
+      showOnEdit: true,
+      showInTable: false,
+      // Wave C fields were visible to every staff member.
+      visibility: 'ALL_STAFF',
+    },
+    actor ?? engine.SYSTEM_ACTOR,
+  );
+  return legacy(created);
 }
 
-export async function updateDefinition(institutionId: string, id: string, data: UpdateCustomFieldDtoType) {
-  const existing = await repo.findById(institutionId, id);
-  if (!existing) throw new NotFoundError('Custom field not found');
+export async function updateDefinition(institutionId: string, id: string, data: UpdateCustomFieldDtoType, actor?: PropertyActor) {
+  const updated = await engine.updateDefinition(
+    institutionId,
+    id,
+    {
+      ...(data.label !== undefined ? { label: data.label } : {}),
+      ...(data.type !== undefined ? { type: data.type } : {}),
+      ...(data.required !== undefined ? { required: data.required } : {}),
+      ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
+      ...(data.options !== undefined && data.options !== null
+        ? { config: { options: data.options.map((o) => ({ value: o, label: o })) } }
+        : {}),
+    },
+    actor ?? engine.SYSTEM_ACTOR,
+  );
+  return legacy(updated);
+}
 
-  const type = data.type ?? existing.type;
-  const options = data.options !== undefined ? data.options : (existing.options as string[] | null);
-  if (type === 'select' && (!Array.isArray(options) || options.length === 0)) {
-    throw new ValidationError('A select field needs at least one option');
+/** Unused property: deleted. In use: archived (values kept), as the old API never refused. */
+export async function deleteDefinition(institutionId: string, id: string, actor?: PropertyActor) {
+  try {
+    await engine.deleteDefinition(institutionId, id);
+  } catch (error) {
+    if (!(error instanceof ConflictError)) throw error;
+    await engine.archiveDefinition(institutionId, id, actor ?? engine.SYSTEM_ACTOR);
   }
-
-  const updated = await repo.update(institutionId, id, {
-    ...(data.label !== undefined ? { label: data.label } : {}),
-    ...(data.type !== undefined ? { type: data.type } : {}),
-    ...(data.required !== undefined ? { required: data.required } : {}),
-    ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
-    ...(data.options !== undefined || data.type !== undefined
-      ? { options: type === 'select' && options ? options : Prisma.DbNull }
-      : {}),
-  });
-  return updated;
 }
 
-/** Deleting a definition leaves stored values in place (harmless: unknown keys are ignored and dropped on next save). */
-export async function deleteDefinition(institutionId: string, id: string) {
-  const existing = await repo.findById(institutionId, id);
-  if (!existing) throw new NotFoundError('Custom field not found');
-  await repo.remove(institutionId, id);
-}
-
-export async function reorderDefinitions(institutionId: string, ids: string[]) {
-  await repo.reorder(institutionId, ids);
-  return repo.list(institutionId, 'STUDENT');
+export async function reorderDefinitions(institutionId: string, ids: string[], entity = 'STUDENT') {
+  await engine.reorderDefinitions(institutionId, entity, ids);
+  return listDefinitions(institutionId, entity);
 }
 
 // ── Used by the students module ────────────────────────────────────────────
 
-/**
- * Loads STUDENT definitions. Before the Wave C migration is applied the table
- * does not exist; that case returns [] so student create/update keep working
- * exactly as before instead of failing on a feature nobody has configured.
- */
-export async function loadStudentDefinitions(institutionId: string): Promise<CustomFieldDef[]> {
-  try {
-    return (await repo.list(institutionId, 'STUDENT')) as CustomFieldDef[];
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2021') return [];
-    throw error;
-  }
+/** Active STUDENT definitions ([] before the migration exists). */
+export async function loadStudentDefinitions(institutionId: string) {
+  return (await engine.loadDefinitions(institutionId, 'STUDENT')).filter((d) => !d.archivedAt);
 }
 
 /**
  * Validates submitted customFields for a student write. Returns the value to
  * persist (undefined = leave the column untouched) or throws a 422 listing
- * every invalid field.
+ * every invalid field. Runs through the T17 engine (all property types,
+ * view/edit roles, unique values, auto IDs).
  */
 export async function resolveStudentCustomFields(
   institutionId: string,
   submitted: unknown,
-  opts: { existing?: unknown; isCreate: boolean },
+  opts: { existing?: unknown; isCreate: boolean; actor?: PropertyActor; recordBranchId?: string | null; recordId?: string },
 ): Promise<CustomFieldValues | undefined> {
-  // Update without customFields in the payload: nothing to validate or change.
-  if (!opts.isCreate && submitted === undefined) return undefined;
-
-  const defs = await loadStudentDefinitions(institutionId);
-  if (defs.length === 0) {
-    return submitted === undefined ? undefined : {};
-  }
-
-  const { values, issues } = validateCustomFieldValues(defs, submitted ?? {}, {
-    existing: opts.existing,
-    enforceRequired: true,
-  });
-  if (issues.length) throw new ValidationError('Custom field validation failed', issues);
-  return values;
+  const { values } = await engine.prepareValues('STUDENT', institutionId, submitted, opts);
+  return values as CustomFieldValues | undefined;
 }

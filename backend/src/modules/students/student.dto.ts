@@ -43,7 +43,8 @@ export const CreateStudentDto = z.object({
   ...profileExtraFields(),
   // Values keyed by CustomFieldDefinition.key; validated against the tenant's
   // definitions in student.service.ts (types + required), unknown keys dropped.
-  customFields: z.record(z.union([z.string().max(1000), z.number(), z.null()])).optional().nullable(),
+  // T17: any property type (validated by the property engine).
+  customFields: z.record(z.unknown()).optional().nullable(),
 });
 
 function profileExtraFields() {

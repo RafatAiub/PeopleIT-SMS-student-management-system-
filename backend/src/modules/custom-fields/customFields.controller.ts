@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { successResponse } from '../../utils/response';
 import { ValidationError } from '../../utils/AppError';
 import * as service from './customFields.service';
+import { actorOf } from './properties.service';
 
 type Handler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
 
@@ -26,18 +27,18 @@ export const list = wrap(async (req, res) => {
 });
 
 export const create = wrap(async (req, res) => {
-  successResponse(res, await service.createDefinition(tenant(req), req.body), 'Custom field created', 201);
+  successResponse(res, await service.createDefinition(tenant(req), req.body, await actorOf(req)), 'Custom field created', 201);
 });
 
 export const update = wrap(async (req, res) => {
-  successResponse(res, await service.updateDefinition(tenant(req), req.params.id, req.body), 'Custom field updated');
+  successResponse(res, await service.updateDefinition(tenant(req), req.params.id, req.body, await actorOf(req)), 'Custom field updated');
 });
 
 export const remove = wrap(async (req, res) => {
-  await service.deleteDefinition(tenant(req), req.params.id);
+  await service.deleteDefinition(tenant(req), req.params.id, await actorOf(req));
   successResponse(res, null, 'Custom field deleted');
 });
 
 export const reorder = wrap(async (req, res) => {
-  successResponse(res, await service.reorderDefinitions(tenant(req), req.body.ids), 'Order saved');
+  successResponse(res, await service.reorderDefinitions(tenant(req), req.body.ids, req.body.entity ?? 'STUDENT'), 'Order saved');
 });

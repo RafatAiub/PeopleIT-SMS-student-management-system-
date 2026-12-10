@@ -39,6 +39,8 @@ const studentListSelect = {
   class: { select: { id: true, name: true } },
   section: { select: { id: true, name: true } },
   branch: { select: { id: true, name: true } },
+  // T17: custom properties (list columns / CSV export; stripped per viewer by the controller)
+  customFields: true,
   guardians: {
     where: { isPrimary: true },
     take: 1,
