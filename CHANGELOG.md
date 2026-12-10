@@ -6,7 +6,16 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
-- Nothing yet.
+- **Track A (fix/p0-security, not merged yet).** Bug IDs from docs/qa/BUG_TRACKER.csv.
+- Sign-in no longer needs email confirmation for accounts an admin creates or for people who set a password through a one-time link; admins can approve self sign-ups without waiting for the confirmation, and the approver is recorded. The confirmation step remains for unapproved self sign-ups while email is on (B059, B041, B060).
+- /apply with an email that is not on the allow-list now shows a clear message on the form instead of jumping to the sign-in page (B042). Approving a school shows and copies the one-time set-password link, with Resend link, instead of an empty password (B043).
+- Notices: each role sees only its audience, and only active, published notices; inactive notices are for managers only. The isActive=false filter works. Teachers edit and delete only the notices they wrote; notices now record their author (B001, B015, B003).
+- Teachers' AI Insights no longer show fees, dues or collections (B002). Direct messages follow who-may-message-whom rules on the server (B004). Teachers see only guardians of their own classes, and NID numbers only show to admins or roles with guardians edit (B028).
+- The built-in Teacher role can no longer delete or approve students (B061). Librarians get a short student lookup (name, ID, roll, class) with no export (B052, B093). Custom-role rights now open the matching pages and menu items (B065).
+- HR Add Staff and Staff Management give the login that fits the job (teacher, librarian, accountant, transport officer, or no login), never Management or Admin, with an optional "Login access" choice (B062, B063).
+- Payroll: the single-staff dialog adds numbers correctly, and the batch skips staff with no base salary and lists them (B064, B066).
+- Opening a page no longer creates classes, sections, a session year or exams. Starter data is created only when the admin asks for it in the setup wizard (B044).
+- Admission saves only on the final Submit, and a class section is required (B045). Duplicate roll numbers in a section are refused with a clear message (B029).
 
 ## 2026-12-09
 

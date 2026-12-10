@@ -33,6 +33,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## In progress
 
+- **Track A: blockers and security bugs** (22 tracker IDs fixed): branch `fix/p0-security`, worktree `../sms-p0fix`. Tests green; waiting for the /verify merge. Adds migration `20261210120000_p0_notice_author` (Notice.createdById).
 - **T16 File uploads and storage** (up to 25 MB, Cloudflare R2, S3-compatible): branch `feat/files`, worktree `../sms-files`. Spec: `docs/features/T16-file-storage.md` on that branch.
 
 ## Strategy (2026-11-30)

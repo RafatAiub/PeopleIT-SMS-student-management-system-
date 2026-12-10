@@ -205,7 +205,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 - **App URL:** /settings?tab=plan
 - **API:** `/api/v1/saas`
-- **Backend:** [backend/src/modules/saas/](../backend/src/modules/saas): [saas.routes.ts](../backend/src/modules/saas/saas.routes.ts), [saas.controller.ts](../backend/src/modules/saas/saas.controller.ts), [entitlements.service.ts](../backend/src/modules/saas/entitlements.service.ts), [entitlements.middleware.ts](../backend/src/modules/saas/entitlements.middleware.ts), [entitlements.logic.ts](../backend/src/modules/saas/entitlements.logic.ts), [onboarding.service.ts](../backend/src/modules/saas/onboarding.service.ts), [onboarding.logic.ts](../backend/src/modules/saas/onboarding.logic.ts)
+- **Backend:** [backend/src/modules/saas/](../backend/src/modules/saas): [saas.routes.ts](../backend/src/modules/saas/saas.routes.ts), [saas.controller.ts](../backend/src/modules/saas/saas.controller.ts), [entitlements.service.ts](../backend/src/modules/saas/entitlements.service.ts), [entitlements.middleware.ts](../backend/src/modules/saas/entitlements.middleware.ts), [entitlements.logic.ts](../backend/src/modules/saas/entitlements.logic.ts), [onboarding.service.ts](../backend/src/modules/saas/onboarding.service.ts), [onboarding.logic.ts](../backend/src/modules/saas/onboarding.logic.ts), [starterData.service.ts](../backend/src/modules/saas/starterData.service.ts) (opt-in starter classes, frontend pages/onboarding/StarterDataCard.tsx)
 - **Frontend:** [pages/settings/tabs/PlanUsageTab.tsx](../frontend/src/pages/settings/tabs/PlanUsageTab.tsx), [components/saas/saas.api.ts](../frontend/src/components/saas/saas.api.ts), [components/saas/OnboardingChecklist.tsx](../frontend/src/components/saas/OnboardingChecklist.tsx), [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx)
 - **DB models:** `FeatureFlag`, `PlanFeature`, `InstitutionFeatureOverride`, `OnboardingProgress`
 - **Tests:** [saas-logic.test.ts](../backend/tests/saas-logic.test.ts), [saas-partb-logic.test.ts](../backend/tests/saas-partb-logic.test.ts)
@@ -756,7 +756,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 - **App URL:** /staff, /staff/roles
 - **API:** `/api/v1/staff-management`
-- **Backend:** [backend/src/modules/staff/](../backend/src/modules/staff): [staff.routes.ts](../backend/src/modules/staff/staff.routes.ts), [staff.service.ts](../backend/src/modules/staff/staff.service.ts), [staff.controller.ts](../backend/src/modules/staff/staff.controller.ts)
+- **Backend:** [backend/src/modules/staff/](../backend/src/modules/staff): [staff.routes.ts](../backend/src/modules/staff/staff.routes.ts), [staff.service.ts](../backend/src/modules/staff/staff.service.ts), [staff.controller.ts](../backend/src/modules/staff/staff.controller.ts), [staff.loginRole.ts](../backend/src/modules/staff/staff.loginRole.ts) (job title to login role, also used by HR)
 - **Frontend:** [pages/staff/StaffList.tsx](../frontend/src/pages/staff/StaffList.tsx), [pages/staff/StaffRoles.tsx](../frontend/src/pages/staff/StaffRoles.tsx)
 - **DB models:** `StaffRole`, `StaffProfile`, `User`
 - **Permission key:** `staff`
@@ -955,7 +955,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 - **App URL:** /messages
 - **API:** `/api/v1/messages`
-- **Backend:** [backend/src/modules/messages/](../backend/src/modules/messages): [messages.routes.ts](../backend/src/modules/messages/messages.routes.ts), [messages.service.ts](../backend/src/modules/messages/messages.service.ts), [messages.controller.ts](../backend/src/modules/messages/messages.controller.ts), [messages.repository.ts](../backend/src/modules/messages/messages.repository.ts)
+- **Backend:** [backend/src/modules/messages/](../backend/src/modules/messages): [messages.routes.ts](../backend/src/modules/messages/messages.routes.ts), [messages.service.ts](../backend/src/modules/messages/messages.service.ts), [messages.controller.ts](../backend/src/modules/messages/messages.controller.ts), [messages.repository.ts](../backend/src/modules/messages/messages.repository.ts), [messages.policy.ts](../backend/src/modules/messages/messages.policy.ts) (who may message whom)
 - **Frontend:** [pages/communication/Messages.tsx](../frontend/src/pages/communication/Messages.tsx), [pages/communication/ConversationList.tsx](../frontend/src/pages/communication/ConversationList.tsx), [pages/communication/MessageThread.tsx](../frontend/src/pages/communication/MessageThread.tsx), [pages/communication/NewChatModal.tsx](../frontend/src/pages/communication/NewChatModal.tsx), [pages/communication/messages.queries.ts](../frontend/src/pages/communication/messages.queries.ts)
 - **DB models:** `Message`
 - **Note:** Only 4 routes (list, conversations, history, send); no tests and no rights() gate.
