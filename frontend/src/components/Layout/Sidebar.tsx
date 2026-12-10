@@ -255,7 +255,9 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/fees/types', label: 'Fees Type', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/fees/assign-classes', label: 'Assign Fees Classes', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // Invoices & Payments: Admin Full, Accountant R/W, Student/Guardian Pay Own Only
-      { to: '/fees', label: 'Fees Paid', roles: ['ADMIN', 'ACCOUNTANT', 'STUDENT', 'GUARDIAN'] },
+      // B018: the page lists unpaid invoices too, so not "Fees Paid".
+      { to: '/fees', label: 'Invoices & payments', roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/fees', label: 'My Fees', roles: ['STUDENT', 'GUARDIAN'] },
       { to: '/fees/collect', label: 'Collect fee', roles: ['ADMIN', 'ACCOUNTANT'] }, // P2 counter
       { to: '/fees/transactions', label: 'Fees Transactions Logs', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
       // P4: paid/unpaid grid, defaulters + reminders, restricted students; fee reports with export
@@ -326,7 +328,7 @@ const NAV_ENTRIES: NavEntry[] = [
     label: 'Reports',
     icon: <FileBarChart className="w-4.5 h-4.5" />,
     children: [
-      { to: '/reports', label: 'Reports', roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports', label: 'Reports', roles: ['ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
       // Analytics hub: tabs filtered by role; teachers limited to their own sections by the API
       { to: '/analytics', label: 'Analytics', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT', 'TEACHER'] },
       { to: '/analytics/schedules', label: 'Scheduled Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
@@ -421,7 +423,7 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/settings/trash', label: 'Trash', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/onboarding/setup', label: 'Setup Wizard', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // Platform subscription billing (SSLCommerz) — Admin only, distinct from the school's own student fees.
-      { to: '/billing', label: 'Subscription', roles: ['ADMIN'] },
+      { to: '/billing', label: 'Billing', roles: ['ADMIN'] }, // B055: same as the page title
     ],
   },
   // Branches & Classes, profile, security: Super Admin/Admin Full, everyone else Read
@@ -444,15 +446,20 @@ const roleCanSee = (roles: Role[] | undefined, role: Role | undefined): boolean 
  *  without duplicating the nav copy in two places. */
 export const getPageLabel = (pathname: string, role?: Role): string => {
   const entries = role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES;
+  // B018: the same path can carry a different label per role (e.g. /fees).
+  const forRole = (roles?: readonly string[]) => !roles || !role || roles.includes(role);
   for (const entry of entries) {
     if (entry.kind === 'link') {
-      if (entry.to === pathname) return entry.label;
+      if (entry.to === pathname && forRole(entry.roles)) return entry.label;
     } else {
-      const match = entry.children.find((item) => item.to === pathname);
+      const match = entry.children.find((item) => item.to === pathname && forRole(item.roles));
       if (match) return match.label;
     }
   }
-  return EXTRA_ROUTE_LABELS[pathname] || 'Dashboard';
+  if (EXTRA_ROUTE_LABELS[pathname]) return EXTRA_ROUTE_LABELS[pathname];
+  // B038: record pages under a list (e.g. /families/<id>) get their own title.
+  if (/^\/families\/[^/]+$/.test(pathname)) return 'Family profile';
+  return 'Dashboard';
 };
 
 /** Flat, role-filtered list of every page the user can reach from the

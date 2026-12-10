@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
 import { useAuth } from '../hooks/useAuth';
 import {
   Eye,
@@ -190,9 +191,18 @@ const Login = () => {
   };
 
   const goToDestination = () => {
-    const from = location.state?.from?.pathname || '/';
+    // B016: never "return" to a sign-in page (a stale `from` kept the URL on /login).
+    const raw = location.state?.from?.pathname;
+    const from = raw && !/^\/(login|reset-password|verify-email|forgot-password)/.test(raw) ? raw : '/';
     navigate(from, { replace: true });
   };
+
+  // B016: once signed in (this tab or another), leave the sign-in page.
+  const signedIn = useAuthStore((st) => st.isAuthenticated && !!st.user);
+  useEffect(() => {
+    if (signedIn && !challenge) goToDestination();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn, challenge]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

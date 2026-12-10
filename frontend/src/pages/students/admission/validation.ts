@@ -78,15 +78,16 @@ export const validateCreateField = (
   if (name === 'studentId') {
     if (!trimmed) return 'GR Number is required';
   }
+  // B027: any script's letters (Bangla names included), plus ZWNJ/ZWJ.
   if (name === 'firstName') {
     if (!trimmed) return 'First name is required';
     if (trimmed.length > 100) return 'First name must be under 100 characters';
-    if (!/^[A-Za-z .'-]+$/.test(trimmed)) return 'First name has invalid characters';
+    if (!/^[\p{L}\p{M}\u200C\u200D .'-]+$/u.test(trimmed)) return 'First name has invalid characters';
   }
   if (name === 'lastName') {
     if (!trimmed) return 'Last name is required';
     if (trimmed.length > 100) return 'Last name must be under 100 characters';
-    if (!/^[A-Za-z .'-]+$/.test(trimmed)) return 'Last name has invalid characters';
+    if (!/^[\p{L}\p{M}\u200C\u200D .'-]+$/u.test(trimmed)) return 'Last name has invalid characters';
   }
   if (name === 'email') {
     if (!trimmed) return 'Email is required to create the student login';

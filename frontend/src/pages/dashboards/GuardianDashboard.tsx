@@ -106,7 +106,7 @@ const GuardianDashboard: React.FC = () => {
 
   const invoicesQuery = useQuery({
     queryKey: ['fees', 'invoices', selectedChildId],
-    queryFn: async () => (await apiClient.get('/fees/invoices', { params: { studentId: selectedChildId, pageSize: 20 } })).data.data || [],
+    queryFn: async () => (await apiClient.get('/fees/invoices', { params: { studentId: selectedChildId, pageSize: 100 } })).data.data || [],
     enabled: !!selectedChildId,
   });
 
@@ -187,6 +187,7 @@ const GuardianDashboard: React.FC = () => {
   const attendancePct: number | null = attendance?.statistics?.attendancePercentage ?? null;
   const attendanceStatus: TileStatus = attendancePct === null ? 'info' : attendancePct >= 85 ? 'good' : attendancePct >= 70 ? 'warning' : 'critical';
 
+  const childName = selectedChild ? selectedChild.firstName : '';
   const totalFeesDue = invoices.reduce((sum: number, inv: any) => sum + Number(inv.dueAmount || 0), 0);
   const feesStatus: TileStatus = totalFeesDue > 0 ? 'critical' : 'good';
 
@@ -210,12 +211,13 @@ const GuardianDashboard: React.FC = () => {
         <div className="text-slate-500 dark:text-slate-400 p-8 text-center text-lg">Loading...</div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatTile label="Attendance" value={attendancePct === null ? '—' : `${attendancePct}%`} status={attendanceStatus} helpText="This month" />
+          {/* B102/B010: the tiles are for one child, so they say which one. */}
+          <StatTile label={t('Attendance: {name}', { name: childName })} value={attendancePct === null ? '—' : `${attendancePct}%`} status={attendanceStatus} helpText={t('This month')} />
           <StatTile
-            label="Fees Due"
-            value={totalFeesDue > 0 ? formatCurrency(totalFeesDue) : 'All Paid'}
+            label={t('Fees due: {name}', { name: childName })}
+            value={totalFeesDue > 0 ? formatCurrency(totalFeesDue) : t('All Paid')}
             status={feesStatus}
-            helpText={totalFeesDue > 0 ? 'Please pay soon' : 'Nothing owed'}
+            helpText={totalFeesDue > 0 ? t('All unpaid invoices of this child. Family total is on My family.') : t('Nothing owed')}
           />
           <StatTile
             label="Library Books"
@@ -223,7 +225,7 @@ const GuardianDashboard: React.FC = () => {
             status={libraryStatus}
             helpText={overdueBooks.length > 0 ? `${overdueBooks.length} overdue` : 'Currently borrowed'}
           />
-          <StatTile label="New Notices" value={`${notices.length}`} status="info" helpText="From the school" />
+          <StatTile label={t('Notices')} value={`${notices.length}`} status="info" helpText={t('Active notices from the school')} />
         </div>
       )}
 

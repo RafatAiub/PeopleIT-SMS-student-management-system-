@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from './store/authStore';
 import { Sidebar } from './components/Layout/Sidebar';
 import { Header } from './components/Layout/Header';
-import { Toaster } from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
+import { translate } from './i18n';
 import { useUiStore } from './store/uiStore';
 import { useEffect } from 'react';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -78,6 +79,7 @@ const MarksEntry = lazyWithRetry(() => import('./pages/results/MarksEntry'));
 const MyExamResults = lazyWithRetry(() => import('./pages/results/MyExamResults'));
 const ManageExam = lazyWithRetry(() => import('./pages/exams/ManageExam'));
 const ExamTimetable = lazyWithRetry(() => import('./pages/exams/ExamTimetable'));
+const MyExamRoutine = lazyWithRetry(() => import('./pages/exams/MyExamRoutine'));
 const ExamResult = lazyWithRetry(() => import('./pages/exams/ExamResult'));
 const TimetableGrid = lazyWithRetry(() => import('./pages/timetables/TimetableGrid'));
 const Lacture = lazyWithRetry(() => import('./pages/lacture/Lacture'));
@@ -216,6 +218,14 @@ const AssignStudentClass = lazyWithRetry(() => import('./pages/academics/AssignS
 // Protected Route Wrapper
 // `module` (T0): a module-switch key (lib/modules.ts); while the school has it
 // switched off the route redirects to the dashboard.
+// B058/B117: say why a page bounced instead of a silent jump to the dashboard.
+const DeniedRedirect = () => {
+  useEffect(() => {
+    toast.error(translate("You don't have access to that page."), { id: 'route-denied' });
+  }, []);
+  return <Navigate to="/" replace />;
+};
+
 const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.ReactNode, allowedRoles?: string[], module?: string }) => {
   const { isAuthenticated, user, hasHydrated, supportSession } = useAuthStore();
   const location = useLocation();
@@ -252,7 +262,7 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
     // B065: wait for /me/permissions before refusing — a custom role's extra
     // rights are only known once it arrives (a hard refresh used to bounce).
     if (permsLoading && user.institutionId) return <PermsLoading />;
-    return <Navigate to="/" replace />;
+    return <DeniedRedirect />;
   }
 
   // Super Admin navigation restriction (bypassed during active support session)
@@ -356,6 +366,15 @@ const ResultsRoute = () => {
     return <MyExamResults />;
   }
   return <MarksEntry />;
+};
+
+// B007: students and guardians get a read-only exam routine, never the admin form.
+const ExamTimetableRoute = () => {
+  const { user } = useAuthStore();
+  if (user?.role === 'STUDENT' || user?.role === 'GUARDIAN') {
+    return <MyExamRoutine />;
+  }
+  return <ExamTimetable />;
 };
 
 // Lecture materials route branches by role: staff (admin/teacher) manage materials, students/guardians see a read-only view scoped to their own class/section
@@ -610,8 +629,9 @@ const App = () => {
           </ProtectedRoute>
         } />
         
+        {/* B037: guardians have no student list; they are sent home instead of a 403 page. */}
         <Route path="/students" element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'MANAGEMENT', 'TRANSPORT_OFFICER', 'STUDENT']}>
             <DashboardLayout>
               <StudentList />
             </DashboardLayout>
@@ -679,7 +699,7 @@ const App = () => {
         <Route path="/exams/timetable" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN']}>
             <DashboardLayout>
-              <ExamTimetable />
+              <ExamTimetableRoute />
             </DashboardLayout>
           </ProtectedRoute>
         } />
@@ -1419,7 +1439,7 @@ const App = () => {
         } />
         
         <Route path="/reports" element={
-          <ProtectedRoute allowedRoles={['ADMIN', 'ACCOUNTANT']}>
+          <ProtectedRoute allowedRoles={['ADMIN', 'ACCOUNTANT', 'MANAGEMENT']}>
             <DashboardLayout>
               <Reports />
             </DashboardLayout>

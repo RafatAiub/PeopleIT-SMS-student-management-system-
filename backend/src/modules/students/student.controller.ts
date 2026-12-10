@@ -100,6 +100,23 @@ export async function deleteStudent(
   }
 }
 
+/**
+ * B024/B025: a CSV is decoded as UTF-8 text with every cell kept as typed
+ * (Bangla names, leading zeros, 2018-04-12 dates). An Excel sheet gives real
+ * Date objects for date cells; numbers are turned into text by the row DTO.
+ */
+export function readImportSheet(buffer: Buffer, fileName = '', mimeType = ''): unknown[] {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const XLSX = require('xlsx');
+  const isCsv = /\.csv$/i.test(fileName) || /text\/csv|application\/csv/i.test(mimeType);
+  const workbook = isCsv
+    ? XLSX.read(buffer.toString('utf8').replace(/^\uFEFF/, ''), { type: 'string', raw: true })
+    : XLSX.read(buffer, { type: 'buffer', cellDates: true });
+  const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+  if (!firstSheet) return [];
+  return XLSX.utils.sheet_to_json(firstSheet, { defval: null, raw: true });
+}
+
 export async function bulkImportStudents(
   req: Request,
   res: Response,
@@ -111,10 +128,7 @@ export async function bulkImportStudents(
       return;
     }
 
-    const XLSX = require('xlsx');
-    const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
-    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows: unknown[] = XLSX.utils.sheet_to_json(firstSheet, { defval: null });
+    const rows = readImportSheet(req.file.buffer, req.file.originalname, req.file.mimetype);
 
     const result = await studentService.bulkImportStudents(req.tenantId!, rows, req.user!.sub);
     successResponse(

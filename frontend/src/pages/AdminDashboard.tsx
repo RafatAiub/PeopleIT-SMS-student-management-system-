@@ -5,7 +5,11 @@ import SchoolAdminDashboard from './dashboards/SchoolAdminDashboard';
 import AccountantDashboard from './dashboards/AccountantDashboard';
 import LibrarianDashboard from './dashboards/LibrarianDashboard';
 import TransportOfficerDashboard from './dashboards/TransportOfficerDashboard';
+import StaffHomeDashboard from './dashboards/StaffHomeDashboard';
 import TodayPage from './today/TodayPage';
+import { useMyPermissions } from '../hooks/usePermissions';
+import { can } from '../lib/permissions';
+import { DashboardSkeleton } from '../components/common/DashboardSkeleton';
 
 /**
  * Entry point picking the right dashboard by role. Kept as the default export
@@ -14,6 +18,7 @@ import TodayPage from './today/TodayPage';
  */
 const AdminDashboard: React.FC = () => {
   const { user } = useAuthStore();
+  const perms = useMyPermissions();
 
   switch (user?.role) {
     case 'SUPER_ADMIN':
@@ -33,8 +38,10 @@ const AdminDashboard: React.FC = () => {
         </div>
       );
     // MANAGEMENT, and any other staff role that falls through here.
+    // B047: the overview needs reports:view; a role without it gets a plain home.
     default:
-      return <SchoolAdminDashboard />;
+      if (perms.isLoading) return <DashboardSkeleton />;
+      return can(perms.data, 'reports', 'view') ? <SchoolAdminDashboard /> : <StaffHomeDashboard />;
   }
 };
 

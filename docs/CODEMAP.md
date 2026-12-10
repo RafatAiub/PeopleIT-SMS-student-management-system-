@@ -1471,6 +1471,14 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Backend:** [scripts/](../scripts): [dev-local.cmd](../scripts/dev-local.cmd), [package.json](../package.json)
 - **Note:** dev-local.cmd runs the backend against the local Docker DB (SKIP_DOTENV=true); scripts/dev-local.secrets.cmd holds secrets, do not share it; root npm run dev starts both apps.
 
+### Track F additions (UAT bug fixes, 2026-12-10)
+
+- **Exam routine for students and guardians:** `GET /exams/timetable/mine` in [exams.routes.ts](../backend/src/modules/exams/exams.routes.ts); page [MyExamRoutine.tsx](../frontend/src/pages/exams/MyExamRoutine.tsx)
+- **Admin resets a user's password or two-step verification:** [user.security.service.ts](../backend/src/modules/users/user.security.service.ts), routes in [user.routes.ts](../backend/src/modules/users/user.routes.ts), buttons on [Users.tsx](../frontend/src/pages/users/Users.tsx)
+- **Full-name search helper:** [nameSearch.ts](../backend/src/utils/nameSearch.ts) (students, guardians)
+- **Plain home for custom roles without reports:** [StaffHomeDashboard.tsx](../frontend/src/pages/dashboards/StaffHomeDashboard.tsx)
+- **Bangla:** [bn.uatfix.ts](../frontend/src/i18n/bn.uatfix.ts). **Tests:** [uat-track-f.test.ts](../backend/tests/uat-track-f.test.ts)
+
 ## Common changes
 
 | I want to... | Open these files | Tip |
