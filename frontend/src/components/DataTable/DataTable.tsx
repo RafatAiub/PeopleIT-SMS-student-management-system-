@@ -121,7 +121,7 @@ export function DataTable<T extends { id: string }>({
   data,
   columns,
   actions,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder: searchPlaceholderProp,
   isLoading = false,
   onSearch,
   serverSearch = false,
@@ -147,6 +147,7 @@ export function DataTable<T extends { id: string }>({
   onHiddenColumnsChange,
 }: DataTableProps<T>) {
   const t = useT();
+  const searchPlaceholder = searchPlaceholderProp ?? t('Search...');
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDirection>(null);
@@ -263,7 +264,7 @@ export function DataTable<T extends { id: string }>({
 
   const renderActions = (row: T, compact = false) =>
     actions && actions.length > 0 ? (
-      <div className={cn('flex items-center gap-0.5', compact ? '' : 'justify-end')} onClick={(e) => e.stopPropagation()}>
+      <div className={cn('flex items-center', compact ? 'flex-wrap gap-1' : 'justify-end gap-0.5')} onClick={(e) => e.stopPropagation()}>
         {actions.map((action, ai) => (
           <button
             key={ai}
@@ -274,7 +275,7 @@ export function DataTable<T extends { id: string }>({
             aria-label={action.label}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-lg transition-colors',
-              compact ? 'px-2.5 py-1.5 text-xs font-medium' : 'p-1.5',
+              compact ? 'min-h-11 px-3 text-xs font-medium' : 'p-1.5 pointer-coarse:p-3',
               action.variant === 'danger'
                 ? 'text-slate-500 hover:text-red-700 dark:text-slate-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/10'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'
@@ -358,11 +359,11 @@ export function DataTable<T extends { id: string }>({
                 )}
                 sections={[
                   {
-                    label: serverPagination ? 'Rows on this page' : 'Rows matching filters',
+                    label: serverPagination ? t('Rows on this page') : t('Rows matching filters'),
                     items: [
                       { id: 'csv', label: 'CSV (.csv)', onSelect: () => exportRows(sorted, visibleColumns, exportFileName, 'csv') },
                       { id: 'xlsx', label: 'Excel (.xlsx)', onSelect: () => exportRows(sorted, visibleColumns, exportFileName, 'xlsx') },
-                      { id: 'print', label: 'Print / PDF', onSelect: () => window.print() },
+                      { id: 'print', label: t('Print / PDF'), onSelect: () => window.print() },
                     ],
                   },
                 ]}
@@ -391,7 +392,7 @@ export function DataTable<T extends { id: string }>({
             {t('{n} selected', { n: formatNumber(selectedRows.length) })}
           </span>
           <div className="flex flex-wrap items-center gap-2">{bulkActions(selectedRows, clearSelection)}</div>
-          <button type="button" onClick={clearSelection} className="ml-auto p-1 rounded text-primary-800 dark:text-primary-200 hover:bg-primary-100 dark:hover:bg-primary-500/20" aria-label={t('Clear selection')}>
+          <button type="button" onClick={clearSelection} className="ml-auto p-1 pointer-coarse:p-2.5 rounded text-primary-800 dark:text-primary-200 hover:bg-primary-100 dark:hover:bg-primary-500/20" aria-label={t('Clear selection')}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -432,11 +433,11 @@ export function DataTable<T extends { id: string }>({
                   {selectable && (
                     <input
                       type="checkbox"
-                      aria-label="Select row"
+                      aria-label={t('Select row')}
                       checked={selected.has(row.id)}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => handleSelectRow(row.id, e.target.checked)}
-                      className="mt-1 w-4 h-4 rounded accent-primary-600"
+                      className="mt-1 w-4 h-4 pointer-coarse:w-5 pointer-coarse:h-5 rounded accent-primary-600"
                     />
                   )}
                   <div className="flex-1 min-w-0">
@@ -465,7 +466,7 @@ export function DataTable<T extends { id: string }>({
       )}
 
       {/* Table */}
-      <div className={cn('overflow-x-auto rounded-xl border border-slate-200 dark:border-white/8 bg-white dark:bg-slate-900 shadow-xs', mobileCards && 'hidden md:block')}>
+      <div className={cn('overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 dark:border-white/8 bg-white dark:bg-slate-900 shadow-xs', mobileCards && 'hidden md:block')}>
         <table className="w-full">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
@@ -474,7 +475,7 @@ export function DataTable<T extends { id: string }>({
                 <th scope="col" className="px-4 py-2.5 w-10">
                   <input
                     type="checkbox"
-                    aria-label="Select all rows on this page"
+                    aria-label={t('Select all rows on this page')}
                     checked={paginated.length > 0 && paginated.every((r) => selected.has(r.id))}
                     onChange={(e) => handleSelectAll(e.target.checked)}
                     className="w-4 h-4 rounded border-slate-300 dark:border-white/20 accent-primary-600 cursor-pointer"
@@ -551,7 +552,7 @@ export function DataTable<T extends { id: string }>({
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
-                        aria-label="Select row"
+                        aria-label={t('Select row')}
                         checked={selected.has(row.id)}
                         onChange={(e) => handleSelectRow(row.id, e.target.checked)}
                         className="w-4 h-4 rounded border-slate-300 dark:border-white/20 accent-primary-600 cursor-pointer"
@@ -573,7 +574,7 @@ export function DataTable<T extends { id: string }>({
 
       {/* Pagination */}
       {!isLoading && paginated.length > 0 && needsListControls && (
-        <nav aria-label="Pagination" className="flex flex-col-reverse sm:flex-row items-center justify-between gap-2 text-sm">
+        <nav aria-label={t('Pagination')} className="flex flex-col-reverse sm:flex-row items-center justify-between gap-2 text-sm">
           <span className="text-slate-500 dark:text-slate-400 tabular-nums">
             {t('Showing {from}–{to} of {total}', {
               from: formatNumber((page - 1) * pageSize + 1),
@@ -588,7 +589,7 @@ export function DataTable<T extends { id: string }>({
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
               aria-label={t('Previous page')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-2 pointer-coarse:p-3.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -607,7 +608,7 @@ export function DataTable<T extends { id: string }>({
                   onClick={() => setPage(() => p)}
                   aria-current={page === p ? 'page' : undefined}
                   className={cn(
-                    'min-w-8 h-8 px-2 rounded-lg text-xs font-semibold tabular-nums transition-colors',
+                    'min-w-8 h-8 pointer-coarse:min-w-11 pointer-coarse:h-11 px-2 rounded-lg text-xs font-semibold tabular-nums transition-colors',
                     page === p
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'
@@ -623,7 +624,7 @@ export function DataTable<T extends { id: string }>({
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
               aria-label={t('Next page')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-2 pointer-coarse:p-3.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
