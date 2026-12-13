@@ -59,10 +59,10 @@ const CashBookView: React.FC<{ filters: ReportFilters }> = ({ filters }) => {
           </div>
           <div className="overflow-x-auto">
             <Table>
-              <TableHead><tr>
+              <TableHead>
                 <TableHeaderCell>{t('Details')}</TableHeaderCell><TableHeaderCell>{t('Account')}</TableHeaderCell>
                 <TableHeaderCell className="text-right">{t('Received')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Paid')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell>
-              </tr></TableHead>
+              </TableHead>
               <tbody>
                 {day.lines.map((l, i) => (
                   <TableRow key={`${l.id}-${i}`} index={i}>
@@ -95,10 +95,10 @@ const StatementView: React.FC<{ filters: ReportFilters }> = ({ filters }) => {
       {d.lines.length === 0 ? <EmptyState compact title={t('No money moved in this period')} /> : (
         <div className="overflow-x-auto">
           <Table>
-            <TableHead><tr>
+            <TableHead>
               <TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Details')}</TableHeaderCell>
               <TableHeaderCell className="text-right">{t('Received')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Paid')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell>
-            </tr></TableHead>
+            </TableHead>
             <tbody>
               {d.lines.map((l, i) => (
                 <TableRow key={`${l.id}-${i}`} index={i}>
@@ -133,10 +133,10 @@ const DayBookView: React.FC<{ filters: ReportFilters }> = ({ filters }) => {
         <>
           <div className="overflow-x-auto">
             <Table>
-              <TableHead><tr>
+              <TableHead>
                 <TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Details')}</TableHeaderCell><TableHeaderCell>{t('Account')}</TableHeaderCell>
                 <TableHeaderCell className="text-right">{t('Received')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Paid')}</TableHeaderCell>
-              </tr></TableHead>
+              </TableHead>
               <tbody>
                 {d.items.map((r, i) => (
                   <TableRow key={r.id} index={i}>
@@ -195,11 +195,11 @@ const IncomeExpenseView: React.FC<{ filters: ReportFilters }> = ({ filters }) =>
       <Totals items={[{ label: t('Income'), value: d.totalIncome }, { label: t('Expense'), value: d.totalExpense }, { label: t('Net (income − expense)'), value: d.net, strong: true }]} />
       <div className="overflow-x-auto">
         <Table>
-          <TableHead><tr>
+          <TableHead>
             <TableHeaderCell>{t('Category')}</TableHeaderCell>
             {d.months.map((m) => <TableHeaderCell key={m} className="text-right whitespace-nowrap">{monthLabel(m)}</TableHeaderCell>)}
             <TableHeaderCell className="text-right">{t('Total')}</TableHeaderCell>
-          </tr></TableHead>
+          </TableHead>
           <tbody>
             {section(t('Income'), d.income, 'income')}
             {section(t('Expense'), d.expense, 'expense')}

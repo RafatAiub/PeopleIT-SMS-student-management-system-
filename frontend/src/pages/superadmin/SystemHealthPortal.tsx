@@ -7,10 +7,14 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Checkbox } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { Alert } from '@/components/ui';
 import { SkeletonStatGrid } from '@/components/ui/Skeleton';
 
 interface SystemHealth {
   status: string;
+  /** B090: services that are off or in demo mode. */
+  warnings?: string[];
+  services?: { backgroundJobs: string; sms: string; email: string; emailTransport: string };
   timestamp: string;
   uptimeSeconds: number;
   database: { status: string; latencyMs: number; activeConnectionPool: string };
@@ -73,7 +77,13 @@ export const SystemHealthPortal: React.FC = () => {
         description="Real-time server telemetry, database latency, process memory, and cache diagnostics."
         actions={
           <div className="flex items-center gap-3">
-            <Badge variant="success" dot>Operational</Badge>
+            {!health ? (
+              <Badge variant="neutral" dot>Checking…</Badge>
+            ) : health.status === 'OPERATIONAL' ? (
+              <Badge variant="success" dot>Operational</Badge>
+            ) : (
+              <Badge variant="warning" dot>Needs attention</Badge>
+            )}
             <Checkbox
               label="Auto-refresh"
               checked={autoRefresh}
@@ -90,6 +100,22 @@ export const SystemHealthPortal: React.FC = () => {
         <SkeletonStatGrid count={3} />
       ) : (
         <>
+          {health?.warnings && health.warnings.length > 0 && (
+            <Alert tone="warning" title="Some services are off">
+              <ul className="list-disc pl-4 space-y-0.5">
+                {health.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </Alert>
+          )}
+          {health?.services && (
+            <div className="flex flex-wrap gap-2 text-xs">
+              <Badge variant={health.services.backgroundJobs === 'ON' ? 'success' : 'warning'}>Background jobs: {health.services.backgroundJobs}</Badge>
+              <Badge variant={health.services.sms === 'ON' ? 'success' : 'warning'}>SMS: {health.services.sms}</Badge>
+              <Badge variant={health.services.email === 'ON' ? 'success' : 'warning'}>Email: {health.services.email} ({health.services.emailTransport})</Badge>
+            </div>
+          )}
           {/* Key infrastructure gauges */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="space-y-4">

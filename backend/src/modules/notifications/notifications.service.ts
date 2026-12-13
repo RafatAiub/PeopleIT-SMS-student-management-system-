@@ -86,6 +86,9 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   // goes out on every channel. EMAIL/SMS are queued and only leave when that
   // channel is configured for the deployment.
   FEE_TRX_REJECTED: ['IN_APP', 'EMAIL', 'SMS'],
+  // B014/B107: direct messages ring the bell only. Chats are frequent, so an
+  // email or SMS per message would be noisy and costly.
+  MESSAGE_RECEIVED: ['IN_APP'],
 };
 
 /**

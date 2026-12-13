@@ -49,6 +49,13 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   link: 'bg-transparent text-primary-600 hover:text-primary-700 hover:underline underline-offset-2 dark:text-blue-400 dark:hover:text-blue-300 px-0! py-0! h-auto!',
 };
 
+// B056: a disabled filled button must not fade to white-on-pale-orange (brand
+// rule: no white text on light orange). It turns neutral grey with dark text.
+const FILLED_VARIANTS: ButtonVariant[] = ['primary', 'gradient', 'danger'];
+const FILLED_DISABLED =
+  'bg-slate-200 hover:bg-slate-200 text-slate-500 shadow-none disabled:opacity-100 ' +
+  'dark:bg-white/10 dark:hover:bg-white/10 dark:text-slate-400';
+
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   xs: 'min-h-7 px-2.5 text-xs',
   sm: 'min-h-8 px-3 text-xs',
@@ -85,6 +92,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           BASE,
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[resolvedSize],
+          // Only a truly disabled button greys out; a loading one keeps its colour.
+          disabled && FILLED_VARIANTS.includes(variant) && FILLED_DISABLED,
           // lg + gradient: 16px semibold on the darkened primary
           variant === 'gradient' && resolvedSize === 'lg' && 'text-[15px] rounded-xl',
           fullWidth && 'w-full',

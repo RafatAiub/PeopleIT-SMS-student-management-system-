@@ -81,9 +81,12 @@ export function useSubmitStaffAttendance() {
   return useMutation({
     mutationFn: (dto: { date: string; records: { staffUserId: string; status: StaffStatus; note?: string | null }[] }) =>
       apiClient.post('/staff-attendance/bulk', dto),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [KEY] });
+    // B072: wait for every staff-attendance query (register, monthly report,
+    // detail; mounted or not) to be invalidated before the save resolves, so
+    // the Monthly report tab never shows figures from before this save.
+    onSuccess: async () => {
       toast.success('Staff attendance saved.');
+      await qc.invalidateQueries({ queryKey: [KEY], refetchType: 'all' });
     },
     onError: (error: any) => toast.error(errorMessage(error, 'Failed to save staff attendance.')),
   });
@@ -97,6 +100,8 @@ export function useStaffReport(month: string) {
       return { ...data, rows: data.rows.map((r) => ({ ...r, id: r.userId })) };
     },
     enabled: !!month,
+    // B072: opening the report always asks the server again.
+    refetchOnMount: 'always',
   });
 }
 

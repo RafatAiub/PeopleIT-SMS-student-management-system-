@@ -130,7 +130,7 @@ export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUse
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (blockedBySuperAdminGuard) return;
-    if (mode === 'create' && !values.avatarUrl) { toast.error('Please add a profile photo'); return; }
+    // B075: the profile photo is optional; it can be added later.
 
     const fieldsToValidate = mode === 'create' ? ['firstName', 'lastName', 'email', 'password'] : ['firstName', 'lastName'];
     const nextErrors: Record<string, string> = {};
@@ -156,7 +156,7 @@ export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUse
         firstName: values.firstName,
         lastName: values.lastName,
         phone: values.phone,
-        avatarUrl: values.avatarUrl,
+        avatarUrl: values.avatarUrl || undefined,
         dateOfBirth: values.dateOfBirth,
         gender: values.gender,
         bloodGroup: values.bloodGroup,

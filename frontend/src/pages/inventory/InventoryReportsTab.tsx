@@ -6,7 +6,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { DataTable, type Column } from '../../components/DataTable/DataTable';
 import { chartColors, chartAxis, chartGrid, chartTooltipStyle } from '../../lib/chartTheme';
 import { useT, formatCurrency, formatNumber } from '../../i18n';
-import { useInventoryReport, type InventoryReport } from './inventory.api';
+import { ASSET_STATUS_OPTIONS, useInventoryReport, type InventoryReport } from './inventory.api';
 
 type ValRow = InventoryReport['stockValuation']['rows'][number] & { id: string };
 
@@ -60,6 +60,20 @@ export const InventoryReportsTab: React.FC = () => {
     { key: 'value', header: t('Value'), align: 'right', exportValue: (x) => x.value ?? '', render: (x) => (x.value === null ? <span className="text-slate-400">{t('No cost data')}</span> : <span className="tabular-nums font-semibold">{formatCurrency(x.value)}</span>) },
   ];
   const hasAssets = r.totals.assetCount > 0;
+  // B054: translated status names and one distinct colour per status
+  // (green / blue / amber / grey / deep orange) instead of raw codes by index.
+  const STATUS_COLOR: Record<string, string> = {
+    AVAILABLE: colors[3],
+    ALLOCATED: colors[1],
+    MAINTENANCE: colors[2],
+    RETIRED: colors[4],
+    LOST: colors[5],
+  };
+  const statusData = r.assetValueByStatus.map((s, i) => ({
+    ...s,
+    label: t(ASSET_STATUS_OPTIONS.find((o) => o.value === s.status)?.label ?? s.status),
+    fill: STATUS_COLOR[s.status] ?? colors[i % colors.length],
+  }));
   const hasMaint = r.maintenanceByMonth.some((m) => m.cost > 0);
 
   return (
@@ -98,8 +112,8 @@ export const InventoryReportsTab: React.FC = () => {
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={r.assetValueByStatus} dataKey="count" nameKey="status" innerRadius="50%" outerRadius="80%" paddingAngle={2}>
-                    {r.assetValueByStatus.map((s, i) => <Cell key={s.status} fill={colors[i % colors.length]} />)}
+                  <Pie data={statusData} dataKey="count" nameKey="label" innerRadius="50%" outerRadius="80%" paddingAngle={2}>
+                    {statusData.map((s) => <Cell key={s.status} fill={s.fill} />)}
                   </Pie>
                   <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number, _n, item) => [`${formatNumber(v)} · ${formatCurrency((item?.payload as { value: number }).value)}`, t('Assets')]} />
                   <Legend />

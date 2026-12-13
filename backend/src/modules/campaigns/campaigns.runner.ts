@@ -50,6 +50,14 @@ interface SendOutcome {
   skipped?: boolean;
 }
 
+/** Bell title for an in-app campaign: subject, else the body's first line, else the school name. */
+export function inAppTitle(subject: string | null, body: string, schoolName: string): string {
+  if (subject?.trim()) return subject.trim();
+  const firstLine = (body ?? '').split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? '';
+  if (firstLine) return firstLine.length > 80 ? `${firstLine.slice(0, 77)}...` : firstLine;
+  return schoolName || 'Message from your school';
+}
+
 async function transmit(
   channel: CampaignChannel,
   institutionId: string,
@@ -103,7 +111,8 @@ async function transmit(
         institutionId,
         recipientUserId: to.address,
         type: 'CAMPAIGN',
-        title: campaign.subject || 'New message',
+        // B108: never the generic "New message" (reads like a direct message).
+        title: inAppTitle(campaign.subject, body, institution.name),
         body,
         data: { campaignId: campaign.id, link: '/notifications' },
       },

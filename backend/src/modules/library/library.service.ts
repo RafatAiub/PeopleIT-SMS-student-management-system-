@@ -51,6 +51,11 @@ export async function issueBook(institutionId: string, data: IssueBookInput) {
     throw new BadRequestError('Student not found in your institution');
   }
 
+  // B089: the same title cannot be on loan twice to the same student.
+  if (await libraryRepository.findOpenIssueForStudentBook(institutionId, data.studentId, data.bookId)) {
+    throw new ConflictError('This student already has a copy of this book. Return it before issuing another.');
+  }
+
   try {
     return await libraryRepository.issueBook(institutionId, data);
   } catch (error: any) {

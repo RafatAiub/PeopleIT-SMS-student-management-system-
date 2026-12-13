@@ -40,4 +40,8 @@ export const bnUatFix: Record<string, string> = {
   'Verification pending (TrxID {trx}). The school office will check it and send a receipt.': 'যাচাই বাকি (TrxID {trx})। স্কুল অফিস যাচাই করে রসিদ পাঠাবে।',
   // B058/B117
   "You don't have access to that page.": 'এই পাতায় আপনার প্রবেশাধিকার নেই।',
+  // --- fix/uat-minor ---
+  // B115 family help article
+  'Use the parent and student portal': 'অভিভাবক ও শিক্ষার্থী পোর্টাল ব্যবহার',
+  'See results, attendance, notices and fees, and book a meeting with a teacher.': 'ফলাফল, উপস্থিতি, নোটিশ ও ফি দেখুন এবং শিক্ষকের সাথে মিটিং বুক করুন।',
 };

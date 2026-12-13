@@ -1,6 +1,9 @@
 import * as institutionRepository from './institution.repository';
 import { NotFoundError } from '../../utils/AppError';
 import { logger } from '../../utils/logger';
+import { env } from '../../config/env';
+import { isSmsConfigured } from '../../utils/sms.service';
+import { currentTransportMode } from '../email/transport';
 import type { UpdateWebsiteConfigDtoType } from './institution.dto';
 
 export async function listInstitutions() {
@@ -757,8 +760,25 @@ export async function getSystemHealth() {
     prisma.auditLog.count({ where: { createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } } }),
   ]);
 
+  // B090: report the services schools depend on, not only DB/Redis, so the
+  // platform owner sees when reminders, scheduled reports, SMS or email are off.
+  const emailMode = currentTransportMode();
+  const services = {
+    backgroundJobs: env.BACKGROUND_JOBS ? 'ON' : 'OFF',
+    sms: isSmsConfigured() ? 'ON' : 'OFF',
+    email: emailMode === 'demo' ? 'DEMO' : 'ON',
+    emailTransport: emailMode,
+  };
+  const warnings: string[] = [];
+  if (!env.BACKGROUND_JOBS) warnings.push('Background jobs are off: fee reminders, scheduled reports and the library overdue sweep are not running.');
+  if (services.sms === 'OFF') warnings.push('SMS is off: no SMS is sent (SMS_ENABLED=false or no provider credentials).');
+  if (services.email === 'DEMO') warnings.push('Email is in demo mode: emails are logged, not sent.');
+  if (!redisConnected) warnings.push('Redis is not connected: queues fall back to in-process handling.');
+
   return {
-    status: 'OPERATIONAL',
+    status: warnings.length ? 'DEGRADED' : 'OPERATIONAL',
+    warnings,
+    services,
     timestamp: new Date().toISOString(),
     uptimeSeconds,
     database: {

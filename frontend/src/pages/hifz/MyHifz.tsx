@@ -19,11 +19,13 @@ const MyHifz: React.FC = () => {
   const isGuardian = role === 'GUARDIAN';
   const children = useLinkedChildren(isGuardian);
   const [childId, setChildId] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    if (isGuardian && !childId && children.data && children.data.length > 0) setChildId(children.data[0].id);
-  }, [isGuardian, childId, children.data]);
-  const waitingForChild = isGuardian && (children.isLoading || (!childId && (children.data ?? []).length > 0));
+  // B106: with no child picked, the server opens on a Hifz-enrolled child;
+  // the switcher then follows the child it returned.
   const q = useMyHifz(isGuardian ? childId ?? undefined : undefined);
+  React.useEffect(() => {
+    if (isGuardian && !childId && q.data?.student?.id) setChildId(q.data.student.id);
+  }, [isGuardian, childId, q.data]);
+  const waitingForChild = isGuardian && children.isLoading;
   const noChildren = isGuardian && !children.isLoading && (children.data ?? []).length === 0;
 
   return (

@@ -192,7 +192,7 @@ const RecordsTab: React.FC = () => {
           <div className="overflow-x-auto">
             <Table>
               <TableHead>
-                <tr>
+                
                   <TableHeaderCell>{t('Date')}</TableHeaderCell>
                   <TableHeaderCell>{t('Receipt no.')}</TableHeaderCell>
                   <TableHeaderCell>{t('Donor')}</TableHeaderCell>
@@ -201,7 +201,7 @@ const RecordsTab: React.FC = () => {
                   <TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell>
                   <TableHeaderCell>{t('Status')}</TableHeaderCell>
                   <TableHeaderCell><span className="sr-only">{t('Actions')}</span></TableHeaderCell>
-                </tr>
+                
               </TableHead>
               <tbody>
                 {q.data!.items.map((d, i) => (

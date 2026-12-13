@@ -203,6 +203,8 @@ export interface ReportSchedule {
   createdByUserId: string;
   createdByName: string;
   nextRunAt: string | null;
+  /** B092: the last due run was missed (scheduler off or behind). */
+  overdue?: boolean;
   savedView: { id: string; name: string; reportKey: ReportKey };
 }
 

@@ -145,6 +145,8 @@ export interface IdCardTemplate {
 
 export interface IdCardPreviewData {
   name: string;
+  /** School name for the card header; falls back to the template title (B019). */
+  schoolName?: string | null;
   /** Class/section for a student card, or designation/department for a staff card — used by SIMPLE mode's combined subtitle line. */
   subtitle?: string;
   cardNumber?: string;
@@ -367,7 +369,7 @@ export const IdCardPreview: React.FC<{ template: IdCardTemplate; data: IdCardPre
           <div className="w-6 h-6 rounded-full bg-white/20 flex-shrink-0" />
         )}
         <div className="min-w-0">
-          <p className="text-white text-[9px] font-bold leading-tight truncate">{template.title || 'ID Card'}</p>
+          <p className="text-white text-[9px] font-bold leading-tight truncate">{data.schoolName || template.title || 'ID Card'}</p>
           <p className="text-white/80 text-[7px] leading-tight truncate">
             {template.applicableTo === 'STUDENT' ? 'Student Identity Card' : 'Staff Identity Card'}
           </p>

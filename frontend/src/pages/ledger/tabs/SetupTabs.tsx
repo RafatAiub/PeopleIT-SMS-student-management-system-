@@ -87,11 +87,11 @@ export const AccountsTab: React.FC = () => {
       {q.isLoading ? <SkeletonText lines={5} /> : q.isError || !q.data ? <ErrorState title={t('Could not load accounts')} onRetry={() => q.refetch()} /> : (
         <div className="overflow-x-auto">
           <Table>
-            <TableHead><tr>
+            <TableHead>
               <TableHeaderCell>{t('Account')}</TableHeaderCell><TableHeaderCell>{t('Payment methods')}</TableHeaderCell>
               <TableHeaderCell className="text-right">{t('Opening')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell>
               <TableHeaderCell><span className="sr-only">{t('Actions')}</span></TableHeaderCell>
-            </tr></TableHead>
+            </TableHead>
             <tbody>
               {q.data.map((a, i) => (
                 <TableRow key={a.id} index={i}>

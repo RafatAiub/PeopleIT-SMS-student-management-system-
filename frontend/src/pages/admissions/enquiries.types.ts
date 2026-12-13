@@ -258,13 +258,13 @@ export function isFollowUpOverdue(enquiry: Pick<Enquiry, 'followUpAt' | 'status'
   return new Date(enquiry.followUpAt).getTime() < now;
 }
 
-/** Splits "Rahim Uddin Ahmed" into first "Rahim" / last "Uddin Ahmed" — mirrors
+/** Splits "Rahim Uddin Ahmed" into first "Rahim Uddin" / last "Ahmed" (B033: the family name is the last word, so "Md. Abdur Rahim" keeps "Md." in the first name) — mirrors
  * the backend's enquiries.logic.ts splitName, used to prefill the convert form. */
 export function splitName(full: string | null | undefined): { firstName: string; lastName: string } {
   const parts = (full ?? '').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return { firstName: '', lastName: '' };
   if (parts.length === 1) return { firstName: parts[0], lastName: '' };
-  return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+  return { firstName: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1] };
 }
 
 // ── Convert to application ──────────────────────────────────────────────────

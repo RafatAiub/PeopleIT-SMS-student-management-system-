@@ -55,6 +55,8 @@ export const NOTIFICATION_TYPES = [
   'APPOINTMENT_REMINDER',
   // Track H: staff rejected a parent's bKash/Nagad TrxID fee submission
   'FEE_TRX_REJECTED',
+  // B014/B107: a direct message arrived (in-app bell only)
+  'MESSAGE_RECEIVED',
 ] as const;
 
 // Subset that concerns platform subscription billing — used by the frontend

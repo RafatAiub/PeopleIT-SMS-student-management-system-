@@ -31,7 +31,7 @@ export default function ScheduledReports() {
     run.mutate(s.id, {
       onSuccess: (r) => {
         setLastRun(r);
-        if (!r.demo) toast.success(t('Report sent to {n} recipients.', { n: r.sent }));
+        if (!r.demo) toast.success(r.sent === 1 ? t('Report sent to 1 recipient.') : t('Report sent to {n} recipients.', { n: r.sent }));
       },
     });
 
@@ -58,7 +58,24 @@ export default function ScheduledReports() {
       exportValue: (s) => s.cron,
     },
     { key: 'recipients', header: t('Recipients'), hideOnMobile: true, render: (s) => <span title={s.recipients.join(', ')}>{s.recipients.length}</span>, exportValue: (s) => s.recipients.join('; ') },
-    { key: 'nextRunAt', header: t('Next run'), render: (s) => (s.nextRunAt ? formatDate(s.nextRunAt, true) : '—'), exportValue: (s) => s.nextRunAt },
+    {
+      key: 'nextRunAt',
+      header: t('Next run'),
+      render: (s) =>
+        s.nextRunAt ? (
+          <span>
+            {formatDate(s.nextRunAt, true)}
+            {s.overdue && (
+              <span className="block text-xs text-amber-700 dark:text-amber-400" title={t('The last scheduled run was missed. It runs when the scheduler is next on.')}>
+                {t('Missed run')}
+              </span>
+            )}
+          </span>
+        ) : (
+          '—'
+        ),
+      exportValue: (s) => s.nextRunAt,
+    },
     { key: 'lastRunAt', header: t('Last run'), hideOnMobile: true, render: (s) => (s.lastRunAt ? formatDate(s.lastRunAt, true) : t('Never')), exportValue: (s) => s.lastRunAt },
     { key: 'createdByName', header: t('Created by'), accessor: 'createdByName', defaultHidden: true },
     {
@@ -96,7 +113,9 @@ export default function ScheduledReports() {
         >
           {lastRun.demo
             ? t('The report was generated ({rows} rows, {range}) but not emailed: email API key not configured; nothing was really sent.', { rows: lastRun.rows, range: lastRun.rangeLabel })
-            : t('Sent to {sent} recipients, {failed} failed ({rows} rows, {range}).', { sent: lastRun.sent, failed: lastRun.failed, rows: lastRun.rows, range: lastRun.rangeLabel })}
+            : lastRun.sent === 1
+              ? t('Sent to 1 recipient, {failed} failed ({rows} rows, {range}).', { failed: lastRun.failed, rows: lastRun.rows, range: lastRun.rangeLabel })
+              : t('Sent to {sent} recipients, {failed} failed ({rows} rows, {range}).', { sent: lastRun.sent, failed: lastRun.failed, rows: lastRun.rows, range: lastRun.rangeLabel })}
           {lastRun.skippedRecipients > 0 && ` ${t('{n} recipients were skipped because they are no longer active staff.', { n: lastRun.skippedRecipients })}`}
         </Alert>
       )}

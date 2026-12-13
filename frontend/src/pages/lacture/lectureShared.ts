@@ -1,3 +1,4 @@
+import { formatDate } from '@/i18n';
 import { FileText, Video, Link2, Presentation, Image as ImageIcon } from 'lucide-react';
 
 // Shared between Lacture.tsx, MyLectureMaterials.tsx and their modals/cards —
@@ -29,7 +30,7 @@ export const timeAgo = (iso: string) => {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatDate(iso);
 };
 
 export const initials = (firstName?: string, lastName?: string) =>
@@ -44,7 +45,7 @@ export const dueDateStatus = (iso?: string | null) => {
   const diffDays = Math.ceil((due.setHours(23, 59, 59, 999) - now.getTime()) / 86400000);
   if (diffDays < 0) return { label: 'Overdue', className: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20' };
   if (diffDays === 0) return { label: 'Due today', className: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20' };
-  return { label: `Due ${new Date(iso).toLocaleDateString()}`, className: 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10' };
+  return { label: `Due ${formatDate(iso)}`, className: 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10' };
 };
 
 export interface LectureMaterial {

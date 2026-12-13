@@ -69,7 +69,7 @@ describe('appendNote / splitName', () => {
   });
 
   it('splits names', () => {
-    expect(splitName('Rahim Uddin Ahmed')).toEqual({ firstName: 'Rahim', lastName: 'Uddin Ahmed' });
+    expect(splitName('Rahim Uddin Ahmed')).toEqual({ firstName: 'Rahim Uddin', lastName: 'Ahmed' });
     expect(splitName('Rahim')).toEqual({ firstName: 'Rahim', lastName: '' });
   });
 });

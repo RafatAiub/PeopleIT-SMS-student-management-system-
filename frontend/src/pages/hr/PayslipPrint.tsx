@@ -1,6 +1,6 @@
 import React from 'react';
 import { PrintLayout, SignatureLines } from '@/components/print/PrintLayout';
-import { formatCurrency } from '@/i18n';
+import { formatCurrency, formatDate } from '@/i18n';
 import type { PayrollRecord } from './hr.types';
 
 /** Payslip built only from the payroll record's own fields — staff, period,
@@ -32,7 +32,7 @@ export default function PayslipPrint({ record }: { record: PayrollRecord }) {
           </div>
           <div>
             <p className="text-xs text-slate-500 uppercase tracking-wide">Status</p>
-            <p className="font-semibold">{record.status}{record.paidAt ? ` · ${new Date(record.paidAt).toLocaleDateString()}` : ''}</p>
+            <p className="font-semibold">{record.status}{record.paidAt ? ` · ${formatDate(record.paidAt)}` : ''}</p>
           </div>
         </div>
 

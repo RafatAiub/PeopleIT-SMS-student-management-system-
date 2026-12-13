@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Eye, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import { Alert, Badge, Button, Card, ErrorState, Input, Select } from '../../components/ui';
 import { DataTable, type Column } from '../../components/DataTable/DataTable';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -91,6 +92,20 @@ export const PromotionRunTab: React.FC<{ onDone: () => void }> = ({ onDone }) =>
   const needsClass = decisions.some((d) => d.status === 'PROMOTED');
   const sameYear = !!toYear && toYear === fromYear;
   const canPreview = ready && !!toYear && !sameYear && decisions.length > 0 && (!needsClass || !!toClass);
+  // B040: say why Preview is disabled instead of leaving a dead button.
+  const previewBlocker = !ready
+    ? null
+    : (years.data ?? []).length < 2
+      ? t('Create the next session year first.')
+      : !toYear
+        ? t('Choose the session to promote into.')
+        : sameYear
+          ? t('Choose a different session')
+          : decisions.length === 0
+            ? t('Select at least one student to process.')
+            : needsClass && !toClass
+              ? t('Choose the class for promoted students.')
+              : null;
 
   const request = (): PromotionRequest => ({
     fromAcademicYearId: fromYear,
@@ -243,7 +258,12 @@ export const PromotionRunTab: React.FC<{ onDone: () => void }> = ({ onDone }) =>
       ) : (
         <>
           {(years.data ?? []).length < 2 && (
-            <Alert tone="warning">{t('Create the next session year first (Session years). Promotion moves students into a different session.')}</Alert>
+            <Alert tone="warning">
+              {t('Create the next session year first (Session years). Promotion moves students into a different session.')}{' '}
+              <Link to="/academics/session-years" className="font-semibold underline">
+                {t('Open Session years')}
+              </Link>
+            </Alert>
           )}
           <DataTable
             data={candidates.data?.items ?? []}
@@ -274,6 +294,11 @@ export const PromotionRunTab: React.FC<{ onDone: () => void }> = ({ onDone }) =>
           />
           <div className="flex flex-wrap items-center justify-end gap-3">
             <span className="text-sm text-slate-600 dark:text-slate-400">{t('{n} student(s) selected for processing', { n: decisions.length })}</span>
+            {previewBlocker && (
+              <span className="text-sm text-amber-700 dark:text-amber-400" role="status">
+                {previewBlocker}
+              </span>
+            )}
             <Button leftIcon={<Eye className="w-4 h-4" />} onClick={handlePreview} disabled={!canPreview} isLoading={preview.isPending}>
               {t('Preview')}
             </Button>

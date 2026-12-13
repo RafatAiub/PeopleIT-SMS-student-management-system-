@@ -222,7 +222,7 @@ const PurchasesCard: React.FC = () => {
       <CardHeader title={t('Purchases')} />
       <div className="overflow-x-auto mt-3">
         <Table>
-          <TableHead><tr><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell>{t('Method')}</TableHeaderCell><TableHeaderCell>{t('Receipt')}</TableHeaderCell></tr></TableHead>
+          <TableHead><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell>{t('Method')}</TableHeaderCell><TableHeaderCell>{t('Receipt')}</TableHeaderCell></TableHead>
           <tbody>
             {rows.map((p, i) => (
               <TableRow key={p.id} index={i}>
@@ -275,7 +275,7 @@ const HistoryTab: React.FC = () => {
     <Card>
       <div className="overflow-x-auto">
         <Table>
-          <TableHead><tr><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Type')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell><TableHeaderCell>{t('Details')}</TableHeaderCell></tr></TableHead>
+          <TableHead><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Type')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell><TableHeaderCell>{t('Details')}</TableHeaderCell></TableHead>
           <tbody>
             {q.data.data.length === 0 ? (
               <tr><TableCell colSpan={5} className="text-center text-slate-500">{t('No credit activity yet')}</TableCell></tr>

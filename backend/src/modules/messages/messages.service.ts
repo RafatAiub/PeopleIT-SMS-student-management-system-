@@ -3,6 +3,7 @@ import { SendMessageDto } from './messages.dto';
 import { prisma } from '../../config/prisma';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/AppError';
 import { canMessage } from './messages.policy';
+import { notifySafe } from '../notifications/notifications.service';
 
 export class MessagesService {
   async getInbox(institutionId: string, userId: string) {
@@ -39,7 +40,24 @@ export class MessagesService {
       throw new ForbiddenError('You cannot message this person.');
     }
 
-    return messagesRepository.createMessage(institutionId, senderId, data);
+    const message = await messagesRepository.createMessage(institutionId, senderId, data);
+
+    // B014/B107: ring the receiver's bell. Fire-and-forget, so a notification
+    // problem never fails the send; one bell item per message (contextId).
+    if (message) {
+      const senderName = [message.sender?.firstName, message.sender?.lastName].filter(Boolean).join(' ').trim() || 'Someone';
+      const text = message.content ?? '';
+      notifySafe({
+        institutionId,
+        type: 'MESSAGE_RECEIVED',
+        recipientUserIds: [receiver.id],
+        vars: { senderName, preview: text.length > 140 ? `${text.slice(0, 137)}...` : text },
+        data: { link: '/messages', senderId },
+        contextId: message.id,
+      });
+    }
+
+    return message;
   }
 }
 

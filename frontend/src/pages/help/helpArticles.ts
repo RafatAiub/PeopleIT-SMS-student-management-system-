@@ -2,7 +2,8 @@
 // Help-centre articles (markdown subset — see SimpleMarkdown.tsx). Written
 // from what the screens actually do (labels quoted from the UI). When a screen
 // changes, update the article in the same PR.
-// `roles` = who the article is most relevant to; everyone can read every article.
+// `roles` = who the article is for. Staff can read every article; students and
+// guardians only see articles that list their role (see visibleArticles).
 // =============================================================================
 
 export interface HelpArticle {
@@ -230,6 +231,32 @@ Search by title or content and filter by audience (and, for staff, Published/Sch
 `,
   },
   {
+    slug: 'family-portal',
+    title: 'Use the parent and student portal',
+    category: 'Students',
+    summary: 'See results, attendance, notices and fees, and book a meeting with a teacher.',
+    roles: ['GUARDIAN', 'STUDENT'],
+    keywords: ['parent', 'guardian', 'child', 'results', 'report card', 'attendance', 'meeting', 'appointment', 'notice', 'fees'],
+    body: `
+Guardians with more than one child pick the child at the top of each page.
+
+## Results
+Open **Results** ([open](/results)) to see each published exam. **Download Report Card** saves the PDF.
+
+## Attendance
+**Attendance** ([open](/attendance)) shows the monthly calendar, the attendance rate and every absence.
+
+## Notices and messages
+The **Announcement** page lists notices from the school. Use **Messages** ([open](/messages)) to write to a teacher.
+
+## Meet a teacher
+Open **Meetings** ([open](/appointments)), pick a free slot and press **Book**. You get a reminder before the meeting.
+
+## Fees
+See [Record payments and print receipts](/help?article=fee-payments) for paying fees and downloading receipts.
+`,
+  },
+  {
     slug: 'support-tickets',
     title: 'Get help from the PeopleNIT team',
     category: 'Account & support',
@@ -264,6 +291,15 @@ Open **Data export** ([open](/data-export)) and press **Request export**. It is 
 `,
   },
 ];
+
+/** Roles that only see articles explicitly tagged for them (B115). */
+const FAMILY_ROLES = ['STUDENT', 'GUARDIAN'];
+
+/** Articles a role may browse: family roles get their own guides only; staff see everything. */
+export function visibleArticles(role: string | undefined, articles: HelpArticle[] = HELP_ARTICLES): HelpArticle[] {
+  if (!role || FAMILY_ROLES.includes(role)) return articles.filter((a) => !!role && a.roles.includes(role));
+  return articles;
+}
 
 export const HELP_CATEGORIES = ['Students', 'Attendance', 'Exams', 'Finance', 'Communication', 'Account & support'] as const;
 

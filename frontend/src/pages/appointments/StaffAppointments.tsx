@@ -13,7 +13,7 @@ import {
   usePtmEvents, useSaveAvailability, useSaveNotes, useSavePtm, useStaffBookings, useTeachers,
   type AvailabilityRule, type Mode, type PtmEvent, type StaffBooking,
 } from './appointments.api';
-import { CalendarButton, PlaceLine, StatusBadge, dayLabel, useDigits, useWeekday } from './shared';
+import { CalendarButton, PlaceLine, StatusBadge, dayLabel, useDigits, useTime12, useWeekday } from './shared';
 
 // =============================================================================
 // T9 — staff side. Teachers: their schedule, weekly availability and days
@@ -78,6 +78,7 @@ const NotesModal: React.FC<{ booking: StaffBooking | null; onClose: () => void }
 const BookingCard: React.FC<{ b: StaffBooking; showTeacher: boolean; onNotes: (b: StaffBooking) => void }> = ({ b, showTeacher, onNotes }) => {
   const t = useT();
   const digits = useDigits();
+  const time12 = useTime12();
   const act = useBookingAction();
   const started = new Date(b.startAt).getTime() <= Date.now();
   const active = b.status === 'PENDING' || b.status === 'CONFIRMED';
@@ -86,7 +87,7 @@ const BookingCard: React.FC<{ b: StaffBooking; showTeacher: boolean; onNotes: (b
   return (
     <li className="py-3 first:pt-0 last:pb-0">
       <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
-        <div className="sm:w-28 shrink-0 font-semibold tabular-nums text-slate-900 dark:text-white">{digits(b.startTime)}–{digits(b.endTime)}</div>
+        <div className="sm:w-28 shrink-0 font-semibold tabular-nums text-slate-900 dark:text-white">{time12(b.startTime)}–{time12(b.endTime)}</div>
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-900 dark:text-white">{b.student.firstName} {b.student.lastName}</span>
@@ -178,7 +179,7 @@ const ScheduleTab: React.FC = () => {
       ) : (
         byDay.map(([day, list]) => (
           <Card key={day}>
-            <CardHeader title={`${weekday(day, 'long')}, ${dayLabel(day)}`} description={t('{n} meetings', { n: formatNumber(list.length) })} />
+            <CardHeader title={`${weekday(day, 'long')}, ${dayLabel(day)}`} description={list.length === 1 ? t('1 meeting') : t('{n} meetings', { n: formatNumber(list.length) })} />
             <ul className="mt-3 divide-y divide-slate-100 dark:divide-white/6">
               {list.map((b) => <BookingCard key={b.id} b={b} showTeacher={manager && !teacherId} onNotes={setNotes} />)}
             </ul>
@@ -289,6 +290,7 @@ const AvailabilityTab: React.FC = () => {
   const t = useT();
   const manager = useIsManager();
   const digits = useDigits();
+  const time12 = useTime12();
   const teachers = useTeachers();
   const [teacherId, setTeacherId] = React.useState('');
   const effective = manager ? teacherId || teachers.data?.myTeacherId || '' : undefined;
@@ -324,7 +326,7 @@ const AvailabilityTab: React.FC = () => {
                 {q.data!.rules.map((r) => (
                   <li key={r.id} className="py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span className="font-semibold w-28">{t(WEEKDAYS[r.dayOfWeek])}</span>
-                    <span className="tabular-nums">{digits(r.startTime)}–{digits(r.endTime)}</span>
+                    <span className="tabular-nums">{time12(r.startTime)}–{time12(r.endTime)}</span>
                     <span className="text-sm text-slate-500">{t('{n} minutes', { n: digits(String(r.slotMinutes)) })}{r.capacity > 1 ? ` · ${t('{n} per slot', { n: digits(String(r.capacity)) })}` : ''}</span>
                     <PlaceLine mode={r.mode} location={r.location} meetingUrl={r.meetingUrl} />
                     {!r.active && <Badge variant="neutral">{t('Paused')}</Badge>}
@@ -419,6 +421,7 @@ const PtmModal: React.FC<{ open: PtmEvent | 'new' | null; onClose: () => void }>
 const PtmTab: React.FC = () => {
   const t = useT();
   const digits = useDigits();
+  const time12 = useTime12();
   const q = usePtmEvents();
   const del = useDeletePtm();
   const [open, setOpen] = React.useState<PtmEvent | 'new' | null>(null);
@@ -442,7 +445,7 @@ const PtmTab: React.FC = () => {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-slate-900 dark:text-white">{p.title}</p>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
-                    {dayLabel(p.date)} · <span className="tabular-nums">{digits(p.startTime)}–{digits(p.endTime)}</span> · {t('{n} teachers', { n: formatNumber(p.teacherIds.length) })}
+                    {dayLabel(p.date)} · <span className="tabular-nums">{time12(p.startTime)}–{time12(p.endTime)}</span> · {t('{n} teachers', { n: formatNumber(p.teacherIds.length) })}
                   </p>
                 </div>
                 <Badge variant="info">{t('{b} of {s} booked', { b: formatNumber(p.bookings), s: formatNumber(p.totalSlots * p.capacity) })}</Badge>

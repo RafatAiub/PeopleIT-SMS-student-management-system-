@@ -141,7 +141,7 @@ export default function UserFormFields({
           )}
           <div className="md:col-span-2">
             <FileUrlField
-              label={mode === 'create' ? 'Profile Photo *' : 'Profile Photo'}
+              label="Profile Photo"
               value={values.avatarUrl}
               onChange={onAvatarUrl}
               purpose="avatar"

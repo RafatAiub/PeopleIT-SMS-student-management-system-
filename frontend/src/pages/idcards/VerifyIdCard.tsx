@@ -1,3 +1,4 @@
+import { formatDate } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { CheckCircle2, XCircle, ShieldQuestion } from 'lucide-react';
@@ -110,8 +111,8 @@ export default function VerifyIdCard() {
             </div>
 
             <div className="px-6 py-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
-              Issued {new Date(info.issuedAt).toLocaleDateString()}
-              {info.expiresAt && ` · Expires ${new Date(info.expiresAt).toLocaleDateString()}`}
+              Issued {formatDate(info.issuedAt)}
+              {info.expiresAt && ` · Expires ${formatDate(info.expiresAt)}`}
             </div>
           </div>
         )}

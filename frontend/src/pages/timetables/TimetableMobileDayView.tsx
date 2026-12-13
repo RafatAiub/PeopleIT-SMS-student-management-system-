@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { useT } from '../../i18n';
-import { dayLabel, formatTime12, type PeriodDef } from './timetableSettings';
+import { dayLabel, formatTime12, isSlotDerivedPeriod, type PeriodDef } from './timetableSettings';
 import type { RoutineEntry } from './types';
 
 interface TimetableMobileDayViewProps {
@@ -68,7 +68,10 @@ export default function TimetableMobileDayView({ days, periods, routine, isEdito
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{period.label}</div>
-                      <div className="text-[11px] text-slate-400 dark:text-slate-500">{formatTime12(period.start)}–{formatTime12(period.end)}</div>
+                      {/* B113: a slot-derived row's label is already its time. */}
+                      {!isSlotDerivedPeriod(period) && (
+                        <div className="text-[11px] text-slate-400 dark:text-slate-500">{formatTime12(period.start)}–{formatTime12(period.end)}</div>
+                      )}
                     </div>
                     {entry && isEditor && (
                       <div className="flex items-center gap-1">

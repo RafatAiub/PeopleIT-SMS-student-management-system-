@@ -299,7 +299,7 @@ const MyLectureMaterials: React.FC = () => {
             ? (isGuardian ? t("Notes, slides, and videos shared with your child's class.") : t('Notes, slides, and videos shared with your class.'))
             : (isGuardian ? t("Assignments and homework for your child's class.") : t('Assignments and homework for your class.'))
         }
-        actions={canUpload && activeTab === 'stream' ? <Button onClick={openAdd} leftIcon={<Plus className="w-4 h-4" />}>{t('Add Material')}</Button> : undefined}
+        actions={canUpload && activeTab === 'stream' ? <Button variant="outline" onClick={openAdd} leftIcon={<Plus className="w-4 h-4" />}>{t('Share with my class')}</Button> : undefined}
       />
 
       {isGuardian && children.length > 1 && (
@@ -415,7 +415,12 @@ const MyLectureMaterials: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {assignments.map((assignment) => {
-            const due = dueDateStatus(assignment.dueDate);
+            const rawDue = dueDateStatus(assignment.dueDate);
+            // B111: work already handed in is no longer "Overdue".
+            const due =
+              rawDue?.label === 'Overdue' && assignment.mySubmission
+                ? { label: t('Submitted'), className: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20' }
+                : rawDue;
             const meta = assignment.resourceType ? resourceMeta(assignment.resourceType) : null;
             const Icon = meta?.icon;
             return (
