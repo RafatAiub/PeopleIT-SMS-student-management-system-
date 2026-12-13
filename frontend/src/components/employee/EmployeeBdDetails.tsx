@@ -65,6 +65,9 @@ const emptyRow = (): Row => ({ degree: 'SSC', institution: '', board: '', subjec
 function toForm(d: EmployeeDetails): FormState {
   const f = { education: [] as Row[] } as FormState;
   for (const k of STR_KEYS) (f as any)[k] = (d as any)[k] ?? '';
+  // API dates are ISO timestamps; <input type="date"> needs YYYY-MM-DD.
+  f.firstJoiningDate = f.firstJoiningDate ? f.firstJoiningDate.slice(0, 10) : '';
+  f.mpoEnlistingDate = f.mpoEnlistingDate ? f.mpoEnlistingDate.slice(0, 10) : '';
   f.education = (d.educationHistory ?? []).map((r) => ({
     degree: r.degree,
     institution: r.institution ?? '',

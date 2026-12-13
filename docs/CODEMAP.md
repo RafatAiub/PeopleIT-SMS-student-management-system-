@@ -76,6 +76,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Guardians / parents list and guardian-child links | /parents | [modules/guardians](../backend/src/modules/guardians) | [pages/parents/ParentsList.tsx](../frontend/src/pages/parents/ParentsList.tsx) |
 | Family profile (siblings, shared guardians, family payments) | /families, /families/:id, /family/mine | [modules/families](../backend/src/modules/families) | [pages/families/FamilyPages.tsx](../frontend/src/pages/families/FamilyPages.tsx) |
 | Staff list and staff roles (designations) | /staff, /staff/roles | [modules/staff](../backend/src/modules/staff) | [pages/staff/StaffList.tsx](../frontend/src/pages/staff/StaffList.tsx) |
+| Teacher/staff Bangladesh details (NID, MPO, pay grade, bank, education; Track D) | /staff edit, /teacher/details edit | [modules/employee-details](../backend/src/modules/employee-details) | [components/employee/EmployeeBdDetails.tsx](../frontend/src/components/employee/EmployeeBdDetails.tsx) |
 | Add teacher / teacher details | /teacher/add, /teacher/details | [modules/users](../backend/src/modules/users) | [pages/teacher/AddNewTeacher.tsx](../frontend/src/pages/teacher/AddNewTeacher.tsx) |
 | Staff attendance (register, report, my attendance) | /staff-attendance, /staff-attendance/me | [modules/staff-attendance](../backend/src/modules/staff-attendance) | [pages/staff-attendance/StaffAttendancePage.tsx](../frontend/src/pages/staff-attendance/StaffAttendancePage.tsx) |
 | HR and payroll (staff profiles, salary, payslips) | /hr | [modules/hr](../backend/src/modules/hr) | [pages/hr/HrPayrollManagement.tsx](../frontend/src/pages/hr/HrPayrollManagement.tsx) |
@@ -785,6 +786,16 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `StaffRole`, `StaffProfile`, `User`
 - **Permission key:** `staff`
 - **Note:** Folder is modules/staff but mounted as /staff-management; StaffRole (job title) is not the same as permission roles (modules/permissions).
+
+### Teacher/staff Bangladesh details (Track D)
+
+- **App URL:** Edit a staff member on /staff, or a teacher on /teacher/details (panel "Bangladesh details")
+- **API:** `/api/v1/employee-details` (`GET /me`, `GET /:userId`, `PUT /:userId`)
+- **Backend:** [backend/src/modules/employee-details/](../backend/src/modules/employee-details): [employee-details.routes.ts](../backend/src/modules/employee-details/employee-details.routes.ts), [employee-details.service.ts](../backend/src/modules/employee-details/employee-details.service.ts), [employee-details.dto.ts](../backend/src/modules/employee-details/employee-details.dto.ts); shared BD rules in [utils/bdFields.ts](../backend/src/utils/bdFields.ts)
+- **Frontend:** [components/employee/EmployeeBdDetails.tsx](../frontend/src/components/employee/EmployeeBdDetails.tsx), [components/bd/BdStudentFields.tsx](../frontend/src/components/bd/BdStudentFields.tsx) (student form section), [components/bd/StudentBdDetails.tsx](../frontend/src/components/bd/StudentBdDetails.tsx) (student profile), [lib/bdFields.ts](../frontend/src/lib/bdFields.ts), Bangla in [i18n/bn.bdFields.ts](../frontend/src/i18n/bn.bdFields.ts)
+- **DB models:** `EmployeeDetail` (new); BD columns on `Student`, `Guardian`, `Institution`, `Subject`, `SubjectOffering`, `ExamResult`, `FeeCategory`, `LeaveType`, `PayrollRecord`, `HifzEnrollment`
+- **Permission key:** `staff` (NID: admin or staff edit; bank: admin or staff approve; parents' NIDs on students: admin or guardians edit)
+- **Tests:** [track-d-bd-fields.test.ts](../backend/tests/track-d-bd-fields.test.ts)
 
 ### Add teacher / teacher details
 

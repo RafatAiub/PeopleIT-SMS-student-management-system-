@@ -117,6 +117,7 @@ export const studentDetailSelect = {
           id: true,
           firstName: true,
           lastName: true,
+          nameBn: true, // Track D
           phone: true,
           email: true,
           relationship: true,

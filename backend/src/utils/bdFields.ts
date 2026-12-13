@@ -96,7 +96,7 @@ export function addressFields<P extends string>(prefix: P) {
     [`${prefix}Village`]: optText(200),
     [`${prefix}PostOffice`]: optText(100),
     [`${prefix}PostCode`]: postCodeSchema,
-  } as Record<
+  } as unknown as Record<
     `${P}${'Division' | 'District' | 'Upazila' | 'Union' | 'Village' | 'PostOffice' | 'PostCode'}`,
     z.ZodType<string | null | undefined, z.ZodTypeDef, unknown>
   >;
