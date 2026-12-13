@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Edit2, FileText, Mail, Phone } from 'lucide-react';
-import { Avatar, Button, Card, ErrorState, PageHeader, Skeleton, SkeletonStatGrid, Tabs, TabPanel } from '@/components/ui';
+import { Avatar, Button, Card, ErrorState, PageHeader, SkeletonRecord, Tabs, TabPanel } from '@/components/ui';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import DocumentsPanel, { STAFF_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel';
 import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
@@ -42,15 +42,7 @@ const StaffRecord: React.FC = () => {
     if (tabs.length && !tabs.some((x) => x.id === tab)) setTab('overview');
   }, [tabs, tab]);
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <SkeletonStatGrid count={4} />
-        <Skeleton className="h-64 w-full rounded-2xl" />
-      </div>
-    );
-  }
+  if (isLoading) return <SkeletonRecord />;
 
   if (isError || !data) {
     const status = errorStatus(error);
@@ -108,7 +100,7 @@ const StaffRecord: React.FC = () => {
               </a>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2 sm:justify-end">
+          <div className="flex flex-wrap gap-2 sm:justify-end sm:shrink-0">
             {editHref && (
               <Button variant="secondary" size="sm" leftIcon={<Edit2 className="w-4 h-4" />} onClick={() => navigate(editHref)}>
                 {t('Edit')}

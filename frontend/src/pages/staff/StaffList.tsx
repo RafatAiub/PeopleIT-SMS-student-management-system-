@@ -8,6 +8,7 @@ import { DataTable, Column, RowAction } from '../../components/DataTable/DataTab
 import { EmployeeBdDetails } from '../../components/employee/EmployeeBdDetails'; // Track D
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
+import { ErrorState } from '../../components/ui/Feedback';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import FileUrlField from '@/components/common/FileUrlField';
 import AuthedImage from '@/components/common/AuthedImage';
@@ -142,6 +143,7 @@ const StaffList = () => {
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false); // Track L: inline error + Retry instead of an empty table
   const { params, debouncedSearch, setPage, setPageSize, setSearch } = useTableParams();
 
   const [form, setForm] = useState(emptyForm());
@@ -180,6 +182,7 @@ const StaffList = () => {
 
   const fetchStaff = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const res = await apiClient.get('/staff-management/staff', {
         params: { page: params.page, pageSize: params.pageSize, search: debouncedSearch || undefined },
@@ -188,7 +191,7 @@ const StaffList = () => {
       setTotal(res.data.meta?.total || 0);
     } catch (error) {
       console.error('Failed to fetch staff', error);
-      toast.error('Failed to load staff');
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -387,12 +390,15 @@ const StaffList = () => {
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white">List Staff</h3>
         </div>
         <div className="p-4">
+          {loadError ? (
+            <ErrorState compact title={t('Could not load staff')} onRetry={fetchStaff} />
+          ) : (
           <DataTable
             data={staff}
             columns={columns}
             actions={actions}
             isLoading={loading}
-            searchPlaceholder="Search by name, email or mobile..."
+            searchPlaceholder={t('Search by name, email or mobile...')}
             serverSearch
             onSearch={setSearch}
             serverPagination
@@ -401,9 +407,10 @@ const StaffList = () => {
             pageSize={params.pageSize}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
-            emptyTitle="No staff yet"
-            emptyDescription="Staff you create above will show up here."
+            emptyTitle={t('No staff yet')}
+            emptyDescription={t('Staff you create above will show up here.')}
           />
+          )}
         </div>
       </div>
 

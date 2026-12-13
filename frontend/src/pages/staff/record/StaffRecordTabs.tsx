@@ -1,8 +1,8 @@
 import React from 'react';
+import { CalendarDays, GraduationCap, Plane, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Alert, Card, DescriptionList, StatCard } from '@/components/ui';
+import { Card, DescriptionList, EmptyState, StatCard } from '@/components/ui';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { EmptyState } from '@/components/common/EmptyState';
 import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
 import { EMPLOYMENT_TYPES, MPO_STATUSES, type EducationRow } from '@/components/employee/employeeDetails.api';
 import { formatCurrency, formatDate, useT } from '@/i18n';
@@ -33,10 +33,10 @@ const optionLabel = (t: T, list: readonly { value: string; label: string }[], v:
 const genderLabel = (t: T, g: string | null) => (g === 'MALE' ? t('Male') : g === 'FEMALE' ? t('Female') : g);
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="font-semibold text-slate-900 dark:text-white mb-4">{children}</h3>
+  <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-4">{children}</h3>
 );
 
-const tableHead = 'text-left text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/8';
+const tableHead = 'text-left text-xs font-semibold whitespace-nowrap text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/8';
 const rowCls = 'border-b border-slate-100 dark:border-white/5 last:border-0';
 
 // ── Overview ────────────────────────────────────────────────────────────────
@@ -157,7 +157,7 @@ export const ClassesTab: React.FC<{ data: StaffRecord }> = ({ data }) => {
       <Card className="p-5 sm:p-6">
         <SectionTitle>{t('Class teacher of')}</SectionTitle>
         {data.classTeacherOf.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Not a class teacher of any section.')}</p>
+          <EmptyState compact icon={<GraduationCap />} title={t('Not a class teacher of any section.')} description="" />
         ) : (
           <ul className="divide-y divide-slate-100 dark:divide-white/5">
             {data.classTeacherOf.map((s) => (
@@ -175,7 +175,7 @@ export const ClassesTab: React.FC<{ data: StaffRecord }> = ({ data }) => {
       <Card className="p-5 sm:p-6">
         <SectionTitle>{t('Subjects (from the timetable)')}</SectionTitle>
         {data.subjects.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('No timetable periods are assigned yet.')}</p>
+          <EmptyState compact icon={<CalendarDays />} title={t('No timetable periods are assigned yet.')} description="" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -221,9 +221,7 @@ export const AttendanceTab: React.FC<{ summary: AttendanceSummary }> = ({ summar
       </div>
       <Card className="p-0 overflow-hidden">
         {summary.days.length === 0 ? (
-          <div className="p-5">
-            <EmptyState title={t('No attendance marked this month')} description={t('Days marked on the staff attendance register appear here.')} />
-          </div>
+          <EmptyState compact icon={<CalendarDays />} title={t('No attendance marked this month')} description={t('Days marked on the staff attendance register appear here.')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -282,9 +280,7 @@ export const LeaveTab: React.FC<{ leave: { year: number; requests: LeaveRequestR
       )}
       <Card className="p-0 overflow-hidden">
         {leave.requests.length === 0 ? (
-          <div className="p-5">
-            <EmptyState title={t('No leave requests')} description={t('Leave applied for by this person appears here.')} />
-          </div>
+          <EmptyState compact icon={<Plane />} title={t('No leave requests')} description={t('Leave applied for by this person appears here.')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -331,7 +327,9 @@ export const PayrollTab: React.FC<{ rows: PayrollRow[]; baseSalary: number | nul
         <StatCard label={t('Paid (last 12 records)')} value={formatCurrency(paid)} tone="success" />
       </div>
       {rows.length === 0 ? (
-        <Alert tone="info">{t('No payroll records yet.')}</Alert>
+        <Card className="p-0">
+          <EmptyState compact icon={<Wallet />} title={t('No payroll records yet.')} description="" />
+        </Card>
       ) : (
         <Card className="p-0 overflow-hidden">
           <div className="overflow-x-auto">

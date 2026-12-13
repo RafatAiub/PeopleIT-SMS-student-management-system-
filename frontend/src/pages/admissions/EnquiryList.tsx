@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DataTable, type Column } from '@/components/DataTable/DataTable';
-import { Badge } from '@/components/ui';
+import { Badge, ErrorState } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useT, formatDate, useLocale } from '@/i18n';
 import apiClient from '@/api/client';
@@ -102,11 +102,8 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
 
   if (isError) {
     return (
-      <div className="glass-card p-6 text-center">
-        <p className="text-sm text-red-700 dark:text-red-400 mb-3">{t('Could not load enquiries.')}</p>
-        <button type="button" onClick={() => refetch()} className="btn-secondary">
-          {t('Retry')}
-        </button>
+      <div className="glass-card">
+        <ErrorState compact title={t('Could not load enquiries.')} onRetry={() => refetch()} />
       </div>
     );
   }

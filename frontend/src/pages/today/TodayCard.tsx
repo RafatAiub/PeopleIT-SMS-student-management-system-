@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Card, Skeleton } from '@/components/ui';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -34,7 +34,7 @@ export const TodayCard: React.FC<ShellProps> = ({ icon, title, level, loading, e
     <Card className="flex flex-col gap-4 h-full" aria-busy={loading || undefined}>
       <div className="flex items-center gap-3">
         <span className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 [&>svg]:w-4.5 [&>svg]:h-4.5">{icon}</span>
-        <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 flex-1 min-w-0 truncate">{title}</h2>
+        <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 flex-1 min-w-0 wrap-break-word">{title}</h2>
         {!loading && !error && (
           <span className={cn('inline-block w-2.5 h-2.5 rounded-full shrink-0', style.dot)} role="img" aria-label={t(level === 'clear' ? 'All clear' : level === 'critical' ? 'Needs attention now' : level === 'warning' ? 'Needs attention' : 'For your information')} />
         )}
@@ -47,17 +47,18 @@ export const TodayCard: React.FC<ShellProps> = ({ icon, title, level, loading, e
           <Skeleton className="h-4 w-2/3" />
         </div>
       ) : error ? (
-        <div className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
+        <div role="alert" className="text-sm text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-300 shrink-0" aria-hidden />
           <span>{t('Could not load this right now.')}</span>
           {onRetry && (
-            <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 font-medium text-primary-700 dark:text-primary-300 hover:underline min-h-8">
-              <RefreshCw className="w-3.5 h-3.5" />{t('Retry')}
+            <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 font-medium text-primary-700 dark:text-primary-300 hover:underline min-h-8 pointer-coarse:min-h-11">
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden />{t('Retry')}
             </button>
           )}
         </div>
       ) : clear ? (
         <p className="flex items-center gap-2 text-sm text-emerald-800 dark:text-emerald-300">
-          <CheckCircle2 className="w-4.5 h-4.5 shrink-0" />{clearText ?? t('All clear')}
+          <CheckCircle2 className="w-4.5 h-4.5 shrink-0" aria-hidden />{clearText ?? t('All clear')}
         </p>
       ) : (
         <div className="space-y-3 flex-1">{children}</div>
@@ -86,12 +87,12 @@ export const ActionLink: React.FC<{ to: string; children: React.ReactNode; prima
   <Link
     to={to}
     className={cn(
-      'inline-flex items-center gap-1.5 rounded-lg min-h-10 px-3.5 text-sm font-medium transition-colors',
+      'inline-flex items-center gap-1.5 rounded-lg min-h-10 pointer-coarse:min-h-11 px-3.5 text-sm font-medium transition-colors',
       primary
         ? 'bg-primary-600 hover:bg-primary-700 text-white shadow-xs'
         : 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 dark:bg-white/6 dark:hover:bg-white/10 dark:text-slate-100 dark:border-white/12',
     )}
   >
-    {children}<ArrowRight className="w-3.5 h-3.5" />
+    {children}<ArrowRight className="w-3.5 h-3.5" aria-hidden />
   </Link>
 );

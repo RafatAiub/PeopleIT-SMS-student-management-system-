@@ -264,7 +264,7 @@ const StudentListStaff = () => {
       <ListToolsBar tools={listTools} sources={optionSources} importTitle={translate('Import students')} onImported={fetchStudents} />
 
       {loadError ? (
-        <ErrorState message="Failed to load students." onRetry={fetchStudents} />
+        <ErrorState compact title={translate('Could not load students')} onRetry={fetchStudents} />
       ) : (
         <DataTable
           data={students}
@@ -272,7 +272,7 @@ const StudentListStaff = () => {
           actions={studentActions}
           onRowClick={(student) => navigate(`/students/${student.id}`)}
           isLoading={loading}
-          searchPlaceholder="Search students by name or ID..."
+          searchPlaceholder={translate('Search students by name or ID...')}
           serverSearch
           onSearch={setSearch}
           serverPagination

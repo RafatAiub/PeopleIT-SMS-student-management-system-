@@ -19,6 +19,7 @@ import { bnAiConfig } from './bn.aiConfig'; // Track H AI settings + usage
 import { bnUatFix } from './bn.uatfix'; // Track F UAT bug fixes
 import { bnBdFields } from './bn.bdFields'; // Track D
 import { bnRecordPages } from './bn.recordPages'; // Track E record pages
+import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -4094,5 +4095,6 @@ export const bn: Record<string, string> = {
   '{n} entries': '{n}টি এন্ট্রি',
   '{n} expenses waiting for approval': '{n}টি ব্যয় অনুমোদনের অপেক্ষায়',
   'Mobile wallet': 'মোবাইল ওয়ালেট',
+  ...bnUiPass, // Track L UI/UX pass
   ...bnMissing, // Track L missing strings (keep last)
 };
