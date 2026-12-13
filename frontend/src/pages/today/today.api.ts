@@ -1,37 +1,83 @@
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '@/api/client';
-import { cashBookTotals, countFrom } from './today.logic';
+import { countFrom } from './today.logic';
 
 // =============================================================================
-// Principal "Today" screen — data layer. Existing endpoints only; every hook is
-// an independent query so one failing endpoint never takes the page down.
-// Reused as-is elsewhere: useDuesWidget + useDefaulters (pages/fees/dues),
-// useTaskSummary (pages/admissions/crm.api), useDiscountRequests (pages/fees/studentFees).
+// Principal "Today" screen — data layer.
+// Every counter comes from ONE request (GET /today/summary). The server leaves
+// a section null when this user may not see it and lists it in `failed` when
+// it could not be computed, so one broken counter never takes the page down.
+// The AI cards (risk, absence streaks) score every student and stay separate.
 // =============================================================================
 
 const KEY = ['today'] as const;
 const base = { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } as const;
 
-/** Fees collected on `day` (school-local YYYY-MM-DD): the cash-book report for a one-day range. */
-export const useCollectedToday = (day: string, enabled: boolean) =>
-  useQuery({
-    ...base,
-    queryKey: [...KEY, 'collected', day],
-    enabled,
-    queryFn: async () => cashBookTotals((await apiClient.get('/fee-dues/reports/cash-book', { params: { from: day, to: day } })).data?.data),
-  });
-
 export interface AttendanceToday { present: number; absent: number; late: number; halfDay: number; totalMarked: number; percentPresent: number }
 
-/** Today's student attendance — same query key as the classic dashboard, so the cache is shared. */
-export const useStudentAttendanceToday = (enabled: boolean) =>
+export interface TrxRow {
+  id: string;
+  studentName: string;
+  studentCode: string | null;
+  familyName: string | null;
+  amount: number;
+  provider: 'BKASH' | 'NAGAD' | 'ROCKET' | string;
+  trxId: string;
+  paidAt: string;
+  submittedAt: string;
+}
+
+export interface TodaySummary {
+  date: string;
+  collectedToday: { amount: number; payments: number } | null;
+  monthFees: { collectedThisMonth: number; billedThisMonth: number; collectedForThisMonth: number } | null;
+  studentsOverdue: { students: number; amount: number } | null;
+  familiesOverdue: { families: number; amount: number } | null;
+  trxPending: { count: number; latest: TrxRow[] } | null;
+  attendance: AttendanceToday | null;
+  staffAttendance: { absent: number; unmarked: number; total: number } | null;
+  enquiries: { uncontacted: number } | null;
+  tasks: { open: number; today: number; overdue: number } | null;
+  leavePending: number | null;
+  discountRequestsPending: number | null;
+  onlineRegistrationsPending: number | null;
+  accountSignupsPending: number | null;
+  failed: string[];
+}
+
+export type SectionKey = Exclude<keyof TodaySummary, 'date' | 'failed'>;
+
+export const TODAY_SUMMARY_KEY = [...KEY, 'summary'] as const;
+
+export const useTodaySummary = () =>
   useQuery({
     ...base,
-    queryKey: ['reports', 'admin-overview'],
-    enabled,
-    queryFn: async (): Promise<{ attendanceToday: AttendanceToday }> => (await apiClient.get('/reports/admin-overview')).data.data,
-    select: (d) => d.attendanceToday,
+    queryKey: TODAY_SUMMARY_KEY,
+    queryFn: async (): Promise<TodaySummary> => (await apiClient.get('/today/summary')).data.data,
   });
+
+/** One section of the summary, shaped like a query result so each card keeps its own loading / error state. */
+export interface Section<T> { data: T | undefined; isLoading: boolean; isError: boolean; refetch: () => unknown }
+
+export function useSection<K extends SectionKey>(key: K): Section<NonNullable<TodaySummary[K]>> {
+  const q = useTodaySummary();
+  const failed = q.isError || !!q.data?.failed.includes(key);
+  const value = q.data?.[key];
+  return {
+    data: failed || value === null || value === undefined ? undefined : (value as NonNullable<TodaySummary[K]>),
+    isLoading: q.isLoading,
+    isError: failed,
+    refetch: q.refetch,
+  };
+}
+
+/** True once the summary says this user may see `key` (not null, or null only because it failed). */
+export function useHasSection(key: SectionKey): boolean {
+  const q = useTodaySummary();
+  if (q.isLoading) return true;
+  if (!q.data) return true; // request failed: show the card in its error state
+  return q.data[key] !== null || q.data.failed.includes(key);
+}
 
 export interface StreakStudent { studentId: string; firstName: string; lastName: string; className: string | null; sectionName: string | null; run?: { length: number; ongoing: boolean } }
 
@@ -50,53 +96,6 @@ export const useAbsenceStreaks = (enabled: boolean) =>
       const ongoing = ((res?.data ?? []) as StreakStudent[]).filter((s) => s.run?.ongoing).sort((a, b) => (b.run?.length ?? 0) - (a.run?.length ?? 0));
       return { total: ongoing.length, students: ongoing.slice(0, 3) };
     },
-  });
-
-/** Staff attendance register for `day`: how many are marked absent, and how many are not marked yet. */
-export const useStaffAbsentToday = (day: string, enabled: boolean) =>
-  useQuery({
-    ...base,
-    queryKey: [...KEY, 'staff-absent', day],
-    enabled,
-    queryFn: async (): Promise<{ absent: number; unmarked: number; total: number }> => {
-      const d = (await apiClient.get('/staff-attendance/register', { params: { date: day } })).data?.data;
-      return { absent: d?.counts?.absent ?? 0, unmarked: d?.unmarked ?? 0, total: d?.staff?.length ?? 0 };
-    },
-  });
-
-/** Enquiries still in the NEW stage (nobody has contacted them). */
-export const useUncontactedEnquiries = (enabled: boolean) =>
-  useQuery({
-    ...base,
-    queryKey: [...KEY, 'enquiries-new'],
-    enabled,
-    queryFn: async (): Promise<number> => countFrom((await apiClient.get('/enquiries', { params: { status: 'NEW', page: 1, pageSize: 1 } })).data) ?? 0,
-  });
-
-export const usePendingLeave = (enabled: boolean) =>
-  useQuery({
-    ...base,
-    queryKey: [...KEY, 'leave-pending'],
-    enabled,
-    queryFn: async (): Promise<number> => countFrom((await apiClient.get('/leave/requests', { params: { status: 'PENDING', page: 1, pageSize: 1 } })).data) ?? 0,
-  });
-
-/** Online admission applications waiting for review. */
-export const usePendingRegistrations = (enabled: boolean) =>
-  useQuery({
-    ...base,
-    queryKey: [...KEY, 'registrations-pending'],
-    enabled,
-    queryFn: async (): Promise<number> => countFrom((await apiClient.get('/students', { params: { status: 'PENDING', page: 1, limit: 1 } })).data) ?? 0,
-  });
-
-/** Self-registered user accounts waiting for approval. */
-export const usePendingUserAccounts = (enabled: boolean) =>
-  useQuery({
-    ...base,
-    queryKey: [...KEY, 'user-accounts-pending'],
-    enabled,
-    queryFn: async (): Promise<number> => countFrom((await apiClient.get('/users/pending-registrations')).data) ?? 0,
   });
 
 export interface RiskStudent { studentId: string; firstName: string; lastName: string; className: string | null; sectionName: string | null; score: number; reason: string }

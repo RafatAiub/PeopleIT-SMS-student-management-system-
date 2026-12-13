@@ -24,6 +24,13 @@ export const bnToday: Record<string, string> = {
   '{n} students have unpaid fees': '{n} জন শিক্ষার্থীর ফি বকেয়া',
   'Open dues': 'বকেয়া দেখুন',
   'Send reminders': 'রিমাইন্ডার পাঠান',
+  '{n} families have overdue fees': '{n}টি পরিবারের ফি বকেয়া',
+  // Parent TrxIDs
+  'Parent bKash / Nagad payments to check': 'যাচাই করার জন্য অভিভাবকের বিকাশ / নগদ পেমেন্ট',
+  'No parent payment is waiting to be checked.': 'যাচাইয়ের অপেক্ষায় অভিভাবকের কোনো পেমেন্ট নেই।',
+  'TrxIDs sent by parents, waiting for a fee collector to check': 'অভিভাবকদের পাঠানো TrxID, ফি আদায়কারীর যাচাইয়ের অপেক্ষায়',
+  'sent {time}': 'পাঠানো হয়েছে {time}',
+  'Check TrxIDs': 'TrxID যাচাই করুন',
   // Attendance
   'Attendance today': 'আজকের উপস্থিতি',
   'Everyone is present today.': 'আজ সবাই উপস্থিত।',

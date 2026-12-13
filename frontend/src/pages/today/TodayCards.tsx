@@ -1,28 +1,27 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, ClipboardCheck, Sparkles, UserPlus, Wallet } from 'lucide-react';
+import { BadgeCheck, ClipboardCheck, Smartphone, Sparkles, UserPlus, Wallet } from 'lucide-react';
 import { Skeleton } from '@/components/ui';
-import { formatCurrency, formatNumber, useLocaleStore, useT } from '@/i18n';
-import { useCan, useCanOpen } from '@/hooks/usePermissions';
-import { useDefaulters, useDuesWidget } from '@/pages/fees/dues/dues.api';
-import { useTaskSummary } from '@/pages/admissions/crm.api';
-import { useDiscountRequests } from '@/pages/fees/studentFees/studentFees.api';
+import { formatCurrency, formatDate, formatNumber, useLocaleStore, useT } from '@/i18n';
+import { useAllowed, useCan, useCanOpen } from '@/hooks/usePermissions';
 import { cn } from '@/lib/cn';
 import { ActionLink, Metric, MetricSkeleton, TodayCard } from './TodayCard';
 import {
-  collectionPercent, dayKeyIn, levelFor, sumKnown, worstLevel, LEVEL_STYLE, THRESHOLDS, type Level,
+  collectionPercent, levelFor, sumKnown, worstLevel, LEVEL_STYLE, THRESHOLDS, type Level,
 } from './today.logic';
-import {
-  useAbsenceStreaks, useCollectedToday, usePendingLeave, usePendingRegistrations, usePendingUserAccounts,
-  useStaffAbsentToday, useStudentAttendanceToday, useTopRisk, useUncontactedEnquiries,
-} from './today.api';
+import { useAbsenceStreaks, useHasSection, useSection, useTopRisk } from './today.api';
 
 // =============================================================================
-// The five principal "Today" cards. Each owns its queries (independent loading /
-// error), and the page only mounts a card the user is allowed to open.
+// The principal "Today" cards. Every counter comes from the one summary call
+// (useSection keeps each card's own loading / error state); the AI cards keep
+// their own queries. The page only mounts a card the user is allowed to open.
 // =============================================================================
 
 const ADMIN = ['ADMIN'] as const;
+/** Who may approve a parent's TrxID (POST /fees/manual/submissions/:id/approve). */
+const TRX_REVIEWERS = ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] as const;
+/** Fees → bKash / Nagad TrxIDs tab. */
+export const TRX_APPROVALS_PATH = '/fees?tab=trxids';
 
 /** Permission helper: may this user open `path`? (role + T6 grid, same rule as the sidebar). */
 export function useReach() {
@@ -38,22 +37,22 @@ function useFmt() {
 }
 
 const dash = '—';
+const PROVIDER: Record<string, string> = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket' };
 
 // ── 1. Money ────────────────────────────────────────────────────────────────
 
 export const MoneyCard: React.FC = () => {
   const { t, money, num } = useFmt();
-  const timeZone = useLocaleStore((s) => s.timeZone);
-  const day = dayKeyIn(timeZone);
-  const today = useCollectedToday(day, true);
-  const widget = useDuesWidget(true);
-  const dues = useDefaulters({ pageSize: 1 });
-  const all = [today, widget, dues];
+  const today = useSection('collectedToday');
+  const month = useSection('monthFees');
+  const dues = useSection('studentsOverdue');
+  const fam = useSection('familiesOverdue');
+  const all = [today, month, dues];
 
-  const owing = dues.data?.total ?? null;
+  const owing = dues.data?.students ?? null;
   const level = levelFor(owing, THRESHOLDS.overdueStudents);
-  const billed = widget.data?.billedThisMonth ?? 0;
-  const pct = collectionPercent(widget.data?.collectedForThisMonth ?? 0, billed);
+  const pct = collectionPercent(month.data?.collectedForThisMonth ?? 0, month.data?.billedThisMonth ?? 0);
+  const families = fam.data?.families ?? 0;
 
   return (
     <TodayCard
@@ -62,7 +61,7 @@ export const MoneyCard: React.FC = () => {
       level={level}
       loading={all.every((q) => q.isLoading)}
       error={all.every((q) => q.isError)}
-      onRetry={() => all.forEach((q) => q.isError && q.refetch())}
+      onRetry={() => today.refetch()}
       actions={
         <>
           <ActionLink to="/fees/dues" primary>{t('Open dues')}</ActionLink>
@@ -74,8 +73,8 @@ export const MoneyCard: React.FC = () => {
         {today.isLoading ? <MetricSkeleton /> : (
           <Metric level="clear" value={today.isError ? dash : money(today.data?.amount)} sentence={t('collected today')} />
         )}
-        {widget.isLoading ? <MetricSkeleton /> : (
-          <Metric level="clear" value={widget.isError ? dash : money(widget.data?.collectedThisMonth)} sentence={t('collected this month')} />
+        {month.isLoading ? <MetricSkeleton /> : (
+          <Metric level="clear" value={month.isError ? dash : money(month.data?.collectedThisMonth)} sentence={t('collected this month')} />
         )}
       </div>
       {pct !== null && (
@@ -90,10 +89,70 @@ export const MoneyCard: React.FC = () => {
       ) : (
         <Metric
           level={level}
-          value={money(dues.data?.totalAmount)}
+          value={money(dues.data?.amount)}
           sentence={t('{n} students have unpaid fees', { n: num(owing) })}
         />
       )}
+      {families > 0 && (
+        <Link
+          to="/fees/dues?tab=defaulters"
+          className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 -mx-2 min-h-11 hover:bg-slate-50 dark:hover:bg-white/5"
+        >
+          <span className="text-sm text-slate-700 dark:text-slate-200 min-w-0">
+            {t('{n} families have overdue fees', { n: num(families) })}
+          </span>
+          <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50 shrink-0">{money(fam.data?.amount)}</span>
+        </Link>
+      )}
+    </TodayCard>
+  );
+};
+
+// ── 2. Parent TrxIDs waiting to be checked ─────────────────────────────────
+
+/** Mount only for people who can approve a TrxID; the server has the final say (section null → hidden). */
+export function useCanReviewTrx(): boolean {
+  return useAllowed(TRX_REVIEWERS, 'fees', 'approve');
+}
+
+export const TrxCard: React.FC = () => {
+  const { t, money, num } = useFmt();
+  const visible = useHasSection('trxPending');
+  const q = useSection('trxPending');
+  if (!visible) return null;
+
+  const count = q.data?.count ?? 0;
+  const level = levelFor(count, THRESHOLDS.approvals);
+
+  return (
+    <TodayCard
+      icon={<Smartphone />}
+      title={t('Parent bKash / Nagad payments to check')}
+      level={level}
+      loading={q.isLoading}
+      error={q.isError}
+      onRetry={() => q.refetch()}
+      clear={!!q.data && count === 0}
+      clearText={t('No parent payment is waiting to be checked.')}
+      actions={<ActionLink to={TRX_APPROVALS_PATH} primary>{t('Check TrxIDs')}</ActionLink>}
+    >
+      <Metric level={level} value={num(count)} sentence={t('TrxIDs sent by parents, waiting for a fee collector to check')} />
+      <ul className="divide-y divide-slate-100 dark:divide-white/8">
+        {q.data?.latest.map((r) => (
+          <li key={r.id} className="py-2 first:pt-0 last:pb-0 min-w-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate min-w-0">
+                {r.studentName}
+                {r.familyName && <span className="font-normal text-slate-500 dark:text-slate-400"> · {r.familyName}</span>}
+              </p>
+              <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50 shrink-0">{money(r.amount)}</span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              {PROVIDER[r.provider] ?? r.provider} · {t('sent {time}', { time: formatDate(r.submittedAt, true) })}
+            </p>
+          </li>
+        ))}
+      </ul>
     </TodayCard>
   );
 };
@@ -103,14 +162,12 @@ export const MoneyCard: React.FC = () => {
 export const AttendanceCard: React.FC = () => {
   const { t, num } = useFmt();
   const reach = useReach();
-  const timeZone = useLocaleStore((s) => s.timeZone);
-  const day = dayKeyIn(timeZone);
   const canStaff = reach('/staff-attendance');
   const canStreaks = reach('/ai');
 
-  const att = useStudentAttendanceToday(true);
+  const att = useSection('attendance');
   const streaks = useAbsenceStreaks(canStreaks);
-  const staff = useStaffAbsentToday(day, canStaff);
+  const staff = useSection('staffAttendance');
 
   const a = att.data;
   const notMarked = !!a && a.totalMarked === 0;
@@ -187,11 +244,12 @@ export const AttendanceCard: React.FC = () => {
 
 export const AdmissionsCard: React.FC = () => {
   const { t, num } = useFmt();
-  const enquiries = useUncontactedEnquiries(true);
-  const tasks = useTaskSummary(true);
+  const enquiries = useSection('enquiries');
+  const tasks = useSection('tasks');
 
+  const uncontacted = enquiries.data?.uncontacted;
   const dueTasks = sumKnown([tasks.data?.today, tasks.data?.overdue]);
-  const uLevel = levelFor(enquiries.data, THRESHOLDS.uncontacted);
+  const uLevel = levelFor(uncontacted, THRESHOLDS.uncontacted);
   const tLevel = levelFor(dueTasks, THRESHOLDS.tasks);
   const all = [enquiries, tasks];
 
@@ -202,8 +260,8 @@ export const AdmissionsCard: React.FC = () => {
       level={worstLevel([uLevel, tLevel])}
       loading={all.every((q) => q.isLoading)}
       error={all.every((q) => q.isError)}
-      onRetry={() => all.forEach((q) => q.isError && q.refetch())}
-      clear={enquiries.data === 0 && dueTasks === 0}
+      onRetry={() => enquiries.refetch()}
+      clear={uncontacted === 0 && dueTasks === 0}
       clearText={t('No new enquiries waiting and no follow-ups due.')}
       actions={
         <>
@@ -213,7 +271,7 @@ export const AdmissionsCard: React.FC = () => {
       }
     >
       {enquiries.isLoading ? <MetricSkeleton /> : !enquiries.isError && (
-        <Metric level={uLevel} value={num(enquiries.data)} sentence={t('new enquiries nobody has contacted yet')} />
+        <Metric level={uLevel} value={num(uncontacted)} sentence={t('new enquiries nobody has contacted yet')} />
       )}
       {tasks.isLoading ? <MetricSkeleton /> : !tasks.isError && (
         <Metric
@@ -255,16 +313,17 @@ export const ApprovalsCard: React.FC = () => {
   const canRegs = reach('/students/online-registrations');
   const canUsers = reach('/users');
 
-  const leave = usePendingLeave(canLeave);
-  const discounts = useDiscountRequests('PENDING', canDiscount);
-  const regs = usePendingRegistrations(canRegs);
-  const accounts = usePendingUserAccounts(canUsers);
+  const leave = useSection('leavePending');
+  const discounts = useSection('discountRequestsPending');
+  const regs = useSection('onlineRegistrationsPending');
+  const accounts = useSection('accountSignupsPending');
 
+  const row = (key: string, label: string, s: typeof leave, to: string) => ({ key, label, count: s.data, loading: s.isLoading, error: s.isError, to });
   const rows: Array<RowProps & { key: string }> = [
-    ...(canLeave ? [{ key: 'leave', label: t('Leave requests'), count: leave.data, loading: leave.isLoading, error: leave.isError, to: '/leave/requests' }] : []),
-    ...(canDiscount ? [{ key: 'discount', label: t('Fee discount requests'), count: discounts.data?.length, loading: discounts.isLoading, error: discounts.isError, to: '/settings?tab=fees&section=counter' }] : []),
-    ...(canRegs ? [{ key: 'regs', label: t('Online admission applications'), count: regs.data, loading: regs.isLoading, error: regs.isError, to: '/students/online-registrations' }] : []),
-    ...(canUsers ? [{ key: 'accounts', label: t('New account sign-ups'), count: accounts.data, loading: accounts.isLoading, error: accounts.isError, to: '/users' }] : []),
+    ...(canLeave ? [row('leave', t('Leave requests'), leave, '/leave/requests')] : []),
+    ...(canDiscount ? [row('discount', t('Fee discount requests'), discounts, '/settings?tab=fees&section=counter')] : []),
+    ...(canRegs ? [row('regs', t('Online admission applications'), regs, '/students/online-registrations')] : []),
+    ...(canUsers ? [row('accounts', t('New account sign-ups'), accounts, '/users')] : []),
   ];
   if (rows.length === 0) return null;
 
