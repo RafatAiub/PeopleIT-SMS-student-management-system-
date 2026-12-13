@@ -18,6 +18,9 @@ import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
 import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
 import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
 import { usePropertyColumns } from '@/components/properties/PropertyColumns';
+import { useListTools } from '@/components/datatools/useListTools';
+import { ListToolsBar, useBulkActions } from '@/components/datatools/ListToolsBar';
+import { checkBanglaName, checkBdMobileRequired, checkNid, cleanDigits, clean, normalizeBdMobile } from '@/lib/bdFields'; // Track D
 import { fieldErrors } from '@/lib/properties.api';
 import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
 
@@ -25,6 +28,9 @@ interface ParentRow {
   id: string;
   firstName: string;
   lastName: string;
+  nameBn?: string | null;
+  nidNumber?: string | null;
+  nidHidden?: boolean;
   email: string | null;
   phone: string;
   relationship: string;
@@ -36,7 +42,7 @@ interface ParentRow {
 }
 
 const emptyEdit = () => ({
-  firstName: '', lastName: '', email: '', phone: '', relationship: 'GUARDIAN',
+  firstName: '', lastName: '', nameBn: '', nidNumber: '', email: '', phone: '', relationship: 'GUARDIAN',
   gender: 'MALE', dateOfBirth: '', occupation: '', avatarUrl: '',
 });
 
@@ -60,15 +66,21 @@ const ParentsList = () => {
   // T17 custom properties of GUARDIAN.
   const { definitions: propertyDefs } = useFormProperties('GUARDIAN');
   const propertyCols = usePropertyColumns('GUARDIAN', 'guardians-list');
+  // Track G: saved views, filters, column choice, bulk actions.
+  const listTools = useListTools('GUARDIAN', [
+    ...['no', 'parent', 'gender', 'dob', 'occupation'].map((key) => ({ key })),
+    ...propertyCols.dataColumns<ParentRow>().map((c) => ({ key: c.key, defaultHidden: c.defaultHidden })),
+  ]);
   const [props, setProps] = useState<PropertyValues>({});
   const [propErrors, setPropErrors] = useState<Record<string, string>>({});
+  const [bdErrors, setBdErrors] = useState<Record<string, string>>({});
   const [detailTarget, setDetailTarget] = useState<ParentRow | null>(null);
 
   const fetchParents = async () => {
     setLoading(true);
     try {
       const res = await apiClient.get('/guardians', {
-        params: { page: params.page, pageSize: params.pageSize, search: debouncedSearch || undefined },
+        params: { page: params.page, pageSize: params.pageSize, search: debouncedSearch || undefined, ...listTools.params },
       });
       setParents(res.data.data || []);
       setTotal(res.data.meta?.total || 0);
@@ -83,15 +95,18 @@ const ParentsList = () => {
   useEffect(() => {
     fetchParents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.page, params.pageSize, debouncedSearch]);
+  }, [params.page, params.pageSize, debouncedSearch, listTools.paramsKey]);
 
   const openEdit = (row: ParentRow) => {
     setEditTarget(row);
     setProps(row.customFields ? { ...row.customFields } : {});
     setPropErrors({});
+    setBdErrors({});
     setEditData({
       firstName: row.firstName,
       lastName: row.lastName,
+      nameBn: row.nameBn || '',
+      nidNumber: row.nidNumber || '',
       email: row.email || '',
       phone: row.phone || '',
       relationship: row.relationship || 'GUARDIAN',
@@ -107,6 +122,20 @@ const ParentsList = () => {
     if (!editTarget) return;
     if (!editData.firstName.trim() || !editData.lastName.trim() || !editData.phone.trim()) {
       toast.error('First name, last name and mobile are required');
+      return;
+    }
+    const bdErrs: Record<string, string> = {};
+    const phoneErr = checkBdMobileRequired(editData.phone);
+    if (phoneErr) bdErrs.phone = phoneErr;
+    const bnErr = checkBanglaName(editData.nameBn);
+    if (bnErr) bdErrs.nameBn = bnErr;
+    if (!editTarget.nidHidden) {
+      const nidErr = checkNid(editData.nidNumber);
+      if (nidErr) bdErrs.nidNumber = nidErr;
+    }
+    setBdErrors(bdErrs);
+    if (Object.keys(bdErrs).length) {
+      toast.error(t('Please fix the highlighted fields'));
       return;
     }
     if (editData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editData.email.trim())) {
@@ -126,7 +155,9 @@ const ParentsList = () => {
         firstName: editData.firstName.trim(),
         lastName: editData.lastName.trim(),
         email: editData.email.trim() || undefined,
-        phone: editData.phone.trim(),
+        phone: normalizeBdMobile(editData.phone),
+        nameBn: clean(editData.nameBn),
+        ...(editTarget.nidHidden ? {} : { nidNumber: cleanDigits(editData.nidNumber) }),
         relationship: editData.relationship,
         gender: editData.gender,
         dateOfBirth: editData.dateOfBirth || undefined,
@@ -177,6 +208,8 @@ const ParentsList = () => {
     { key: 'occupation', header: 'Occupation', render: (row) => row.occupation || '—' },
     ...propertyCols.dataColumns<ParentRow>(),
   ];
+
+  const bulk = useBulkActions<ParentRow>(listTools, { columns, exportName: canDelete ? 'guardians' : undefined, noun: t('guardians'), onChanged: () => fetchParents() });
 
   const openFamily = useOpenFamily();
   const actions: RowAction<ParentRow>[] = [
@@ -229,7 +262,8 @@ const ParentsList = () => {
       </div>
 
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
-        <div className="p-4">
+        <div className="p-4 space-y-4">
+          <ListToolsBar tools={listTools} />
           <DataTable
             data={parents}
             columns={columns}
@@ -244,11 +278,17 @@ const ParentsList = () => {
             pageSize={params.pageSize}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            selectable={bulk.selectable}
+            bulkActions={bulk.render}
+            hiddenColumns={listTools.enabled ? listTools.hiddenColumns : undefined}
+            onHiddenColumnsChange={listTools.setHiddenColumns}
             emptyTitle="No parents found"
             emptyDescription="Parents are added from Students Admission or Online Registrations."
           />
         </div>
       </div>
+
+      {bulk.modals}
 
       <Modal isOpen={!!editTarget} onClose={() => setEditTarget(null)} className="max-w-2xl space-y-5">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">Edit Parent</h3>
@@ -270,7 +310,24 @@ const ParentsList = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Mobile <span className="text-rose-500">*</span></label>
-              <input type="text" value={editData.phone} onChange={(e) => setEditData((p) => ({ ...p, phone: e.target.value }))} className="input-field" />
+              <input type="text" value={editData.phone} onChange={(e) => { setEditData((p) => ({ ...p, phone: e.target.value })); setBdErrors((p) => ({ ...p, phone: '' })); }} className="input-field" placeholder="01XXXXXXXXX" />
+              {bdErrors.phone && <p className="field-error" role="alert">{bdErrors.phone}</p>}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Name (Bangla)')}</label>
+              <input type="text" lang="bn" maxLength={150} value={editData.nameBn} onChange={(e) => { setEditData((p) => ({ ...p, nameBn: e.target.value })); setBdErrors((p) => ({ ...p, nameBn: '' })); }} className="input-field" placeholder="বাংলায় লিখুন" />
+              {bdErrors.nameBn && <p className="field-error" role="alert">{bdErrors.nameBn}</p>}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('NID Number')}</label>
+              {editTarget?.nidHidden ? (
+                <div className="input-field flex items-center italic text-slate-500 dark:text-slate-400 cursor-not-allowed">{t('Hidden')}</div>
+              ) : (
+                <input type="text" inputMode="numeric" maxLength={25} value={editData.nidNumber} onChange={(e) => { setEditData((p) => ({ ...p, nidNumber: e.target.value })); setBdErrors((p) => ({ ...p, nidNumber: '' })); }} className="input-field" placeholder={t('10, 13 or 17 digits')} />
+              )}
+              {bdErrors.nidNumber && <p className="field-error" role="alert">{bdErrors.nidNumber}</p>}
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -321,6 +378,11 @@ const ParentsList = () => {
             <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">
               {detailTarget.firstName} {detailTarget.lastName}
             </h3>
+            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+              <div><dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('Name (Bangla)')}</dt><dd lang="bn" className="text-slate-900 dark:text-slate-100">{detailTarget.nameBn || '—'}</dd></div>
+              <div><dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('Mobile')}</dt><dd className="text-slate-900 dark:text-slate-100">{detailTarget.phone || '—'}</dd></div>
+              <div><dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('NID Number')}</dt><dd className="text-slate-900 dark:text-slate-100">{detailTarget.nidHidden ? <span className="italic text-slate-500">{t('Hidden')}</span> : detailTarget.nidNumber || '—'}</dd></div>
+            </dl>
             <PropertyValuesView
               entity="GUARDIAN"
               recordId={detailTarget.id}

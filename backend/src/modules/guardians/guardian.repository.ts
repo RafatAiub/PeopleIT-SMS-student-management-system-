@@ -1,4 +1,6 @@
+import { withTools, type ListTools } from '../data-tools/dataTools.where';
 import { Prisma } from '@prisma/client';
+import { wordSearch } from '../../utils/nameSearch';
 import { prisma } from '../../config/prisma';
 import type { CreateGuardianDtoType, UpdateGuardianDtoType, GuardianQueryDtoType, LinkGuardianDtoType } from './guardian.dto';
 
@@ -15,6 +17,7 @@ const guardianSelect = {
   email: true,
   occupation: true,
   nidNumber: true,
+  nameBn: true, // Track D
   dateOfBirth: true,
   gender: true,
   avatarUrl: true,
@@ -28,34 +31,27 @@ export interface GuardianScope {
   sectionIds?: string[];
 }
 
-export async function findAll(institutionId: string, query: GuardianQueryDtoType, scope: GuardianScope = {}) {
+export async function findAll(institutionId: string, query: GuardianQueryDtoType, scope: GuardianScope = {}, tools: ListTools = {}) {
   const { page, pageSize, search } = query;
   const skip = (page - 1) * pageSize;
 
   const where = {
     institutionId,
     ...(scope.sectionIds ? { students: { some: { student: { sectionId: { in: scope.sectionIds } } } } } : {}),
-    ...(search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { phone: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-          ],
-        }
-      : {}),
+    ...wordSearch(search, ['firstName', 'lastName', 'phone', 'email']), // B026
   };
 
+  // Track G: field/property filters ANDed with the list's own filters.
+  const scoped = withTools(where, tools);
   const [guardians, total] = await prisma.$transaction([
     prisma.guardian.findMany({
-      where,
+      where: scoped,
       select: guardianSelect,
       skip,
       take: pageSize,
-      orderBy: { createdAt: 'desc' },
+      orderBy: tools.toolsOrderBy ? [tools.toolsOrderBy, { id: 'asc' }] : { createdAt: 'desc' },
     }),
-    prisma.guardian.count({ where }),
+    prisma.guardian.count({ where: scoped }),
   ]);
 
   return { guardians, total };

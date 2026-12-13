@@ -9,6 +9,11 @@
 // only for the unrestricted ADMIN/SUPER_ADMIN pickers.
 import { useEffect, useState } from 'react';
 import apiClient from '../api/client';
+import { useAuthStore } from '../store/authStore';
+
+// B009: students and guardians may not read the class list (staff only, 403),
+// and pages that mount this hook for every role then showed "Access denied".
+const NO_CLASS_META_ROLES = new Set(['STUDENT', 'GUARDIAN']);
 
 export interface ClassMeta {
   id: string;
@@ -27,8 +32,14 @@ export function useClassSectionMeta(selectedClassName: string) {
   const [loadingClasses, setLoadingClasses] = useState(true);
   const [loadingSections, setLoadingSections] = useState(false);
   const [classesError, setClassesError] = useState(false);
+  const role = useAuthStore((st) => st.user?.role);
+  const skip = !!role && NO_CLASS_META_ROLES.has(role);
 
   useEffect(() => {
+    if (skip) {
+      setLoadingClasses(false);
+      return;
+    }
     let active = true;
     (async () => {
       try {
@@ -46,7 +57,7 @@ export function useClassSectionMeta(selectedClassName: string) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [skip]);
 
   useEffect(() => {
     const cls = classes.find((c) => c.name === selectedClassName);

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction, RequestHandler } from 'express';
 import * as aiService from './ai.service';
 import * as analytics from './ai.analytics.service';
 import * as knowledge from './ai.knowledge.service';
+import * as aiSettings from './ai.settings.service';
 import { successResponse, paginatedResponse } from '../../utils/response';
 import type { AiCallContext } from './ai.client';
 import { getAccess } from '../permissions/permissions.access';
@@ -156,4 +157,31 @@ export const admissionAssistant = wrap(async (req, res) => {
 export const getDataCleanup = wrap(async (req, res) => {
   const query = q(req);
   successResponse(res, await analytics.getDataCleanup(req.tenantId!, query.page, query.pageSize), 'Data clean-up suggestions retrieved');
+});
+
+// ── Track H: AI settings and usage ──────────────────────────────────────────
+// A super admin without a school selected works on the platform defaults and
+// sees platform-wide usage; everyone else works on their own school only.
+export const getAiSettings = wrap(async (req, res) => {
+  const data = req.tenantId ? await aiSettings.getSchoolSettings(req.tenantId) : await aiSettings.getPlatformSettings();
+  successResponse(res, data, 'AI settings retrieved');
+});
+
+export const saveAiSettings = wrap(async (req, res) => {
+  const data = req.tenantId
+    ? await aiSettings.saveSchoolSettings(req.tenantId, req.body, req.user!.sub)
+    : await aiSettings.savePlatformSettings(req.body, req.user!.sub);
+  successResponse(res, data, 'AI settings saved');
+});
+
+export const getPlatformAiSettings = wrap(async (_req, res) => {
+  successResponse(res, await aiSettings.getPlatformSettings(), 'Platform AI settings retrieved');
+});
+
+export const savePlatformAiSettings = wrap(async (req, res) => {
+  successResponse(res, await aiSettings.savePlatformSettings(req.body, req.user!.sub), 'Platform AI settings saved');
+});
+
+export const getAiUsage = wrap(async (req, res) => {
+  successResponse(res, await aiSettings.usageReport(req.tenantId ?? null, Number(q(req).months ?? 6)), 'AI usage retrieved');
 });

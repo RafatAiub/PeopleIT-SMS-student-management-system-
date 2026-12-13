@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client';
+import { wordSearch } from '../../utils/nameSearch';
 import { prisma } from '../../config/prisma';
 import { studentScope } from '../../config/branchScope';
+import { withTools, type ListTools } from '../data-tools/dataTools.where';
 import type {
   CreateStudentDtoType,
   UpdateStudentDtoType,
@@ -13,12 +15,22 @@ import type {
 // RULE: Every query MUST include institutionId (passed as parameter)
 // =============================================================================
 
+// Track D: Bangladesh default fields on the detail view.
+export const STUDENT_BD_FIELDS = [
+  'nameBn', 'birthRegistrationNo',
+  'fatherNameEn', 'fatherNameBn', 'motherNameEn', 'motherNameBn', 'fatherNid', 'motherNid',
+  'presentDivision', 'presentDistrict', 'presentUpazila', 'presentUnion', 'presentVillage', 'presentPostOffice', 'presentPostCode',
+  'permanentDivision', 'permanentDistrict', 'permanentUpazila', 'permanentUnion', 'permanentVillage', 'permanentPostOffice', 'permanentPostCode',
+] as const;
+const STUDENT_BD_SELECT = Object.fromEntries(STUDENT_BD_FIELDS.map((k) => [k, true])) as Record<(typeof STUDENT_BD_FIELDS)[number], true>;
+
 // Shared select projection for list views (lean)
 const studentListSelect = {
   id: true,
   studentId: true,
   firstName: true,
   lastName: true,
+  nameBn: true, // Track D
   gender: true,
   status: true,
   phone: true,
@@ -89,6 +101,8 @@ export const studentDetailSelect = {
   emergencyContactRelation: true,
   customFields: true,
   applicationStatus: true,
+  // Track D: Bangladesh default fields (NIDs redacted per viewer in the service)
+  ...STUDENT_BD_SELECT,
   createdAt: true,
   updatedAt: true,
   class: { select: { id: true, name: true, level: true } },
@@ -104,6 +118,7 @@ export const studentDetailSelect = {
           id: true,
           firstName: true,
           lastName: true,
+          nameBn: true, // Track D
           phone: true,
           email: true,
           relationship: true,
@@ -116,6 +131,7 @@ export const studentDetailSelect = {
 export async function findAll(
   institutionId: string,
   query: StudentQueryDtoType,
+  tools: ListTools = {},
 ) {
   const { page, pageSize, search, classId, sectionId, branchId, academicYearId, status } = query;
   const skip = (page - 1) * pageSize;
@@ -125,31 +141,26 @@ export async function findAll(
     ...(classId ? { classId } : {}),
     ...(sectionId ? { sectionId } : {}),
     // T6: a student's branch is its class's branch (see config/branchScope.ts).
-    ...(branchId ? { AND: [studentScope([branchId])] } : {}),
     ...(academicYearId ? { academicYearId } : {}),
     ...(status ? { status } : {}),
-    ...(search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { studentId: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-            { phone: { contains: search, mode: 'insensitive' as const } },
-          ],
-        }
-      : {}),
+    // B026: each word of the search must match some field, so a full name works.
+    AND: [
+      ...(branchId ? [studentScope([branchId])] : []),
+      wordSearch(search, ['firstName', 'lastName', 'studentId', 'email', 'phone']),
+    ],
   };
 
+  // Track G: field/property filters ANDed with the list's own filters.
+  const scoped = withTools(where, tools);
   const [students, total] = await prisma.$transaction([
     prisma.student.findMany({
-      where,
+      where: scoped,
       select: studentListSelect,
       skip,
       take: pageSize,
-      orderBy: { createdAt: 'desc' },
+      orderBy: tools.toolsOrderBy ? [tools.toolsOrderBy, { id: 'asc' }] : { createdAt: 'desc' },
     }),
-    prisma.student.count({ where }),
+    prisma.student.count({ where: scoped }),
   ]);
 
   return { students, total };

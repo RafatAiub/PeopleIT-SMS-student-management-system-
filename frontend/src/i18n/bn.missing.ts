@@ -196,11 +196,9 @@ export const bnMissing: Record<string, string> = {
   "Attendance and fee records will appear here once recorded.": "উপস্থিতি ও ফির রেকর্ড যুক্ত হলে এখানে দেখা যাবে।",
   "Branch, class, section and date-range filters need report endpoint parameters (planned).": "শাখা, শ্রেণি, সেকশন ও তারিখের পরিসরের ফিল্টারের জন্য রিপোর্ট endpoint-এ প্যারামিটার দরকার (পরিকল্পিত)।",
   // pages/sms
-  "Provider": "প্রোভাইডার",
   "Role": "ভূমিকা",
   "Unavailable": "পাওয়া যাচ্ছে না",
   "Price": "মূল্য",
-  "Hidden": "লুকানো",
   // pages/timetables
   "Loading Timetable...": "রুটিন লোড হচ্ছে...",
   "Time Slot": "সময়",
@@ -1045,4 +1043,8 @@ export const bnMissing: Record<string, string> = {
   "Website builder sections": "ওয়েবসাইট বিল্ডারের সেকশন",
   "Could not load your website": "আপনার ওয়েবসাইট লোড করা যায়নি",
   "The website service did not respond. Check your connection and try again.": "ওয়েবসাইট সার্ভিস সাড়া দেয়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  // strings added by Tracks D and G (2026-12-13)
+  "Mark Paid": "পরিশোধিত চিহ্নিত করুন",
+  "Mobile": "মোবাইল",
+  "4 to 8 digits": "৪ থেকে ৮ অঙ্ক",
 };

@@ -34,6 +34,7 @@ import reportsRouter from './modules/reports/reports.routes';
 import curriculumRouter from './modules/curriculum/curriculum.routes';
 import academicsRouter from './modules/academics/academics.routes';
 import staffManagementRouter from './modules/staff/staff.routes';
+import employeeDetailsRouter from './modules/employee-details/employee-details.routes'; // Track D
 import feeSetupRouter from './modules/fee-setup/fee-setup.routes';
 import systemRouter from './modules/system/system.routes';
 import examsRouter from './modules/exams/exams.routes';
@@ -47,6 +48,7 @@ import { campaignsRouter, messageGroupsRouter } from './modules/campaigns/campai
 import { enquiriesRouter, admissionsPublicRouter } from './modules/enquiries/enquiries.routes';
 import customFieldsRouter from './modules/custom-fields/customFields.routes';
 import { propertiesRouter } from './modules/custom-fields/properties.routes';
+import { dataToolsRouter } from './modules/data-tools/dataTools.routes';
 import gradingRouter from './modules/grading/grading.routes';
 import promotionRouter from './modules/promotion/promotion.routes';
 import staffAttendanceRouter from './modules/staff-attendance/staff-attendance.routes';
@@ -142,6 +144,7 @@ app.use('/api/v1/enquiries', enquiriesRouter);
 app.use('/api/v1/admissions-public', admissionsPublicRouter);
 app.use('/api/v1/custom-fields', customFieldsRouter);
 app.use('/api/v1/properties', propertiesRouter); // T17 property engine
+app.use('/api/v1/data-tools', dataToolsRouter); // Track G filters, saved views, bulk edit, import
 app.use('/api/v1/grading', gradingRouter);
 app.use('/api/v1/promotion', promotionRouter);
 app.use('/api/v1/subject-attendance', subjectAttendanceRouter);
@@ -208,6 +211,7 @@ app.use('/api/v1/reports', reportsRouter);
 app.use('/api/v1/curriculum', curriculumRouter);
 app.use('/api/v1/academics', academicsRouter);
 app.use('/api/v1/staff-management', staffManagementRouter);
+app.use('/api/v1/employee-details', employeeDetailsRouter); // Track D
 app.use('/api/v1/staff-attendance', staffAttendanceRouter);
 app.use('/api/v1/fee-setup', feeSetupRouter);
 app.use('/api/v1/system', systemRouter);

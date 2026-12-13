@@ -77,6 +77,10 @@ export const UpdateEnrollmentDto = z.object({
   halaqaId: id.optional(),
   direction: z.enum(['FORWARD', 'BACKWARD']).optional(),
   note: optText(500),
+  // Track D: level at admission
+  entryParas: z.number().int().min(0).max(30).nullable().optional(),
+  nazeraCompleted: z.boolean().nullable().optional(),
+  tajweedLevel: z.enum(['BASIC', 'INTERMEDIATE', 'ADVANCED']).nullable().optional(),
 });
 export type UpdateEnrollmentDtoType = z.infer<typeof UpdateEnrollmentDto>;
 

@@ -31,6 +31,8 @@ import {
   GuardianChatDto,
   AdmissionAssistantDto,
   CleanupQueryDto,
+  SaveAiSettingsDto,
+  AiUsageQueryDto,
 } from './ai.dto';
 import * as c from './ai.controller';
 
@@ -125,5 +127,14 @@ router.get('/guardian-chat/replies', GUARDIAN, c.guardianReplies);
 
 // 12. Data clean-up suggestions
 router.get('/data-cleanup', ADMIN_ONLY, validate({ query: CleanupQueryDto }), c.getDataCleanup);
+
+// 13. Track H: provider/model per task, on/off, monthly caps, usage and cost.
+// School admins edit their school; SUPER_ADMIN without a school edits the
+// platform defaults (or uses the explicit /platform routes).
+router.get('/settings', ADMIN_ONLY, c.getAiSettings);
+router.put('/settings', ADMIN_ONLY, validate({ body: SaveAiSettingsDto }), c.saveAiSettings);
+router.get('/settings/platform', requireRole(SA), c.getPlatformAiSettings);
+router.put('/settings/platform', requireRole(SA), validate({ body: SaveAiSettingsDto }), c.savePlatformAiSettings);
+router.get('/usage', ADMIN_ONLY, validate({ query: AiUsageQueryDto }), c.getAiUsage);
 
 export default router;

@@ -16,6 +16,16 @@ import {
   isDepartmentRequiredForClass,
   validateEditField,
 } from './studentFormUtils';
+import { BdStudentFields } from '../../components/bd/BdStudentFields'; // Track D
+import {
+  bdStudentFromApi,
+  bdStudentPayload,
+  checkBdMobile,
+  emptyBdStudent,
+  normalizeBdMobile,
+  validateBdStudent,
+  type BdStudentValues,
+} from '../../lib/bdFields';
 import FileUrlField from '@/components/common/FileUrlField';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
 
@@ -42,8 +52,6 @@ const emptySelfExtras: SelfEditExtras = {
   emergencyContactRelation: '',
 };
 
-const PHONE_PATTERN = /^[+]?[\d\s()-]{7,20}$/;
-
 interface StudentEditDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -64,6 +72,9 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
   onSaved,
 }) => {
   const isStudentMode = mode === 'student';
+  // Track D: Bangladesh details (staff mode only).
+  const [bd, setBd] = useState<BdStudentValues>(emptyBdStudent);
+  const [bdErrors, setBdErrors] = useState<Record<string, string>>({});
   const [formData, setFormData] = useState<EditFormData>(emptyEditFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [availableSections, setAvailableSections] = useState<SectionMeta[]>([]);
@@ -95,6 +106,8 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
   useEffect(() => {
     if (!isOpen || !student) return;
     setErrors({});
+    setBd(bdStudentFromApi(student));
+    setBdErrors({});
     setPropErrors({});
     setProps(student.customFields && typeof student.customFields === 'object' ? { ...student.customFields } : {});
     const studentClassId = student.class?.id || '';
@@ -176,13 +189,18 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
       const err = validateEditField(field, (formData as any)[field] || '', formData, classes);
       if (err) nextErrors[field] = err;
     }
+    const phoneErr = checkBdMobile(formData.phone);
+    if (phoneErr) nextErrors.phone = phoneErr;
     if (isStudentMode) {
-      if (formData.phone.trim() && !PHONE_PATTERN.test(formData.phone.trim())) {
-        nextErrors.phone = 'Enter a valid phone number';
-      }
-      if (selfExtras.emergencyContactPhone.trim() && !PHONE_PATTERN.test(selfExtras.emergencyContactPhone.trim())) {
-        nextErrors.emergencyContactPhone = 'Enter a valid phone number';
-      }
+      const emErr = checkBdMobile(selfExtras.emergencyContactPhone);
+      if (emErr) nextErrors.emergencyContactPhone = emErr;
+    }
+    const bdErrs = isStudentMode ? {} : validateBdStudent(bd, !!student.nidHidden);
+    setBdErrors(bdErrs);
+    if (Object.keys(bdErrs).length > 0 && Object.keys(nextErrors).length === 0) {
+      (e.target as HTMLFormElement).querySelector<HTMLElement>(`[name="${Object.keys(bdErrs)[0]}"]`)?.focus();
+      toast.error('Please fix the highlighted fields');
+      return;
     }
     const invalidFields = [...fieldsToValidate, 'phone', 'emergencyContactPhone'];
     const nextPropErrors = isStudentMode ? {} : validateProperties(propertyDefs, props, 'edit');
@@ -209,20 +227,20 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
     const orNull = (v: string) => (v.trim() ? v.trim() : null);
     const payload: any = isStudentMode
       ? {
-          phone: orNull(formData.phone),
+          phone: formData.phone.trim() ? normalizeBdMobile(formData.phone) : null,
           address: orNull(formData.address),
           permanentAddress: orNull(selfExtras.permanentAddress),
           avatarUrl: formData.avatarUrl || undefined,
           hobbies: orNull(selfExtras.hobbies),
           emergencyContactName: orNull(selfExtras.emergencyContactName),
-          emergencyContactPhone: orNull(selfExtras.emergencyContactPhone),
+          emergencyContactPhone: selfExtras.emergencyContactPhone.trim() ? normalizeBdMobile(selfExtras.emergencyContactPhone) : null,
           emergencyContactRelation: orNull(selfExtras.emergencyContactRelation),
         }
       : {
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email || undefined,
-          phone: formData.phone || undefined,
+          phone: formData.phone.trim() ? normalizeBdMobile(formData.phone) : undefined,
           gender: formData.gender,
           rollNumber: formData.rollNumber || undefined,
           department: formData.department || undefined,
@@ -234,6 +252,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
           religion: formData.religion || undefined,
           nationality: formData.nationality || undefined,
           avatarUrl: formData.avatarUrl || undefined,
+          ...bdStudentPayload(bd, !!student.nidHidden),
           ...(propertyDefs.length ? { customFields: propertyPayload(propertyDefs, props, 'edit') } : {}),
         };
 
@@ -378,7 +397,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
           <Input
             label="Phone"
             name="phone"
-            placeholder="e.g. +8801700000000"
+            placeholder="01XXXXXXXXX"
             value={formData.phone}
             onChange={handleChange}
             error={errors.phone}
@@ -487,6 +506,9 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
               </div>
             </div>
           </>
+        )}
+        {!isStudentMode && student && (
+          <BdStudentFields values={bd} onChange={setBd} errors={bdErrors} setErrors={setBdErrors} nidHidden={!!student.nidHidden} />
         )}
         {!isStudentMode && student && (
           <PropertyFieldsForm

@@ -65,6 +65,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | AI hub (insights, ask, compose, risk, forecast, workload tabs) | /ai, /ai-insights | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiHub.tsx](../frontend/src/pages/ai/AiHub.tsx) |
 | AI drafts review (report-card comments, generated text) | /ai/review | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiDrafts.tsx](../frontend/src/pages/ai/AiDrafts.tsx) |
 | AI knowledge base, guardian chat and public admission assistant | /ai/knowledge, /ai/assistant, /admission-assistant/:slug | [modules/ai](../backend/src/modules/ai) | [pages/ai/KnowledgeBase.tsx](../frontend/src/pages/ai/KnowledgeBase.tsx) |
+| AI settings per task (provider/model, on/off, monthly cap; super admin platform defaults) and AI usage/cost (Track H) | /ai/settings, /ai/usage | [modules/ai](../backend/src/modules/ai) | [pages/ai/AiSettingsPage.tsx](../frontend/src/pages/ai/AiSettingsPage.tsx) |
 | **People & access** | | | |
 | Log in, sign up, verify email, reset password | /login, /register, /verify-email, /reset-password | [modules/auth](../backend/src/modules/auth) | [pages/Login.tsx](../frontend/src/pages/Login.tsx) |
 | Two-factor login and active sessions (log out everywhere) | /settings?tab=security | [modules/auth](../backend/src/modules/auth) | [pages/settings/SecuritySettings.tsx](../frontend/src/pages/settings/SecuritySettings.tsx) |
@@ -75,6 +76,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Guardians / parents list and guardian-child links | /parents | [modules/guardians](../backend/src/modules/guardians) | [pages/parents/ParentsList.tsx](../frontend/src/pages/parents/ParentsList.tsx) |
 | Family profile (siblings, shared guardians, family payments) | /families, /families/:id, /family/mine | [modules/families](../backend/src/modules/families) | [pages/families/FamilyPages.tsx](../frontend/src/pages/families/FamilyPages.tsx) |
 | Staff list and staff roles (designations) | /staff, /staff/roles | [modules/staff](../backend/src/modules/staff) | [pages/staff/StaffList.tsx](../frontend/src/pages/staff/StaffList.tsx) |
+| Teacher/staff Bangladesh details (NID, MPO, pay grade, bank, education; Track D) | /staff edit, /teacher/details edit | [modules/employee-details](../backend/src/modules/employee-details) | [components/employee/EmployeeBdDetails.tsx](../frontend/src/components/employee/EmployeeBdDetails.tsx) |
 | Add teacher / teacher details | /teacher/add, /teacher/details | [modules/users](../backend/src/modules/users) | [pages/teacher/AddNewTeacher.tsx](../frontend/src/pages/teacher/AddNewTeacher.tsx) |
 | Staff attendance (register, report, my attendance) | /staff-attendance, /staff-attendance/me | [modules/staff-attendance](../backend/src/modules/staff-attendance) | [pages/staff-attendance/StaffAttendancePage.tsx](../frontend/src/pages/staff-attendance/StaffAttendancePage.tsx) |
 | HR and payroll (staff profiles, salary, payslips) | /hr | [modules/hr](../backend/src/modules/hr) | [pages/hr/HrPayrollManagement.tsx](../frontend/src/pages/hr/HrPayrollManagement.tsx) |
@@ -88,6 +90,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Super-admin: manage institutions (tenants) | /super-admin/institutions | [modules/institution](../backend/src/modules/institution) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
 | New school applications (public apply + super-admin approve) | /apply (public), /super-admin/applications | [modules/institution-application](../backend/src/modules/institution-application) | [pages/public/ApplyInstitution.tsx](../frontend/src/pages/public/ApplyInstitution.tsx) |
 | Authorized emails (allow-list for school sign-up) | /super-admin/authorized-emails | [modules/authorized-email](../backend/src/modules/authorized-email) | [pages/superadmin/AuthorizedEmails.tsx](../frontend/src/pages/superadmin/AuthorizedEmails.tsx) |
+| List data tools: filters, saved views, bulk edit/delete, import wizard (Track G; Students, Guardians, Enquiries lists) | /students, /parents, /admissions/enquiries | [modules/data-tools](../backend/src/modules/data-tools) | [components/datatools/ListToolsBar.tsx](../frontend/src/components/datatools/ListToolsBar.tsx) |
 | Properties / custom fields on every object (T17: definitions, groups, values, activity timeline) | /settings/properties (old /settings/custom-fields redirects) | [modules/custom-fields](../backend/src/modules/custom-fields) | [pages/settings/properties/PropertiesSettings.tsx](../frontend/src/pages/settings/properties/PropertiesSettings.tsx) |
 | ID cards (design templates, generate, my card, verify) | /id-cards/builder, /id-cards/designer, /id-cards/generate, /id-cards/mine, /verify/:token | [modules/idcards](../backend/src/modules/idcards) | [pages/idcards/IdCardTemplateBuilder.tsx](../frontend/src/pages/idcards/IdCardTemplateBuilder.tsx) |
 | QR check-in (kiosk scan, QR codes, my QR) | /qr/kiosk, /qr/codes, /qr/me | [modules/qr-checkin](../backend/src/modules/qr-checkin) | [pages/qr/QrKioskPage.tsx](../frontend/src/pages/qr/QrKioskPage.tsx) |
@@ -655,6 +658,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Tests:** [ai-logic.test.ts](../backend/tests/ai-logic.test.ts)
 - **Note:** Reads across fees, attendance, exams and HR; rate-limited; AI/attendance WIP is parked on branch wip/ai-attendance per memory.
 
+### AI settings per task, usage and cost, Bangla check (Track H)
+
+- **App URL:** /ai/settings, /ai/usage
+- **API:** `/api/v1/ai/settings`, `/api/v1/ai/settings/platform` (SUPER_ADMIN), `/api/v1/ai/usage`
+- **Backend:** [ai.settings.service.ts](../backend/src/modules/ai/ai.settings.service.ts), [ai.settings.logic.ts](../backend/src/modules/ai/ai.settings.logic.ts), [ai.quality.ts](../backend/src/modules/ai/ai.quality.ts), [ai.client.ts](../backend/src/modules/ai/ai.client.ts) (`runAi`, `completeRouted`, `aiProviders`)
+- **Frontend:** [pages/ai/AiSettingsPage.tsx](../frontend/src/pages/ai/AiSettingsPage.tsx), [pages/ai/AiUsagePage.tsx](../frontend/src/pages/ai/AiUsagePage.tsx), [pages/ai/aiConfig.api.ts](../frontend/src/pages/ai/aiConfig.api.ts), [i18n/bn.aiConfig.ts](../frontend/src/i18n/bn.aiConfig.ts)
+- **DB models:** `AiSettings` (one per school + `scopeKey='PLATFORM'`), `AiUsageLog`
+- **Tests:** [ai-config-logic.test.ts](../backend/tests/ai-config-logic.test.ts), [ai-config-api.test.ts](../backend/tests/ai-config-api.test.ts)
+- **Feature doc:** [docs/features/H-ai-config.md](features/H-ai-config.md)
+- **Note:** ADMIN/SUPER_ADMIN only (requireRole, like the knowledge base); no API keys in the DB. Every `runAi` call reads these settings and writes `AiUsageLog`; tests mock providers with `jest.spyOn(aiProviders, ...)`.
+
 ### AI drafts review (report-card comments, generated text)
 
 - **App URL:** /ai/review
@@ -773,6 +787,16 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `StaffRole`, `StaffProfile`, `User`
 - **Permission key:** `staff`
 - **Note:** Folder is modules/staff but mounted as /staff-management; StaffRole (job title) is not the same as permission roles (modules/permissions).
+
+### Teacher/staff Bangladesh details (Track D)
+
+- **App URL:** Edit a staff member on /staff, or a teacher on /teacher/details (panel "Bangladesh details")
+- **API:** `/api/v1/employee-details` (`GET /me`, `GET /:userId`, `PUT /:userId`)
+- **Backend:** [backend/src/modules/employee-details/](../backend/src/modules/employee-details): [employee-details.routes.ts](../backend/src/modules/employee-details/employee-details.routes.ts), [employee-details.service.ts](../backend/src/modules/employee-details/employee-details.service.ts), [employee-details.dto.ts](../backend/src/modules/employee-details/employee-details.dto.ts); shared BD rules in [utils/bdFields.ts](../backend/src/utils/bdFields.ts)
+- **Frontend:** [components/employee/EmployeeBdDetails.tsx](../frontend/src/components/employee/EmployeeBdDetails.tsx), [components/bd/BdStudentFields.tsx](../frontend/src/components/bd/BdStudentFields.tsx) (student form section), [components/bd/StudentBdDetails.tsx](../frontend/src/components/bd/StudentBdDetails.tsx) (student profile), [lib/bdFields.ts](../frontend/src/lib/bdFields.ts), Bangla in [i18n/bn.bdFields.ts](../frontend/src/i18n/bn.bdFields.ts)
+- **DB models:** `EmployeeDetail` (new); BD columns on `Student`, `Guardian`, `Institution`, `Subject`, `SubjectOffering`, `ExamResult`, `FeeCategory`, `LeaveType`, `PayrollRecord`, `HifzEnrollment`
+- **Permission key:** `staff` (NID: admin or staff edit; bank: admin or staff approve; parents' NIDs on students: admin or guardians edit)
+- **Tests:** [track-d-bd-fields.test.ts](../backend/tests/track-d-bd-fields.test.ts)
 
 ### Add teacher / teacher details
 
@@ -1040,6 +1064,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `MessageCampaign`, `MessageGroup`, `MessageGroupMember`
 - **Tests:** [campaigns-logic.test.ts](../backend/tests/campaigns-logic.test.ts)
 - **Note:** SMS segment counting is duplicated in backend smsSegments.ts and frontend campaigns/smsSegments.ts, so change both; spends SMS credits (sms-credits module).
+
+### List data tools: filters, saved views, bulk edit/delete, import wizard (Track G)
+
+- **App URL:** /students, /parents, /admissions/enquiries (List tab)
+- **API:** `/api/v1/data-tools` (views, `/:ENTITY/fields`, `/:ENTITY/bulk-update`, `/:ENTITY/bulk-delete`, `/STUDENT/import`); list GETs accept `?filters=&sortBy=&sortDir=`
+- **Backend:** [backend/src/modules/data-tools/](../backend/src/modules/data-tools): [dataTools.fields.ts](../backend/src/modules/data-tools/dataTools.fields.ts), [dataTools.logic.ts](../backend/src/modules/data-tools/dataTools.logic.ts), [dataTools.service.ts](../backend/src/modules/data-tools/dataTools.service.ts), [dataTools.routes.ts](../backend/src/modules/data-tools/dataTools.routes.ts), [dataTools.list.ts](../backend/src/modules/data-tools/dataTools.list.ts), [dataTools.where.ts](../backend/src/modules/data-tools/dataTools.where.ts)
+- **Frontend:** [components/datatools/](../frontend/src/components/datatools): ListToolsBar.tsx, FilterBuilder.tsx, BulkEditModal.tsx, ImportWizard.tsx, useListTools.ts, dataTools.ts, dataTools.api.ts; Bangla in [i18n/bn.dataTools.ts](../frontend/src/i18n/bn.dataTools.ts)
+- **DB models:** `SavedView`; writes `RecordActivity`
+- **Permission key:** the list's own (`students`, `guardians`, `admissions`); module `data_tools`
+- **Tests:** [data-tools.test.ts](../backend/tests/data-tools.test.ts)
+- **Feature doc:** [docs/features/TG-data-tools.md](features/TG-data-tools.md)
+- **Note:** Adding a list = an entry in dataTools.fields.ts + `...ListToolsQueryShape` in its query DTO + `withTools()` in its repository + `listToolsOf()` in its controller. Student import reuses `validateBulkImportRows` from student.service.ts.
 
 ### Admission enquiries (list, status board, funnel, convert to application)
 
@@ -1458,6 +1494,14 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 - **Backend:** [scripts/](../scripts): [dev-local.cmd](../scripts/dev-local.cmd), [package.json](../package.json)
 - **Note:** dev-local.cmd runs the backend against the local Docker DB (SKIP_DOTENV=true); scripts/dev-local.secrets.cmd holds secrets, do not share it; root npm run dev starts both apps.
+
+### Track F additions (UAT bug fixes, 2026-12-10)
+
+- **Exam routine for students and guardians:** `GET /exams/timetable/mine` in [exams.routes.ts](../backend/src/modules/exams/exams.routes.ts); page [MyExamRoutine.tsx](../frontend/src/pages/exams/MyExamRoutine.tsx)
+- **Admin resets a user's password or two-step verification:** [user.security.service.ts](../backend/src/modules/users/user.security.service.ts), routes in [user.routes.ts](../backend/src/modules/users/user.routes.ts), buttons on [Users.tsx](../frontend/src/pages/users/Users.tsx)
+- **Full-name search helper:** [nameSearch.ts](../backend/src/utils/nameSearch.ts) (students, guardians)
+- **Plain home for custom roles without reports:** [StaffHomeDashboard.tsx](../frontend/src/pages/dashboards/StaffHomeDashboard.tsx)
+- **Bangla:** [bn.uatfix.ts](../frontend/src/i18n/bn.uatfix.ts). **Tests:** [uat-track-f.test.ts](../backend/tests/uat-track-f.test.ts)
 
 ## Common changes
 

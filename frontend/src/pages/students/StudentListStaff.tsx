@@ -20,6 +20,8 @@ import { useCan, useCanOpen, useMyPermissions } from '@/hooks/usePermissions';
 import { useBranches } from '@/components/saas/saas.api';
 import { usePropertyColumns } from '@/components/properties/PropertyColumns';
 import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
+import { useListTools } from '@/components/datatools/useListTools';
+import { ListToolsBar, useBulkActions } from '@/components/datatools/ListToolsBar';
 
 const STATUS_OPTIONS = [
   { value: 'ACTIVE', label: 'Active' },
@@ -52,6 +54,15 @@ const StudentListStaff = () => {
   const [loadError, setLoadError] = useState(false);
 
   const { params, debouncedSearch, setPage, setPageSize, setSearch, setFilter } = useTableParams();
+  // T17: custom properties marked "show in table" (also in the CSV/Excel export).
+  const propertyCols = usePropertyColumns('STUDENT', 'students-list');
+  const listTools = useListTools('STUDENT', [
+    { key: 'name' },
+    { key: 'studentId' },
+    { key: 'class' },
+    { key: 'status' },
+    ...propertyCols.dataColumns<any>().map((c) => ({ key: c.key, defaultHidden: c.defaultHidden })),
+  ]);
 
   const [editingStudent, setEditingStudent] = useState<any>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -70,6 +81,8 @@ const StudentListStaff = () => {
       if (params.filters.classId) queryParams.append('classId', params.filters.classId);
       if (params.filters.status) queryParams.append('status', params.filters.status);
       if (params.filters.branchId) queryParams.append('branchId', params.filters.branchId);
+      // Track G: field/property filters and sort of the active view.
+      for (const [k, v] of Object.entries(listTools.params)) queryParams.append(k, v);
 
       const response = await apiClient.get(`/students?${queryParams.toString()}`);
       setStudents(response.data.data || []);
@@ -96,7 +109,7 @@ const StudentListStaff = () => {
   useEffect(() => {
     fetchStudents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.page, params.pageSize, debouncedSearch, params.filters.classId, params.filters.status, params.filters.branchId]);
+  }, [params.page, params.pageSize, debouncedSearch, params.filters.classId, params.filters.status, params.filters.branchId, listTools.paramsKey]);
 
   useEffect(() => {
     fetchClasses();
@@ -123,8 +136,6 @@ const StudentListStaff = () => {
     }
   };
 
-  // T17: custom properties marked "show in table" (also in the CSV/Excel export).
-  const propertyCols = usePropertyColumns('STUDENT', 'students-list');
   const studentColumns: Column<any>[] = [
     {
       key: 'name',
@@ -183,6 +194,17 @@ const StudentListStaff = () => {
     ...propertyCols.dataColumns<any>(),
   ];
 
+  // Track G: saved views, filters, column choice, bulk actions.
+  const classOptions = classes.map((c) => ({ value: c.id, label: c.name }));
+  const optionSources = { classes: classOptions, branches: branchOptions };
+  const bulk = useBulkActions<any>(listTools, {
+    columns: studentColumns,
+    exportName: user?.role === 'LIBRARIAN' ? undefined : 'students',
+    noun: translate('students'),
+    onChanged: () => fetchStudents(),
+    sources: optionSources,
+  });
+
   const studentActions: RowAction<any>[] = [
     { label: 'View profile', icon: 'view', onClick: (student) => navigate(`/students/${student.id}`) },
     // T3: open the student's family (siblings, guardians, combined fees)
@@ -239,6 +261,8 @@ const StudentListStaff = () => {
         }
       />
 
+      <ListToolsBar tools={listTools} sources={optionSources} importTitle={translate('Import students')} onImported={fetchStudents} />
+
       {loadError ? (
         <ErrorState message="Failed to load students." onRetry={fetchStudents} />
       ) : (
@@ -258,12 +282,18 @@ const StudentListStaff = () => {
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
           toolbar={toolbar}
+          selectable={bulk.selectable}
+          bulkActions={bulk.render}
+          hiddenColumns={listTools.enabled ? listTools.hiddenColumns : undefined}
+          onHiddenColumnsChange={listTools.setHiddenColumns}
           // B052: the librarian gets a lookup (name, ID, class), never a bulk export.
           exportFileName={user?.role === 'LIBRARIAN' ? undefined : 'students'}
           emptyTitle="No students found"
           emptyDescription="Try adjusting your search or filters, or add a new student."
         />
       )}
+
+      {bulk.modals}
 
       <StudentEditDrawer
         isOpen={isEditOpen}

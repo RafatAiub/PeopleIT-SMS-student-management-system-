@@ -134,3 +134,12 @@ export const PayrollReportQueryDto = z.object({
 
 export type PayrollBatchDtoType = z.infer<typeof PayrollBatchDto>;
 export type PayrollReportQueryDtoType = z.infer<typeof PayrollReportQueryDto>;
+
+// Track D: POST /hr/payroll/:id/pay — optional payment method + reference.
+export const PayPayrollDto = z
+  .object({
+    paymentMethod: z.preprocess((v) => (v === '' ? null : v), z.enum(['CASH', 'BANK', 'MFS', 'CHEQUE']).nullable().optional()),
+    paymentRef: z.preprocess((v) => (v === '' ? null : v), z.string().trim().max(60).nullable().optional()),
+  })
+  .default({});
+export type PayPayrollDtoType = z.infer<typeof PayPayrollDto>;

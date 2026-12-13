@@ -47,6 +47,8 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
           items={[
             { label: 'First Name', value: data.firstName },
             { label: 'Last Name', value: data.lastName },
+            ...(form.bdValues.nameBn ? [{ label: 'Name (Bangla)', value: form.bdValues.nameBn }] : []),
+            ...(form.bdValues.birthRegistrationNo ? [{ label: 'Birth Registration No.', value: form.bdValues.birthRegistrationNo }] : []),
             { label: 'Mobile', value: data.phone },
             { label: 'Gender', value: data.gender },
             { label: 'Date of Birth', value: data.dateOfBirth },

@@ -14,7 +14,23 @@ interface LookupItem {
   [key: string]: any;
 }
 
+/** Optional extra text field (Track D: subject code / Bangla name). Empty clears it. */
+export interface LookupExtraField {
+  key: string;
+  label: string;
+  placeholder?: string;
+  maxLength?: number;
+  /** Set on Bangla-script inputs. */
+  lang?: string;
+  /** Returns an error message, or '' when valid. Only called with a non-empty value. */
+  validate?: (value: string) => string;
+  /** Show this field as a column in the list. */
+  showInList?: boolean;
+}
+
 interface SimpleLookupManagerProps {
+  /** Extra optional text fields sent alongside `name`. */
+  extraFields?: LookupExtraField[];
   /** Human-readable label, e.g. "Medium" — used for headings, placeholders, and toasts. */
   title: string;
   /** REST base path, e.g. "/academics/mediums". POST hits this path directly; PUT/DELETE append "/:id". Also used for the list GET unless `listPath` is given. */
@@ -42,7 +58,10 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
   listPath,
   getDisplayName,
   description,
+  extraFields = [],
 }) => {
+  const [extra, setExtra] = useState<Record<string, string>>({});
+  const [extraErrors, setExtraErrors] = useState<Record<string, string>>({});
   const fetchPath = listPath || apiBasePath;
   const queryClient = useQueryClient();
   const queryKey = ['lookup', fetchPath];
@@ -67,7 +86,7 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
   const invalidate = () => queryClient.invalidateQueries({ queryKey });
 
   const createMutation = useMutation({
-    mutationFn: (payload: { name: string }) => apiClient.post(apiBasePath, payload),
+    mutationFn: (payload: Record<string, string>) => apiClient.post(apiBasePath, payload),
     onSuccess: () => {
       toast.success(`${title} created successfully`);
       invalidate();
@@ -79,7 +98,7 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: { name: string } }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: Record<string, string> }) =>
       apiClient.put(`${apiBasePath}/${id}`, payload),
     onSuccess: () => {
       toast.success(`${title} updated successfully`);
@@ -109,6 +128,8 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
     setEditingItem(null);
     setName('');
     setNameError('');
+    setExtra({});
+    setExtraErrors({});
     setModalOpen(true);
   };
 
@@ -116,6 +137,8 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
     setEditingItem(item);
     setName(displayName(item));
     setNameError('');
+    setExtra(Object.fromEntries(extraFields.map((f) => [f.key, item[f.key] ?? ''])));
+    setExtraErrors({});
     setModalOpen(true);
   };
 
@@ -132,7 +155,18 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
       setNameError(`${title} name is required`);
       return;
     }
-    const payload = { name: name.trim() };
+    const errs: Record<string, string> = {};
+    for (const f of extraFields) {
+      const v = (extra[f.key] ?? '').trim();
+      if (v && f.validate) {
+        const m = f.validate(v);
+        if (m) errs[f.key] = m;
+      }
+    }
+    setExtraErrors(errs);
+    if (Object.keys(errs).length) return;
+    const payload: Record<string, string> = { name: name.trim() };
+    for (const f of extraFields) payload[f.key] = (extra[f.key] ?? '').trim();
     if (editingItem) {
       updateMutation.mutate({ id: editingItem.id, payload });
     } else {
@@ -148,6 +182,14 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
       primary: true,
       render: (item) => <span className="font-medium text-slate-900 dark:text-white">{displayName(item)}</span>,
     },
+    ...extraFields
+      .filter((f) => f.showInList)
+      .map((f): Column<LookupItem> => ({
+        key: f.key,
+        header: f.label,
+        accessor: f.key,
+        render: (item) => <span lang={f.lang}>{item[f.key] || '—'}</span>,
+      })),
   ];
 
   const actions: RowAction<LookupItem>[] = [
@@ -224,6 +266,22 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
             error={nameError}
             data-autofocus
           />
+          {extraFields.map((f) => (
+            <Input
+              key={f.key}
+              id={`lookup-${f.key}`}
+              label={f.label}
+              lang={f.lang}
+              maxLength={f.maxLength}
+              placeholder={f.placeholder}
+              value={extra[f.key] ?? ''}
+              onChange={(e) => {
+                setExtra((p) => ({ ...p, [f.key]: e.target.value }));
+                if (extraErrors[f.key]) setExtraErrors((p) => ({ ...p, [f.key]: '' }));
+              }}
+              error={extraErrors[f.key]}
+            />
+          ))}
         </form>
       </Modal>
 

@@ -6,7 +6,7 @@ import { withReceiptNumber } from '../receipts/receiptNumber';
 import { FeeRepository } from '../fee.repository';
 import { FeeService } from '../fee.service';
 import { overpaymentMarker } from '../reconciliation/reconciliation.service';
-import { notifySafe } from '../../notifications/notifications.service';
+import { notify, notifySafe } from '../../notifications/notifications.service';
 import { notifyGuardiansOnPaymentsSafe } from '../student-fees/studentFees.guardianNotify';
 import * as studentRepository from '../../students/student.repository';
 import * as guardianRepository from '../../guardians/guardian.repository';
@@ -292,5 +292,81 @@ export async function rejectSubmission(tenantId: string, submissionId: string, r
     throw new BadRequestError(`This submission is already ${exists.status.toLowerCase()}`);
   }
   logger.info('Student fee TrxID rejected', { submissionId });
+  await notifyRejection(tenantId, submissionId, dto.reason);
   return { status: 'REJECTED' as const };
+}
+
+/**
+ * Track H: tell the family why their TrxID was rejected. Recipients are the
+ * student's linked guardians with a login, plus whoever submitted it if that
+ * was the student or a guardian (never staff). In-app is written now;
+ * email/SMS are queued through notify() and only go out when the channel is
+ * configured. Never throws: the rejection is already saved.
+ */
+export async function notifyRejection(tenantId: string, submissionId: string, reason: string): Promise<string[]> {
+  try {
+    const sub = await prisma.studentFeeSubmission.findFirst({
+      where: { id: submissionId, institutionId: tenantId },
+      select: {
+        id: true,
+        provider: true,
+        trxId: true,
+        amount: true,
+        submittedById: true,
+        invoice: {
+          select: {
+            invoiceNo: true,
+            student: {
+              select: {
+                firstName: true,
+                lastName: true,
+                userId: true,
+                guardians: { select: { guardian: { select: { userId: true, institutionId: true, deletedAt: true } } } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!sub) return [];
+    const student = sub.invoice.student;
+    const guardianUserIds = student.guardians
+      .map((g) => g.guardian)
+      .filter((g) => g && g.institutionId === tenantId && !g.deletedAt && g.userId)
+      .map((g) => g!.userId as string);
+
+    const recipients = new Set(guardianUserIds);
+    // The submitter, only when it is the family (a student or guardian of this school).
+    const submitter = await prisma.user.findFirst({
+      where: { id: sub.submittedById, institutionId: tenantId, role: { in: [UserRole.GUARDIAN, UserRole.STUDENT] } },
+      select: { id: true, role: true },
+    });
+    if (submitter && (submitter.role === UserRole.GUARDIAN || submitter.id === student.userId)) recipients.add(submitter.id);
+    // No guardian login at all: fall back to the student's own account.
+    if (recipients.size === 0 && student.userId) recipients.add(student.userId);
+    if (recipients.size === 0) {
+      logger.warn('TrxID rejection notice skipped: no guardian or student account', { submissionId });
+      return [];
+    }
+
+    await notify({
+      institutionId: tenantId,
+      type: 'FEE_TRX_REJECTED',
+      recipientUserIds: [...recipients],
+      contextId: sub.id,
+      data: { link: '/fees', submissionId: sub.id },
+      vars: {
+        providerName: PROVIDER_LABEL[sub.provider],
+        trxId: sub.trxId,
+        amount: Number(sub.amount).toFixed(2),
+        invoiceNo: sub.invoice.invoiceNo,
+        studentName: `${student.firstName} ${student.lastName}`.trim(),
+        reason,
+      },
+    });
+    return [...recipients];
+  } catch (error) {
+    logger.error('TrxID rejection notice failed', { submissionId, error: error instanceof Error ? error.message : String(error) });
+    return [];
+  }
 }

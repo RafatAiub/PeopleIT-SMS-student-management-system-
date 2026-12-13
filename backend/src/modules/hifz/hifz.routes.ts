@@ -61,7 +61,8 @@ const id = validate({ params: IdParamDto });
 hifzRouter.get('/me', FAMILY, validate({ query: MeQueryDto }), c.me);
 
 // Reference + settings
-hifzRouter.get('/quran', STAFF, c.quran);
+// B009: the surah/para list is static reference data; "My Hifz" needs it too.
+hifzRouter.get('/quran', requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGEMENT, UserRole.TEACHER, UserRole.STUDENT, UserRole.GUARDIAN), c.quran);
 hifzRouter.get('/settings', STAFF, c.getSettings);
 hifzRouter.put('/settings', ADMIN, validate({ body: UpdateSettingsDto }), c.updateSettings);
 

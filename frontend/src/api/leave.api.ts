@@ -10,6 +10,9 @@ export interface LeaveType {
   isPaid: boolean;
   color?: string | null;
   isActive: boolean;
+  /** Track D: days per year; null = no limit. */
+  annualEntitlementDays?: number | null;
+  carryForward?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -41,6 +44,8 @@ export interface CreateLeaveTypeDto {
   description?: string;
   isPaid: boolean;
   color?: string;
+  annualEntitlementDays?: number | null;
+  carryForward?: boolean;
 }
 
 export interface UpdateLeaveTypeDto {
@@ -49,6 +54,8 @@ export interface UpdateLeaveTypeDto {
   isPaid?: boolean;
   color?: string;
   isActive?: boolean;
+  annualEntitlementDays?: number | null;
+  carryForward?: boolean;
 }
 
 export interface CreateLeaveRequestDto {

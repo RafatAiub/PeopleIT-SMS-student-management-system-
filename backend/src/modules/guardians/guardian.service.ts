@@ -1,3 +1,4 @@
+import type { ListTools } from '../data-tools/dataTools.where';
 import * as guardianRepository from './guardian.repository';
 import { prisma } from '../../config/prisma';
 import { NotFoundError, ConflictError } from '../../utils/AppError';
@@ -35,11 +36,11 @@ async function scopeFor(institutionId: string, viewer?: GuardianViewer): Promise
 
 function redact<T extends { nidNumber?: string | null }>(row: T, viewer?: GuardianViewer): T {
   if (!viewer || viewer.canSeeNid) return row;
-  return { ...row, nidNumber: null };
+  return { ...row, nidNumber: null, nidHidden: true };
 }
 
-export async function listGuardians(institutionId: string, query: GuardianQueryDtoType, viewer?: GuardianViewer) {
-  const { guardians, total } = await guardianRepository.findAll(institutionId, query, await scopeFor(institutionId, viewer));
+export async function listGuardians(institutionId: string, query: GuardianQueryDtoType, viewer?: GuardianViewer, tools: ListTools = {}) {
+  const { guardians, total } = await guardianRepository.findAll(institutionId, query, await scopeFor(institutionId, viewer), tools);
   return { guardians: guardians.map((g) => redact(g, viewer)), total };
 }
 

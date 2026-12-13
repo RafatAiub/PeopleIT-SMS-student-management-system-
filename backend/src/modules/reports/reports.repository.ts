@@ -6,13 +6,15 @@ export class ReportsRepository {
       where: { institutionId, status: 'ACTIVE' },
     });
 
-    const totalTeachers = await prisma.staffProfile.count({
-      where: { institutionId, designation: 'TEACHER', status: 'ACTIVE' },
+    // B049: active teacher logins (same count as the admin dashboard); the old
+    // staffProfile designation = 'TEACHER' match found no one.
+    const totalTeachers = await prisma.user.count({
+      where: { institutionId, role: 'TEACHER', isActive: true },
     });
 
-    // We can't sum directly if revenue is from invoices
+    // B049: everything received, part-payments included (not only PAID invoices).
     const invoices = await prisma.invoice.aggregate({
-      where: { institutionId, status: 'PAID' },
+      where: { institutionId },
       _sum: {
         paidAmount: true,
       },
@@ -51,7 +53,8 @@ export class ReportsRepository {
     ]);
 
     const dayKey = (d: Date) => d.toISOString().slice(0, 10);
-    const attendanceTrend: number[] = [];
+    // null = no attendance taken that day (shown as a gap, not 0%).
+    const attendanceTrend: (number | null)[] = [];
     const feeTrend: number[] = [];
 
     for (let i = 6; i >= 0; i--) {
@@ -63,7 +66,7 @@ export class ReportsRepository {
       attendanceTrend.push(
         dayAttendance.length > 0
           ? Math.round((dayAttendance.filter((a) => a.status === 'PRESENT').length / dayAttendance.length) * 100)
-          : 0,
+          : null,
       );
 
       const dayFees = recentPayments

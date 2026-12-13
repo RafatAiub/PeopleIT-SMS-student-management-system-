@@ -9,6 +9,7 @@ import { prisma } from '../../config/prisma';
 import { moveToTrash } from '../trash/trash.service';
 import { env } from '../../config/env';
 import { BulkImportRowDto } from './student.dto';
+import type { ListTools } from '../data-tools/dataTools.where';
 import { resolveStudentCustomFields } from '../custom-fields/customFields.service';
 import { prepareValues, recordPropertyChanges, type PropertyActor } from '../custom-fields/properties.service';
 import type {
@@ -134,8 +135,8 @@ export function toStudentLookup(s: LookupSource) {
   };
 }
 
-export async function listStudents(institutionId: string, query: StudentQueryDtoType, viewerRole?: string) {
-  const result = await studentRepository.findAll(institutionId, query);
+export async function listStudents(institutionId: string, query: StudentQueryDtoType, viewerRole?: string, tools: ListTools = {}) {
+  const result = await studentRepository.findAll(institutionId, query, tools);
   if (viewerRole && MINIMAL_LOOKUP_ROLES.has(viewerRole)) {
     return { ...result, students: result.students.map((st) => toStudentLookup(st as LookupSource)) };
   }
@@ -339,21 +340,27 @@ export interface BulkImportResult {
  * and writes valid rows in a single chunked transaction. One malformed row
  * never aborts the whole import — every row gets its own pass/fail result.
  */
-export async function bulkImportStudents(
+export interface ValidImportRow {
+  row: number;
+  data: ReturnType<typeof BulkImportRowDto.parse> & { classId: string | null; sectionId: string | null; branchId: string | null };
+}
+
+/**
+ * Validates spreadsheet rows (Zod + class/section names + duplicate student
+ * IDs) without writing anything. Shared by the classic bulk import below and
+ * the Track G import wizard (data-tools), which adds custom properties.
+ */
+export async function validateBulkImportRows(
   institutionId: string,
   rawRows: unknown[],
-  actorUserId: string,
-): Promise<BulkImportResult> {
+): Promise<{ errors: BulkImportError[]; validRows: ValidImportRow[] }> {
   const errors: BulkImportError[] = [];
-  const validRows: Array<{
-    row: number;
-    data: ReturnType<typeof BulkImportRowDto.parse> & { classId: string | null; sectionId: string | null };
-  }> = [];
+  const validRows: ValidImportRow[] = [];
 
   // Resolve class/section name -> id once for the whole batch.
   const classes = await prisma.class.findMany({
     where: { branch: { institutionId } },
-    select: { id: true, name: true, sections: { select: { id: true, name: true } } },
+    select: { id: true, name: true, branchId: true, sections: { select: { id: true, name: true } } },
   });
   const classByName = new Map(classes.map((c) => [c.name.trim().toLowerCase(), c]));
 
@@ -384,12 +391,14 @@ export async function bulkImportStudents(
 
     let classId: string | null = null;
     let sectionId: string | null = null;
+    let branchId: string | null = null;
     if (data.className) {
       const match = classByName.get(data.className.trim().toLowerCase());
       if (!match) {
         rowIssues.push(`class '${data.className}' not found`);
       } else {
         classId = match.id;
+        branchId = match.branchId;
         if (data.sectionName) {
           const section = match.sections.find(
             (s) => s.name.trim().toLowerCase() === data.sectionName!.trim().toLowerCase(),
@@ -411,9 +420,38 @@ export async function bulkImportStudents(
     seenStudentIds.add(data.studentId);
     validRows.push({
       row: rowNumber,
-      data: { ...data, classId, sectionId },
+      data: { ...data, classId, sectionId, branchId },
     });
   });
+
+  return { errors, validRows };
+}
+
+/** Student.create data for one validated import row. */
+export function importRowCreateData(institutionId: string, data: ValidImportRow['data'], customFields?: Prisma.InputJsonValue) {
+  return {
+    institutionId,
+    studentId: data.studentId,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    classId: data.classId,
+    sectionId: data.sectionId,
+    rollNumber: data.rollNumber,
+    gender: data.gender,
+    dateOfBirth: data.dateOfBirth,
+    phone: data.phone,
+    email: data.email || null,
+    bloodGroup: data.bloodGroup,
+    ...(customFields !== undefined ? { customFields } : {}),
+  };
+}
+
+export async function bulkImportStudents(
+  institutionId: string,
+  rawRows: unknown[],
+  actorUserId: string,
+): Promise<BulkImportResult> {
+  const { errors, validRows } = await validateBulkImportRows(institutionId, rawRows);
 
   // Chunked transaction writes — never one giant $transaction with
   // thousands of ops (connection pool / lock time risk per the
@@ -423,23 +461,7 @@ export async function bulkImportStudents(
   for (let i = 0; i < validRows.length; i += CHUNK_SIZE) {
     const chunk = validRows.slice(i, i + CHUNK_SIZE);
     const ops = chunk.map(({ data }) =>
-      prisma.student.create({
-        data: {
-          institutionId,
-          studentId: data.studentId,
-          firstName: data.firstName,
-          lastName: data.lastName,
-          classId: data.classId,
-          sectionId: data.sectionId,
-          rollNumber: data.rollNumber,
-          gender: data.gender,
-          dateOfBirth: data.dateOfBirth,
-          phone: data.phone,
-          email: data.email || null,
-          bloodGroup: data.bloodGroup,
-        },
-        select: { id: true },
-      }),
+      prisma.student.create({ data: importRowCreateData(institutionId, data), select: { id: true } }),
     );
     await prisma.$transaction(ops);
     successCount += chunk.length;

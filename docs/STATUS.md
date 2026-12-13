@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-11-30. Update this file whenever a feature is merged, parked or decided.
+Last updated: 2026-12-13. Update this file whenever a feature is merged, parked or decided.
 
 To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history of changes, see [CHANGELOG.md](../CHANGELOG.md).
 
@@ -30,12 +30,20 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Principal "Today" screen | Strategy | `frontend/src/pages/today/` |
 | Hifz tracker + Madrasa mode switch | T15 | [features/T15-hifz.md](features/T15-hifz.md) |
 | Parents pay fees by bKash/Nagad and submit the TrxID; staff approve/reject | P1b | [features/P1b-fee-trx-submissions.md](features/P1b-fee-trx-submissions.md) |
+| Blockers and security bugs (22 tracker IDs, 35 API tests) | Track A | [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md) |
+| File uploads and storage (25 MB, local or Cloudflare R2, browser image compression) | T16 / Track B | [features/T16-file-storage.md](features/T16-file-storage.md) |
+| Property engine (custom properties on 26 objects, 20 types, Settings → Properties, activity timeline) | T17 / Track C | [features/T17-properties.md](features/T17-properties.md) |
+| UAT bug fixes: 25 fixed + 1 partial, 16 API tests; 6 need an owner decision | Track F | [qa/BUG_TRACKER.csv](qa/BUG_TRACKER.csv) |
+| TrxID rejection notice to parents; AI settings per task, usage/cost with monthly cap, Bangla quality check | Track H | [features/H-ai-config.md](features/H-ai-config.md) |
+| Bangladesh default fields: student/guardian/staff/institution/subject/result/fee/leave/payroll/Hifz columns and forms, 24 API tests | Track D | [CODEMAP.md](CODEMAP.md) (Teacher/staff Bangladesh details) |
 
 ## In progress
 
-- **Track A: blockers and security bugs** (22 tracker IDs): merged into Habib 2026-12-11.
-- **T16 File uploads and storage** (25 MB, local or Cloudflare R2): merged into Habib 2026-12-11. See [features/T16-file-storage.md](features/T16-file-storage.md).
-- **Track C / T17 Property engine** (custom properties on 26 objects, 20 types, Settings → Properties, activity timeline): built on `feat/properties` (worktree `../sms-props`), waiting for `/verify`. See [features/T17-properties.md](features/T17-properties.md).
+Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: G, L, then E (D merged 2026-12-13).
+
+- **Track G** (filters, saved views, bulk edit, import): `feat/data-tools` in `../sms-datatools`, partly built; ~34 uncommitted files incl. schema change, nothing committed yet.
+- **Track L** (missing Bangla strings): `feat/bangla-strings` in `../sms-bangla`, translations done (uncommitted `bn.missing.ts`), final build pending.
+- **Track F leftovers:** 23 minor and 11 cosmetic bugs still open; 6 need an owner decision (B046, B053, B067, B069, B094, B017). See the tracker.
 
 ## Strategy (2026-11-30)
 
@@ -51,7 +59,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 - `hotfix/users-tenant-isolation`: user-list tenant fix (2026-09-29); same fix already on Habib (`c2b1dd1`).
 - `private-with-env`: copy that includes backend/.env, private repo only. Never push to a public remote.
 - `dev`: shared deploy branch, last updated 2026-10-02; behind Habib.
-- `main`: stops at 2026-09-16; far behind Habib.
+- `main`: release `release/2026-12-12` (Habib up to Track H, `0352b8b`, plus a merge of origin/main) is on origin/main as of 2026-12-12.
 - Remote only: many `dependabot/*` upgrade branches, `fix/ci-nagad-padding-and-deploy-preflight`, `saimon`. Not reviewed.
 
 ## Next up

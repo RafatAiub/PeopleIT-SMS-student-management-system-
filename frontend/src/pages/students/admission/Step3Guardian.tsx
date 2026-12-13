@@ -166,9 +166,11 @@ export const Step3Guardian: React.FC<{ form: AdmissionFormApi }> = ({ form }) =>
             value={guardianData.phone}
             onChange={handleGuardianChange}
             readOnly={!!guardianData.guardianId}
-            placeholder="Guardian Mobile"
+            placeholder="01XXXXXXXXX"
             className={`input-field ${guardianData.guardianId ? 'opacity-70 cursor-not-allowed' : ''}`}
+            aria-invalid={form.guardianErrors.phone ? true : undefined}
           />
+          {form.guardianErrors.phone && <p className="field-error" role="alert">{form.guardianErrors.phone}</p>}
         </div>
       </div>
 
