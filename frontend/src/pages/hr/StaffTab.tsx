@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, DollarSign, Edit2, UserCheck, UserX, Users, UserPlus, Landmark, Building2, Layers } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, DollarSign, Edit2, UserCheck, UserX, Users, UserPlus, Landmark, Building2, Layers, Eye } from 'lucide-react';
 import { useTableParams } from '@/hooks/useTableParams';
 import { DataTable, Column } from '@/components/DataTable/DataTable';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -126,7 +127,11 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
             {staff.name ? staff.name[0].toUpperCase() : '?'}
           </div>
           <div className="min-w-0">
-            <div className="font-semibold text-slate-900 dark:text-white truncate">{staff.name || 'Unnamed Staff'}</div>
+            {staff.userId ? (
+              <Link to={`/staff/${staff.userId}`} onClick={(e) => e.stopPropagation()} className="block font-semibold text-slate-900 dark:text-white truncate hover:underline">{staff.name || 'Unnamed Staff'}</Link>
+            ) : (
+              <div className="font-semibold text-slate-900 dark:text-white truncate">{staff.name || 'Unnamed Staff'}</div>
+            )}
             {staff.employeeId && <div className="text-xs text-slate-500">ID: {staff.employeeId}</div>}
           </div>
         </div>
@@ -175,6 +180,16 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
       sortable: false,
       render: (staff) => (
         <div className="flex items-center gap-1.5 flex-wrap justify-end" onClick={(e) => e.stopPropagation()}>
+          {staff.userId && (
+            <Link
+              to={`/staff/${staff.userId}`}
+              title={t('View record')}
+              aria-label={`${t('View record')}: ${staff.name}`}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+            >
+              <Eye className="w-4 h-4" />
+            </Link>
+          )}
           <button
             onClick={() => setComponentsFor(staff)}
             title="Salary components"

@@ -9,7 +9,7 @@ import apiClient from '../../../api/client';
 import { useAuthStore } from '../../../store/authStore';
 import {
   Button, Card, Modal, Tabs, TabPanel, Skeleton, SkeletonStatGrid,
-  Alert, ErrorState, IncompleteNotice, PageHeader, StatCard, Avatar,
+  Alert, ErrorState, PageHeader, StatCard, Avatar,
   DescriptionList, Input,
 } from '../../../components/ui';
 import { StatusBadge } from '../../../components/common/StatusBadge';
@@ -28,6 +28,8 @@ import FileLink from '@/components/common/FileLink';
 import DocumentsPanel, { STUDENT_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
 import { StudentBdDetails } from '@/components/bd/StudentBdDetails'; // Track D
 import { useAllowed } from '@/hooks/usePermissions';
+import { AssociationsPanel } from './AssociationsPanel'; // Track E
+import { ActivityTimeline } from '@/components/properties/ActivityTimeline'; // Track E
 
 // ─────────────────────────────────────────────────────────────────────────
 // Types (only the fields this page actually reads — the real payload has
@@ -208,6 +210,12 @@ const StudentProfile: React.FC = () => {
         </div>
       </Card>
 
+      {/* Track E: associations sit in a right column on desktop, under the header on mobile. */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+      <aside className="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4">
+        <AssociationsPanel studentId={student.id} />
+      </aside>
+      <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
       <Tabs tabs={tabs} value={tab} onChange={(v) => setTab(v as TabId)} label="Student profile sections" idPrefix="student-profile" />
 
       <TabPanel id="overview" value={tab} idPrefix="student-profile">
@@ -265,8 +273,10 @@ const StudentProfile: React.FC = () => {
         </TabPanel>
       )}
       <TabPanel id="timeline" value={tab} idPrefix="student-profile">
-        <IncompleteNotice reason="Activity timeline needs a timeline endpoint (planned)." />
+        {tab === 'timeline' && <ActivityTimeline entityType="STUDENT" entityId={student.id} />}
       </TabPanel>
+      </div>
+      </div>
 
       {canWrite && (
         <EditStudentModal

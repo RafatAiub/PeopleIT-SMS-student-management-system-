@@ -1,5 +1,7 @@
 export interface StaffProfile {
   id: string;
+  /** User.id — links to the Track E record page /staff/:userId. */
+  userId?: string;
   name: string;
   email: string | null;
   phone: string | null;

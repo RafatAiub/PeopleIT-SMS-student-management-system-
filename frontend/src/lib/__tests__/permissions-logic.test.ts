@@ -67,7 +67,7 @@ test('catalogue mirrors the backend feature order', () => {
     FEATURES.map((f) => f.key),
     [
       'students', 'guardians', 'staff', 'attendance', 'exams', 'fees', 'feeAdjustments', 'feeDues', 'printDesigns',
-      'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports',
+      'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports', 'properties',
     ],
   );
   eq(getFeature('staff')?.elevatable, false);
@@ -89,6 +89,9 @@ test('routePerm: longest prefix wins; self-service pages are not gated', () => {
   eq(routePerm('/donations/mine'), null);
   eq(routePerm('/hifz/mine'), null);
   eq(routePerm('/hifz'), ['hifz', 'view']);
+  eq(routePerm('/staff/user123'), null); // Track E record page: server-gated
+  eq(routePerm('/staff/roles'), ['staff', 'view']);
+  eq(routePerm('/staff'), ['staff', 'view']);
   eq(routePerm('/staff-attendance/me'), null);
   eq(routePerm('/'), null);
   eq(routePerm('/studentsX'), null);
