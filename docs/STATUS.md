@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-10. Update this file whenever a feature is merged, parked or decided.
+Last updated: 2026-12-13. Update this file whenever a feature is merged, parked or decided.
 
 To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history of changes, see [CHANGELOG.md](../CHANGELOG.md).
 
@@ -40,9 +40,9 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: D, G, L, then E.
 
-- **Track D** (Bangladesh fields): `feat/bd-fields` in `../sms-bdfields`, partly built.
-- **Track G** (filters, saved views, bulk edit, import): `feat/data-tools` in `../sms-datatools`, partly built.
-- **Track L** (missing Bangla strings): `feat/bangla-strings` in `../sms-bangla`, translations done, final build pending.
+- **Track D** (Bangladesh fields): `feat/bd-fields` in `../sms-bdfields`, partly built; uncommitted migration `20261215100000_bd_default_fields` and test file (checked 2026-12-13).
+- **Track G** (filters, saved views, bulk edit, import): `feat/data-tools` in `../sms-datatools`, partly built; ~34 uncommitted files incl. schema change, nothing committed yet.
+- **Track L** (missing Bangla strings): `feat/bangla-strings` in `../sms-bangla`, translations done (uncommitted `bn.missing.ts`), final build pending.
 - **Track F leftovers:** 23 minor and 11 cosmetic bugs still open; 6 need an owner decision (B046, B053, B067, B069, B094, B017). See the tracker.
 
 ## Strategy (2026-11-30)
@@ -59,7 +59,7 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 - `hotfix/users-tenant-isolation`: user-list tenant fix (2026-09-29); same fix already on Habib (`c2b1dd1`).
 - `private-with-env`: copy that includes backend/.env, private repo only. Never push to a public remote.
 - `dev`: shared deploy branch, last updated 2026-10-02; behind Habib.
-- `main`: stops at 2026-09-16; far behind Habib.
+- `main`: release `release/2026-12-12` (Habib up to Track H, `0352b8b`, plus a merge of origin/main) is on origin/main as of 2026-12-12.
 - Remote only: many `dependabot/*` upgrade branches, `fix/ci-nagad-padding-and-deploy-preflight`, `saimon`. Not reviewed.
 
 ## Next up
