@@ -76,6 +76,9 @@ interface DataTableProps<T extends { id: string }> {
   onRowClick?: (row: T) => void;
   /** Accessible table caption (visually hidden). */
   caption?: string;
+  /** Controlled hidden column keys (Track G: kept in a saved view). */
+  hiddenColumns?: string[];
+  onHiddenColumnsChange?: (hidden: string[]) => void;
 }
 
 type SortDirection = 'asc' | 'desc' | null;
@@ -89,7 +92,7 @@ function cellText<T>(row: T, col: Column<T>): string {
   return '';
 }
 
-async function exportRows<T>(rows: T[], cols: Column<T>[], fileName: string, kind: 'csv' | 'xlsx') {
+export async function exportRows<T>(rows: T[], cols: Column<T>[], fileName: string, kind: 'csv' | 'xlsx') {
   const exportable = cols.filter((c) => c.accessor || c.exportValue);
   const header = exportable.map((c) => c.header);
   const body = rows.map((r) => exportable.map((c) => cellText(r, c)));
@@ -140,6 +143,8 @@ export function DataTable<T extends { id: string }>({
   columnToggle,
   onRowClick,
   caption,
+  hiddenColumns,
+  onHiddenColumnsChange,
 }: DataTableProps<T>) {
   const t = useT();
   const [query, setQuery] = useState('');
@@ -148,7 +153,12 @@ export function DataTable<T extends { id: string }>({
   const [internalPage, setInternalPage] = useState(1);
   const [internalPageSize, setInternalPageSize] = useState(defaultPageSize);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set(columns.filter((c) => c.defaultHidden).map((c) => c.key)));
+  const [ownHidden, setOwnHidden] = useState<Set<string>>(() => new Set(columns.filter((c) => c.defaultHidden).map((c) => c.key)));
+  const hidden = useMemo(() => (hiddenColumns ? new Set(hiddenColumns) : ownHidden), [hiddenColumns, ownHidden]);
+  const setHidden = (fn: (prev: Set<string>) => Set<string>) => {
+    if (hiddenColumns && onHiddenColumnsChange) onHiddenColumnsChange([...fn(new Set(hiddenColumns))]);
+    else setOwnHidden(fn);
+  };
 
   const page = serverPagination ? (controlledPage ?? 1) : internalPage;
   const pageSize = serverPagination ? defaultPageSize : internalPageSize;

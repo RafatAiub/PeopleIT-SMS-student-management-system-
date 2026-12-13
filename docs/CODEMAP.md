@@ -88,6 +88,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Super-admin: manage institutions (tenants) | /super-admin/institutions | [modules/institution](../backend/src/modules/institution) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
 | New school applications (public apply + super-admin approve) | /apply (public), /super-admin/applications | [modules/institution-application](../backend/src/modules/institution-application) | [pages/public/ApplyInstitution.tsx](../frontend/src/pages/public/ApplyInstitution.tsx) |
 | Authorized emails (allow-list for school sign-up) | /super-admin/authorized-emails | [modules/authorized-email](../backend/src/modules/authorized-email) | [pages/superadmin/AuthorizedEmails.tsx](../frontend/src/pages/superadmin/AuthorizedEmails.tsx) |
+| List data tools: filters, saved views, bulk edit/delete, import wizard (Track G; Students, Guardians, Enquiries lists) | /students, /parents, /admissions/enquiries | [modules/data-tools](../backend/src/modules/data-tools) | [components/datatools/ListToolsBar.tsx](../frontend/src/components/datatools/ListToolsBar.tsx) |
 | Properties / custom fields on every object (T17: definitions, groups, values, activity timeline) | /settings/properties (old /settings/custom-fields redirects) | [modules/custom-fields](../backend/src/modules/custom-fields) | [pages/settings/properties/PropertiesSettings.tsx](../frontend/src/pages/settings/properties/PropertiesSettings.tsx) |
 | ID cards (design templates, generate, my card, verify) | /id-cards/builder, /id-cards/designer, /id-cards/generate, /id-cards/mine, /verify/:token | [modules/idcards](../backend/src/modules/idcards) | [pages/idcards/IdCardTemplateBuilder.tsx](../frontend/src/pages/idcards/IdCardTemplateBuilder.tsx) |
 | QR check-in (kiosk scan, QR codes, my QR) | /qr/kiosk, /qr/codes, /qr/me | [modules/qr-checkin](../backend/src/modules/qr-checkin) | [pages/qr/QrKioskPage.tsx](../frontend/src/pages/qr/QrKioskPage.tsx) |
@@ -1040,6 +1041,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `MessageCampaign`, `MessageGroup`, `MessageGroupMember`
 - **Tests:** [campaigns-logic.test.ts](../backend/tests/campaigns-logic.test.ts)
 - **Note:** SMS segment counting is duplicated in backend smsSegments.ts and frontend campaigns/smsSegments.ts, so change both; spends SMS credits (sms-credits module).
+
+### List data tools: filters, saved views, bulk edit/delete, import wizard (Track G)
+
+- **App URL:** /students, /parents, /admissions/enquiries (List tab)
+- **API:** `/api/v1/data-tools` (views, `/:ENTITY/fields`, `/:ENTITY/bulk-update`, `/:ENTITY/bulk-delete`, `/STUDENT/import`); list GETs accept `?filters=&sortBy=&sortDir=`
+- **Backend:** [backend/src/modules/data-tools/](../backend/src/modules/data-tools): [dataTools.fields.ts](../backend/src/modules/data-tools/dataTools.fields.ts), [dataTools.logic.ts](../backend/src/modules/data-tools/dataTools.logic.ts), [dataTools.service.ts](../backend/src/modules/data-tools/dataTools.service.ts), [dataTools.routes.ts](../backend/src/modules/data-tools/dataTools.routes.ts), [dataTools.list.ts](../backend/src/modules/data-tools/dataTools.list.ts), [dataTools.where.ts](../backend/src/modules/data-tools/dataTools.where.ts)
+- **Frontend:** [components/datatools/](../frontend/src/components/datatools): ListToolsBar.tsx, FilterBuilder.tsx, BulkEditModal.tsx, ImportWizard.tsx, useListTools.ts, dataTools.ts, dataTools.api.ts; Bangla in [i18n/bn.dataTools.ts](../frontend/src/i18n/bn.dataTools.ts)
+- **DB models:** `SavedView`; writes `RecordActivity`
+- **Permission key:** the list's own (`students`, `guardians`, `admissions`); module `data_tools`
+- **Tests:** [data-tools.test.ts](../backend/tests/data-tools.test.ts)
+- **Feature doc:** [docs/features/TG-data-tools.md](features/TG-data-tools.md)
+- **Note:** Adding a list = an entry in dataTools.fields.ts + `...ListToolsQueryShape` in its query DTO + `withTools()` in its repository + `listToolsOf()` in its controller. Student import reuses `validateBulkImportRows` from student.service.ts.
 
 ### Admission enquiries (list, status board, funnel, convert to application)
 

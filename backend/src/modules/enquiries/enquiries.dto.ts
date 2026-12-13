@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ListToolsQueryShape } from '../data-tools/dataTools.where';
 
 // =============================================================================
 // Admission Enquiry (CRM) DTOs
@@ -68,6 +69,8 @@ export const EnquiryQueryDto = z.object({
   mine: z.enum(['true', 'false']).optional(),
   /** T6: only enquiries filed under this branch. */
   branchId: z.string().min(1).max(60).optional(),
+  // Track G: field/property filters and sort (see data-tools).
+  ...ListToolsQueryShape,
 });
 
 export const BoardQueryDto = z.object({

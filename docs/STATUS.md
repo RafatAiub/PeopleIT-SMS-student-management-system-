@@ -33,6 +33,8 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 ## In progress
 
+- **Track G / list data tools** (filters incl. custom properties, saved views, column chooser, bulk edit/export/delete, Students import wizard) on Students, Guardians and Enquiries: built on `feat/data-tools` (worktree `../sms-datatools`), waiting for `/verify`. Staff/teachers and invoices not wired yet. See [features/TG-data-tools.md](features/TG-data-tools.md).
+
 - **Track A: blockers and security bugs** (22 tracker IDs): merged into Habib 2026-12-11.
 - **T16 File uploads and storage** (25 MB, local or Cloudflare R2): merged into Habib 2026-12-11. See [features/T16-file-storage.md](features/T16-file-storage.md).
 - **Track C / T17 Property engine** (custom properties on 26 objects, 20 types, Settings → Properties, activity timeline): built on `feat/properties` (worktree `../sms-props`), waiting for `/verify`. See [features/T17-properties.md](features/T17-properties.md).

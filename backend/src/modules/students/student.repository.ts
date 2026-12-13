@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { studentScope } from '../../config/branchScope';
+import { withTools, type ListTools } from '../data-tools/dataTools.where';
 import type {
   CreateStudentDtoType,
   UpdateStudentDtoType,
@@ -116,6 +117,7 @@ export const studentDetailSelect = {
 export async function findAll(
   institutionId: string,
   query: StudentQueryDtoType,
+  tools: ListTools = {},
 ) {
   const { page, pageSize, search, classId, sectionId, branchId, academicYearId, status } = query;
   const skip = (page - 1) * pageSize;
@@ -141,15 +143,17 @@ export async function findAll(
       : {}),
   };
 
+  // Track G: field/property filters ANDed with the list's own filters.
+  const scoped = withTools(where, tools);
   const [students, total] = await prisma.$transaction([
     prisma.student.findMany({
-      where,
+      where: scoped,
       select: studentListSelect,
       skip,
       take: pageSize,
-      orderBy: { createdAt: 'desc' },
+      orderBy: tools.toolsOrderBy ? [tools.toolsOrderBy, { id: 'asc' }] : { createdAt: 'desc' },
     }),
-    prisma.student.count({ where }),
+    prisma.student.count({ where: scoped }),
   ]);
 
   return { students, total };

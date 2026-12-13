@@ -36,7 +36,7 @@ function ok(cond: unknown, msg = 'expected truthy') {
 }
 
 test('registry mirrors the backend keys, in order', () => {
-  eq(MODULE_KEYS, ['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox']);
+  eq(MODULE_KEYS, ['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools']);
   for (const m of MODULE_REGISTRY) eq(m.defaultEnabled, m.group === 'optional', m.key);
 });
 

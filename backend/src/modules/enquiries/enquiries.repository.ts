@@ -1,3 +1,4 @@
+import { withTools, type ListTools } from '../data-tools/dataTools.where';
 import { EnquiryStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import type { EnquiryQueryDtoType } from './enquiries.dto';
@@ -87,13 +88,14 @@ export function buildWhere(
   return where;
 }
 
-export async function list(institutionId: string, query: EnquiryQueryDtoType & { ownerUserId?: string }) {
-  const where = buildWhere(institutionId, query);
+export async function list(institutionId: string, query: EnquiryQueryDtoType & { ownerUserId?: string }, tools: ListTools = {}) {
+  // Track G: field/property filters ANDed with the list's own filters.
+  const where = withTools(buildWhere(institutionId, query), tools);
   const [items, total] = await prisma.$transaction([
     prisma.admissionEnquiry.findMany({
       where,
       select: enquirySelect,
-      orderBy: query.followUp || query.due ? { followUpAt: 'asc' } : { createdAt: 'desc' },
+      orderBy: tools.toolsOrderBy ? [tools.toolsOrderBy, { id: 'asc' }] : query.followUp || query.due ? { followUpAt: 'asc' } : { createdAt: 'desc' },
       skip: (query.page - 1) * query.pageSize,
       take: query.pageSize,
     }),

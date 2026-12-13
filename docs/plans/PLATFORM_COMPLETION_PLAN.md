@@ -42,7 +42,7 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 | D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Not started |
 | E | Record pages: Student and Teacher (tabs, documents, timeline, associations) | `feat/record-pages` | B, C, D | Not started |
 | F | Remaining major/minor bugs by module | `fix/uat-*` | A | Not started |
-| G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Not started |
+| G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Built on `feat/data-tools`, waiting for `/verify` (Students, Guardians, Enquiries; Staff/Invoices not wired). See docs/features/TG-data-tools.md |
 | H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Partial (OpenRouter provider merged locally) |
 | I | AI agents with approval, in-app assistant | `feat/ai-agents` | H | Not started |
 | J | Finish UAT for academics, fees, AI/website/madrasa; automated tenant-isolation tests | n/a | A | Partial |

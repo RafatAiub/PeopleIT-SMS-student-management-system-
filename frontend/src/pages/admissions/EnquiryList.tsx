@@ -9,6 +9,8 @@ import { ENQUIRIES_KEY } from './enquiries.queries';
 import { filtersToQuery, type CrmFilters } from './crm.api';
 import { stageLabel } from './crm.logic';
 import { usePropertyColumns } from '@/components/properties/PropertyColumns';
+import { useListTools } from '@/components/datatools/useListTools';
+import { ListToolsBar, useBulkActions } from '@/components/datatools/ListToolsBar';
 import { isFollowUpOverdue, SOURCE_OPTIONS, type Enquiry } from './enquiries.types';
 
 interface EnquiryListProps {
@@ -24,16 +26,25 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
   const { lang } = useLocale();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const filterKey = JSON.stringify(filters);
+  // T17: custom properties marked "show in table" (also exported).
+  const propertyCols = usePropertyColumns('ENQUIRY', 'enquiries-list');
+  // Track G: saved views, field/property filters, columns, bulk actions (List tab only).
+  const listTools = useListTools('ENQUIRY', [
+    ...['studentName', 'guardianName', 'phone', 'classInterested', 'source', 'stage', 'assignedTo', 'nextStep', 'followUpAt', 'createdAt'].map((key) => ({ key })),
+    ...propertyCols.dataColumns<Enquiry>().map((c) => ({ key: c.key, defaultHidden: c.defaultHidden })),
+  ]);
+  const toolParams = followUp ? {} : listTools.params;
+  const filterKey = JSON.stringify(filters) + JSON.stringify(toolParams);
   useEffect(() => setPage(1), [filterKey]);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: [ENQUIRIES_KEY, 'crm-list', { followUp, filters, page, pageSize }],
+    queryKey: [ENQUIRIES_KEY, 'crm-list', { followUp, filters, page, pageSize, toolParams }],
     queryFn: async (): Promise<{ items: Enquiry[]; total: number }> => {
       const q = filtersToQuery(filters);
       q.set('page', String(page));
       q.set('pageSize', String(pageSize));
       if (followUp) q.set('followUp', followUp);
+      for (const [k, v] of Object.entries(toolParams)) q.set(k, v);
       const res = await apiClient.get(`/enquiries?${q.toString()}`);
       return { items: res.data.data || [], total: res.data.meta?.total ?? 0 };
     },
@@ -43,8 +54,6 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
   const total = data?.total || 0;
   const sourceLabel = (s: string) => t(SOURCE_OPTIONS.find((o) => o.value === s)?.label ?? s);
 
-  // T17: custom properties marked "show in table" (also exported).
-  const propertyCols = usePropertyColumns('ENQUIRY', 'enquiries-list');
   const columns: Column<Enquiry>[] = [
     { key: 'studentName', header: t('Student'), accessor: 'studentName', primary: true },
     { key: 'guardianName', header: t('Guardian'), render: (row) => row.guardianName || '—', hideOnMobile: true },
@@ -83,6 +92,14 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
     ...propertyCols.dataColumns<Enquiry>(),
   ];
 
+  const bulk = useBulkActions<Enquiry>(listTools, {
+    columns,
+    exportName: 'admission-enquiries',
+    noun: t('enquiries'),
+    onChanged: () => void refetch(),
+  });
+  const withTools = !followUp && listTools.enabled;
+
   if (isError) {
     return (
       <div className="glass-card p-6 text-center">
@@ -95,6 +112,8 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
   }
 
   return (
+    <div className="space-y-4">
+    {withTools && <ListToolsBar tools={listTools} />}
     <DataTable
       data={items}
       columns={columns}
@@ -112,6 +131,12 @@ export default function EnquiryList({ followUp, filters = {}, onOpen }: EnquiryL
         followUp ? t('Every open enquiry is on schedule. Nothing needs a follow-up right now.') : t('Try adjusting your search or filters, or create a new enquiry.')
       }
       caption={followUp ? t('Admission enquiries with a follow-up due') : t('Admission enquiries')}
+      selectable={withTools && bulk.selectable}
+      bulkActions={withTools ? bulk.render : undefined}
+      hiddenColumns={withTools ? listTools.hiddenColumns : undefined}
+      onHiddenColumnsChange={listTools.setHiddenColumns}
     />
+    {withTools && bulk.modals}
+    </div>
   );
 }

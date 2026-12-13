@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ListToolsQueryShape } from '../data-tools/dataTools.where';
 import { fileOrHttpUrl } from '../../utils/url';
 
 // =============================================================================
@@ -97,6 +98,8 @@ export const StudentQueryDto = z.object({
   branchId: z.string().min(1).optional(),
   academicYearId: z.string().min(1).optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'GRADUATED', 'TRANSFERRED', 'PENDING']).optional(),
+  // Track G: field/property filters and sort (see data-tools).
+  ...ListToolsQueryShape,
 });
 
 export const StudentIdParamDto = z.object({

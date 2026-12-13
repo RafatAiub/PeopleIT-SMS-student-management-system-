@@ -7,6 +7,7 @@ import {
 import { NotFoundError } from '../../utils/AppError';
 import { emitStudentCreatedWebhook } from '../webhooks/webhooks.hooks';
 import { actorOf, presentRow, presentRows } from '../custom-fields/properties.service';
+import { listToolsOf } from '../data-tools/dataTools.list';
 
 type WithBranch = { customFields?: unknown; branch?: { id: string } | null; class?: unknown };
 const branchOfRow = (r: WithBranch) => r.branch?.id ?? null;
@@ -25,6 +26,7 @@ export async function listStudents(
       req.tenantId!,
       req.query as never,
       req.user?.role,
+      await listToolsOf(req, 'STUDENT'),
     );
     // T17: custom properties the viewer may see (list columns / CSV export).
     const visible = await presentRows(req.tenantId!, 'STUDENT', await actorOf(req), students as WithBranch[], branchOfRow);

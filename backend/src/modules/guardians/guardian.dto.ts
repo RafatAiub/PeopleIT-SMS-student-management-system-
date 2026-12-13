@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ListToolsQueryShape } from '../data-tools/dataTools.where';
 
 // =============================================================================
 // Guardian DTOs — Zod validation schemas
@@ -26,6 +27,8 @@ export const GuardianQueryDto = z.object({
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().optional(),
+  // Track G: field/property filters and sort (see data-tools).
+  ...ListToolsQueryShape,
 });
 
 export const GuardianIdParamDto = z.object({
