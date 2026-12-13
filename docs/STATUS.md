@@ -38,10 +38,13 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Bangladesh default fields: student/guardian/staff/institution/subject/result/fee/leave/payroll/Hifz columns and forms, 24 API tests | Track D | [CODEMAP.md](CODEMAP.md) (Teacher/staff Bangladesh details) |
 | List data tools: filters on any field or property, saved views, bulk edit/export/delete, Students import wizard (students, guardians, enquiries) | Track G | [features/TG-data-tools.md](features/TG-data-tools.md) |
 | Bangla for every UI string (~1,030 new; coverage check `node frontend/scripts/i18n-missing.cjs` reports 0 missing) | Track L (strings) | `frontend/src/i18n/bn.missing.ts` |
+| Staff/teacher record page `/staff/:userId` (overview, BD details, classes & subjects, attendance, leave, payroll, documents, timeline) + Associations panel on student profiles, 18 API tests | Track E | [features/E-record-pages.md](features/E-record-pages.md) |
 
 ## In progress
 
-Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: E (record pages), then the L UI pass (D, G and L strings merged 2026-12-13).
+Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), Next: the L UI pass (D, G, L strings and E merged 2026-12-13).
+
+- **UAT minor/cosmetic bug batch:** branch `fix/uat-minor` in `../sms-uatfix2`, part done (stopped at B108/B109 on the usage limit, 2026-12-13); resume, then `/verify`.
 
 - **Track F leftovers:** 23 minor and 11 cosmetic bugs still open; 6 need an owner decision (B046, B053, B067, B069, B094, B017). See the tracker.
 
