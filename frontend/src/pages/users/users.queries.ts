@@ -49,7 +49,9 @@ export function useUsersList(params: UsersListParams) {
   });
 }
 
-export interface CreateUserPayload extends AddUserFormValues {
+export interface CreateUserPayload extends Omit<AddUserFormValues, 'avatarUrl'> {
+  // Photo is optional (B075): omitted when blank so the API doesn't reject ''.
+  avatarUrl?: string;
   studentIds?: string[];
 }
 

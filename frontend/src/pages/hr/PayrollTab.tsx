@@ -414,7 +414,8 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
       </Modal>
 
       {/* Payslip print modal */}
-      <Modal isOpen={!!payslip} onClose={() => setPayslip(null)} size="lg">
+      {/* B071: a title gives the close button its own header row, clear of Print. */}
+      <Modal isOpen={!!payslip} onClose={() => setPayslip(null)} size="lg" title={t('Payslip')}>
         {payslip && <PayslipPrint record={payslip} />}
       </Modal>
     </div>

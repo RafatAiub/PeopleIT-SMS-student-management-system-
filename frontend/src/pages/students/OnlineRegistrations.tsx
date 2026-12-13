@@ -142,6 +142,7 @@ const OnlineRegistrations = () => {
       header: 'No.',
       sortable: false,
       width: '60px',
+      defaultHidden: true, // B031: keep Status and Approve/Reject on screen
       hideOnMobile: true,
       render: (row) => (
         <span className="text-slate-500 dark:text-slate-400">
@@ -183,6 +184,7 @@ const OnlineRegistrations = () => {
     {
       key: 'gender',
       header: 'Gender',
+      defaultHidden: true,
       render: (row) => (row.gender ? row.gender.charAt(0) + row.gender.slice(1).toLowerCase() : '—'),
     },
     {
@@ -194,6 +196,7 @@ const OnlineRegistrations = () => {
     {
       key: 'admissionDate',
       header: 'Admission Date',
+      defaultHidden: true,
       hideOnMobile: true,
       exportValue: (r) => (r.admissionDate ? new Date(r.admissionDate).toLocaleDateString('en-GB') : ''),
       render: (row) => (row.admissionDate ? new Date(row.admissionDate).toLocaleDateString('en-GB').replace(/\//g, '-') : '—'),
@@ -228,7 +231,7 @@ const OnlineRegistrations = () => {
     },
     {
       key: 'status',
-      header: 'Application Status',
+      header: 'Status',
       sortable: false,
       exportValue: () => 'Pending',
       render: () => <Badge variant="warning">Pending</Badge>,

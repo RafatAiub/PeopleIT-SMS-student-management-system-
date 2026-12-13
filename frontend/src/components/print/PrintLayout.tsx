@@ -68,7 +68,7 @@ export const PrintLayout: React.FC<PrintLayoutProps> = ({
           <div className="flex items-center gap-4 min-w-0">
             {logo && <img src={logo} alt="" className="w-14 h-14 object-contain" />}
             <div className="min-w-0">
-              <h1 className="text-lg font-bold leading-tight">{name}</h1>
+              <h1 className="text-lg font-bold leading-tight break-words">{name}</h1>
               {(institution?.address || institution?.phone || institution?.email) && (
                 <p className="text-xs text-slate-600 mt-1">
                   {[institution?.address, institution?.phone, institution?.email].filter(Boolean).join(' · ')}
@@ -76,7 +76,7 @@ export const PrintLayout: React.FC<PrintLayoutProps> = ({
               )}
             </div>
           </div>
-          <div className="text-right shrink-0">
+          <div className="text-right shrink-0 max-w-[45%]">
             <p className="text-sm font-bold uppercase tracking-wide">{title}</p>
             {reference && <p className="text-xs text-slate-600 mt-1">{reference}</p>}
             <p className="text-xs text-slate-600 mt-0.5">{formatDate(date ?? new Date())}</p>
