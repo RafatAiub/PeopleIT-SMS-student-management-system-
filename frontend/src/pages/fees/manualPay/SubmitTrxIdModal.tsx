@@ -125,6 +125,8 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
           // B011: these are the school's own words (shown as typed); our line above is the rule.
           <Alert tone="info" title={t('Notes from the school')}>
             <span className="whitespace-pre-line">{settings.instructions}</span>
+            {/* B104: one reference rule, even if the school's notes say otherwise. */}
+            <span className="block mt-2 font-semibold">{t('For the reference, always write the invoice number {n}.', { n: invoice.invoiceNo })}</span>
           </Alert>
         )}
         <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('After paying, tell us the TrxID')}</p>

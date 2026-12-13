@@ -715,7 +715,12 @@ export async function myProgress(ctx: HifzCtx, q: MeQueryDtoType) {
     const linked = await guardianRepository.findLinkedStudentIdsByUserId(ctx.institutionId, ctx.userId);
     if (!studentId) {
       if (linked.length === 0) throw new NotFoundError('Student not found');
-      studentId = linked[0];
+      // B106: open on a child who is actually enrolled in Hifz, not just the first link.
+      const enrolled = await prisma.hifzEnrollment.findFirst({
+        where: { institutionId: ctx.institutionId, studentId: { in: linked } },
+        select: { studentId: true },
+      });
+      studentId = enrolled?.studentId ?? linked[0];
     }
   } else {
     throw new ForbiddenError('This page is for students and guardians');

@@ -177,6 +177,10 @@ export const NOTIFICATION_TYPE_GROUPS: NotificationTypeGroup[] = [
     types: [{ type: 'EVENT_PUBLISHED', label: 'Event published' }],
   },
   {
+    label: 'Messages',
+    types: [{ type: 'MESSAGE_RECEIVED', label: 'New direct message' }],
+  },
+  {
     label: 'Subscription & billing',
     types: [
       { type: 'SUBSCRIPTION_ACTIVATED', label: 'Subscription activated' },

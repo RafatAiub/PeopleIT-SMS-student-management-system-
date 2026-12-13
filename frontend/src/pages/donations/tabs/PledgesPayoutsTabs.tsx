@@ -91,11 +91,11 @@ export const PledgesTab: React.FC = () => {
       ) : (
         <div className="overflow-x-auto">
           <Table>
-            <TableHead><tr>
+            <TableHead>
               <TableHeaderCell>{t('Donor')}</TableHeaderCell><TableHeaderCell>{t('Fund')}</TableHeaderCell>
               <TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell>{t('Next due')}</TableHeaderCell>
               <TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell><span className="sr-only">{t('Actions')}</span></TableHeaderCell>
-            </tr></TableHead>
+            </TableHead>
             <tbody>
               {q.data!.items.map((p, i) => (
                 <TableRow key={p.id} index={i}>
@@ -188,10 +188,10 @@ export const PayoutsTab: React.FC = () => {
       ) : (
         <div className="overflow-x-auto">
           <Table>
-            <TableHead><tr>
+            <TableHead>
               <TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Fund')}</TableHeaderCell><TableHeaderCell>{t('Paid to')}</TableHeaderCell>
               <TableHeaderCell>{t('Purpose')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell><span className="sr-only">{t('Actions')}</span></TableHeaderCell>
-            </tr></TableHead>
+            </TableHead>
             <tbody>
               {q.data!.items.map((d, i) => (
                 <TableRow key={d.id} index={i}>

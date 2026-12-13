@@ -155,7 +155,8 @@ export default function PublicEnquiryPage() {
                 onChange={set('classInterested')}
                 disabled={!school}
                 placeholder={t('-- Select Class --')}
-                options={classes.map((c) => ({ value: c.name, label: c.name }))}
+                // B035: same-named classes (e.g. in two branches) share one option, so no duplicate React keys.
+                options={[...new Set(classes.map((c) => c.name))].map((name) => ({ value: name, label: name }))}
               />
               <Textarea label={t('Message (optional)')} rows={3} maxLength={1000} value={form.message} onChange={set('message')} />
               {/* Honeypot: visually hidden and skipped by keyboard/screen readers. */}

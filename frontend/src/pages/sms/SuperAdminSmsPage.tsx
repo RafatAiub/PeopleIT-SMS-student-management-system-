@@ -120,7 +120,7 @@ const OverviewTab: React.FC<{ o: AdminOverview }> = ({ o }) => {
         <CardHeader title={t('Providers')} description={`${t('Mode')}: ${o.mode}`} actions={<Button size="sm" variant="secondary" leftIcon={<Radio className="w-4 h-4" />} isLoading={balances.isFetching} onClick={() => (checkBalances ? void balances.refetch() : setCheckBalances(true))}>{t('Check balances')}</Button>} />
         <div className="overflow-x-auto mt-3">
           <Table>
-            <TableHead><tr><TableHeaderCell>{t('Provider')}</TableHeaderCell><TableHeaderCell>{t('Role')}</TableHeaderCell><TableHeaderCell>{t('Keys')}</TableHeaderCell><TableHeaderCell>{t('Balance')}</TableHeaderCell><TableHeaderCell>{t('Notes')}</TableHeaderCell></tr></TableHead>
+            <TableHead><TableHeaderCell>{t('Provider')}</TableHeaderCell><TableHeaderCell>{t('Role')}</TableHeaderCell><TableHeaderCell>{t('Keys')}</TableHeaderCell><TableHeaderCell>{t('Balance')}</TableHeaderCell><TableHeaderCell>{t('Notes')}</TableHeaderCell></TableHead>
             <tbody>
               {o.providers.map((p, i) => {
                 const b = balances.data?.find((x) => x.name === p.name);
@@ -159,7 +159,7 @@ const SchoolsTab: React.FC<{ o: AdminOverview }> = ({ o }) => {
       </div>
       <div className="overflow-x-auto mt-4">
         <Table>
-          <TableHead><tr><TableHeaderCell>{t('School')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Bought')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Used')}</TableHeaderCell><TableHeaderCell>{t('Sender ID')}</TableHeaderCell><TableHeaderCell>{t('Actions')}</TableHeaderCell></tr></TableHead>
+          <TableHead><TableHeaderCell>{t('School')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Bought')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Used')}</TableHeaderCell><TableHeaderCell>{t('Sender ID')}</TableHeaderCell><TableHeaderCell>{t('Actions')}</TableHeaderCell></TableHead>
           <tbody>
             {rows.length === 0 ? (
               <tr><TableCell colSpan={6} className="text-center text-slate-500">{t('No schools match')}</TableCell></tr>
@@ -248,7 +248,7 @@ const SenderTab: React.FC = () => {
       {q.isLoading ? <SkeletonText lines={4} className="mt-4" /> : q.isError ? <ErrorState className="mt-4" title={t('Could not load requests')} onRetry={() => void q.refetch()} /> : (
         <div className="overflow-x-auto mt-4">
           <Table>
-            <TableHead><tr><TableHeaderCell>{t('School')}</TableHeaderCell><TableHeaderCell>{t('Requested')}</TableHeaderCell><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Note')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell /></tr></TableHead>
+            <TableHead><TableHeaderCell>{t('School')}</TableHeaderCell><TableHeaderCell>{t('Requested')}</TableHeaderCell><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Note')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell /></TableHead>
             <tbody>
               {(q.data ?? []).length === 0 ? (
                 <tr><TableCell colSpan={6} className="text-center text-slate-500">{t('Nothing here')}</TableCell></tr>
@@ -335,7 +335,7 @@ const PacksTab: React.FC = () => {
       {q.isLoading ? <SkeletonText lines={4} className="mt-4" /> : q.isError ? <ErrorState className="mt-4" title={t('Could not load packs')} onRetry={() => void q.refetch()} /> : (
         <div className="overflow-x-auto mt-4">
           <Table>
-            <TableHead><tr><TableHeaderCell>{t('Name')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Price')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Per SMS')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell /></tr></TableHead>
+            <TableHead><TableHeaderCell>{t('Name')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Price')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Per SMS')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell /></TableHead>
             <tbody>
               {(q.data ?? []).length === 0 ? (
                 <tr><TableCell colSpan={6} className="text-center text-slate-500">{t('No packs yet')}</TableCell></tr>
@@ -380,7 +380,7 @@ const PurchasesTab: React.FC = () => {
     <Card>
       <div className="overflow-x-auto">
         <Table>
-          <TableHead><tr><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('School')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell>{t('Method')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell>{t('Receipt')}</TableHeaderCell></tr></TableHead>
+          <TableHead><TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('School')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell>{t('Method')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell>{t('Receipt')}</TableHeaderCell></TableHead>
           <tbody>
             {q.data.length === 0 ? (
               <tr><TableCell colSpan={7} className="text-center text-slate-500">{t('No purchases yet')}</TableCell></tr>

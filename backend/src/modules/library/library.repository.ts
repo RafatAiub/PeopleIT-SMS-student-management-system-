@@ -117,6 +117,14 @@ export async function deleteBook(institutionId: string, bookId: string) {
   return prisma.libraryBook.deleteMany({ where: { id: bookId, institutionId } });
 }
 
+/** B089: an open (ISSUED/OVERDUE) loan of this title to this student, if any. */
+export async function findOpenIssueForStudentBook(institutionId: string, studentId: string, bookId: string) {
+  return prisma.libraryIssue.findFirst({
+    where: { institutionId, studentId, bookId, status: { in: ['ISSUED', 'OVERDUE'] } },
+    select: { id: true },
+  });
+}
+
 export async function issueBook(institutionId: string, data: IssueBookInput) {
   return prisma.$transaction(async (tx) => {
     const book = await tx.libraryBook.findFirst({

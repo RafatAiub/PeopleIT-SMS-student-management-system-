@@ -4,10 +4,11 @@ import { CalendarClock, CalendarDays, History } from 'lucide-react';
 import { Avatar, Button, Card, CardHeader, ErrorState, Modal, PageHeader, Select, SkeletonText, Textarea, Alert } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useT } from '@/i18n';
+import { useAuthStore } from '@/store/authStore';
 import {
   apiErrorMessage, useBook, useBookingAction, useMyBookings, useMyTeachers, useSlots, type FamilyBooking,
 } from './appointments.api';
-import { CalendarButton, PlaceLine, SlotPicker, StatusBadge, dayLabel, useDigits } from './shared';
+import { CalendarButton, PlaceLine, SlotPicker, StatusBadge, dayLabel, useDigits, useTime12 } from './shared';
 
 // =============================================================================
 // T9 — guardians (and students, if the school allows) book parent–teacher
@@ -20,6 +21,7 @@ const REASONS = ['Academic progress', 'Behaviour', 'Attendance', 'Health or well
 const BookingRow: React.FC<{ b: FamilyBooking; cutoff: number; onReschedule?: (b: FamilyBooking) => void }> = ({ b, cutoff, onReschedule }) => {
   const t = useT();
   const digits = useDigits();
+  const time12 = useTime12();
   const action = useBookingAction();
   const [confirming, setConfirming] = React.useState(false);
   const active = b.status === 'PENDING' || b.status === 'CONFIRMED';
@@ -28,7 +30,7 @@ const BookingRow: React.FC<{ b: FamilyBooking; cutoff: number; onReschedule?: (b
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold text-slate-900 dark:text-white">
-            {dayLabel(b.date)} · <span className="tabular-nums">{digits(b.startTime)}–{digits(b.endTime)}</span>
+            {dayLabel(b.date)} · <span className="tabular-nums">{time12(b.startTime)}–{time12(b.endTime)}</span>
           </p>
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {b.teacher?.name}
@@ -234,12 +236,17 @@ const BookCard: React.FC = () => {
 
 const FamilyAppointments: React.FC = () => {
   const t = useT();
+  const isStudent = useAuthStore((s) => s.user?.role) === 'STUDENT';
   const mine = useMyBookings();
   const [moving, setMoving] = React.useState<FamilyBooking | null>(null);
   const cutoff = mine.data?.cancelCutoffHours ?? 12;
   return (
     <div className="space-y-6">
-      <PageHeader title={t('Parent–teacher meetings')} description={t("Book a meeting with your child's teachers.")} />
+      {/* B116: a student books with their own teachers, not "your child's". */}
+      <PageHeader
+        title={t('Parent–teacher meetings')}
+        description={isStudent ? t('Book a meeting with your teachers.') : t("Book a meeting with your child's teachers.")}
+      />
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         <div className="xl:col-span-3"><BookCard /></div>
         <div className="xl:col-span-2 space-y-6">

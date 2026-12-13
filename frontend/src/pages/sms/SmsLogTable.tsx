@@ -45,7 +45,6 @@ export const SmsLogTable: React.FC<{ filters: LogFilters; onChange: (f: LogFilte
           <div className="overflow-x-auto mt-2">
             <Table>
               <TableHead>
-                <tr>
                   <TableHeaderCell>{t('Time')}</TableHeaderCell>
                   {admin && <TableHeaderCell>{t('School')}</TableHeaderCell>}
                   <TableHeaderCell>{t('To')}</TableHeaderCell>
@@ -54,8 +53,7 @@ export const SmsLogTable: React.FC<{ filters: LogFilters; onChange: (f: LogFilte
                   <TableHeaderCell className="text-right">{t('Credits')}</TableHeaderCell>
                   <TableHeaderCell>{t('Provider')}</TableHeaderCell>
                   <TableHeaderCell>{admin ? t('Reason') : t('Message')}</TableHeaderCell>
-                </tr>
-              </TableHead>
+                </TableHead>
               <tbody>
                 {q.data.data.length === 0 ? (
                   <tr><TableCell colSpan={admin ? 8 : 7} className="text-center text-slate-500">{t('No messages match these filters')}</TableCell></tr>

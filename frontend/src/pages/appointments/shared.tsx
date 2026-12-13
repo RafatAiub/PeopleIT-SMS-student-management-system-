@@ -18,6 +18,20 @@ export function useDigits() {
   return React.useCallback((s: string) => (numerals === 'beng' ? s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]) : s), [numerals]);
 }
 
+/** B116: 'HH:MM' → '2:00 PM' (same clock as the teacher's time inputs), with locale digits. */
+export function useTime12() {
+  const digits = useDigits();
+  return React.useCallback(
+    (hhmm: string) => {
+      const [hStr, mStr = '00'] = (hhmm || '').split(':');
+      const h = parseInt(hStr, 10);
+      if (Number.isNaN(h)) return digits(hhmm || '');
+      return digits(`${h % 12 === 0 ? 12 : h % 12}:${mStr} ${h >= 12 ? 'PM' : 'AM'}`);
+    },
+    [digits],
+  );
+}
+
 /** A school-local YYYY-MM-DD as a display date (noon UTC never crosses a date line). */
 export const dayLabel = (dateKey: string) => formatDate(`${dateKey}T12:00:00Z`);
 
@@ -97,6 +111,7 @@ export const SlotPicker: React.FC<{
 }> = ({ slots, value, onChange, emptyText }) => {
   const t = useT();
   const digits = useDigits();
+  const time12 = useTime12();
   const weekday = useWeekday();
   const days = React.useMemo(() => [...new Set(slots.map((s) => s.date))], [slots]);
   const [day, setDay] = React.useState<string | null>(null);
@@ -143,7 +158,7 @@ export const SlotPicker: React.FC<{
                   : 'border-slate-300 dark:border-white/12 text-slate-800 dark:text-slate-100 hover:border-primary-600 hover:bg-primary-50 dark:hover:bg-white/5'
               }`}
             >
-              {digits(s.startTime)}
+              {time12(s.startTime)}
               {s.mode === 'ONLINE' && <Video className="inline w-3.5 h-3.5 ml-1 -mt-0.5" aria-hidden />}
             </button>
           );

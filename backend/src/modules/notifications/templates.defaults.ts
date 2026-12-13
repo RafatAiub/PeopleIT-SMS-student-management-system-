@@ -575,6 +575,11 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
   'DONATION_REMINDER:SMS': {
     body: 'Reminder: your monthly donation of Tk {{amount}} ({{fundName}}) is due {{dueDate}}. JazakAllah khair. - {{institutionName}}',
   },
+  // ── MESSAGE_RECEIVED (B014/B107) — bilingual (English, then Bangla) ─────
+  'MESSAGE_RECEIVED:IN_APP': {
+    subject: 'New message from {{senderName}} / {{senderName}}-এর নতুন বার্তা',
+    body: '{{preview}}',
+  },
   // ── HIFZ_PARA_COMPLETED (T15) — bilingual (English, then Bangla) ───────
   'HIFZ_PARA_COMPLETED:IN_APP': {
     subject: 'Para {{para}} completed / পারা {{para}} সম্পন্ন',

@@ -570,8 +570,9 @@ const Login = () => {
 
               <LegalFooterLinks className="mt-4" />
 
-              {/* Demo Accounts — local development only, never rendered in a production build */}
-              {import.meta.env.DEV && (
+              {/* Demo Accounts — local development only, and only when VITE_SHOW_DEMO_ACCOUNTS=true.
+                  Both checks are compile-time constants, so a production build strips this block. */}
+              {import.meta.env.DEV && import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true' && (
                 <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/5 space-y-3 animate-fadeIn" style={{ animationDelay: '250ms' }}>
                   <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Demo Accounts (Dev Only)</h4>
                   <div className="grid grid-cols-2 gap-2 text-left">

@@ -134,7 +134,7 @@ export default function LeaveSettings() {
       key: 'isPaid',
       header: 'Paid / Unpaid',
       sortable: false,
-      render: (t) => <Badge variant={t.isPaid ? 'success' : 'neutral'}>{t.isPaid ? 'Paid' : 'Unpaid'}</Badge>,
+      render: (t) => <Badge variant={t.isPaid ? 'success' : 'neutral'}>{t.isPaid ? tr('Paid') : tr('Unpaid')}</Badge>,
     },
     {
       key: 'annualEntitlementDays',
@@ -246,6 +246,12 @@ export default function LeaveSettings() {
             onChange={(e) => setLeaveTypeForm((prev) => ({ ...prev, annualEntitlementDays: e.target.value }))}
             helperText={tr('Leave empty for no limit.')}
             error={leaveTypeErrors.annualEntitlementDays}
+          />
+          {/* B068: the type can now be saved as unpaid (it always defaulted to Paid). */}
+          <Checkbox
+            label={tr('Paid leave (salary is not cut for these days)')}
+            checked={leaveTypeForm.isPaid}
+            onChange={(e) => setLeaveTypeForm((prev) => ({ ...prev, isPaid: e.target.checked }))}
           />
           <Checkbox
             label={tr('Carry forward unused days to next year')}

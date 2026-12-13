@@ -1,3 +1,4 @@
+import { formatDate } from '@/i18n';
 import React, { useState } from 'react';
 import { Check, X as XIcon, Trash2 } from 'lucide-react';
 import { useTableParams } from '@/hooks/useTableParams';
@@ -131,7 +132,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
       sortable: false,
       render: (r) => (
         <div className="text-xs text-slate-700 dark:text-slate-300">
-          {new Date(r.startDate).toLocaleDateString()} – {new Date(r.endDate).toLocaleDateString()}
+          {formatDate(r.startDate)} – {formatDate(r.endDate)}
           <div className="text-slate-500">{r.totalDays} day{r.totalDays === 1 ? '' : 's'}</div>
         </div>
       ),
@@ -276,7 +277,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
           {approveTarget && (
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Approve {approveTarget.applicant.firstName} {approveTarget.applicant.lastName}'s {approveTarget.leaveType?.name ?? 'leave'} request
-              ({new Date(approveTarget.startDate).toLocaleDateString()} – {new Date(approveTarget.endDate).toLocaleDateString()})?
+              ({formatDate(approveTarget.startDate)} – {formatDate(approveTarget.endDate)})?
             </p>
           )}
           <Textarea

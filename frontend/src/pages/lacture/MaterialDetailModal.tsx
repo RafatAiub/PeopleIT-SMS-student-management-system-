@@ -5,7 +5,7 @@ import apiClient from '../../api/client';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
-import { useT } from '../../i18n';
+import { formatDate, useT } from '../../i18n';
 import FileLink from '@/components/common/FileLink';
 
 const RESOURCE_TYPES = [
@@ -27,7 +27,7 @@ const timeAgo = (iso: string) => {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatDate(iso);
 };
 
 const initials = (firstName?: string, lastName?: string) =>

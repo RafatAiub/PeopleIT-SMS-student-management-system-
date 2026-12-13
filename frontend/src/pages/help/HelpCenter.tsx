@@ -5,12 +5,12 @@ import { Badge, Button, Card, Input, PageHeader } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useT } from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
-import { HELP_ARTICLES, HELP_CATEGORIES, searchArticles, type HelpArticle } from './helpArticles';
+import { HELP_CATEGORIES, searchArticles, visibleArticles, type HelpArticle } from './helpArticles';
 import { SimpleMarkdown } from './SimpleMarkdown';
 
-const ArticleView: React.FC<{ article: HelpArticle; onBack: () => void }> = ({ article, onBack }) => {
+const ArticleView: React.FC<{ article: HelpArticle; articles: HelpArticle[]; onBack: () => void }> = ({ article, articles, onBack }) => {
   const t = useT();
-  const related = HELP_ARTICLES.filter((a) => a.category === article.category && a.slug !== article.slug);
+  const related = articles.filter((a) => a.category === article.category && a.slug !== article.slug);
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <Card>
@@ -60,10 +60,12 @@ const HelpCenter: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
   const slug = params.get('article');
-  const article = slug ? HELP_ARTICLES.find((a) => a.slug === slug) : undefined;
+  // B115: students and guardians only see guides written for them; staff guides stay hidden.
+  const visible = useMemo(() => visibleArticles(role), [role]);
+  const article = slug ? visible.find((a) => a.slug === slug) : undefined;
 
-  const results = useMemo(() => searchArticles(q), [q]);
-  const forYou = useMemo(() => (role ? HELP_ARTICLES.filter((a) => a.roles.includes(role)).slice(0, 4) : []), [role]);
+  const results = useMemo(() => searchArticles(q, visible), [q, visible]);
+  const forYou = useMemo(() => (role ? visible.filter((a) => a.roles.includes(role)).slice(0, 4) : []), [role, visible]);
 
   const open = (s: string) => {
     setParams({ article: s });
@@ -74,7 +76,7 @@ const HelpCenter: React.FC = () => {
     return (
       <div className="space-y-4">
         <PageHeader title={t('Help centre')} breadcrumbs={[{ label: t('Help'), to: '/help' }, { label: t(article.title) }]} />
-        <ArticleView article={article} onBack={() => setParams({})} />
+        <ArticleView article={article} articles={visible} onBack={() => setParams({})} />
       </div>
     );
   }
@@ -128,7 +130,7 @@ const HelpCenter: React.FC = () => {
             </section>
           )}
           {HELP_CATEGORIES.map((cat) => {
-            const items = HELP_ARTICLES.filter((a) => a.category === cat);
+            const items = visible.filter((a) => a.category === cat);
             if (!items.length) return null;
             return (
               <section key={cat}>

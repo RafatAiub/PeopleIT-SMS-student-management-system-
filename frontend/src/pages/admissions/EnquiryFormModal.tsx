@@ -4,7 +4,7 @@ import { useMyPermissions } from '@/hooks/usePermissions';
 import { useAuthStore } from '@/store/authStore';
 import { Modal, Input, Textarea, Select, Button, Alert } from '@/components/ui';
 import { useLocale, useT } from '@/i18n';
-import { useEnquiryAssignees } from './enquiries.queries';
+import { useClassOptions, useEnquiryAssignees } from './enquiries.queries';
 import { useDuplicateCheck, useStages } from './crm.api';
 import { stageLabel } from './crm.logic';
 import { PropertyFieldsForm, useFormProperties } from '@/components/properties/PropertyFieldsForm';
@@ -52,9 +52,15 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
   const { lang } = useLocale();
   const { data: assignees = [] } = useEnquiryAssignees();
   const { data: stages = [] } = useStages();
+  const { data: classOptions = [] } = useClassOptions();
   const [probe, setProbe] = useState({ studentName: '', guardianName: '', phone: '', email: '' });
   const [values, setValues] = useState<EnquiryFormValues>(EMPTY_ENQUIRY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
+  // Unique class names (same-named classes across branches collapse into one),
+  // plus an older free-text value so editing such an enquiry does not lose it.
+  const classNames = [...new Set(classOptions.map((c) => c.name))];
+  if (values.classInterested && !classNames.includes(values.classInterested)) classNames.push(values.classInterested);
+  const classNameOptions = classNames.map((name) => ({ value: name, label: name }));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   // T17 custom properties of ENQUIRY.
   const { definitions: propertyDefs } = useFormProperties('ENQUIRY');
@@ -191,11 +197,13 @@ export default function EnquiryFormModal({ isOpen, onClose, enquiry, onSubmit, i
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
+          {/* B034: same class list as the public form, so the class carries into conversion. */}
+          <Select
             label={t('Class interested')}
             value={values.classInterested}
             onChange={(e) => setValues((p) => ({ ...p, classInterested: e.target.value }))}
-            maxLength={100}
+            placeholder={t('-- Select Class --')}
+            options={classNameOptions}
           />
           <Select
             label={t('Source')}

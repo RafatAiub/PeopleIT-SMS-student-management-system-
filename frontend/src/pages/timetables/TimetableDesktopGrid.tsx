@@ -3,7 +3,7 @@ import { X, Pencil, Plus } from 'lucide-react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { useT } from '../../i18n';
-import { dayLabel, formatTime12, type PeriodDef } from './timetableSettings';
+import { dayLabel, formatTime12, isSlotDerivedPeriod, type PeriodDef } from './timetableSettings';
 import type { RoutineEntry } from './types';
 
 function EmptyCell({ day, period, isEditor, onAdd }: { day: string; period: PeriodDef; isEditor: boolean; onAdd: () => void }) {
@@ -157,9 +157,12 @@ export default function TimetableDesktopGrid({ days, periods, routine, isEditor,
             >
               <div className="p-4 flex flex-col justify-center items-center bg-slate-50/50 dark:bg-slate-900/20">
                 <div className="font-bold text-slate-900 dark:text-white text-xs">{period.label}</div>
-                <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 font-medium bg-slate-100 dark:bg-slate-950/50 px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/5">
-                  {formatTime12(period.start)} - {formatTime12(period.end)}
-                </div>
+                {/* B113: a slot-derived row's label is already its time. */}
+                {!isSlotDerivedPeriod(period) && (
+                  <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 font-medium bg-slate-100 dark:bg-slate-950/50 px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/5">
+                    {formatTime12(period.start)} - {formatTime12(period.end)}
+                  </div>
+                )}
               </div>
 
               {days.map((day) => {

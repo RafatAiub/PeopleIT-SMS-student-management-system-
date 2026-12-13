@@ -41,6 +41,14 @@ export default function ConvertEnquiryModal({ isOpen, onClose, enquiry, onSubmit
     setTouched({});
   }, [isOpen, enquiry]);
 
+  // B034: carry the enquiry's "Class interested" into the class picker when it names a class.
+  useEffect(() => {
+    if (!isOpen || !enquiry?.classInterested || !classes.length) return;
+    const wanted = enquiry.classInterested.trim().toLowerCase();
+    const match = classes.find((c) => c.name.trim().toLowerCase() === wanted);
+    if (match) setValues((p) => (p.classId ? p : { ...p, classId: match.id }));
+  }, [isOpen, enquiry, classes]);
+
   const handleBlur = (field: keyof FormErrors) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     setErrors(validate(values));

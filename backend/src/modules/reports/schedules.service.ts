@@ -32,17 +32,23 @@ type ScheduleRow = Prisma.ReportScheduleGetPayload<{ select: typeof scheduleSele
 
 function serialize(s: ScheduleRow, offset: number) {
   let nextRunAt: Date | null = null;
+  let overdue = false;
   if (s.isActive) {
     try {
       nextRunAt = nextRunAfter(s.cron, s.lastRunAt ?? s.createdAt, offset);
-      // Overdue schedules run on the next scheduler tick.
-      if (nextRunAt.getTime() < Date.now()) nextRunAt = new Date();
+      // B092: a missed run (scheduler off or behind) is flagged, and "next run"
+      // shows the next time that matches the rule, not "now". The scheduler
+      // decides what is due on its own (isScheduleDue), so this is display only.
+      if (nextRunAt.getTime() < Date.now()) {
+        overdue = true;
+        nextRunAt = nextRunAfter(s.cron, new Date(), offset);
+      }
     } catch {
       nextRunAt = null;
     }
   }
   const { createdBy, ...rest } = s;
-  return { ...rest, createdByName: `${createdBy.firstName} ${createdBy.lastName}`.trim(), nextRunAt };
+  return { ...rest, createdByName: `${createdBy.firstName} ${createdBy.lastName}`.trim(), nextRunAt, overdue };
 }
 
 function scopeWhere(institutionId: string, requester: Requester): Prisma.ReportScheduleWhereInput {

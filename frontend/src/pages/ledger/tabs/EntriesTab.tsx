@@ -161,14 +161,14 @@ const EntriesTab: React.FC<{ kind: EntryKind }> = ({ kind }) => {
         <>
           <div className="overflow-x-auto">
             <Table>
-              <TableHead><tr>
+              <TableHead>
                 <TableHeaderCell>{t('Date')}</TableHeaderCell>
                 <TableHeaderCell>{kind === 'TRANSFER' ? t('From → To') : t('Category')}</TableHeaderCell>
                 {kind !== 'TRANSFER' && <TableHeaderCell>{t('Account')}</TableHeaderCell>}
                 <TableHeaderCell>{t('Details')}</TableHeaderCell>
                 <TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell>
                 <TableHeaderCell><span className="sr-only">{t('Actions')}</span></TableHeaderCell>
-              </tr></TableHead>
+              </TableHead>
               <tbody>
                 {q.data!.items.map((e, i) => (
                   <TableRow key={e.id} index={i}>

@@ -52,12 +52,12 @@ const OverviewTab: React.FC = () => {
           <div className="overflow-x-auto mt-3">
             <Table>
               <TableHead>
-                <tr>
+                
                   <TableHeaderCell>{t('Fund')}</TableHeaderCell>
                   <TableHeaderCell className="text-right">{t('Collected')}</TableHeaderCell>
                   <TableHeaderCell className="text-right">{t('Paid out')}</TableHeaderCell>
                   <TableHeaderCell className="text-right">{t('Balance')}</TableHeaderCell>
-                </tr>
+                
               </TableHead>
               <tbody>
                 {r.fundBalances.map((f, i) => (
@@ -83,7 +83,7 @@ const OverviewTab: React.FC = () => {
         <Card>
           <CardHeader title={t('By payment method')} />
           <Table className="mt-3">
-            <TableHead><tr><TableHeaderCell>{t('Method')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Count')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Total')}</TableHeaderCell></tr></TableHead>
+            <TableHead><TableHeaderCell>{t('Method')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Count')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Total')}</TableHeaderCell></TableHead>
             <tbody>
               {r.byMethod.length === 0 ? (
                 <tr><TableCell colSpan={3} className="text-center text-slate-500">{t('No donations in this period')}</TableCell></tr>
@@ -96,7 +96,7 @@ const OverviewTab: React.FC = () => {
         <Card>
           <CardHeader title={t('By month')} />
           <Table className="mt-3">
-            <TableHead><tr><TableHeaderCell>{t('Month')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Count')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Total')}</TableHeaderCell></tr></TableHead>
+            <TableHead><TableHeaderCell>{t('Month')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Count')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Total')}</TableHeaderCell></TableHead>
             <tbody>
               {r.byMonth.length === 0 ? (
                 <tr><TableCell colSpan={3} className="text-center text-slate-500">{t('No donations in this period')}</TableCell></tr>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { PageHeader } from '@/components/ui';
+import { useT } from '@/i18n';
 import ConversationList from './ConversationList';
 import MessageThread from './MessageThread';
 import NewChatModal from './NewChatModal';
@@ -12,6 +13,7 @@ let localIdCounter = 0;
 const nextLocalId = () => `local-${Date.now()}-${localIdCounter++}`;
 
 const Messages = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [draftConversations, setDraftConversations] = useState<Conversation[]>([]);
@@ -134,7 +136,15 @@ const Messages = () => {
 
   return (
     <div className="flex flex-col h-[calc(100dvh-8rem)]">
-      <PageHeader title="Messages" description="Communicate directly with staff, teachers, and students." />
+      {/* B116: families can only write to school staff, so say that to them. */}
+      <PageHeader
+        title={t('Messages')}
+        description={
+          user?.role === 'STUDENT' || user?.role === 'GUARDIAN'
+            ? t('Write directly to your teachers and the school office.')
+            : t('Communicate directly with staff, teachers, and students.')
+        }
+      />
 
       <div className="flex-1 flex gap-6 overflow-hidden">
         <ConversationList

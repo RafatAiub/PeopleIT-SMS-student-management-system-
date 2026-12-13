@@ -309,7 +309,8 @@ const SettingsModal: React.FC<{ initial: FeeManualSettings; onClose: () => void 
           maxLength={1000}
           value={form.instructions ?? ''}
           onChange={(e) => set('instructions', e.target.value)}
-          helperText={t('One step per line, e.g. "Use Send Money, not Cash Out".')}
+          // B104: parents are always told to write the invoice number as the reference.
+          helperText={`${t('One step per line, e.g. "Use Send Money, not Cash Out".')} ${t('Parents are already told to write the invoice number as the reference, so do not ask for a different reference here.')}`}
         />
       </div>
     </Modal>

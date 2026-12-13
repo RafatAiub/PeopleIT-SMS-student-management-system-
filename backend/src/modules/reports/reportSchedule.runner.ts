@@ -110,6 +110,7 @@ export async function executeSchedule(schedule: ScheduleForRun, now = new Date()
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
   const attachments = [{ filename, content: Buffer.from(`${BOM}${report.csv}`, 'utf8'), contentType: 'text/csv; charset=utf-8' }];
   // One message per recipient so addresses are never disclosed to each other.
   for (const to of recipients) {
@@ -128,6 +129,9 @@ export async function executeSchedule(schedule: ScheduleForRun, now = new Date()
     });
     if (result.status === 'SENT') {
       sent += 1;
+    } else if (result.status === 'SKIPPED') {
+      // B051: the email engine did not transmit (demo transport) — not a send.
+      skipped += 1;
     } else {
       failed += 1;
       logger.error('Scheduled report email did not send', {
@@ -138,6 +142,8 @@ export async function executeSchedule(schedule: ScheduleForRun, now = new Date()
       });
     }
   }
-  logger.info('Scheduled report emailed', { scheduleId: schedule.id, institutionId: schedule.institutionId, reportKey, sent, failed });
+  logger.info('Scheduled report emailed', { scheduleId: schedule.id, institutionId: schedule.institutionId, reportKey, sent, failed, skipped });
+  // Nothing actually left the server: report it as demo, never as "sent".
+  if (sent === 0 && skipped > 0 && failed === 0) return { demo: true, sent: 0, failed: 0, ...base };
   return { demo: false, sent, failed, ...base };
 }

@@ -1,3 +1,4 @@
+import { formatDate } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import { CreditCard, Download, Inbox } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -5,6 +6,8 @@ import apiClient from '../../api/client';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader } from '../../components/ui';
+import { useUiStore } from '../../store/uiStore';
+import { useAuthStore } from '../../store/authStore';
 import { IdCardPreview, IdCardTemplate } from './IdCardPreview';
 
 interface Guardian {
@@ -43,6 +46,9 @@ interface MyCardDetail {
 }
 
 export default function MyIdCard() {
+  const uiSchoolName = useUiStore((s) => s.institutionName);
+  const authSchoolName = useAuthStore((s) => s.user?.institutionName);
+  const schoolName = uiSchoolName || authSchoolName || null;
   const [card, setCard] = useState<MyCardDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [notIssued, setNotIssued] = useState(false);
@@ -134,7 +140,7 @@ export default function MyIdCard() {
         fatherName: father ? `${father.firstName} ${father.lastName}` : null,
         motherName: mother ? `${mother.firstName} ${mother.lastName}` : null,
         address: card.student.address,
-        dob: card.student.dateOfBirth ? new Date(card.student.dateOfBirth).toLocaleDateString() : null,
+        dob: card.student.dateOfBirth ? formatDate(card.student.dateOfBirth) : null,
         bloodGroup: card.student.bloodGroup,
         phone: card.student.phone,
       }
@@ -170,7 +176,7 @@ export default function MyIdCard() {
       />
 
       <div className="glass-card p-8 flex flex-col items-center gap-5">
-        <IdCardPreview template={card.template} data={previewData} />
+        <IdCardPreview template={card.template} data={{ ...previewData, schoolName }} />
         <div
           className={`px-4 py-1.5 rounded-full text-xs font-bold ${
             isValid
@@ -181,7 +187,7 @@ export default function MyIdCard() {
           {isValid ? 'Valid ID Card' : card.status === 'REVOKED' ? 'Revoked' : 'Expired'}
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Card Number: <span className="font-mono">{card.cardNumber}</span> · Issued {new Date(card.issuedAt).toLocaleDateString()}
+          Card Number: <span className="font-mono">{card.cardNumber}</span> · Issued {formatDate(card.issuedAt)}
         </p>
       </div>
     </div>

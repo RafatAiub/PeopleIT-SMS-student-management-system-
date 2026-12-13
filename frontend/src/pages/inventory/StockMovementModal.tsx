@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Check } from 'lucide-react';
 import { Modal, Button, Input, Textarea, Alert } from '../../components/ui';
 import { useT, formatNumber } from '../../i18n';
 import { errMsg, invApi, useInvMutation, type MovementType, type StockItem } from './inventory.api';
@@ -92,12 +93,16 @@ export const StockMovementModal: React.FC<{ item: StockItem | null; onClose: () 
               role="radio"
               aria-checked={mode === m.id}
               onClick={() => { setMode(m.id); setError(''); }}
-              className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
+              // B091: the selected type is a solid #c2550a pill with a tick; the
+              // keyboard focus ring only shows for keyboard focus, so it can no
+              // longer be mistaken for the selection.
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ${
                 mode === m.id
-                  ? 'border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300'
+                  ? 'border-primary-600 bg-primary-600 text-white font-semibold shadow-sm'
                   : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
               }`}
             >
+              {mode === m.id && <Check className="w-4 h-4" aria-hidden />}
               {m.label}
             </button>
           ))}

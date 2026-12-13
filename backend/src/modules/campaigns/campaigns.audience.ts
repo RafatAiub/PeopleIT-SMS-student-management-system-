@@ -68,15 +68,17 @@ export function addressFor(channel: CampaignChannel, r: CampaignRecipient): stri
 }
 
 /**
- * One entry per distinct address. The first person seen for an address wins —
- * a guardian with two children, or a student also picked by name, gets the
- * message exactly once.
+ * One entry per distinct address — a guardian with two children, or a student
+ * also picked by name, gets the message exactly once. The first person seen for
+ * an address wins, except that a guardian replaces a student on the same
+ * address (B013): a student record often carries the parent's phone, and the
+ * log and {{name}} must then name the guardian who actually receives it.
  */
 export function addressRecipients(
   channel: CampaignChannel,
   recipients: CampaignRecipient[],
 ): { addressed: AddressedRecipient[]; unreachable: number } {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   const addressed: AddressedRecipient[] = [];
   const unreachablePeople = new Set<string>();
 
@@ -86,8 +88,12 @@ export function addressRecipients(
       unreachablePeople.add(r.studentId ? `s:${r.studentId}` : r.guardianId ? `g:${r.guardianId}` : `u:${r.userId}`);
       continue;
     }
-    if (seen.has(address)) continue;
-    seen.add(address);
+    const at = seen.get(address);
+    if (at !== undefined) {
+      if (addressed[at].role === 'STUDENT' && r.role === 'GUARDIAN') addressed[at] = { ...r, address };
+      continue;
+    }
+    seen.set(address, addressed.length);
     addressed.push({ ...r, address });
   }
   return { addressed, unreachable: unreachablePeople.size };

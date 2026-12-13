@@ -95,7 +95,6 @@ export function TrashPanel() {
           placeholder={`${t('Everything')} (${formatNumber(summary.data?.total ?? 0)})`}
           options={typeOptions}
         />
-        <input type="search" aria-label={t('Search the trash')} placeholder={t('Search by name…')} value={search} onChange={(e) => setSearch(e.target.value)} className="input-field flex-1 min-w-40 max-w-xs" />
       </div>
       {problems.length > 0 && (
         <Alert tone="warning" title={t('Some items were not processed')}>
@@ -111,6 +110,10 @@ export function TrashPanel() {
         columns={columns}
         actions={actions}
         isLoading={list.isLoading}
+        // B039: one search box — the table's own, sent to the server.
+        serverSearch
+        onSearch={setSearch}
+        searchPlaceholder={t('Search by name…')}
         selectable
         bulkActions={(selected, clear) => (
           <div className="flex flex-wrap gap-2">

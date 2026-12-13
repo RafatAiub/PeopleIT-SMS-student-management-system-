@@ -1,3 +1,4 @@
+import { formatDate } from '@/i18n';
 import React, { useState } from 'react';
 import { CalendarPlus, X as XIcon } from 'lucide-react';
 import { useTableParams } from '@/hooks/useTableParams';
@@ -172,7 +173,7 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
                       <StatusBadge status={r.status} />
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {new Date(r.startDate).toLocaleDateString()} – {new Date(r.endDate).toLocaleDateString()} · {r.totalDays} day{r.totalDays === 1 ? '' : 's'}
+                      {formatDate(r.startDate)} – {formatDate(r.endDate)} · {r.totalDays} day{r.totalDays === 1 ? '' : 's'}
                     </div>
                     <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5">{r.reason}</p>
                     {(r.status === 'APPROVED' || r.status === 'REJECTED') && r.reviewerComment && (
@@ -229,7 +230,7 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
         title="Cancel leave request"
         message={
           cancelTarget
-            ? `Cancel your ${cancelTarget.leaveType?.name ?? 'leave'} request for ${new Date(cancelTarget.startDate).toLocaleDateString()} – ${new Date(cancelTarget.endDate).toLocaleDateString()}? This cannot be undone.`
+            ? `Cancel your ${cancelTarget.leaveType?.name ?? 'leave'} request for ${formatDate(cancelTarget.startDate)} – ${formatDate(cancelTarget.endDate)}? This cannot be undone.`
             : ''
         }
         confirmLabel="Cancel Request"

@@ -87,18 +87,34 @@ export function mergeWithSlots(settings: TimetableSettings, slots: SlotLike[]): 
     if (!days.includes(s.dayOfWeek)) days.push(s.dayOfWeek);
   }
 
-  const periods = [...settings.periods];
+  let periods = [...settings.periods];
+  const added: PeriodDef[] = [];
   for (const s of slots) {
     if (!periods.some((p) => p.start === s.startTime)) {
-      periods.push({
+      const p: PeriodDef = {
         id: `slot-${s.startTime}`,
         label: `${formatTime12(s.startTime)} – ${formatTime12(s.endTime)}`,
         start: s.startTime,
         end: s.endTime,
-      });
+      };
+      periods.push(p);
+      added.push(p);
     }
+  }
+  // B113: a configured period that no slot uses and that overlaps a real
+  // slot's time (e.g. the default 09:00 row next to a school's 08:45 slots)
+  // only shows a misleading "Free" row, so it is dropped from the view.
+  if (added.length) {
+    const usedStarts = new Set(slots.map((s) => s.startTime));
+    const overlaps = (a: PeriodDef, b: PeriodDef) => a.start < b.end && b.start < a.end;
+    periods = periods.filter(
+      (p) => p.isBreak || usedStarts.has(p.start) || !added.some((a) => a !== p && overlaps(a, p)),
+    );
   }
   periods.sort((a, b) => a.start.localeCompare(b.start));
 
   return { days, periods };
 }
+
+/** True for a row built from a slot's own times (its label already is the time). */
+export const isSlotDerivedPeriod = (p: PeriodDef) => p.id.startsWith('slot-');

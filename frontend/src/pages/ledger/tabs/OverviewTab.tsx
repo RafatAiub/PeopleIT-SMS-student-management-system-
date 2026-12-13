@@ -79,10 +79,10 @@ const OverviewTab: React.FC<{ onOpen: (tab: string) => void }> = ({ onOpen }) =>
         ) : (
           <div className="overflow-x-auto mt-3">
             <Table>
-              <TableHead><tr>
+              <TableHead>
                 <TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Details')}</TableHeaderCell><TableHeaderCell>{t('Account')}</TableHeaderCell>
                 <TableHeaderCell className="text-right">{t('Received')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Paid')}</TableHeaderCell>
-              </tr></TableHead>
+              </TableHead>
               <tbody>
                 {d.recent.map((r, i) => (
                   <TableRow key={r.id} index={i}>

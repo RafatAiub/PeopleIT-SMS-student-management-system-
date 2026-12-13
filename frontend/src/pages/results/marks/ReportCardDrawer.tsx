@@ -6,6 +6,15 @@
 import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { Drawer, Button, Skeleton, ErrorState } from '../../../components/ui';
+import { useT } from '../../../i18n';
+
+/** B012: phone browsers (and any without a built-in PDF viewer) cannot show a PDF inline. */
+function canPreviewPdfInline(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = navigator as Navigator & { pdfViewerEnabled?: boolean };
+  if (nav.pdfViewerEnabled === false) return false;
+  return !window.matchMedia?.('(max-width: 767px)').matches;
+}
 
 interface ReportCardDrawerProps {
   isOpen: boolean;
@@ -18,6 +27,8 @@ interface ReportCardDrawerProps {
 }
 
 export const ReportCardDrawer: React.FC<ReportCardDrawerProps> = ({ isOpen, onClose, title, description, fileName, fetchBlob }) => {
+  const t = useT();
+  const [inlinePreview] = useState(canPreviewPdfInline);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
@@ -83,6 +94,19 @@ export const ReportCardDrawer: React.FC<ReportCardDrawerProps> = ({ isOpen, onCl
         </div>
       ) : error ? (
         <ErrorState message="Report card not available for this exam yet." onRetry={load} />
+      ) : objectUrl && !inlinePreview ? (
+        <div className="flex flex-col items-center gap-3 py-10 text-center">
+          <p className="text-sm text-slate-600 dark:text-slate-300">{t('Your report card is ready. This device cannot show PDFs here; download it or open it in your PDF viewer.')}</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button type="button" variant="primary" onClick={handleDownload}>
+              <Download className="w-4 h-4" />
+              {t('Download PDF')}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => window.open(objectUrl, '_blank', 'noopener')}>
+              {t('Open PDF')}
+            </Button>
+          </div>
+        </div>
       ) : objectUrl ? (
         <iframe title={title} src={objectUrl} className="w-full h-[70vh] rounded-lg border border-slate-200 dark:border-white/10" />
       ) : null}

@@ -92,6 +92,11 @@ export const ASSIGNABLE_ROLE_OPTIONS = [
   { value: 'TEACHER', label: 'Teacher' },
   { value: 'STUDENT', label: 'Student' },
   { value: 'GUARDIAN', label: 'Guardian' },
+  // B075: office roles the backend already supports.
+  { value: 'ACCOUNTANT', label: 'Accountant' },
+  { value: 'LIBRARIAN', label: 'Librarian' },
+  { value: 'MANAGEMENT', label: 'Management' },
+  { value: 'TRANSPORT_OFFICER', label: 'Transport officer' },
 ];
 
 export const SUPER_ADMIN_ROLE_OPTION = { value: 'SUPER_ADMIN', label: 'Super Admin' };

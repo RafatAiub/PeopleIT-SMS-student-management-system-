@@ -42,10 +42,10 @@ const MyDonations: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHead><tr>
+                <TableHead>
                   <TableHeaderCell>{t('Date')}</TableHeaderCell><TableHeaderCell>{t('Fund')}</TableHeaderCell><TableHeaderCell>{t('Method')}</TableHeaderCell>
                   <TableHeaderCell className="text-right">{t('Amount')}</TableHeaderCell><TableHeaderCell>{t('Status')}</TableHeaderCell><TableHeaderCell><span className="sr-only">{t('Receipt')}</span></TableHeaderCell>
-                </tr></TableHead>
+                </TableHead>
                 <tbody>
                   {q.data.donations.map((d, i) => (
                     <TableRow key={d.id} index={i}>

@@ -172,11 +172,11 @@ export const DonorsTab: React.FC = () => {
       ) : (
         <div className="overflow-x-auto">
           <Table>
-            <TableHead><tr>
+            <TableHead>
               <TableHeaderCell>{t('Name')}</TableHeaderCell><TableHeaderCell>{t('Contact')}</TableHeaderCell>
               <TableHeaderCell className="text-right">{t('Donations')}</TableHeaderCell><TableHeaderCell className="text-right">{t('Total given')}</TableHeaderCell>
               <TableHeaderCell><span className="sr-only">{t('Actions')}</span></TableHeaderCell>
-            </tr></TableHead>
+            </TableHead>
             <tbody>
               {q.data!.items.map((d, i) => (
                 <TableRow key={d.id} index={i}>
