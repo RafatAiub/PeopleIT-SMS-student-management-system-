@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useLocaleStore, useT } from '@/i18n';
-import { AdmissionsCard, AiRiskCard, ApprovalsCard, AttendanceCard, MoneyCard, useReach } from './TodayCards';
+import { AdmissionsCard, AiRiskCard, ApprovalsCard, AttendanceCard, MoneyCard, TrxCard, useCanReviewTrx, useReach } from './TodayCards';
 import { hourIn, longDate, periodForHour } from './today.logic';
 
 // =============================================================================
@@ -18,6 +18,7 @@ const GREETING = {
 const TodayPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const t = useT();
   const reach = useReach();
+  const canReviewTrx = useCanReviewTrx();
   const firstName = useAuthStore((s) => s.user?.firstName ?? '');
   const lang = useLocaleStore((s) => s.lang);
   const numerals = useLocaleStore((s) => s.numerals);
@@ -38,6 +39,7 @@ const TodayPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
         {reach('/fees/dues') && <MoneyCard />}
+        {canReviewTrx && <TrxCard />}
         {reach('/attendance/report') && <AttendanceCard />}
         {reach('/admissions/enquiries') && <AdmissionsCard />}
         <ApprovalsCard />

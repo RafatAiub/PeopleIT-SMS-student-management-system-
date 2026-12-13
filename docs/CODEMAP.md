@@ -96,7 +96,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | ID cards (design templates, generate, my card, verify) | /id-cards/builder, /id-cards/designer, /id-cards/generate, /id-cards/mine, /verify/:token | [modules/idcards](../backend/src/modules/idcards) | [pages/idcards/IdCardTemplateBuilder.tsx](../frontend/src/pages/idcards/IdCardTemplateBuilder.tsx) |
 | QR check-in (kiosk scan, QR codes, my QR) | /qr/kiosk, /qr/codes, /qr/me | [modules/qr-checkin](../backend/src/modules/qr-checkin) | [pages/qr/QrKioskPage.tsx](../frontend/src/pages/qr/QrKioskPage.tsx) |
 | Dashboards (admin, teacher, guardian, student, accountant etc.) | / (DashboardRouter picks by role), /teacher | [modules/reports](../backend/src/modules/reports) | [pages/AdminDashboard.tsx](../frontend/src/pages/AdminDashboard.tsx) |
-| Principal "Today" screen (money, attendance, admissions, approvals, AI risk cards; also on top of the ADMIN dashboard) | /today | - (existing endpoints only) | [pages/today/TodayPage.tsx](../frontend/src/pages/today/TodayPage.tsx) |
+| Principal "Today" screen (money, family dues, parent TrxIDs, attendance, admissions, approvals, AI risk cards; also on top of the ADMIN dashboard) | /today | [modules/today](../backend/src/modules/today) | [pages/today/TodayPage.tsx](../frontend/src/pages/today/TodayPage.tsx) |
 | First-time setup wizard (onboarding checklist) | /onboarding/setup | [modules/saas](../backend/src/modules/saas) | [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx) |
 | **Communication & website** | | | |
 | Direct messages (one-to-one chat) | /messages | [modules/messages](../backend/src/modules/messages) | [pages/communication/Messages.tsx](../frontend/src/pages/communication/Messages.tsx) |
@@ -989,6 +989,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `reports`
 - **Tests:** [reports-analytics-logic.test.ts](../backend/tests/reports-analytics-logic.test.ts)
 - **Note:** DashboardRouter in App.tsx chooses page by role; AdminDashboard.tsx then branches to dashboards/*Dashboard.tsx; dashboards also pull leave and pending-registration data.
+
+### Principal "Today" screen
+
+- **App URL:** /today (ADMIN; also on top of the ADMIN dashboard)
+- **API:** `/api/v1/today (GET /summary: every counter in one call)`; the AI cards still call `/api/v1/ai/risk-scoring` and `/api/v1/ai/attendance-patterns`
+- **Backend:** [backend/src/modules/today/](../backend/src/modules/today): [today.routes.ts](../backend/src/modules/today/today.routes.ts), [today.service.ts](../backend/src/modules/today/today.service.ts)
+- **Frontend:** [pages/today/TodayPage.tsx](../frontend/src/pages/today/TodayPage.tsx), [pages/today/TodayCards.tsx](../frontend/src/pages/today/TodayCards.tsx), [pages/today/today.api.ts](../frontend/src/pages/today/today.api.ts), [pages/today/today.logic.ts](../frontend/src/pages/today/today.logic.ts)
+- **DB models (read only):** `Invoice`, `Payment`, `Family`, `FamilyStudent`, `StudentFeeSubmission`, `FeeDiscountRequest`, `Attendance`, `LeaveRequest`, `AdmissionEnquiry`, `CrmTask`, `Student`, `User`
+- **Permission key:** none of its own; route is SUPER_ADMIN/ADMIN, and each section repeats its source route's roles + T6 right (`feeDues`, `fees` approve, `reports`, `admissions`, `feeAdjustments`, `students`, `staff`)
+- **Tests:** [today-followups.test.ts](../backend/tests/today-followups.test.ts), [today-logic.test.ts](../frontend/src/pages/today/__tests__/today-logic.test.ts)
+- **Feature doc:** [docs/features/today-followups.md](features/today-followups.md)
+- **Note:** Overdue students/families reuse `duesCte` from fee-dues/dues.service.ts — change the dues definition there, not here. The TrxID card links to `/fees?tab=trxids` (InvoiceList reads `?tab=trxids`).
 
 ### First-time setup wizard (onboarding checklist)
 

@@ -37,7 +37,9 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
   // screen never gives SUPER_ADMIN manage actions, so ADMIN it is.
   const isAdmin = user?.role === 'ADMIN';
 
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Deep link from the Today screen: /fees?tab=trxids opens the TrxID queue.
+  const [activeTab, setActiveTab] = useState<TabId>(() => (searchParams.get('tab') === 'trxids' ? 'trxids' : initialTab));
   const t = useT();
   const navigate = useNavigate();
   const [monthlyOpen, setMonthlyOpen] = useState(false);
@@ -48,7 +50,6 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
   const [drawerInvoiceId, setDrawerInvoiceId] = useState<string | null>(null);
   const [printInvoiceId, setPrintInvoiceId] = useState<string | null>(null);
   const [printReceipt, setPrintReceipt] = useState<{ invoiceId: string; payment: Payment } | null>(null);
-  const [searchParams, setSearchParams] = useSearchParams();
   const paymentReturn = searchParams.get('payment');
 
   // includeInactive so the create-invoice modal's category dropdown always
