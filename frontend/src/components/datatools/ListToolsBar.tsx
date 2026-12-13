@@ -42,7 +42,7 @@ export const ListToolsBar: React.FC<{
   if (!tools.enabled) return null;
   const fields = tools.allFields;
   const byId = new Map(fields.map((f) => [f.id, f]));
-  const canShare = !!tools.fields?.canEdit;
+  const canShare = !!tools.fields?.canShare;
   const active = tools.active;
   const sortable = (tools.fields?.standard ?? []).filter((f) => f.sortable);
 

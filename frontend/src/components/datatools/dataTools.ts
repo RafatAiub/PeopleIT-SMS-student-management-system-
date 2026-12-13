@@ -47,6 +47,8 @@ export interface FieldsResponse {
   standard: ToolField[];
   custom: ToolField[];
   canEdit: boolean;
+  /** Only admins may share a view with the whole school. */
+  canShare: boolean;
   canDelete: boolean;
   canImport: boolean;
   importTargets: ImportTarget[];

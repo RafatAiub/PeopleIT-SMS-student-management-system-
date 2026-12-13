@@ -135,6 +135,7 @@ export async function describeFields(institutionId: string, entity: string, acto
     standard,
     custom,
     canEdit: canEditList,
+    canShare: canShare(tools, actor),
     canDelete: canAct(tools, actor, 'delete'),
     canImport: !!tools.importRoles && canAct(tools, actor, 'create'),
     importTargets: tools.importRoles ? importTargets(defs, actor) : [],
@@ -215,9 +216,9 @@ export interface ViewInput {
 
 const MAX_VIEWS = 50;
 
-/** Shared views are school-wide: admins, or staff with the list's edit right. */
-function canShare(tools: EntityTools, actor: PropertyActor): boolean {
-  return isAdmin(actor.role) || (!!actor.governed && hasRight(actor.rights, tools.feature, 'edit'));
+/** Shared views appear as tabs for the whole school, so only admins may share. */
+function canShare(_tools: EntityTools, actor: PropertyActor): boolean {
+  return isAdmin(actor.role);
 }
 
 async function cleanViewInput(institutionId: string, tools: EntityTools, input: ViewInput, actor: PropertyActor) {
@@ -615,17 +616,19 @@ export async function importStudents(institutionId: string, input: ImportInput, 
       })
       .catch(() => undefined);
   }
-  await prisma.auditLog
-    .create({
-      data: {
-        institutionId,
-        userId: actor.userId ?? undefined,
-        action: 'BULK_IMPORT_COMPLETED',
-        resource: 'Student',
-        metadata: { successCount: result.created, errorCount: result.errorCount, totalRows: result.total, wizard: true },
-      },
-    })
-    .catch(() => undefined);
+  if (actor.userId) {
+    await prisma.auditLog
+      .create({
+        data: {
+          institutionId,
+          userId: actor.userId,
+          action: 'BULK_IMPORT_COMPLETED',
+          resource: 'Student',
+          metadata: { successCount: result.created, errorCount: result.errorCount, totalRows: result.total, wizard: true },
+        },
+      })
+      .catch(() => undefined);
+  }
   logger.info('Student import (wizard) completed', { institutionId, created: result.created, errors: result.errorCount });
   return result;
 }

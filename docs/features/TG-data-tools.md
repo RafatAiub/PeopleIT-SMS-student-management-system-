@@ -49,7 +49,7 @@ Sort: standard sortable fields only (custom-property sort is not supported yet).
 
 ## Saved views
 
-`SavedView (institutionId, userId, entity, name, filters, columns, sort, isShared, sortOrder)`. Personal views are visible to their owner only; shared views to everyone who can open the list. Sharing needs ADMIN or the list's edit right. Rename/delete: owner or ADMIN. Another school's view is a 404. Filters are validated when saved. Max 50 views per user per list. The UI shows "All records" plus one tab per view; changes show "Save view" (own view) and "Save as new view".
+`SavedView (institutionId, userId, entity, name, filters, columns, sort, isShared, sortOrder)`. Personal views are visible to their owner only; shared views to everyone who can open the list. Sharing needs ADMIN (shared views show as tabs for everyone, so teachers can't add them). Rename/delete: owner or ADMIN. Another school's view is a 404. Filters are validated when saved. Max 50 views per user per list. The UI shows "All records" plus one tab per view; changes show "Save view" (own view) and "Save as new view".
 
 ## Bulk actions
 

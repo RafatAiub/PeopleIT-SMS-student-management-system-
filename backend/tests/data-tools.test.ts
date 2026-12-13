@@ -47,7 +47,7 @@ beforeAll(async () => {
   const branch = await prisma.branch.create({ data: { institutionId: a.institutionId, name: 'Main' } });
   classA = (await prisma.class.create({ data: { branchId: branch.id, name: `Six-${tag}` } })).id;
 
-  await define({ label: 'House', key: 'house', type: 'select', config: { options: [{ label: 'Red' }, { label: 'Blue' }] } });
+  await define({ label: 'House', key: 'house', type: 'select', config: { options: [{ value: 'red', label: 'Red' }, { value: 'blue', label: 'Blue' }] } });
   await define({ label: 'Bus fee', key: 'bus_fee', type: 'number' });
   await define({ label: 'Joined club', key: 'club_date', type: 'date' });
   await define({ label: 'Secret note', key: 'secret', type: 'text', visibility: 'ADMIN_ONLY' });
@@ -232,7 +232,7 @@ describe('bulk edit and delete', () => {
     expect(res.body.data.deleted).toBe(1);
     expect(res.body.data.failed.map((f: { id: string }) => f.id)).toEqual([ids.bStudent]);
     const dan = await prisma.student.findFirst({ where: { id: ids.dan } });
-    expect(dan).toBeNull(); // hidden by the soft-delete layer (in the trash)
+    expect(dan?.deletedAt).toBeTruthy(); // in the trash (soft delete), restorable
   });
 });
 
