@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { tidyPhone } from '../../utils/phone';
 
 export const CreateStaffDto = z
   .object({
     userId: z.string().optional().nullable(),
     name: z.string().optional().nullable(),
     email: z.string().trim().toLowerCase().email('Invalid email format').optional().nullable().or(z.literal('')),
-    phone: z.string().optional().nullable(),
+    phone: z.string().optional().nullable().transform(tidyPhone), // B077
     role: z.string().optional().nullable(),
     // B062: explicit login choice; omitted ⇒ derived from the role/title.
     loginRole: z.enum(['TEACHER', 'LIBRARIAN', 'ACCOUNTANT', 'TRANSPORT_OFFICER', 'NONE']).optional().nullable(),

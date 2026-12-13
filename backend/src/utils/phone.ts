@@ -38,6 +38,18 @@ export function normalizeBdMobile(value: string | null | undefined): string | nu
   return null;
 }
 
+/**
+ * B077: tidy a phone for storage. A BD mobile becomes local `01XXXXXXXXX`;
+ * anything else (e.g. a foreign number) is kept as typed, trimmed.
+ */
+export function tidyPhone(value: string | null | undefined): string | null | undefined {
+  if (value === null || value === undefined) return value;
+  const s = value.trim();
+  if (!s) return s;
+  const n = normalizeBdMobile(s);
+  return n ? `0${n.slice(3)}` : s;
+}
+
 /** True when the value is a well-formed BD mobile number. */
 export function isValidBdMobile(value: string | null | undefined): boolean {
   return normalizeBdMobile(value) !== null;

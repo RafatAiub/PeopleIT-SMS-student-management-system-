@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tidyPhone } from '../../utils/phone';
 
 export const StaffRoleDto = z.object({
   name: z.string().trim().min(1, 'Role name is required').max(100),
@@ -20,7 +21,7 @@ export const CreateStaffMemberDto = z.object({
   firstName: z.string().trim().min(1, 'First name is required').max(100),
   lastName: z.string().trim().min(1, 'Last name is required').max(100),
   email: z.string().trim().toLowerCase().email('A valid email is required'),
-  phone: z.string().trim().min(1, 'Mobile is required').max(20),
+  phone: z.string().trim().min(1, 'Mobile is required').max(20).transform((v) => tidyPhone(v) as string), // B077
   gender: z.preprocess((v) => (typeof v === 'string' ? v.toUpperCase() : v), z.enum(['MALE', 'FEMALE', 'OTHER'])),
   dateOfBirth: z.coerce.date().optional().nullable(),
   avatarUrl: z.string().optional().nullable(),

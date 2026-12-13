@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useQuery } from '@tanstack/react-query';
+import apiClient from '@/api/client';
+import { normalizeBdMobile } from '@/lib/bdFields';
 import { Link } from 'react-router-dom';
 import { Plus, DollarSign, Edit2, UserCheck, UserX, Users, UserPlus, Landmark, Building2, Layers, Eye } from 'lucide-react';
 import { useTableParams } from '@/hooks/useTableParams';
@@ -21,6 +24,16 @@ const EMPTY_NEW_STAFF: NewStaffForm = {
   joiningDate: new Date().toISOString().split('T')[0],
   basicSalary: 25000,
 };
+
+/** B077: show BD mobiles one way, 01XXX-XXXXXX; anything else as stored. */
+export function displayPhone(p?: string | null): string {
+  if (!p) return '—';
+  const s = normalizeBdMobile(p);
+  return /^01\d{9}$/.test(s) ? `${s.slice(0, 5)}-${s.slice(5)}` : p;
+}
+
+/** B076: unique, non-empty, in first-seen order. */
+const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.map((x) => (x ?? '').trim()).filter(Boolean))];
 
 interface StaffTabProps {
   canWrite: boolean;
@@ -54,6 +67,22 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
 
   const staffList = data?.staff ?? [];
   const summary = data?.summary ?? null;
+
+  // B076: roles come from the school's staff designations; departments from what staff already use.
+  const { data: staffRoles } = useQuery({
+    queryKey: ['staff-management', 'roles'],
+    queryFn: async () => ((await apiClient.get('/staff-management/roles')).data?.data ?? []) as { name: string }[],
+    staleTime: 5 * 60_000,
+  });
+  const roleOptions = useMemo(() => {
+    const names = uniq((staffRoles ?? []).map((r) => r.name));
+    return (names.length ? names : ROLE_OPTIONS).map((r) => ({ value: r, label: r }));
+  }, [staffRoles]);
+  const departmentOptions = (current?: string) =>
+    uniq([current, ...(summary?.byDepartment ?? []).map((d) => d.department), ...staffList.map((s) => s.department), ...DEPARTMENT_OPTIONS]).map((d) => ({
+      value: d,
+      label: d,
+    }));
 
   const validateNewStaff = (s: NewStaffForm): Record<string, string> => {
     const errs: Record<string, string> = {};
@@ -90,7 +119,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
   const openEdit = (staff: StaffProfile) => {
     setEditing(staff);
     setEditForm({
-      department: staff.department || 'Science',
+      department: staff.department || '',
       designation: staff.designation || '',
       baseSalary: staff.baseSalary || 0,
       status: staff.status,
@@ -156,7 +185,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
       render: (staff) => (
         <>
           <div className="text-xs text-slate-700 dark:text-slate-300">{staff.email || '—'}</div>
-          <div className="text-xs text-slate-500">{staff.phone || '—'}</div>
+          <div className="text-xs text-slate-500">{displayPhone(staff.phone)}</div>
         </>
       ),
     },
@@ -286,7 +315,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
             items={[
               { label: 'Department', value: viewing.department },
               { label: 'Email', value: viewing.email },
-              { label: 'Phone', value: viewing.phone },
+              { label: 'Phone', value: displayPhone(viewing.phone) },
               { label: 'Joining Date', value: viewing.joiningDate ? formatDate(viewing.joiningDate) : '—' },
               { label: 'Base Salary', value: formatCurrency(viewing.baseSalary ?? 0) },
               { label: 'Status', value: <StatusBadge status={viewing.status} /> },
@@ -332,7 +361,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
               required
               value={newStaff.role}
               onChange={(e) => setNewStaff((prev) => ({ ...prev, role: e.target.value }))}
-              options={ROLE_OPTIONS.map((r) => ({ value: r, label: r }))}
+              options={uniq([newStaff.role, ...roleOptions.map((o) => o.value)]).map((r) => ({ value: r, label: r }))}
             />
             <Select
               label={t('Login access')}
@@ -345,7 +374,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
               required
               value={newStaff.department}
               onChange={(e) => setNewStaff((prev) => ({ ...prev, department: e.target.value }))}
-              options={DEPARTMENT_OPTIONS.map((d) => ({ value: d, label: d }))}
+              options={departmentOptions(newStaff.department)}
             />
             <Input
               label="Email"
@@ -402,7 +431,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
               label="Department"
               value={editForm.department}
               onChange={(e) => setEditForm((prev) => ({ ...prev, department: e.target.value }))}
-              options={DEPARTMENT_OPTIONS.map((d) => ({ value: d, label: d }))}
+              options={departmentOptions(editForm.department)}
             />
             <Input
               label="Base Salary (৳)"
