@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { GraduationCap, Home, Inbox, Phone, Users } from 'lucide-react';
-import { Card, Skeleton } from '@/components/ui';
+import { Card, ErrorState, Skeleton } from '@/components/ui';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatDate, useT } from '@/i18n';
 import { useStudentAssociations } from '../../staff/record/staffRecord.api';
@@ -25,15 +25,15 @@ const Block: React.FC<{ icon: React.ReactNode; title: string; children: React.Re
 
 const Muted: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="text-sm text-slate-500 dark:text-slate-400">{children}</p>;
 
-const linkCls = 'font-medium text-primary-700 dark:text-primary-300 hover:underline';
+const linkCls = 'font-medium text-primary-700 dark:text-primary-300 hover:underline wrap-break-word';
 
 export const AssociationsPanel: React.FC<{ studentId: string }> = ({ studentId }) => {
   const t = useT();
-  const { data, isLoading, isError } = useStudentAssociations(studentId);
+  const { data, isLoading, isError, refetch } = useStudentAssociations(studentId);
 
   return (
     <Card className="p-5">
-      <h3 className="font-semibold text-slate-900 dark:text-white mb-3">{t('Associations')}</h3>
+      <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-3">{t('Associations')}</h3>
       {isLoading ? (
         <div className="space-y-3">
           <Skeleton className="h-10 w-full" />
@@ -41,7 +41,7 @@ export const AssociationsPanel: React.FC<{ studentId: string }> = ({ studentId }
           <Skeleton className="h-10 w-full" />
         </div>
       ) : isError || !data ? (
-        <Muted>{t('Could not load associations.')}</Muted>
+        <ErrorState compact className="py-4!" title={t('Could not load associations.')} onRetry={() => refetch()} />
       ) : (
         <div className="divide-y divide-slate-100 dark:divide-white/5">
           <Block icon={<GraduationCap className="w-3.5 h-3.5" />} title={t('Class teacher')}>
