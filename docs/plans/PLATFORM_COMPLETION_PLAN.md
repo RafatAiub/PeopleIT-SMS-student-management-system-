@@ -42,7 +42,7 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 | D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Merged 2026-12-13 (`2b95fd8`) |
 | E | Record pages: Student and Teacher (tabs, documents, timeline, associations) | `feat/record-pages` | B, C, D | Not started |
 | F | Remaining major/minor bugs by module | `fix/uat-bugs` | A | Partial: 25 bugs fixed + 1 partial (B055); 16 API tests pass, 6 need an owner decision, 6 left to Tracks L/H; open minor/cosmetic bugs remain. Branch `fix/uat-bugs` (`925cfc1`, `e199f16`), not merged |
-| G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Not started |
+| G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Merged 2026-12-13 (`06e9b95`); Students, Guardians, Enquiries (Staff/Invoices not wired). See docs/features/TG-data-tools.md |
 | H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Implemented and tested (18 logic + 8 API + 5 reject-notice tests; settings/usage pages not clicked in a browser), merged 2026-12-10 (migration `20261214100000_ai_config_usage`; see docs/features/H-ai-config.md) |
 | I | AI agents with approval, in-app assistant | `feat/ai-agents` | H | Not started |
 | J | Finish UAT for academics, fees, AI/website/madrasa; automated tenant-isolation tests | n/a | A | Partial |
