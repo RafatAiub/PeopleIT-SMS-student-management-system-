@@ -67,7 +67,7 @@ test('catalogue mirrors the backend feature order', () => {
     FEATURES.map((f) => f.key),
     [
       'students', 'guardians', 'staff', 'attendance', 'exams', 'fees', 'feeAdjustments', 'feeDues', 'printDesigns',
-      'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports',
+      'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports', 'properties',
     ],
   );
   eq(getFeature('staff')?.elevatable, false);
