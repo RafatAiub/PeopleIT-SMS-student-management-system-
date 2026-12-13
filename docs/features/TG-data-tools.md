@@ -2,7 +2,7 @@
 
 HubSpot-style tools on the main lists: filter by any field or custom property (T17), keep filters/columns/sort as saved views (tabs above the list), edit or delete many records at once, and import a spreadsheet with column mapping and a dry run.
 
-Branch: `feat/data-tools`. Migration: `20261213100000_saved_views` (additive, one table). Module switch: `data_tools` (Settings → Modules, on by default). Permissions: each list's own T6 key (`students`, `guardians`, `admissions`); no new key.
+Branch: `feat/data-tools`. Migration: `20261216100000_saved_views` (additive, one table). Module switch: `data_tools` (Settings → Modules, on by default). Permissions: each list's own T6 key (`students`, `guardians`, `admissions`); no new key.
 
 ## Where it applies
 
