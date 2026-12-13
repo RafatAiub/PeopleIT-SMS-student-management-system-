@@ -56,13 +56,15 @@ const FILLED_DISABLED =
   'bg-slate-200 hover:bg-slate-200 text-slate-500 shadow-none disabled:opacity-100 ' +
   'dark:bg-white/10 dark:hover:bg-white/10 dark:text-slate-400';
 
+// Track L: on touch screens (coarse pointer) every size reaches the 44px tap
+// target; mouse users keep the compact desktop density.
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'min-h-7 px-2.5 text-xs',
-  sm: 'min-h-8 px-3 text-xs',
-  md: 'min-h-9 px-4 text-sm',
+  xs: 'min-h-7 px-2.5 text-xs pointer-coarse:min-h-11',
+  sm: 'min-h-8 px-3 text-xs pointer-coarse:min-h-11',
+  md: 'min-h-9 px-4 text-sm pointer-coarse:min-h-11',
   lg: 'min-h-11 px-5 text-base',
-  icon: 'h-9 w-9 p-0',
-  'icon-sm': 'h-8 w-8 p-0',
+  icon: 'h-9 w-9 p-0 pointer-coarse:h-11 pointer-coarse:w-11',
+  'icon-sm': 'h-8 w-8 p-0 pointer-coarse:h-11 pointer-coarse:w-11',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

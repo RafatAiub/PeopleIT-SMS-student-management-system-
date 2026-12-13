@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import AuthedImage from '../common/AuthedImage';
+import { useT } from '../../i18n';
 
 /* ─────────────────────────────────────────────────────────────────────────
  * PageHeader — title, description, breadcrumbs, actions. Stacks on mobile.
@@ -15,11 +16,13 @@ export const PageHeader: React.FC<{
   breadcrumbs?: Crumb[];
   actions?: React.ReactNode;
   className?: string;
-}> = ({ title, description, breadcrumbs, actions, className }) => (
+}> = ({ title, description, breadcrumbs, actions, className }) => {
+  const t = useT();
+  return (
   <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6', className)}>
     <div className="min-w-0">
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="mb-1.5">
+        <nav aria-label={t('Breadcrumb')} className="mb-1.5">
           <ol className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
             {breadcrumbs.map((c, i) => (
               <li key={i} className="flex items-center gap-1">
@@ -30,12 +33,13 @@ export const PageHeader: React.FC<{
           </ol>
         </nav>
       )}
-      <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
-      {description && <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">{description}</p>}
+      <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 wrap-break-word">{title}</h1>
+      {description && <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">{description}</p>}
     </div>
-    {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+    {actions && <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:max-w-[70%]">{actions}</div>}
   </div>
-);
+  );
+};
 
 /* ─────────────────────────────────────────────────────────────────────────
  * StatCard — KPI tile. `trend` is optional: pass it only when it is computed

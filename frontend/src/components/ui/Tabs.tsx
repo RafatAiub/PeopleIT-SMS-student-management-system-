@@ -27,7 +27,19 @@ interface TabsProps {
  */
 export const Tabs: React.FC<TabsProps> = ({ tabs, value, onChange, variant = 'underline', className, label, idPrefix = 'tab' }) => {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const listRef = React.useRef<HTMLDivElement>(null);
   const enabled = tabs.filter((t) => !t.disabled);
+
+  // Track L: on a narrow screen keep the selected tab inside the scrolled
+  // strip (deep links, keyboard moves). Only the strip scrolls, never the page.
+  React.useEffect(() => {
+    const list = listRef.current;
+    const el = refs.current[tabs.findIndex((t) => t.id === value)];
+    if (!list || !el || list.scrollWidth <= list.clientWidth) return;
+    const left = el.offsetLeft; // the strip is `relative`, so this is strip-relative
+    if (left < list.scrollLeft) list.scrollLeft = Math.max(0, left - 16);
+    else if (left + el.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = left + el.offsetWidth - list.clientWidth + 16;
+  }, [value, tabs]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const idx = enabled.findIndex((t) => t.id === value);
@@ -45,11 +57,12 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, value, onChange, variant = 'un
 
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex items-center overflow-x-auto scrollbar-none',
+        'relative flex items-center overflow-x-auto overscroll-x-contain scrollbar-none',
         variant === 'underline'
           ? 'gap-5 border-b border-slate-200 dark:border-white/8'
           : 'gap-1 p-1 rounded-lg bg-slate-100 dark:bg-white/5 w-fit max-w-full',
@@ -80,7 +93,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, value, onChange, variant = 'un
                       : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                   )
                 : cn(
-                    'px-3 py-1.5 rounded-md',
+                    'px-3 py-1.5 pointer-coarse:py-2.5 rounded-md',
                     selected
                       ? 'bg-white dark:bg-white/10 text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'

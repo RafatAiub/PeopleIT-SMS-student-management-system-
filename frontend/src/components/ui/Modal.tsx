@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useT } from '../../i18n';
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
@@ -113,6 +114,7 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   closeOnBackdrop = true,
 }) => {
+  const t = useT();
   const panelRef = React.useRef<HTMLDivElement>(null);
   const titleId = React.useId();
   const descId = React.useId();
@@ -157,7 +159,7 @@ export const Modal: React.FC<ModalProps> = ({
           >
             {title && (
               <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-white/6 pr-12">
-                <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-slate-50">{title}</h2>
+                <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-slate-50 wrap-break-word">{title}</h2>
                 {description && (
                   <p id={descId} className="text-sm text-slate-500 dark:text-slate-400 mt-1">{description}</p>
                 )}
@@ -167,8 +169,8 @@ export const Modal: React.FC<ModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
-                className="absolute top-4 right-4 z-20 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                aria-label={t('Close')}
+                className="absolute top-4 right-4 z-20 p-1.5 pointer-coarse:p-3 pointer-coarse:top-2 pointer-coarse:right-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
