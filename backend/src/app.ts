@@ -35,6 +35,7 @@ import curriculumRouter from './modules/curriculum/curriculum.routes';
 import academicsRouter from './modules/academics/academics.routes';
 import staffManagementRouter from './modules/staff/staff.routes';
 import employeeDetailsRouter from './modules/employee-details/employee-details.routes'; // Track D
+import staffRecordRouter from './modules/staff-record/staff-record.routes'; // Track E
 import feeSetupRouter from './modules/fee-setup/fee-setup.routes';
 import systemRouter from './modules/system/system.routes';
 import examsRouter from './modules/exams/exams.routes';
@@ -212,6 +213,7 @@ app.use('/api/v1/curriculum', curriculumRouter);
 app.use('/api/v1/academics', academicsRouter);
 app.use('/api/v1/staff-management', staffManagementRouter);
 app.use('/api/v1/employee-details', employeeDetailsRouter); // Track D
+app.use('/api/v1/staff-record', staffRecordRouter); // Track E record pages
 app.use('/api/v1/staff-attendance', staffAttendanceRouter);
 app.use('/api/v1/fee-setup', feeSetupRouter);
 app.use('/api/v1/system', systemRouter);

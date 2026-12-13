@@ -274,6 +274,9 @@ const ROUTE_PERMS: [string, Perm | null][] = [
 
 export function routePerm(path: string): Perm | null {
   const p = path.split('?')[0].replace(/\/+$/, '') || '/';
+  // Track E: /staff/:userId is a record page any staff member may open for
+  // themselves; the server checks own-record vs the staff view right.
+  if (/^\/staff\/(?!roles$)[^/]+$/.test(p)) return null;
   let best: [string, Perm | null] | null = null;
   for (const entry of ROUTE_PERMS) {
     const [prefix] = entry;

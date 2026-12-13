@@ -53,6 +53,7 @@ const TeacherDetails = lazyWithRetry(() => import('./pages/teacher/TeacherDetail
 const ParentsList = lazyWithRetry(() => import('./pages/parents/ParentsList'));
 const StaffRoles = lazyWithRetry(() => import('./pages/staff/StaffRoles'));
 const StaffList = lazyWithRetry(() => import('./pages/staff/StaffList'));
+const StaffRecord = lazyWithRetry(() => import('./pages/staff/record/StaffRecord')); // Track E
 const CreateTimetable = lazyWithRetry(() => import('./pages/timetable/CreateTimetable'));
 const ClassTimetable = lazyWithRetry(() => import('./pages/timetable/ClassTimetable'));
 const TeacherTimetable = lazyWithRetry(() => import('./pages/timetable/TeacherTimetable'));
@@ -1022,6 +1023,15 @@ const App = () => {
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
             <DashboardLayout>
               <StaffList />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* Track E: staff/teacher record. Staff roles may open their own; others need staff view (server enforces, 403 screen). */}
+        <Route path="/staff/:userId" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT']}>
+            <DashboardLayout>
+              <StaffRecord />
             </DashboardLayout>
           </ProtectedRoute>
         } />

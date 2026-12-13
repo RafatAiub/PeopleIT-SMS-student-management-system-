@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -65,6 +66,15 @@ const TeacherDetails = () => {
   });
   const teachers = data?.teachers ?? [];
   const total = data?.total ?? 0;
+  const navigate = useNavigate();
+  // Track E: the record page's Edit button links here with ?q=<email>&edit=<userId>.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const editParam = searchParams.get('edit');
+  React.useEffect(() => {
+    const q = searchParams.get('q');
+    if (q) setSearch(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [editTarget, setEditTarget] = useState<TeacherRow | null>(null);
   const [editData, setEditData] = useState(emptyEdit());
@@ -128,6 +138,15 @@ const TeacherDetails = () => {
 
   const [editErrors, setEditErrors] = useState<Record<string, string>>({});
 
+  React.useEffect(() => {
+    if (!editParam) return;
+    const row = teachers.find((r) => r.id === editParam);
+    if (!row) return;
+    openEdit(row);
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editParam, teachers]);
+
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editTarget) return;
@@ -174,7 +193,7 @@ const TeacherDetails = () => {
             </div>
           )}
           <div className="min-w-0">
-            <div className="font-medium text-slate-900 dark:text-white truncate">{row.firstName} {row.lastName}</div>
+            <Link to={`/staff/${row.id}`} className="block font-medium text-slate-900 dark:text-white truncate hover:underline">{row.firstName} {row.lastName}</Link>
             <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{row.email}</div>
           </div>
         </div>
@@ -198,6 +217,7 @@ const TeacherDetails = () => {
   ];
 
   const actions: RowAction<TeacherRow>[] = [
+    { label: translate('View record'), icon: 'view', onClick: (row) => navigate(`/staff/${row.id}`) },
     { label: 'Edit', icon: 'edit', onClick: openEdit },
     { label: translate('Details & documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Delete', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },

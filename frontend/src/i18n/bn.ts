@@ -18,6 +18,7 @@ import { bnDataTools } from './bn.dataTools'; // Track G filters, views, bulk ed
 import { bnAiConfig } from './bn.aiConfig'; // Track H AI settings + usage
 import { bnUatFix } from './bn.uatfix'; // Track F UAT bug fixes
 import { bnBdFields } from './bn.bdFields'; // Track D
+import { bnRecordPages } from './bn.recordPages'; // Track E record pages
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -35,6 +36,7 @@ export const bn: Record<string, string> = {
   ...bnDataTools, // Track G data tools
   ...bnAiConfig, // Track H AI settings + usage
   ...bnUatFix, // Track F UAT bug fixes
+  ...bnRecordPages, // Track E record pages
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

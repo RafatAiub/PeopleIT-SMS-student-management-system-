@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Copy, ShieldAlert } from 'lucide-react';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
@@ -148,6 +149,15 @@ const StaffList = () => {
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
   const [loginRole, setLoginRole] = useState('');
   const t = useT();
+  const navigate = useNavigate();
+  // Track E: the record page's Edit button links here with ?q=<email>&edit=<userId>.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const editParam = searchParams.get('edit');
+  useEffect(() => {
+    const q = searchParams.get('q');
+    if (q) setSearch(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [editTarget, setEditTarget] = useState<StaffRow | null>(null);
   const [editForm, setEditForm] = useState(emptyForm());
@@ -251,6 +261,15 @@ const StaffList = () => {
     });
   };
 
+  useEffect(() => {
+    if (!editParam) return;
+    const row = staff.find((r) => r.user.id === editParam);
+    if (!row) return;
+    openEdit(row);
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editParam, staff]);
+
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editTarget) return;
@@ -317,7 +336,7 @@ const StaffList = () => {
             </div>
           )}
           <div className="min-w-0">
-            <div className="font-medium text-slate-900 dark:text-white truncate">{row.user.firstName} {row.user.lastName}</div>
+            <Link to={`/staff/${row.user.id}`} className="block font-medium text-slate-900 dark:text-white truncate hover:underline">{row.user.firstName} {row.user.lastName}</Link>
             <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{row.user.email}</div>
           </div>
         </div>
@@ -332,6 +351,7 @@ const StaffList = () => {
   ];
 
   const actions: RowAction<StaffRow>[] = [
+    { label: translate('View record'), icon: 'view', onClick: (row) => navigate(`/staff/${row.user.id}`) },
     { label: 'Edit', icon: 'edit', onClick: openEdit },
     { label: translate('Details & documents'), onClick: (row) => setDocsTarget(row) },
     { label: 'Remove', icon: 'delete', onClick: (row) => setDeleteTarget(row), variant: 'danger' },

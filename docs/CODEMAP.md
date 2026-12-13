@@ -78,6 +78,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Staff list and staff roles (designations) | /staff, /staff/roles | [modules/staff](../backend/src/modules/staff) | [pages/staff/StaffList.tsx](../frontend/src/pages/staff/StaffList.tsx) |
 | Teacher/staff Bangladesh details (NID, MPO, pay grade, bank, education; Track D) | /staff edit, /teacher/details edit | [modules/employee-details](../backend/src/modules/employee-details) | [components/employee/EmployeeBdDetails.tsx](../frontend/src/components/employee/EmployeeBdDetails.tsx) |
 | Add teacher / teacher details | /teacher/add, /teacher/details | [modules/users](../backend/src/modules/users) | [pages/teacher/AddNewTeacher.tsx](../frontend/src/pages/teacher/AddNewTeacher.tsx) |
+| Staff/teacher record page + student associations panel (Track E) | /staff/:userId, /students/:id | [modules/staff-record](../backend/src/modules/staff-record) | [pages/staff/record/StaffRecord.tsx](../frontend/src/pages/staff/record/StaffRecord.tsx) |
 | Staff attendance (register, report, my attendance) | /staff-attendance, /staff-attendance/me | [modules/staff-attendance](../backend/src/modules/staff-attendance) | [pages/staff-attendance/StaffAttendancePage.tsx](../frontend/src/pages/staff-attendance/StaffAttendancePage.tsx) |
 | HR and payroll (staff profiles, salary, payslips) | /hr | [modules/hr](../backend/src/modules/hr) | [pages/hr/HrPayrollManagement.tsx](../frontend/src/pages/hr/HrPayrollManagement.tsx) |
 | Leave (types, requests, approvals, report) | /leave/requests, /leave/student, /leave/settings, /leave/report | [modules/leave](../backend/src/modules/leave) | [pages/leave/LeaveRequestManagement.tsx](../frontend/src/pages/leave/LeaveRequestManagement.tsx) |
@@ -797,6 +798,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `EmployeeDetail` (new); BD columns on `Student`, `Guardian`, `Institution`, `Subject`, `SubjectOffering`, `ExamResult`, `FeeCategory`, `LeaveType`, `PayrollRecord`, `HifzEnrollment`
 - **Permission key:** `staff` (NID: admin or staff edit; bank: admin or staff approve; parents' NIDs on students: admin or guardians edit)
 - **Tests:** [track-d-bd-fields.test.ts](../backend/tests/track-d-bd-fields.test.ts)
+
+### Staff/teacher record page (Track E)
+
+- **App URL:** /staff/:userId (linked from names and "View record" on /teacher/details, /staff and the /hr staff tab); student page /students/:id gets an "Associations" panel
+- **API:** `/api/v1/staff-record` (`GET /:userId`, `GET /students/:studentId/associations`)
+- **Backend:** [backend/src/modules/staff-record/](../backend/src/modules/staff-record): [staff-record.routes.ts](../backend/src/modules/staff-record/staff-record.routes.ts), [staff-record.controller.ts](../backend/src/modules/staff-record/staff-record.controller.ts), [staff-record.service.ts](../backend/src/modules/staff-record/staff-record.service.ts), [logic.ts](../backend/src/modules/staff-record/logic.ts) (access rules, attendance summary, leave balance, timetable grouping)
+- **Frontend:** [pages/staff/record/StaffRecord.tsx](../frontend/src/pages/staff/record/StaffRecord.tsx), [pages/staff/record/StaffRecordTabs.tsx](../frontend/src/pages/staff/record/StaffRecordTabs.tsx), [pages/staff/record/staffRecord.api.ts](../frontend/src/pages/staff/record/staffRecord.api.ts), [pages/students/profile/AssociationsPanel.tsx](../frontend/src/pages/students/profile/AssociationsPanel.tsx), Bangla in [i18n/bn.recordPages.ts](../frontend/src/i18n/bn.recordPages.ts)
+- **DB models (read only):** `User`, `Teacher`, `StaffProfile`, `EmployeeDetail`, `Section`, `TimetableSlot`, `StaffAttendance`, `LeaveRequest`, `LeaveType`, `PayrollRecord`, `FamilyStudent`, `GuardianStudent`, `AdmissionEnquiry`
+- **Permission key:** `staff` (own record: any staff role; others: ADMIN or staff view; payroll: ADMIN or staff approve); associations: `students` view
+- **Tests:** [track-e-record-pages.test.ts](../backend/tests/track-e-record-pages.test.ts)
+- **Feature doc:** [docs/features/E-record-pages.md](features/E-record-pages.md)
+- **Note:** The frontend route guard exempts `/staff/<id>` (not `/staff/roles`) in `lib/permissions.ts` routePerm, because teachers may open their own record; the server enforces the rest.
 
 ### Add teacher / teacher details
 
