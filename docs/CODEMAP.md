@@ -1472,7 +1472,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 ### App-wide: Bangla/English text
 
-- **Frontend:** [i18n/index.ts](../frontend/src/i18n/index.ts), [i18n/bn.ts](../frontend/src/i18n/bn.ts), [i18n/bn.appointments.ts](../frontend/src/i18n/bn.appointments.ts)
+- **Frontend:** [i18n/index.ts](../frontend/src/i18n/index.ts), [i18n/bn.ts](../frontend/src/i18n/bn.ts), [i18n/bn.appointments.ts](../frontend/src/i18n/bn.appointments.ts), [i18n/bn.missing.ts](../frontend/src/i18n/bn.missing.ts) (Track L fill-in); coverage check [scripts/i18n-missing.cjs](../frontend/scripts/i18n-missing.cjs)
 - **Note:** Bangla strings in bn*.ts; permission and module labels keep their own labelBn in catalog/registry files.
 
 ### App-wide: API client & React Query hooks
