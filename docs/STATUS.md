@@ -39,14 +39,14 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | List data tools: filters on any field or property, saved views, bulk edit/export/delete, Students import wizard (students, guardians, enquiries) | Track G | [features/TG-data-tools.md](features/TG-data-tools.md) |
 | Bangla for every UI string (~1,030 new; coverage check `node frontend/scripts/i18n-missing.cjs` reports 0 missing) | Track L (strings) | `frontend/src/i18n/bn.missing.ts` |
 | Staff/teacher record page `/staff/:userId` (overview, BD details, classes & subjects, attendance, leave, payroll, documents, timeline) + Associations panel on student profiles, 18 API tests | Track E | [features/E-record-pages.md](features/E-record-pages.md) |
+| UAT minor/cosmetic batch: 52 of 57 open bugs fixed (15 duplicates), 9 API tests | UAT | [qa/BUG_TRACKER.csv](qa/BUG_TRACKER.csv) |
+| Today screen: pending parent TrxIDs, families overdue, one `GET /today/summary` call, 12 API tests | Strategy | [features/today-followups.md](features/today-followups.md) |
 
 ## In progress
 
 Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), Next: the L UI pass (D, G, L strings and E merged 2026-12-13).
 
-- **UAT minor/cosmetic bug batch:** branch `fix/uat-minor` in `../sms-uatfix2`, part done (stopped at B108/B109 on the usage limit, 2026-12-13); resume, then `/verify`.
-
-- **Track F leftovers:** 23 minor and 11 cosmetic bugs still open; 6 need an owner decision (B046, B053, B067, B069, B094, B017). See the tracker.
+- **UAT leftovers:** B109 (campaigns stuck "Sending" after a restart with background jobs off) still open. Owner decisions: B046, B053, B067, B069, B094, B017, B032 (GR number held until approval needs an application-number field). See the tracker.
 
 ## Strategy (2026-11-30)
 
@@ -67,7 +67,7 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 
 ## Next up
 
-0. Finish T16 file uploads (then a screenshot upload for P1b TrxIDs); then the first acting AI skill (overdue fee recovery by SMS). P1b follow-up: notify the parent on reject. Today screen follow-ups: show pending parent TrxIDs (`GET /fees/manual/submissions?status=PENDING` returns `pending`), family-level overdue count, light `GET /today/summary`. Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
+0. Finish T16 file uploads (then a screenshot upload for P1b TrxIDs); then the first acting AI skill (overdue fee recovery by SMS). Legal follow-up: store consent timestamp + policy version server-side; Turnstile widget on /apply before setting `TURNSTILE_SECRET_KEY`.
 1. Check the P1b TrxID formats against real bKash/Nagad receipts. (Paid bKash gateway deferred until after MVP.)
 2. Remaining tracks from the Islamic/ops plan: T7 tutor payouts, T10 class discussions, T11 event RSVP, T12 shared mailbox, T13 report builder, T14 school groups.
 3. Later: online fee payment into each school's own merchant account.
