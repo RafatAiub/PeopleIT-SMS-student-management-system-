@@ -1,3 +1,4 @@
+import { listToolsOf } from '../data-tools/dataTools.list';
 import { Request, Response, NextFunction } from 'express';
 import * as guardianService from './guardian.service';
 import { successResponse, paginatedResponse } from '../../utils/response';
@@ -19,7 +20,7 @@ async function viewerOf(req: Request): Promise<guardianService.GuardianViewer> {
 
 export async function listGuardians(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { guardians, total } = await guardianService.listGuardians(req.tenantId!, req.query as never, await viewerOf(req));
+    const { guardians, total } = await guardianService.listGuardians(req.tenantId!, req.query as never, await viewerOf(req), await listToolsOf(req, 'GUARDIAN'));
     const visible = await presentRows(req.tenantId!, 'GUARDIAN', await actorOf(req), guardians);
     paginatedResponse(res, visible, total, Number(req.query.page) || 1, Number(req.query.pageSize) || 20);
   } catch (error) { next(error); }

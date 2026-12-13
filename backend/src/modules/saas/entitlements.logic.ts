@@ -52,6 +52,7 @@ export const FEATURE_CATALOG = {
   tutor_payouts: 'Tutor sessions & payouts',
   appointments: 'Parent–teacher appointments',
   mailbox: 'Shared school mailbox',
+  data_tools: 'List tools: filters, saved views, bulk edit & import',
 } as const;
 
 export const LIMIT_CATALOG = {

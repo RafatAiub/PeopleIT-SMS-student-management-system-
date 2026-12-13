@@ -18,6 +18,8 @@ import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
 import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
 import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
 import { usePropertyColumns } from '@/components/properties/PropertyColumns';
+import { useListTools } from '@/components/datatools/useListTools';
+import { ListToolsBar, useBulkActions } from '@/components/datatools/ListToolsBar';
 import { checkBanglaName, checkBdMobileRequired, checkNid, cleanDigits, clean, normalizeBdMobile } from '@/lib/bdFields'; // Track D
 import { fieldErrors } from '@/lib/properties.api';
 import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
@@ -64,6 +66,11 @@ const ParentsList = () => {
   // T17 custom properties of GUARDIAN.
   const { definitions: propertyDefs } = useFormProperties('GUARDIAN');
   const propertyCols = usePropertyColumns('GUARDIAN', 'guardians-list');
+  // Track G: saved views, filters, column choice, bulk actions.
+  const listTools = useListTools('GUARDIAN', [
+    ...['no', 'parent', 'gender', 'dob', 'occupation'].map((key) => ({ key })),
+    ...propertyCols.dataColumns<ParentRow>().map((c) => ({ key: c.key, defaultHidden: c.defaultHidden })),
+  ]);
   const [props, setProps] = useState<PropertyValues>({});
   const [propErrors, setPropErrors] = useState<Record<string, string>>({});
   const [bdErrors, setBdErrors] = useState<Record<string, string>>({});
@@ -73,7 +80,7 @@ const ParentsList = () => {
     setLoading(true);
     try {
       const res = await apiClient.get('/guardians', {
-        params: { page: params.page, pageSize: params.pageSize, search: debouncedSearch || undefined },
+        params: { page: params.page, pageSize: params.pageSize, search: debouncedSearch || undefined, ...listTools.params },
       });
       setParents(res.data.data || []);
       setTotal(res.data.meta?.total || 0);
@@ -88,7 +95,7 @@ const ParentsList = () => {
   useEffect(() => {
     fetchParents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.page, params.pageSize, debouncedSearch]);
+  }, [params.page, params.pageSize, debouncedSearch, listTools.paramsKey]);
 
   const openEdit = (row: ParentRow) => {
     setEditTarget(row);
@@ -202,6 +209,8 @@ const ParentsList = () => {
     ...propertyCols.dataColumns<ParentRow>(),
   ];
 
+  const bulk = useBulkActions<ParentRow>(listTools, { columns, exportName: canDelete ? 'guardians' : undefined, noun: t('guardians'), onChanged: () => fetchParents() });
+
   const openFamily = useOpenFamily();
   const actions: RowAction<ParentRow>[] = [
     { label: t('Details'), icon: 'view', onClick: (row) => setDetailTarget(row) },
@@ -253,7 +262,8 @@ const ParentsList = () => {
       </div>
 
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
-        <div className="p-4">
+        <div className="p-4 space-y-4">
+          <ListToolsBar tools={listTools} />
           <DataTable
             data={parents}
             columns={columns}
@@ -268,11 +278,17 @@ const ParentsList = () => {
             pageSize={params.pageSize}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            selectable={bulk.selectable}
+            bulkActions={bulk.render}
+            hiddenColumns={listTools.enabled ? listTools.hiddenColumns : undefined}
+            onHiddenColumnsChange={listTools.setHiddenColumns}
             emptyTitle="No parents found"
             emptyDescription="Parents are added from Students Admission or Online Registrations."
           />
         </div>
       </div>
+
+      {bulk.modals}
 
       <Modal isOpen={!!editTarget} onClose={() => setEditTarget(null)} className="max-w-2xl space-y-5">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">Edit Parent</h3>

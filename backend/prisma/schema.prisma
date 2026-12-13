@@ -6235,6 +6235,30 @@ model FileObject {
   @@index([status, createdAt])
 }
 
+// ── Track G: saved list views (filters, columns, sort) ─────────────────────
+// Personal (only the owner) or shared with the whole school (isShared).
+// entity = a properties.entities key (STUDENT, GUARDIAN, ENQUIRY …).
+model SavedView {
+  id            String   @id @default(cuid())
+  institutionId String
+  userId        String
+  entity        String
+  name          String
+  // [{ field, op, value }] + match (see data-tools/dataTools.logic.ts)
+  filters       Json?
+  // visible column keys, in order
+  columns       Json?
+  // { field, dir }
+  sort          Json?
+  isShared      Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([institutionId, entity])
+  @@index([institutionId, userId])
+}
+
 // Track H: AI provider/model choice per task, on/off per task and monthly caps.
 // One row per school (institutionId) plus one platform-default row
 // (scopeKey = 'PLATFORM', institutionId NULL) that super admins edit.

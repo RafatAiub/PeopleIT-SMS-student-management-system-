@@ -1,3 +1,4 @@
+import type { ListTools } from '../data-tools/dataTools.where';
 import crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
@@ -49,8 +50,8 @@ async function getOrThrow(institutionId: string, id: string) {
   return enquiry;
 }
 
-export function listEnquiries(institutionId: string, query: EnquiryQueryDtoType, actor?: Actor) {
-  return repo.list(institutionId, { ...query, ownerUserId: query.mine === 'true' ? actor?.userId ?? undefined : undefined });
+export function listEnquiries(institutionId: string, query: EnquiryQueryDtoType, actor?: Actor, tools: ListTools = {}) {
+  return repo.list(institutionId, { ...query, ownerUserId: query.mine === 'true' ? actor?.userId ?? undefined : undefined }, tools);
 }
 
 export async function getBoard(institutionId: string, query: BoardQueryDtoType) {

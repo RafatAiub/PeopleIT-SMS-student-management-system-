@@ -1,3 +1,4 @@
+import { withTools, type ListTools } from '../data-tools/dataTools.where';
 import { Prisma } from '@prisma/client';
 import { wordSearch } from '../../utils/nameSearch';
 import { prisma } from '../../config/prisma';
@@ -30,7 +31,7 @@ export interface GuardianScope {
   sectionIds?: string[];
 }
 
-export async function findAll(institutionId: string, query: GuardianQueryDtoType, scope: GuardianScope = {}) {
+export async function findAll(institutionId: string, query: GuardianQueryDtoType, scope: GuardianScope = {}, tools: ListTools = {}) {
   const { page, pageSize, search } = query;
   const skip = (page - 1) * pageSize;
 
@@ -40,15 +41,17 @@ export async function findAll(institutionId: string, query: GuardianQueryDtoType
     ...wordSearch(search, ['firstName', 'lastName', 'phone', 'email']), // B026
   };
 
+  // Track G: field/property filters ANDed with the list's own filters.
+  const scoped = withTools(where, tools);
   const [guardians, total] = await prisma.$transaction([
     prisma.guardian.findMany({
-      where,
+      where: scoped,
       select: guardianSelect,
       skip,
       take: pageSize,
-      orderBy: { createdAt: 'desc' },
+      orderBy: tools.toolsOrderBy ? [tools.toolsOrderBy, { id: 'asc' }] : { createdAt: 'desc' },
     }),
-    prisma.guardian.count({ where }),
+    prisma.guardian.count({ where: scoped }),
   ]);
 
   return { guardians, total };

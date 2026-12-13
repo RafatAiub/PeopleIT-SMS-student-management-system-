@@ -79,6 +79,15 @@ export const MODULE_REGISTRY = [
     description: "Incoming email to the school's address shown as threads and assigned to staff.",
     descriptionBn: 'স্কুলের ঠিকানায় আসা ইমেইল থ্রেড আকারে দেখা যায় এবং কর্মীদের দায়িত্ব দেওয়া যায়।',
   },
+  {
+    key: 'data_tools',
+    group: 'optional',
+    defaultEnabled: true,
+    label: 'List tools: filters, saved views, bulk edit & import',
+    labelBn: 'তালিকার টুল: ফিল্টার, সংরক্ষিত ভিউ, একসঙ্গে সম্পাদনা ও ইমপোর্ট',
+    description: 'Filter lists by any field or custom property, save views as tabs, edit or delete many records at once and import spreadsheets.',
+    descriptionBn: 'যেকোনো ফিল্ড বা কাস্টম প্রপার্টি দিয়ে তালিকা ফিল্টার, ভিউ ট্যাব হিসেবে সংরক্ষণ, একসঙ্গে অনেক রেকর্ড সম্পাদনা বা মুছে ফেলা এবং স্প্রেডশিট ইমপোর্ট।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

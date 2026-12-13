@@ -1,3 +1,4 @@
+import { listToolsOf } from '../data-tools/dataTools.list';
 import { Request, Response, NextFunction } from 'express';
 import { paginatedResponse, successResponse } from '../../utils/response';
 import { ValidationError } from '../../utils/AppError';
@@ -29,7 +30,7 @@ function tenant(req: Request): string {
 
 export const list = wrap(async (req, res) => {
   const query = req.query as never as { page: number; pageSize: number };
-  const { items, total } = await service.listEnquiries(tenant(req), query as never, actor(req));
+  const { items, total } = await service.listEnquiries(tenant(req), query as never, actor(req), await listToolsOf(req, 'ENQUIRY'));
   // T17: custom properties the viewer may see (list columns / CSV export).
   const visible = await presentRows(tenant(req), 'ENQUIRY', await actorOf(req), items as { customFields?: unknown; branchId?: string | null }[], (r) => r.branchId);
   paginatedResponse(res, visible, total, query.page, query.pageSize);
