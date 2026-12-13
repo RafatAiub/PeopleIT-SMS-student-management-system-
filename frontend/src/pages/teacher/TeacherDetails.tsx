@@ -230,7 +230,7 @@ const TeacherDetails = () => {
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
         <div className="p-4">
           {isError ? (
-            <ErrorState title="Failed to load teachers" onRetry={() => refetch()} />
+            <ErrorState compact title={translate('Could not load teachers')} onRetry={() => refetch()} />
           ) : (
             <DataTable
               data={teachers}

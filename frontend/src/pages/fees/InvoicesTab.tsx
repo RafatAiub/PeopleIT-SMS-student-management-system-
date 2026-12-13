@@ -3,7 +3,7 @@ import { FileText, DollarSign, Landmark, AlertCircle } from 'lucide-react';
 import { DataTable, type Column } from '../../components/DataTable/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { StatCard, Select, ErrorState } from '../../components/ui';
-import { formatCurrency, formatDate } from '../../i18n';
+import { formatCurrency, formatDate, useT } from '../../i18n';
 import { useTableParams } from '../../hooks/useTableParams';
 import { useInvoicesList } from './hooks';
 import { InvoicePrintToolbar } from './PrintDocuments'; // P3 bulk print + export
@@ -25,6 +25,7 @@ interface InvoicesTabProps {
 
 export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRowClick, onRecordPayment }) => {
   const { params, debouncedSearch, setPage, setPageSize, setSearch } = useTableParams();
+  const t = useT(); // Track L
   const [status, setStatus] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]); // P3
 
@@ -119,7 +120,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
   }
 
   if (isError) {
-    return <ErrorState onRetry={() => refetch()} message="Failed to load invoices." />;
+    return <ErrorState compact onRetry={() => refetch()} title={t('Could not load invoices')} />;
   }
 
   return (

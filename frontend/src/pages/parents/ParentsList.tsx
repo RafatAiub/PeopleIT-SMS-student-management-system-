@@ -6,6 +6,7 @@ import { useTableParams } from '../../hooks/useTableParams';
 import { DataTable, Column, RowAction } from '../../components/DataTable/DataTable';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
+import { ErrorState } from '../../components/ui/Feedback';
 import { useOpenFamily } from '../families/useOpenFamily';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { showUndoToast } from '../../components/common/undoToast';
@@ -53,6 +54,7 @@ const ParentsList = () => {
   const [parents, setParents] = useState<ParentRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false); // Track L: inline error + Retry instead of an empty table
   const { params, debouncedSearch, setPage, setPageSize, setSearch } = useTableParams();
 
   const t = useT();
@@ -78,6 +80,7 @@ const ParentsList = () => {
 
   const fetchParents = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const res = await apiClient.get('/guardians', {
         params: { page: params.page, pageSize: params.pageSize, search: debouncedSearch || undefined, ...listTools.params },
@@ -86,7 +89,7 @@ const ParentsList = () => {
       setTotal(res.data.meta?.total || 0);
     } catch (error) {
       console.error('Failed to fetch parents', error);
-      toast.error('Failed to load parents');
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -264,12 +267,15 @@ const ParentsList = () => {
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
         <div className="p-4 space-y-4">
           <ListToolsBar tools={listTools} />
+          {loadError ? (
+            <ErrorState compact title={t('Could not load parents')} onRetry={fetchParents} />
+          ) : (
           <DataTable
             data={parents}
             columns={columns}
             actions={actions}
             isLoading={loading}
-            searchPlaceholder="Search by name, email or mobile..."
+            searchPlaceholder={t('Search by name, email or mobile...')}
             serverSearch
             onSearch={setSearch}
             serverPagination
@@ -282,9 +288,10 @@ const ParentsList = () => {
             bulkActions={bulk.render}
             hiddenColumns={listTools.enabled ? listTools.hiddenColumns : undefined}
             onHiddenColumnsChange={listTools.setHiddenColumns}
-            emptyTitle="No parents found"
-            emptyDescription="Parents are added from Students Admission or Online Registrations."
+            emptyTitle={t('No parents found')}
+            emptyDescription={t('Parents are added from Students Admission or Online Registrations.')}
           />
+          )}
         </div>
       </div>
 
