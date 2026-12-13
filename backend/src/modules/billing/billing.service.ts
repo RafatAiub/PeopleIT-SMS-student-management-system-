@@ -77,6 +77,12 @@ export async function getPlans() {
   return billingRepository.listActivePlansWithPrices();
 }
 
+/** Like getMySubscription, but null (not 404) when the school has none (B036). */
+export async function findMySubscription(tenantId: string) {
+  const subscription = await billingRepository.findSubscriptionByInstitutionId(tenantId);
+  return subscription ? getMySubscription(tenantId) : null;
+}
+
 export async function getMySubscription(tenantId: string) {
   const subscription = await billingRepository.findSubscriptionByInstitutionId(tenantId);
   if (!subscription) {

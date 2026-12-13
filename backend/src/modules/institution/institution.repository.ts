@@ -2,6 +2,21 @@ import { prisma } from '../../config/prisma';
 import { PLATFORM_INSTITUTION_SLUG } from '../../config/platformInstitution';
 import type { UpdateWebsiteConfigDtoType } from './institution.dto';
 
+// Track D: Bangladesh profile fields (non-sensitive; read by every role like the rest of /website).
+const INSTITUTION_BD_SELECT = {
+  nameBn: true,
+  eiin: true,
+  institutionType: true,
+  educationBoard: true,
+  boardInstituteCode: true,
+  boardCentreCode: true,
+  addressDivision: true,
+  addressDistrict: true,
+  addressUpazila: true,
+  addressUnion: true,
+  addressPostCode: true,
+} as const;
+
 export async function findById(id: string) {
   return prisma.institution.findUnique({
     where: { id },
@@ -20,6 +35,7 @@ export async function findById(id: string) {
       aboutText: true,
       contactEmail: true,
       contactPhone: true,
+      ...INSTITUTION_BD_SELECT, // Track D
     },
   });
 }
@@ -51,6 +67,7 @@ export async function updateWebsiteConfig(id: string, data: UpdateWebsiteConfigD
       aboutText: true,
       contactEmail: true,
       contactPhone: true,
+      ...INSTITUTION_BD_SELECT, // Track D
     },
   });
 }

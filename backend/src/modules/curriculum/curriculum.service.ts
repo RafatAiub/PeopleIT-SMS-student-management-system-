@@ -82,3 +82,11 @@ export async function deleteSubject(institutionId: string, id: string) {
   await curriculumRepository.deleteSubject(id);
   logger.info('Subject deleted', { subjectId: id, institutionId });
 }
+
+// Track D: subject type + board mark distribution on one offering.
+export async function updateOffering(institutionId: string, id: string, data: import('./curriculum.dto').UpdateOfferingDtoType) {
+  const updated = await curriculumRepository.updateOffering(institutionId, id, data);
+  if (!updated) throw new NotFoundError(`Subject offering with ID '${id}' not found`);
+  logger.info('Subject offering updated', { offeringId: id, institutionId });
+  return updated;
+}

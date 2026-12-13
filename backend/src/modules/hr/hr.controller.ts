@@ -103,7 +103,7 @@ export async function payPayroll(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const payroll = await hrService.payPayroll(req.tenantId!, req.params.id);
+    const payroll = await hrService.payPayroll(req.tenantId!, req.params.id, req.body ?? {});
     successResponse(res, payroll, 'Payroll marked as paid successfully');
   } catch (error) {
     next(error);

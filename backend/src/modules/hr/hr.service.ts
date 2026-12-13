@@ -489,7 +489,11 @@ export async function listPayrolls(institutionId: string, query: PayrollQueryDto
   return { payrolls: payrolls.map(mapPayroll), total, summary };
 }
 
-export async function payPayroll(institutionId: string, id: string) {
+export async function payPayroll(
+  institutionId: string,
+  id: string,
+  payment: { paymentMethod?: string | null; paymentRef?: string | null } = {},
+) {
   const payroll = await hrRepository.findPayrollById(institutionId, id);
   if (!payroll) {
     throw new NotFoundError(`Payroll record with ID '${id}' not found`);
@@ -499,7 +503,7 @@ export async function payPayroll(institutionId: string, id: string) {
     throw new ConflictError(`Payroll record with ID '${id}' is already paid`);
   }
 
-  const updated = await hrRepository.updatePayrollStatus(institutionId, id, 'PAID', new Date());
+  const updated = await hrRepository.updatePayrollStatus(institutionId, id, 'PAID', new Date(), payment);
   logger.info('Payroll status updated to PAID', { payrollId: id, institutionId });
   return mapPayroll(updated);
 }

@@ -9,6 +9,9 @@ export const CreateLeaveTypeDto = z.object({
   description: z.string().max(500).optional(),
   isPaid: z.boolean().default(true),
   color: z.string().max(20).optional(),
+  // Track D: days allowed per year (null = no limit) and carry-forward
+  annualEntitlementDays: z.preprocess((v) => (v === '' ? null : v), z.coerce.number().int().min(0).max(366).nullable().optional()),
+  carryForward: z.boolean().optional(),
 });
 
 export const UpdateLeaveTypeDto = CreateLeaveTypeDto.partial().extend({

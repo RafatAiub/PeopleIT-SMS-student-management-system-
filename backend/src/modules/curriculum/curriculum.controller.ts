@@ -52,3 +52,13 @@ export async function deleteSubject(req: Request, res: Response, next: NextFunct
     next(error);
   }
 }
+
+// Track D: subject type + board mark distribution on one offering.
+export async function updateOffering(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const offering = await curriculumService.updateOffering(req.tenantId!, req.params.id, req.body);
+    successResponse(res, offering, 'Subject offering updated');
+  } catch (error) {
+    next(error);
+  }
+}

@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
-import { Plus, Filter, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Filter, Pencil, Trash2, KeyRound, ShieldOff, Copy } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import apiClient from '@/api/client';
+import { useT } from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
 import { useTableParams } from '@/hooks/useTableParams';
 import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
-import { PageHeader, Button, Badge, Tabs, ErrorState } from '@/components/ui';
+import { PageHeader, Button, Badge, Tabs, ErrorState, Modal } from '@/components/ui';
 import PendingRegistrations from './PendingRegistrations';
 import UserFormDrawer from './UserFormDrawer';
 import { useDeleteUser, usePendingRegistrations, useUsersList } from './users.queries';
@@ -35,6 +39,23 @@ export default function Users() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserRow | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserRow | null>(null);
+
+  // B078: admin resets a user's two-step verification or password.
+  const t = useT();
+  const [resetTarget, setResetTarget] = useState<{ row: UserRow; kind: '2fa' | 'password' } | null>(null);
+  const [newPassword, setNewPassword] = useState<{ name: string; password: string } | null>(null);
+  const resetMutation = useMutation({
+    mutationFn: async ({ row, kind }: { row: UserRow; kind: '2fa' | 'password' }) =>
+      (await apiClient.post(`/users/${row.id}/${kind === '2fa' ? 'reset-2fa' : 'reset-password'}`, {})).data.data,
+    onSuccess: (out, { row, kind }) => {
+      setResetTarget(null);
+      if (kind === 'password') setNewPassword({ name: `${row.firstName} ${row.lastName}`, password: out.password });
+      else toast.success(t('Two-step verification is off. They can sign in with their password and turn it on again.'));
+    },
+    onError: (err: any) => toast.error(err?.response?.data?.message ?? t('Could not reset. Try again.')),
+  });
+  const canResetSignIn = (row: UserRow) =>
+    currentUserRole === 'ADMIN' && row.role !== 'ADMIN' && row.role !== 'SUPER_ADMIN' && row.id !== user?.id;
 
   const openCreate = () => {
     setDrawerMode('create');
@@ -131,6 +152,28 @@ export default function Users() {
             >
               <Pencil className="w-4 h-4" />
             </button>
+            {canResetSignIn(row) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setResetTarget({ row, kind: 'password' })}
+                  aria-label={t('Reset password')}
+                  title={t('Reset password')}
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResetTarget({ row, kind: '2fa' })}
+                  aria-label={t('Turn off two-step verification')}
+                  title={t('Turn off two-step verification')}
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                >
+                  <ShieldOff className="w-4 h-4" />
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setUserToDelete(row)}
@@ -229,6 +272,40 @@ export default function Users() {
         onConfirm={handleConfirmDelete}
         onCancel={() => setUserToDelete(null)}
       />
+
+      <ConfirmModal
+        isOpen={!!resetTarget}
+        title={resetTarget?.kind === '2fa' ? t('Turn off two-step verification') : t('Reset password')}
+        message={
+          resetTarget?.kind === '2fa'
+            ? t('Turn off two-step verification for {name}? Their backup codes stop working and they are signed out on every device.', { name: `${resetTarget?.row.firstName ?? ''} ${resetTarget?.row.lastName ?? ''}` })
+            : t('Give {name} a new password? Their old password stops working and they are signed out on every device.', { name: `${resetTarget?.row.firstName ?? ''} ${resetTarget?.row.lastName ?? ''}` })
+        }
+        confirmLabel={resetTarget?.kind === '2fa' ? t('Turn off') : t('Reset password')}
+        variant="danger"
+        isLoading={resetMutation.isPending}
+        onConfirm={() => resetTarget && resetMutation.mutate(resetTarget)}
+        onCancel={() => setResetTarget(null)}
+      />
+
+      <Modal isOpen={!!newPassword} onClose={() => setNewPassword(null)} title={t('New password')} size="sm">
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          {t('Share this password with {name}. It is shown only once.', { name: newPassword?.name ?? '' })}
+        </p>
+        <div className="mt-3 flex items-center gap-2">
+          <code className="flex-1 rounded-lg bg-slate-100 dark:bg-white/10 px-3 py-2 font-mono text-sm">{newPassword?.password}</code>
+          <Button
+            variant="secondary"
+            leftIcon={<Copy className="w-4 h-4" />}
+            onClick={() => {
+              if (newPassword) navigator.clipboard?.writeText(newPassword.password);
+              toast.success(t('Copied'));
+            }}
+          >
+            {t('Copy')}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

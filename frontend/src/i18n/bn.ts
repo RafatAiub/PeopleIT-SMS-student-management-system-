@@ -14,9 +14,13 @@ import { bnPropertyFields } from './bn.propertyFields'; // T17 property forms + 
 import { bnLegal } from '../pages/legal/legal.i18n'; // legal pages chrome
 import { bnP0Fix } from './bn.p0fix'; // Track A P0 fixes
 import { bnDataTools } from './bn.dataTools'; // Track G filters, views, bulk edit, import
+import { bnAiConfig } from './bn.aiConfig'; // Track H AI settings + usage
+import { bnUatFix } from './bn.uatfix'; // Track F UAT bug fixes
+import { bnBdFields } from './bn.bdFields'; // Track D
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
+  ...bnBdFields, // Track D (first, so every other dictionary wins on a shared key)
   ...bnAppointments,
   ...bnManualPay, // P1b
   ...bnFeeManualPay, // P1b parent → school TrxIDs
@@ -28,6 +32,8 @@ export const bn: Record<string, string> = {
   ...bnLegal, // legal pages
   ...bnP0Fix, // Track A P0 fixes
   ...bnDataTools, // Track G data tools
+  ...bnAiConfig, // Track H AI settings + usage
+  ...bnUatFix, // Track F UAT bug fixes
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

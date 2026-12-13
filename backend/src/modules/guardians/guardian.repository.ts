@@ -1,5 +1,6 @@
 import { withTools, type ListTools } from '../data-tools/dataTools.where';
 import { Prisma } from '@prisma/client';
+import { wordSearch } from '../../utils/nameSearch';
 import { prisma } from '../../config/prisma';
 import type { CreateGuardianDtoType, UpdateGuardianDtoType, GuardianQueryDtoType, LinkGuardianDtoType } from './guardian.dto';
 
@@ -16,6 +17,7 @@ const guardianSelect = {
   email: true,
   occupation: true,
   nidNumber: true,
+  nameBn: true, // Track D
   dateOfBirth: true,
   gender: true,
   avatarUrl: true,
@@ -36,16 +38,7 @@ export async function findAll(institutionId: string, query: GuardianQueryDtoType
   const where = {
     institutionId,
     ...(scope.sectionIds ? { students: { some: { student: { sectionId: { in: scope.sectionIds } } } } } : {}),
-    ...(search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { phone: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-          ],
-        }
-      : {}),
+    ...wordSearch(search, ['firstName', 'lastName', 'phone', 'email']), // B026
   };
 
   // Track G: field/property filters ANDed with the list's own filters.

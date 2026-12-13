@@ -24,15 +24,22 @@ export const LibrarianDashboard: React.FC = () => {
     queryFn: async () => (await apiClient.get('/library/issues', { params: { status: 'ISSUED', page: 1, pageSize: 10 } })).data,
   });
 
-  if (booksQuery.isLoading || issuedQuery.isLoading) return <DashboardSkeleton />;
-  if (booksQuery.isError || issuedQuery.isError) {
-    return <ErrorState onRetry={() => { booksQuery.refetch(); issuedQuery.refetch(); }} message="Could not load library data." />;
+  // B048: count overdue on the server (stored OVERDUE + ISSUED past due), the
+  // same filter as Library > Issues > Overdue, not within the first 10 rows.
+  const overdueQuery = useQuery({
+    queryKey: ['library', 'issues', 'OVERDUE', 'count'],
+    queryFn: async () => (await apiClient.get('/library/issues', { params: { status: 'OVERDUE', page: 1, pageSize: 1 } })).data,
+  });
+
+  if (booksQuery.isLoading || issuedQuery.isLoading || overdueQuery.isLoading) return <DashboardSkeleton />;
+  if (booksQuery.isError || issuedQuery.isError || overdueQuery.isError) {
+    return <ErrorState onRetry={() => { booksQuery.refetch(); issuedQuery.refetch(); overdueQuery.refetch(); }} message="Could not load library data." />;
   }
 
   const booksTotal = booksQuery.data?.meta?.total ?? booksQuery.data?.data?.length ?? 0;
   const issuedList = issuedQuery.data?.data ?? [];
   const issuedTotal = issuedQuery.data?.meta?.total ?? issuedList.length;
-  const overdue = issuedList.filter((i: any) => new Date(i.dueDate) < new Date());
+  const overdueTotal: number = overdueQuery.data?.meta?.total ?? overdueQuery.data?.data?.length ?? 0;
 
   return (
     <div className="space-y-6">
@@ -41,7 +48,7 @@ export const LibrarianDashboard: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <StatCard label="Books in Catalog" value={booksTotal} icon={<BookOpen />} tone="primary" hint="Total titles" />
         <StatCard label="Currently Issued" value={issuedTotal} icon={<Library />} tone="info" hint="Checked out" />
-        <StatCard label="Overdue" value={overdue.length} icon={<AlertTriangle />} tone="danger" hint="Past due date" />
+        <StatCard label="Overdue" value={overdueTotal} icon={<AlertTriangle />} tone="danger" hint="Past due date" />
       </div>
 
       <div className="flex flex-wrap gap-3">

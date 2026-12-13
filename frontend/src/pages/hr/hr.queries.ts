@@ -140,7 +140,12 @@ export function useProcessPayroll() {
 export function usePayPayroll() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => apiClient.post(`/hr/payroll/${id}/pay`),
+    // Track D: optional payment method + reference.
+    mutationFn: ({ id, paymentMethod, paymentRef }: { id: string; paymentMethod?: string; paymentRef?: string }) =>
+      apiClient.post(`/hr/payroll/${id}/pay`, {
+        ...(paymentMethod ? { paymentMethod } : {}),
+        ...(paymentRef ? { paymentRef } : {}),
+      }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [PAYROLL_KEY] });
       toast.success('Payroll marked as paid.');

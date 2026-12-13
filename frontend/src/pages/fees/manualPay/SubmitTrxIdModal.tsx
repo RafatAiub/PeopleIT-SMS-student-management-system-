@@ -122,7 +122,8 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
           <p className="text-xs text-slate-600 dark:text-slate-400">{t('Use Send Money. Write the invoice number {n} as the reference.', { n: invoice.invoiceNo })}</p>
         </div>
         {settings.instructions && (
-          <Alert tone="info" title={t('How to pay')}>
+          // B011: these are the school's own words (shown as typed); our line above is the rule.
+          <Alert tone="info" title={t('Notes from the school')}>
             <span className="whitespace-pre-line">{settings.instructions}</span>
           </Alert>
         )}

@@ -39,11 +39,11 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 | A | Blockers and security bugs | `fix/p0-security` | none | Implemented and tested (35 API tests), merged 2026-12-11 |
 | B | Document and media storage (finish T16) | `feat/files` | none | Implemented and tested (30 API + 15 logic tests), merged 2026-12-11; screens wired but not all clicked through |
 | C | Property engine core (definitions, groups, 20 types, values, history, Manage Properties UI, form + record rendering) | `feat/properties` | B for file/image types | Implemented and tested (API + logic tests; browser smoke: Properties page, create property, student profile tabs), merged 2026-12-10 (`035b0f4`). See [T17-properties.md](../features/T17-properties.md) |
-| D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Not started |
+| D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Merged 2026-12-13 (`2b95fd8`) |
 | E | Record pages: Student and Teacher (tabs, documents, timeline, associations) | `feat/record-pages` | B, C, D | Not started |
-| F | Remaining major/minor bugs by module | `fix/uat-*` | A | Not started |
-| G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Built on `feat/data-tools`, waiting for `/verify` (Students, Guardians, Enquiries; Staff/Invoices not wired). See docs/features/TG-data-tools.md |
-| H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Partial (OpenRouter provider merged locally) |
+| F | Remaining major/minor bugs by module | `fix/uat-bugs` | A | Partial: 25 bugs fixed + 1 partial (B055); 16 API tests pass, 6 need an owner decision, 6 left to Tracks L/H; open minor/cosmetic bugs remain. Branch `fix/uat-bugs` (`925cfc1`, `e199f16`), not merged |
+| G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Not started |
+| H | TrxID rejection notice, AI provider settings per task, usage/cost tracking, Bangla quality checks | `feat/ai-config` | none | Implemented and tested (18 logic + 8 API + 5 reject-notice tests; settings/usage pages not clicked in a browser), merged 2026-12-10 (migration `20261214100000_ai_config_usage`; see docs/features/H-ai-config.md) |
 | I | AI agents with approval, in-app assistant | `feat/ai-agents` | H | Not started |
 | J | Finish UAT for academics, fees, AI/website/madrasa; automated tenant-isolation tests | n/a | A | Partial |
 | L | UI/UX pass with the `ui-ux-pro-max` and `ui-styling` skills (+ product-design agent): record pages, tables, forms, empty/loading/error states, mobile 390px, Bangla typography; also translate the ~1,009 UI strings that have no Bangla yet | `feat/ui-pass` | C, E | Not started (owner asked 2026-12-11; Track C already applies both skills) |

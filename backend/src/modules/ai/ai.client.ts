@@ -14,6 +14,12 @@
 // every configured provider fails, the template is returned (demo: true) with
 // `aiError` explaining why — a provider hiccup never breaks the screen.
 //
+// Track H: each task (lesson plan, question paper, report comment, translation,
+// chat, general) can name its own provider/model and be switched off in AI
+// settings (ai.settings.service.ts); the chosen one is tried first, then the
+// order above. Bangla output is checked (ai.quality.ts) and retried once on
+// the next provider/model. Every provider attempt goes to AiUsageLog.
+//
 // Every generation is logged to AiInteraction + UsageRecord(AI_CALL), with
 // the provider+model actually used (e.g. "gemini:gemini-flash-lite-latest").
 // Those tables arrive with the (not-yet-applied) Wave C migration, so logging
@@ -24,6 +30,9 @@ import Anthropic from '@anthropic-ai/sdk';
 import { UsageMetric } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
+import { betterBangla, checkBangla, type BanglaCheck } from './ai.quality';
+import { taskForFeature, type AiTask } from './ai.settings.logic';
+import { assertWithinAiCap, getEffectiveAiSettings, recordAiUsage } from './ai.settings.service';
 
 export const DEFAULT_MODEL = 'claude-haiku-4-5';
 export const DEFAULT_ADVANCED_MODEL = 'claude-sonnet-5';
@@ -128,8 +137,8 @@ interface CompletionRequest {
  * instructions first, volatile data in the user turn) so repeated calls can
  * reuse the prompt cache once prompts exceed the model's minimum cacheable length.
  */
-async function completeAnthropic(cfg: AiConfig, opts: CompletionRequest): Promise<CompletionResult> {
-  const model = opts.advanced ? cfg.advancedModel : cfg.model;
+async function completeAnthropic(cfg: AiConfig, opts: CompletionRequest, modelOverride?: string): Promise<CompletionResult> {
+  const model = modelOverride || (opts.advanced ? cfg.advancedModel : cfg.model);
   // Models other than Haiku run adaptive thinking by default, which shares the
   // max_tokens budget — give them headroom so short answers aren't cut off.
   const base = opts.maxTokens ?? 800;
@@ -183,8 +192,8 @@ interface GeminiResponse {
 }
 
 /** Gemini via the REST generateContent endpoint (key in the x-goog-api-key header, never the URL). */
-async function completeGemini(cfg: AiConfig, opts: CompletionRequest): Promise<CompletionResult> {
-  const model = cfg.geminiModel;
+async function completeGemini(cfg: AiConfig, opts: CompletionRequest, modelOverride?: string): Promise<CompletionResult> {
+  const model = modelOverride || cfg.geminiModel;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: opts.system }] },
@@ -252,10 +261,11 @@ interface OpenRouterResponse {
 }
 
 /** OpenRouter's OpenAI-compatible chat API. `models` lets OpenRouter fall back across the list. */
-async function completeOpenRouter(cfg: AiConfig, opts: CompletionRequest): Promise<CompletionResult> {
+async function completeOpenRouter(cfg: AiConfig, opts: CompletionRequest, modelOverride?: string): Promise<CompletionResult> {
+  const models = modelOverride ? [modelOverride] : cfg.openrouterModels;
   const body = JSON.stringify({
-    model: cfg.openrouterModels[0],
-    models: cfg.openrouterModels,
+    model: models[0],
+    models,
     messages: [
       { role: 'system', content: opts.system },
       { role: 'user', content: opts.prompt },
@@ -305,7 +315,7 @@ async function completeOpenRouter(cfg: AiConfig, opts: CompletionRequest): Promi
       return {
         text,
         provider: 'openrouter',
-        model: `openrouter:${json.model ?? cfg.openrouterModels[0]}`,
+        model: `openrouter:${json.model ?? models[0]}`,
         inputTokens: json.usage?.prompt_tokens ?? 0,
         outputTokens: json.usage?.completion_tokens ?? 0,
       };
@@ -321,50 +331,152 @@ async function completeOpenRouter(cfg: AiConfig, opts: CompletionRequest): Promi
 }
 
 /**
+ * The provider calls, behind one object so tests can replace them with
+ * jest.spyOn(aiProviders, 'openrouter') and never touch the network.
+ */
+export const aiProviders: Record<AiProvider, (cfg: AiConfig, opts: CompletionRequest, model?: string) => Promise<CompletionResult>> = {
+  anthropic: completeAnthropic,
+  openrouter: completeOpenRouter,
+  gemini: completeGemini,
+};
+
+const DEFAULT_ORDER: AiProvider[] = ['anthropic', 'openrouter', 'gemini'];
+
+export interface AiRoute {
+  provider: 'auto' | AiProvider;
+  /** Model id for that provider; null/undefined = the provider's env default. */
+  model?: string | null;
+}
+
+export interface PlannedAttempt {
+  provider: AiProvider;
+  model?: string;
+}
+
+function providerAvailable(cfg: AiConfig, p: AiProvider): boolean {
+  if (p === 'anthropic') return cfg.anthropicConfigured && !cfg.anthropicCoolingDown;
+  if (p === 'openrouter') return cfg.openrouterConfigured;
+  return cfg.geminiConfigured;
+}
+
+/**
+ * Attempt order: the task's chosen provider/model first (when its key is
+ * configured), then the default chain Anthropic → OpenRouter → Gemini. A
+ * chosen OpenRouter model is followed by OpenRouter's default list, so a
+ * retry can move to the next model as well as the next provider.
+ */
+export function planAttempts(cfg: AiConfig, route?: AiRoute | null): PlannedAttempt[] {
+  const plan: PlannedAttempt[] = [];
+  if (route && route.provider !== 'auto' && providerAvailable(cfg, route.provider)) {
+    plan.push(route.model ? { provider: route.provider, model: route.model } : { provider: route.provider });
+  }
+  for (const p of DEFAULT_ORDER) {
+    if (!providerAvailable(cfg, p)) continue;
+    if (plan.some((a) => a.provider === p && !a.model)) continue;
+    plan.push({ provider: p });
+  }
+  return plan;
+}
+
+export interface AttemptLog {
+  provider: AiProvider;
+  model: string | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  latencyMs: number;
+  success: boolean;
+  errorCode: string | null;
+  qualityFlag: 'BN_OK' | 'BN_LOW' | null;
+}
+
+export interface RoutedResult extends CompletionResult {
+  attempts: AttemptLog[];
+  /** Only set when the output language is Bangla. */
+  qualityFlag: 'BN_OK' | 'BN_RETRIED' | 'BN_LOW' | null;
+}
+
+function noteProviderFailure(provider: AiProvider, error: AiProviderError) {
+  if (provider === 'anthropic' && error.code === 'AUTH') {
+    anthropicUnavailableUntil = Date.now() + ANTHROPIC_COOLDOWN_MS;
+    logger.warn('AI: Anthropic rejected the configured API key — using the next provider for 10 minutes');
+  } else {
+    logger.warn(`AI: ${provider} call failed — trying the next provider`, { code: error.code, reason: error.message });
+  }
+}
+
+/**
+ * One generation along the planned attempts. With `language: 'bn'` the text
+ * is checked (checkBangla); a failing answer is retried once with the next
+ * provider/model, and the better of the two is returned with a quality flag.
+ * Throws AiProviderError when nothing usable came back. `attempts` lists
+ * every provider call made, for usage logging.
+ */
+export async function completeRouted(
+  opts: CompletionRequest & { language?: 'en' | 'bn'; postProcess?: (text: string) => string },
+  route?: AiRoute | null,
+): Promise<RoutedResult> {
+  const cfg = getAiConfig();
+  if (!cfg.configured) throw new AiProviderError('AI is not configured', 'NOT_CONFIGURED');
+  const attempts: AttemptLog[] = [];
+  const errors: AiProviderError[] = [];
+  let best: { r: CompletionResult; text: string; check: BanglaCheck } | null = null;
+  let qualityRetryUsed = false;
+
+  for (const a of planAttempts(cfg, route)) {
+    const started = Date.now();
+    try {
+      const r = await aiProviders[a.provider](cfg, opts, a.model);
+      const text = opts.postProcess ? opts.postProcess(r.text) : r.text;
+      if (!text) throw new AiProviderError('The AI model returned unusable text', 'EMPTY');
+      const log: AttemptLog = {
+        provider: r.provider,
+        model: r.model,
+        inputTokens: r.inputTokens,
+        outputTokens: r.outputTokens,
+        latencyMs: Date.now() - started,
+        success: true,
+        errorCode: null,
+        qualityFlag: null,
+      };
+      attempts.push(log);
+      if (opts.language !== 'bn') return { ...r, text, attempts, qualityFlag: null };
+
+      const check = checkBangla(text);
+      log.qualityFlag = check.ok ? 'BN_OK' : 'BN_LOW';
+      if (check.ok) return { ...r, text, attempts, qualityFlag: qualityRetryUsed ? 'BN_RETRIED' : 'BN_OK' };
+      logger.warn('AI: Bangla check failed', { model: r.model, issue: check.issue, banglaShare: check.banglaShare });
+      if (!best || betterBangla(best.check, check) === 'b') best = { r, text, check };
+      if (qualityRetryUsed) break;
+      qualityRetryUsed = true;
+    } catch (error) {
+      if (!(error instanceof AiProviderError)) throw error;
+      attempts.push({
+        provider: a.provider,
+        model: a.model ? `${a.provider}:${a.model}` : null,
+        inputTokens: null,
+        outputTokens: null,
+        latencyMs: Date.now() - started,
+        success: false,
+        errorCode: error.code,
+        qualityFlag: null,
+      });
+      errors.push(error);
+      noteProviderFailure(a.provider, error);
+    }
+  }
+
+  if (best) return { ...best.r, text: best.text, attempts, qualityFlag: 'BN_LOW' };
+  const last = errors[errors.length - 1] ?? new AiProviderError('No AI provider available', 'NOT_CONFIGURED');
+  throw Object.assign(last, { attempts });
+}
+
+/**
  * One generation, trying Anthropic, then OpenRouter, then Gemini. Throws
  * AiProviderError when no provider is configured or every configured provider failed.
  */
 export async function complete(opts: CompletionRequest): Promise<CompletionResult> {
-  const cfg = getAiConfig();
-  if (!cfg.configured) throw new AiProviderError('AI is not configured', 'NOT_CONFIGURED');
-  const errors: AiProviderError[] = [];
-
-  if (cfg.anthropicConfigured && !cfg.anthropicCoolingDown) {
-    try {
-      return await completeAnthropic(cfg, opts);
-    } catch (error) {
-      if (!(error instanceof AiProviderError)) throw error;
-      errors.push(error);
-      if (error.code === 'AUTH') {
-        anthropicUnavailableUntil = Date.now() + ANTHROPIC_COOLDOWN_MS;
-        logger.warn('AI: Anthropic rejected the configured API key — using the next provider for 10 minutes');
-      } else {
-        logger.warn('AI: Anthropic call failed — trying the next provider', { code: error.code });
-      }
-    }
-  }
-
-  if (cfg.openrouterConfigured) {
-    try {
-      return await completeOpenRouter(cfg, opts);
-    } catch (error) {
-      if (!(error instanceof AiProviderError)) throw error;
-      errors.push(error);
-      logger.warn('AI: OpenRouter call failed — trying the next provider', { code: error.code, reason: error.message });
-    }
-  }
-
-  if (cfg.geminiConfigured) {
-    try {
-      return await completeGemini(cfg, opts);
-    } catch (error) {
-      if (!(error instanceof AiProviderError)) throw error;
-      errors.push(error);
-      logger.warn('AI: Gemini call failed', { code: error.code });
-    }
-  }
-
-  throw errors[errors.length - 1] ?? new AiProviderError('No AI provider available', 'NOT_CONFIGURED');
+  const { attempts: _a, qualityFlag: _q, ...r } = await completeRouted(opts);
+  return r;
 }
 
 // ── Logging ─────────────────────────────────────────────────────────────────
@@ -449,12 +561,20 @@ export interface AiRunResult {
   /** Set when a key is configured but the real call failed and the template was used. */
   aiError?: string;
   interactionId: string | null;
+  /** Track H: Bangla output check (BN_OK | BN_RETRIED | BN_LOW), only for Bangla output. */
+  qualityFlag?: 'BN_OK' | 'BN_RETRIED' | 'BN_LOW' | null;
 }
 
 /**
- * Real model call (Anthropic → Gemini) when configured, otherwise (or on failure) the caller's
+ * Real model call when configured, otherwise (or on failure) the caller's
  * deterministic `demoText`. `postProcess` can tidy/validate model output
- * (e.g. trim to one paragraph); returning '' falls back to the template.
+ * (e.g. trim to one paragraph); returning '' moves on to the next provider
+ * and finally the template.
+ *
+ * Track H: the task's AI settings pick the provider/model (or switch the task
+ * off, which returns the template); the monthly cap is checked first and
+ * throws AiLimitError (429) with a friendly message; every provider attempt
+ * is written to AiUsageLog with tokens, latency and an estimated cost.
  */
 export async function runAi(
   ctx: AiCallContext,
@@ -468,30 +588,65 @@ export async function runAi(
     postProcess?: (text: string) => string;
     /** Skip logging (caller logs itself, e.g. to attach the id to a draft). */
     skipLog?: boolean;
+    /** Defaults to the feature's task (taskForFeature). */
+    task?: AiTask;
+    /** 'bn' turns on the Bangla quality check and one retry. */
+    language?: 'en' | 'bn';
   },
 ): Promise<AiRunResult> {
   const cfg = getAiConfig();
-  let result: AiRunResult;
-
+  const task = opts.task ?? taskForFeature(opts.feature);
+  const usageBase = { institutionId: ctx.institutionId, userId: ctx.userId, task, feature: opts.feature };
+  const template = (aiError?: string): AiRunResult => ({
+    text: opts.demoText,
+    demo: true,
+    provider: null,
+    model: null,
+    inputTokens: null,
+    outputTokens: null,
+    ...(aiError ? { aiError } : {}),
+    interactionId: null,
+  });
 
   if (!cfg.configured) {
-    result = { text: opts.demoText, demo: true, provider: null, model: null, inputTokens: null, outputTokens: null, interactionId: null };
+    const result = template();
     if (!opts.skipLog) {
       result.interactionId = await logAiCall(ctx, { feature: opts.feature, prompt: opts.prompt, response: opts.demoText, isDemo: true, status: 'SUCCESS' });
     }
+    await recordAiUsage([{ ...usageBase, provider: 'template', model: null, inputTokens: null, outputTokens: null, latencyMs: 0, success: true, errorCode: 'NOT_CONFIGURED', qualityFlag: null }]);
     return result;
   }
 
+  const settings = await getEffectiveAiSettings(ctx.institutionId);
+  const taskSetting = settings.tasks[task];
+  if (!taskSetting.enabled) {
+    const result = template('AI is turned off for this task in AI settings. Showing template output generated from your data instead.');
+    await recordAiUsage([{ ...usageBase, provider: 'template', model: null, inputTokens: null, outputTokens: null, latencyMs: 0, success: true, errorCode: 'TASK_OFF', qualityFlag: null }]);
+    return result;
+  }
+  await assertWithinAiCap(ctx.institutionId, settings);
+
   try {
-    const r = await complete({ system: opts.system, prompt: opts.prompt, maxTokens: opts.maxTokens, advanced: opts.advanced });
-    const text = opts.postProcess ? opts.postProcess(r.text) : r.text;
-    if (!text) throw new AiProviderError('The AI model returned unusable text', 'EMPTY');
-    result = { text, demo: false, provider: r.provider, model: r.model, inputTokens: r.inputTokens, outputTokens: r.outputTokens, interactionId: null };
+    const r = await completeRouted(
+      { system: opts.system, prompt: opts.prompt, maxTokens: opts.maxTokens, advanced: opts.advanced, language: opts.language, postProcess: opts.postProcess },
+      { provider: taskSetting.provider, model: taskSetting.model },
+    );
+    await recordAiUsage(r.attempts.map((a) => ({ ...usageBase, ...a, qualityFlag: a.qualityFlag === 'BN_LOW' ? 'BN_LOW' : a.success && r.qualityFlag ? r.qualityFlag : a.qualityFlag })));
+    const result: AiRunResult = {
+      text: r.text,
+      demo: false,
+      provider: r.provider,
+      model: r.model,
+      inputTokens: r.inputTokens,
+      outputTokens: r.outputTokens,
+      interactionId: null,
+      ...(opts.language === 'bn' ? { qualityFlag: r.qualityFlag } : {}),
+    };
     if (!opts.skipLog) {
       result.interactionId = await logAiCall(ctx, {
         feature: opts.feature,
         prompt: opts.prompt,
-        response: text,
+        response: r.text,
         model: r.model,
         inputTokens: r.inputTokens,
         outputTokens: r.outputTokens,
@@ -501,18 +656,14 @@ export async function runAi(
     }
     return result;
   } catch (error) {
+    const attempts = (error as { attempts?: AttemptLog[] }).attempts ?? [];
+    await recordAiUsage([
+      ...attempts.map((a) => ({ ...usageBase, ...a })),
+      { ...usageBase, provider: 'template', model: null, inputTokens: null, outputTokens: null, latencyMs: 0, success: true, errorCode: 'FALLBACK', qualityFlag: null },
+    ]);
     const message = error instanceof AiProviderError ? error.message : 'Unexpected AI error';
     logger.warn('AI: provider call failed — using template output', { feature: opts.feature, error: (error as Error).message });
-    result = {
-      text: opts.demoText,
-      demo: true,
-      provider: null,
-      model: null,
-      inputTokens: null,
-      outputTokens: null,
-      aiError: `${message}. Showing template output generated from your data instead.`,
-      interactionId: null,
-    };
+    const result = template(`${message}. Showing template output generated from your data instead.`);
     if (!opts.skipLog) {
       result.interactionId = await logAiCall(ctx, {
         feature: opts.feature,

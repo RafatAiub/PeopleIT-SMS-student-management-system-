@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ListToolsQueryShape } from '../data-tools/dataTools.where';
+import { banglaNameSchema, bdLocalMobileRequired, nidSchema } from '../../utils/bdFields';
 
 // =============================================================================
 // Guardian DTOs — Zod validation schemas
@@ -9,11 +10,14 @@ export const CreateGuardianDto = z.object({
   firstName: z.string().min(1, 'First name is required').max(100),
   lastName: z.string().min(1, 'Last name is required').max(100),
   relationship: z.string().min(1, 'Relationship is required').max(50),
-  phone: z.string().min(1, 'Phone is required').max(20),
+  // Track D: BD mobile (stored as 01XXXXXXXXX)
+  phone: bdLocalMobileRequired,
   email: z.string().email().optional(),
   address: z.string().max(500).optional(),
   occupation: z.string().max(100).optional(),
-  nidNumber: z.string().max(30).optional(),
+  // Track D: 10, 13 or 17 digits
+  nidNumber: nidSchema,
+  nameBn: banglaNameSchema,
   dateOfBirth: z.coerce.date().optional().nullable(),
   gender: z.preprocess((val) => typeof val === 'string' ? val.toUpperCase() : val, z.enum(['MALE', 'FEMALE', 'OTHER'])).optional().nullable(),
   avatarUrl: z.string().optional().nullable(),

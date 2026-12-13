@@ -28,6 +28,12 @@ import {
   validateCreateField,
   validateFields,
 } from './validation';
+import {
+  bdStudentCreatePayload,
+  checkBdMobileRequired,
+  emptyBdStudent,
+  validateBdStudent,
+} from '@/lib/bdFields';
 import { uploadFile } from '@/hooks/useFileUpload';
 import type { FilePurpose } from '@/lib/files.logic';
 
@@ -57,6 +63,11 @@ export function useAdmissionForm() {
   const [createFormData, setCreateFormData] = useState(emptyCreateFormData);
   const [createErrors, setCreateErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Track D: Bangladesh details (Bangla name, parents, structured addresses).
+  const [bdValues, setBdValues] = useState(emptyBdStudent);
+  const [bdErrors, setBdErrors] = useState<Record<string, string>>({});
+  const [guardianErrors, setGuardianErrors] = useState<Record<string, string>>({});
 
   const [photoFileName, setPhotoFileName] = useState('');
   const [birthCertificate, setBirthCertificate] = useState<UploadedFile | null>(null);
@@ -260,6 +271,7 @@ export function useAdmissionForm() {
   const handleGuardianChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setGuardianData((prev) => ({ ...prev, [name]: value, ...(name !== 'guardianId' ? { guardianId: '' } : {}) }));
+    if (guardianErrors[name]) setGuardianErrors((prev) => ({ ...prev, [name]: '' }));
     if (name === 'email') setGuardianQuery(value);
     markDirty();
   };
@@ -326,6 +338,9 @@ export function useAdmissionForm() {
   const resetAllState = () => {
     setCreateFormData(emptyCreateFormData());
     setCreateErrors({});
+    setBdValues(emptyBdStudent());
+    setBdErrors({});
+    setGuardianErrors({});
     setCustomFieldValues(initialValues(customFieldDefs));
     setCustomFieldErrors({});
     setPhotoFileName('');
@@ -343,6 +358,33 @@ export function useAdmissionForm() {
     if (target <= highestStepReached) setStep(target);
   };
 
+  /** Track D checks for the BD section (step 1) and the guardian (step 3). */
+  const checkBd = (): boolean => {
+    const errs = validateBdStudent(bdValues);
+    setBdErrors(errs);
+    const first = Object.keys(errs)[0];
+    if (!first) return true;
+    if (step !== 1) setStep(1);
+    setTimeout(() => document.querySelector<HTMLElement>(`[name="${first}"]`)?.focus(), 0);
+    toast.error('Please fix the highlighted fields');
+    return false;
+  };
+
+  const checkGuardian = (): boolean => {
+    const errs: Record<string, string> = {};
+    const hasInput = guardianData.firstName || guardianData.lastName || guardianData.phone;
+    if (!guardianData.guardianId && hasInput) {
+      const e = checkBdMobileRequired(guardianData.phone);
+      if (e) errs.phone = e;
+    }
+    setGuardianErrors(errs);
+    if (!errs.phone) return true;
+    if (step !== 3) setStep(3);
+    setTimeout(() => document.querySelector<HTMLElement>('[name="phone"]')?.focus(), 0);
+    toast.error('Please fix the highlighted fields');
+    return false;
+  };
+
   const goNext = () => {
     const fields = STEP_FIELDS[step];
     const nextErrors = validateFields(fields, createFormData, allSections);
@@ -355,6 +397,8 @@ export function useAdmissionForm() {
       toast.error('Please fix the highlighted fields');
       return;
     }
+    if (step === 1 && !checkBd()) return;
+    if (step === 3 && !checkGuardian()) return;
     if (step === CUSTOM_FIELDS_STEP && !checkCustomFields()) return;
     if (step < 5) {
       const next = (step + 1) as WizardStep;
@@ -385,6 +429,8 @@ export function useAdmissionForm() {
       toast.error('Please fix the highlighted fields');
       return;
     }
+    if (!checkBd()) return;
+    if (!checkGuardian()) return;
     if (!checkCustomFields()) return;
 
     setIsSubmitting(true);
@@ -421,6 +467,7 @@ export function useAdmissionForm() {
         emergencyContactName: createFormData.emergencyContactName.trim() || undefined,
         emergencyContactPhone: createFormData.emergencyContactPhone.trim() || undefined,
         emergencyContactRelation: createFormData.emergencyContactRelation.trim() || undefined,
+        ...bdStudentCreatePayload(bdValues),
         // Only sent when the institution has defined custom fields.
         customFields: customFieldDefs.length > 0 ? customFieldsToPayload(customFieldDefs, customFieldValues, 'create') : undefined,
       };
@@ -597,6 +644,12 @@ export function useAdmissionForm() {
     customFieldValues,
     customFieldErrors,
     handleCustomFieldsChange,
+
+    bdValues,
+    setBdValues,
+    bdErrors,
+    setBdErrors,
+    guardianErrors,
 
     handleCreateSubmit,
   };

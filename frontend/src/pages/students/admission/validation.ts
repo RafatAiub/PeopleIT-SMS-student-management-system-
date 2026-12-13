@@ -2,6 +2,7 @@
 // same fields, same regexes, same messages. Only reorganised so each wizard
 // step can run just its own subset, plus a full pass before the final submit.
 
+import { checkBdMobile } from '@/lib/bdFields';
 import type { CreateFormData, GuardianFormData, SectionOption, WizardStep } from './types';
 
 export const HOBBY_OPTIONS = ['Reading', 'Singing', 'Dancing'];
@@ -78,15 +79,16 @@ export const validateCreateField = (
   if (name === 'studentId') {
     if (!trimmed) return 'GR Number is required';
   }
+  // B027: any script's letters (Bangla names included), plus ZWNJ/ZWJ.
   if (name === 'firstName') {
     if (!trimmed) return 'First name is required';
     if (trimmed.length > 100) return 'First name must be under 100 characters';
-    if (!/^[A-Za-z .'-]+$/.test(trimmed)) return 'First name has invalid characters';
+    if (!/^[\p{L}\p{M}\u200C\u200D .'-]+$/u.test(trimmed)) return 'First name has invalid characters';
   }
   if (name === 'lastName') {
     if (!trimmed) return 'Last name is required';
     if (trimmed.length > 100) return 'Last name must be under 100 characters';
-    if (!/^[A-Za-z .'-]+$/.test(trimmed)) return 'Last name has invalid characters';
+    if (!/^[\p{L}\p{M}\u200C\u200D .'-]+$/u.test(trimmed)) return 'Last name has invalid characters';
   }
   if (name === 'email') {
     if (!trimmed) return 'Email is required to create the student login';
@@ -95,13 +97,9 @@ export const validateCreateField = (
   if (name === 'password' && value.length < 8) {
     return 'Password must be at least 8 characters';
   }
-  if (name === 'phone' && trimmed && !/^[+]?[\d\s()-]{7,20}$/.test(trimmed)) {
-    return 'Enter a valid phone number';
-  }
+  if (name === 'phone') return checkBdMobile(trimmed);
   // Optional — only checked when something was typed.
-  if (name === 'emergencyContactPhone' && trimmed && !/^[+]?[\d\s()-]{7,20}$/.test(trimmed)) {
-    return 'Enter a valid phone number';
-  }
+  if (name === 'emergencyContactPhone') return checkBdMobile(trimmed);
   if (name === 'rollNumber' && trimmed && !/^[A-Za-z0-9-]{1,50}$/.test(trimmed)) {
     return 'Roll number has invalid characters';
   }

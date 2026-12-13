@@ -147,6 +147,9 @@ export interface CategoryPayload {
   description?: string;
   amount: number;
   frequency: string;
+  /** Track D: '' clears. */
+  feeHeadType?: string;
+  nameBn?: string;
 }
 
 export function useCreateFeeCategory() {

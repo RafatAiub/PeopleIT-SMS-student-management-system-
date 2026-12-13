@@ -1,6 +1,7 @@
 import React from 'react';
 import { Input, Textarea } from '@/components/ui';
 import { HOBBY_OPTIONS } from './validation';
+import { BdStudentFields } from '@/components/bd/BdStudentFields';
 import type { AdmissionFormApi } from './useAdmissionForm';
 
 // Step 1: student's own identity + personal details + portal login. Same
@@ -37,7 +38,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
         <Input
           label="Mobile"
           name="phone"
-          placeholder="Mobile"
+          placeholder="01XXXXXXXXX"
           value={data.phone}
           onChange={handleCreateChange}
           onBlur={handleCreateBlur}
@@ -163,6 +164,9 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
         value={data.permanentAddress}
         onChange={handleCreateChange}
       />
+
+      {/* Track D: Bangladesh details */}
+      <BdStudentFields values={form.bdValues} onChange={form.setBdValues} errors={form.bdErrors} setErrors={form.setBdErrors} />
 
       {/* Health & emergency contact — optional, never blocks the wizard */}
       <div className="pt-1">

@@ -15,9 +15,11 @@ interface InvoiceCardProps {
   onPrintInvoice?: (invoice: InvoiceListItem) => void;
   /** P1b: "I paid the school by bKash / Nagad" — only when the school has it switched on. */
   onSubmitTrx?: (invoice: InvoiceListItem) => void;
+  /** B005: TrxID of a submission the school has not checked yet. */
+  pendingTrxId?: string | null;
 }
 
-export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, onPrintReceipt, onPrintInvoice, onSubmitTrx }) => {
+export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, onPrintReceipt, onPrintInvoice, onSubmitTrx, pendingTrxId }) => {
   const [expanded, setExpanded] = useState(false);
   const { data: detail, isLoading } = useInvoiceDetail(expanded ? invoice.id : null);
   const dueAmount = Number(invoice.dueAmount);
@@ -49,13 +51,19 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPayOnline, 
         )}
       </div>
 
+      {pendingTrxId && (
+        <p className="rounded-lg bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-200">
+          {t('Verification pending (TrxID {trx}). The school office will check it and send a receipt.', { trx: pendingTrxId })}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
           <Button size="sm" leftIcon={<CreditCard className="w-3.5 h-3.5" />} onClick={() => onPayOnline(invoice)}>
             Pay online
           </Button>
         )}
-        {onSubmitTrx && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
+        {onSubmitTrx && !pendingTrxId && invoice.status !== 'PAID' && invoice.status !== 'CANCELLED' && (
           <Button size="sm" variant="outline" leftIcon={<Smartphone className="w-3.5 h-3.5" />} onClick={() => onSubmitTrx(invoice)}>
             {t('Paid by bKash / Nagad')}
           </Button>

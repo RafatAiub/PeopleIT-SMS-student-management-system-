@@ -1,10 +1,21 @@
 import { z } from 'zod';
+import { HAS_BANGLA_LETTER } from '../../utils/bdFields';
+
+// Track D: fee head type (board / BD school fee heads)
+export const FEE_HEAD_TYPES = [
+  'TUITION', 'ADMISSION', 'SESSION', 'DEVELOPMENT', 'EXAM', 'BOARD_REGISTRATION', 'ID_CARD', 'TRANSPORT', 'HOSTEL', 'OTHER',
+] as const;
 
 export const CreateFeeCategorySchema = z.object({
   name: z.string().min(1, 'Name is required'),
   description: z.string().optional(),
   amount: z.number().positive('Amount must be positive'),
   frequency: z.enum(['MONTHLY', 'TERM', 'ONE_TIME', 'ANNUAL']),
+  feeHeadType: z.preprocess((v) => (v === '' ? null : v), z.enum(FEE_HEAD_TYPES).nullable().optional()),
+  nameBn: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.string().trim().max(100).refine((t) => HAS_BANGLA_LETTER.test(t), 'Use Bangla script for the Bangla name').nullable().optional(),
+  ),
 });
 
 export const UpdateFeeCategorySchema = CreateFeeCategorySchema.partial();

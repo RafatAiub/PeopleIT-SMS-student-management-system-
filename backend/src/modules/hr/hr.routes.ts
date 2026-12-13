@@ -17,6 +17,7 @@ import {
   PayrollIdParamDto,
   PayrollBatchDto,
   PayrollReportQueryDto,
+  PayPayrollDto,
 } from './hr.dto';
 import * as hrController from './hr.controller';
 
@@ -41,6 +42,6 @@ router.get('/payroll', ADMIN_AND_ACCOUNTANT_READ, validate({ query: PayrollQuery
 router.post('/payroll/batch', ADMIN_ONLY, validate({ body: PayrollBatchDto }), hrController.processPayrollBatch);
 router.get('/payroll/report', ADMIN_AND_ACCOUNTANT_READ, validate({ query: PayrollReportQueryDto }), hrController.getPayrollReport);
 router.get('/payroll/:id', ADMIN_AND_ACCOUNTANT_READ, validate({ params: PayrollIdParamDto }), hrController.getPayroll);
-router.post('/payroll/:id/pay', ADMIN_ONLY, validate({ params: PayrollIdParamDto }), hrController.payPayroll);
+router.post('/payroll/:id/pay', ADMIN_ONLY, validate({ params: PayrollIdParamDto, body: PayPayrollDto }), hrController.payPayroll);
 
 export default router;
