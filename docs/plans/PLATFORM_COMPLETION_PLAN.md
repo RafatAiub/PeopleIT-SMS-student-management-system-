@@ -39,7 +39,7 @@ Each track runs in its own worktree and branch, merges through `/verify`, and up
 | A | Blockers and security bugs | `fix/p0-security` | none | Implemented and tested (35 API tests), merged 2026-12-11 |
 | B | Document and media storage (finish T16) | `feat/files` | none | Implemented and tested (30 API + 15 logic tests), merged 2026-12-11; screens wired but not all clicked through |
 | C | Property engine core (definitions, groups, 20 types, values, history, Manage Properties UI, form + record rendering) | `feat/properties` | B for file/image types | Implemented and tested (API + logic tests; browser smoke: Properties page, create property, student profile tabs), merged 2026-12-10 (`035b0f4`). See [T17-properties.md](../features/T17-properties.md) |
-| D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Not started |
+| D | Bangladesh default fields (real columns) + forms | `feat/bd-fields` | C (shared forms) | Merged 2026-12-13 (`2b95fd8`) |
 | E | Record pages: Student and Teacher (tabs, documents, timeline, associations) | `feat/record-pages` | B, C, D | Not started |
 | F | Remaining major/minor bugs by module | `fix/uat-bugs` | A | Partial: 25 bugs fixed + 1 partial (B055); 16 API tests pass, 6 need an owner decision, 6 left to Tracks L/H; open minor/cosmetic bugs remain. Branch `fix/uat-bugs` (`925cfc1`, `e199f16`), not merged |
 | G | Search, filters, saved views, bulk edit, import/export with custom properties | `feat/data-tools` | C | Not started |

@@ -35,12 +35,12 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Property engine (custom properties on 26 objects, 20 types, Settings → Properties, activity timeline) | T17 / Track C | [features/T17-properties.md](features/T17-properties.md) |
 | UAT bug fixes: 25 fixed + 1 partial, 16 API tests; 6 need an owner decision | Track F | [qa/BUG_TRACKER.csv](qa/BUG_TRACKER.csv) |
 | TrxID rejection notice to parents; AI settings per task, usage/cost with monthly cap, Bangla quality check | Track H | [features/H-ai-config.md](features/H-ai-config.md) |
+| Bangladesh default fields: student/guardian/staff/institution/subject/result/fee/leave/payroll/Hifz columns and forms, 24 API tests | Track D | [CODEMAP.md](CODEMAP.md) (Teacher/staff Bangladesh details) |
 
 ## In progress
 
-Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: D, G, L, then E.
+Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), in this order: G, L, then E (D merged 2026-12-13).
 
-- **Track D** (Bangladesh fields): `feat/bd-fields` in `../sms-bdfields`, partly built; uncommitted migration `20261215100000_bd_default_fields` and test file (checked 2026-12-13).
 - **Track G** (filters, saved views, bulk edit, import): `feat/data-tools` in `../sms-datatools`, partly built; ~34 uncommitted files incl. schema change, nothing committed yet.
 - **Track L** (missing Bangla strings): `feat/bangla-strings` in `../sms-bangla`, translations done (uncommitted `bn.missing.ts`), final build pending.
 - **Track F leftovers:** 23 minor and 11 cosmetic bugs still open; 6 need an owner decision (B046, B053, B067, B069, B094, B017). See the tracker.
