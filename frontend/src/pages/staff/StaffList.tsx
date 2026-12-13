@@ -4,6 +4,7 @@ import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { useTableParams } from '../../hooks/useTableParams';
 import { DataTable, Column, RowAction } from '../../components/DataTable/DataTable';
+import { EmployeeBdDetails } from '../../components/employee/EmployeeBdDetails'; // Track D
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
@@ -393,6 +394,7 @@ const StaffList = () => {
           {editTarget && (
             <PropertyFieldsForm entity="STAFF" mode="edit" values={editProps} onChange={setEditProps} errors={editPropErrors} recordId={editTarget.id} />
           )}
+          {editTarget && <EmployeeBdDetails userId={editTarget.user.id} />}
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>

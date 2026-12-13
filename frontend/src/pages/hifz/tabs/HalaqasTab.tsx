@@ -7,7 +7,7 @@ import { formatNumber, useLocale, useT } from '@/i18n';
 import { useCan } from '@/hooks/usePermissions';
 import {
   apiMessage, useAddStudents, useClassOptions, useDeleteHalaqa, useHalaqaStudents, useHalaqas, usePatchEnrollment, useSaveHalaqa, useSectionOptions,
-  useStudentsForPicker, useTeacherOptions, type Direction, type EnrollmentStatus, type Halaqa, type RosterRow,
+  useStudentsForPicker, useTeacherOptions, type Direction, type EnrollmentStatus, type Halaqa, type RosterRow, type TajweedLevel,
 } from '../hifz.api';
 import { todayKey } from '../hifz.logic';
 
@@ -142,9 +142,54 @@ const AddStudentsPanel: React.FC<{ halaqaId: string; enrolledIds: Set<string>; o
   );
 };
 
+/** Track D: level at admission (paras already memorised, Nazera, Tajweed). */
+const EntryLevelEditor: React.FC<{ row: RosterRow; canEdit: boolean }> = ({ row, canEdit }) => {
+  const t = useT();
+  const patch = usePatchEnrollment();
+  const [paras, setParas] = React.useState(row.entryParas != null ? String(row.entryParas) : '');
+  const [nazera, setNazera] = React.useState(!!row.nazeraCompleted);
+  const [tajweed, setTajweed] = React.useState<string>(row.tajweedLevel ?? '');
+  const [err, setErr] = React.useState('');
+  const save = () => {
+    const p = paras.trim();
+    if (p && (!/^\d+$/.test(p) || Number(p) > 30)) {
+      setErr(t('Enter a whole number from 0 to 30'));
+      return;
+    }
+    setErr('');
+    patch.mutate(
+      { id: row.id, body: { entryParas: p ? Number(p) : null, nazeraCompleted: nazera, tajweedLevel: (tajweed || null) as TajweedLevel | null } },
+      {
+        onSuccess: () => toast.success(t('Saved')),
+        onError: (e) => toast.error(apiMessage(e, t('Could not save. Please try again.'))),
+      },
+    );
+  };
+  return (
+    <div className="w-full grid grid-cols-1 sm:grid-cols-4 gap-3 items-end pt-2">
+      <Input label={t('Paras memorised at admission')} type="number" min={0} max={30} disabled={!canEdit} value={paras} onChange={(e) => setParas(e.target.value)} error={err} />
+      <Select
+        label={t('Tajweed level')}
+        disabled={!canEdit}
+        value={tajweed}
+        onChange={(e) => setTajweed(e.target.value)}
+        placeholder={t('Not set')}
+        options={[
+          { value: 'BASIC', label: t('Basic') },
+          { value: 'INTERMEDIATE', label: t('Intermediate') },
+          { value: 'ADVANCED', label: t('Advanced') },
+        ]}
+      />
+      <Checkbox label={t('Nazera completed')} disabled={!canEdit} checked={nazera} onChange={(e) => setNazera(e.target.checked)} />
+      {canEdit && <Button size="sm" variant="primary" isLoading={patch.isPending} onClick={save}>{t('Save level')}</Button>}
+    </div>
+  );
+};
+
 const RosterRowItem: React.FC<{ row: RosterRow; halaqas: Halaqa[]; canEdit: boolean }> = ({ row, halaqas, canEdit }) => {
   const t = useT();
   const patch = usePatchEnrollment();
+  const [showLevel, setShowLevel] = React.useState(false);
   const run = (body: { status?: EnrollmentStatus; halaqaId?: string }) =>
     patch.mutate({ id: row.id, body }, {
       onSuccess: () => toast.success(t('Saved')),
@@ -155,6 +200,9 @@ const RosterRowItem: React.FC<{ row: RosterRow; halaqas: Halaqa[]; canEdit: bool
       <span className="min-w-0">
         <span className="font-medium text-slate-900 dark:text-white">{row.student.name}</span>
         {row.status !== 'ACTIVE' && <Badge variant="neutral" className="ml-2">{t(row.status === 'PAUSED' ? 'Paused' : row.status === 'COMPLETED' ? 'Completed' : 'Left')}</Badge>}
+      </span>
+      <span className="flex flex-wrap items-center gap-2">
+        <Button size="xs" variant="ghost" onClick={() => setShowLevel((v) => !v)} aria-expanded={showLevel}>{t('Admission level')}</Button>
       </span>
       {canEdit && (
         <span className="flex flex-wrap items-center gap-2">
@@ -177,6 +225,7 @@ const RosterRowItem: React.FC<{ row: RosterRow; halaqas: Halaqa[]; canEdit: bool
           )}
         </span>
       )}
+      {showLevel && <EntryLevelEditor row={row} canEdit={canEdit} />}
     </li>
   );
 };

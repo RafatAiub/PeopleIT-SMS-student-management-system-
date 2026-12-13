@@ -39,6 +39,8 @@ export async function createLeaveType(institutionId: string, data: CreateLeaveTy
       description: data.description,
       isPaid: data.isPaid,
       color: data.color,
+      annualEntitlementDays: data.annualEntitlementDays ?? null, // Track D
+      carryForward: data.carryForward ?? false,
     },
   });
 }
@@ -74,6 +76,9 @@ export async function updateLeaveType(institutionId: string, id: string, data: U
       ...(data.isPaid !== undefined ? { isPaid: data.isPaid } : {}),
       ...(data.color !== undefined ? { color: data.color } : {}),
       ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+      // Track D
+      ...(data.annualEntitlementDays !== undefined ? { annualEntitlementDays: data.annualEntitlementDays } : {}),
+      ...(data.carryForward !== undefined ? { carryForward: data.carryForward } : {}),
     },
   });
 }

@@ -26,6 +26,7 @@ import { StudentFeeProfilePanel } from '../../fees/studentFees/StudentFeeProfile
 import { OpenFamilyButton } from '../../families/useOpenFamily';
 import FileLink from '@/components/common/FileLink';
 import DocumentsPanel, { STUDENT_DOCUMENT_CATEGORIES } from '@/components/common/DocumentsPanel'; // T16
+import { StudentBdDetails } from '@/components/bd/StudentBdDetails'; // Track D
 import { useAllowed } from '@/hooks/usePermissions';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -37,6 +38,7 @@ interface StudentDetail extends StudentExtras {
   studentId: string;
   firstName: string;
   lastName: string;
+  nameBn?: string | null;
   dateOfBirth?: string | null;
   gender?: string | null;
   phone?: string | null;
@@ -63,7 +65,7 @@ interface StudentDetail extends StudentExtras {
   guardians?: {
     isPrimary: boolean;
     relationship?: string | null;
-    guardian: { id: string; firstName: string; lastName: string; phone?: string | null; email?: string | null; relationship?: string | null };
+    guardian: { id: string; firstName: string; lastName: string; nameBn?: string | null; phone?: string | null; email?: string | null; relationship?: string | null };
   }[];
 }
 
@@ -196,6 +198,9 @@ const StudentProfile: React.FC = () => {
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{student.firstName} {student.lastName}</h2>
               <StatusBadge status={student.status} />
             </div>
+            {student.nameBn && (
+              <p lang="bn" className="text-base text-slate-700 dark:text-slate-300 mt-0.5">{student.nameBn}</p>
+            )}
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               {student.email || 'No email'} · {student.phone || 'No phone'}
             </p>
@@ -321,6 +326,7 @@ const OverviewTab: React.FC<{ student: StudentDetail; canWrite: boolean; onSaved
         ]}
       />
     </Card>
+    <StudentBdDetails student={student} />
     <ProfileExtras student={student} canWrite={canWrite} onSaved={onSaved} />
   </div>
 );
@@ -647,6 +653,7 @@ const GuardianTab: React.FC<{ guardians: StudentDetail['guardians'] }> = ({ guar
             columns={1}
             items={[
               { label: 'Relationship', value: g.relationship || g.guardian.relationship },
+              ...(g.guardian.nameBn ? [{ label: 'Name (Bangla)', value: <span lang="bn">{g.guardian.nameBn}</span> }] : []),
               { label: 'Phone', value: g.guardian.phone },
               { label: 'Email', value: g.guardian.email },
             ]}

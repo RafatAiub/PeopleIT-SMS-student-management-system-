@@ -31,10 +31,28 @@ export const SingleExamResultEntryDto = z.object({
   // grade is always server-computed from marks — see computeGrade() in
   // utils/grading.ts — never accepted as client input.
   remarks: z.string().max(200).optional().nullable(),
+  // Track D: board-style parts (all optional). When any part is sent, the
+  // parts must add up to marksObtained.
+  cqMarks: z.number().min(0).max(1000).optional().nullable(),
+  mcqMarks: z.number().min(0).max(1000).optional().nullable(),
+  practicalMarks: z.number().min(0).max(1000).optional().nullable(),
+  caMarks: z.number().min(0).max(1000).optional().nullable(),
+  isAbsent: z.boolean().optional(),
 }).refine((data) => {
   return data.marksObtained <= data.maxMarks;
 }, {
   message: 'Marks obtained cannot exceed max marks',
+  path: ['marksObtained'],
+}).refine((data) => {
+  const parts = [data.cqMarks, data.mcqMarks, data.practicalMarks, data.caMarks].filter((v): v is number => typeof v === 'number');
+  if (parts.length === 0) return true;
+  const sum = parts.reduce((a, b) => a + b, 0);
+  return Math.abs(sum - data.marksObtained) < 0.01;
+}, {
+  message: 'CQ + MCQ + practical + CA must add up to marks obtained',
+  path: ['marksObtained'],
+}).refine((data) => !data.isAbsent || data.marksObtained === 0, {
+  message: 'An absent student must have 0 marks',
   path: ['marksObtained'],
 });
 

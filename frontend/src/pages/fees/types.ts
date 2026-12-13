@@ -79,6 +79,8 @@ export interface FeeCategory {
   description?: string | null;
   amount: number | string;
   frequency: FeeFrequency;
+  feeHeadType?: string | null;
+  nameBn?: string | null;
   isActive: boolean;
   linkedInvoiceCount?: number;
   revenueCollected?: number;

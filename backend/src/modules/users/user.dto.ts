@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UserRole } from '@prisma/client';
+import { banglaNameSchema, nidSchema } from '../../utils/bdFields';
 
 export const CreateUserSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -34,7 +35,9 @@ export const CreateUserSchema = z.object({
   // Guardian specifics
   relationship: z.string().optional().nullable(),
   occupation: z.string().optional().nullable(),
-  nidNumber: z.string().optional().nullable(),
+  // Track D: 10, 13 or 17 digits; Bangla name for the guardian profile
+  nidNumber: nidSchema,
+  nameBn: banglaNameSchema,
   emergencyPhone: z.string().optional().nullable(),
   // IDs of existing students to link as this guardian's children.
   studentIds: z.array(z.string()).optional().nullable(),

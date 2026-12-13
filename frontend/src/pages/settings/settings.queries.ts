@@ -21,6 +21,18 @@ export interface InstitutionWebsiteConfig {
   heroTitle?: string;
   heroSubtitle?: string;
   aboutText?: string;
+  // Track D: Bangladesh details
+  nameBn?: string | null;
+  eiin?: string | null;
+  institutionType?: string | null;
+  educationBoard?: string | null;
+  boardInstituteCode?: string | null;
+  boardCentreCode?: string | null;
+  addressDivision?: string | null;
+  addressDistrict?: string | null;
+  addressUpazila?: string | null;
+  addressUnion?: string | null;
+  addressPostCode?: string | null;
 }
 
 export const INSTITUTION_WEBSITE_KEY = ['institution-website'] as const;

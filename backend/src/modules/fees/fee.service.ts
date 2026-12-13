@@ -44,6 +44,8 @@ export class FeeService {
     description?: string;
     amount: number;
     frequency: string;
+    feeHeadType?: string | null; // Track D
+    nameBn?: string | null;
   }) {
     return FeeRepository.createCategory(tenantId, data);
   }
@@ -54,6 +56,8 @@ export class FeeService {
     amount?: number;
     frequency?: string;
     isActive?: boolean;
+    feeHeadType?: string | null; // Track D
+    nameBn?: string | null;
   }) {
     const category = await FeeRepository.getCategoryById(tenantId, id);
     if (!category) throw new NotFoundError('Fee category not found');

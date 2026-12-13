@@ -246,6 +246,18 @@ model Institution {
 
   // T17 property engine: custom property values { key: value }
   customFields Json?
+
+  // ── Track D: Bangladesh default fields ──────────────────────────────
+  institutionType    String? // PRIMARY, SECONDARY, SCHOOL_AND_COLLEGE, COLLEGE, DAKHIL_ALIM, QAWMI, KINDERGARTEN, ENGLISH_MEDIUM, OTHER
+  educationBoard     String? // DHAKA, RAJSHAHI, ..., MADRASAH, TECHNICAL, BEFAQ, OTHER
+  boardInstituteCode String?
+  boardCentreCode    String?
+  addressDivision    String?
+  addressDistrict    String?
+  addressUpazila     String?
+  addressUnion       String? // union / pourashava / ward
+  addressPostCode    String?
+  employeeDetails    EmployeeDetail[]
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -665,6 +677,10 @@ model Subject {
   // T17 property engine: custom property values { key: value }
   customFields Json?
 
+  // Track D: board subject code (e.g. "101" Bangla 1st Paper) and Bangla name
+  code   String?
+  nameBn String?
+
   @@unique([institutionId, name])
   @@index([institutionId])
 }
@@ -682,6 +698,17 @@ model SubjectOffering {
   isGraded        Boolean      @default(true) // false = co-curricular/pass-fail, excluded from numeric mark entry
   displayOrder    Int          @default(0)
   createdAt       DateTime     @default(now())
+
+  // Track D: subject type and board mark distribution (all optional; when
+  // set, the part maximums should add up to defaultMaxMarks).
+  subjectType   String? // COMPULSORY, GROUP, OPTIONAL_4TH, CO_CURRICULAR, RELIGION
+  cqMax         Decimal? @db.Decimal(5, 2)
+  mcqMax        Decimal? @db.Decimal(5, 2)
+  practicalMax  Decimal? @db.Decimal(5, 2)
+  caMax         Decimal? @db.Decimal(5, 2) // continuous assessment
+  cqPass        Decimal? @db.Decimal(5, 2)
+  mcqPass       Decimal? @db.Decimal(5, 2)
+  practicalPass Decimal? @db.Decimal(5, 2)
 
   // Explicit map: the field list is long enough that Prisma's default name
   // exceeds Postgres's 63-byte identifier limit and would get silently
@@ -772,6 +799,7 @@ model User {
   hifzEntriesRecorded      HifzEntry[]              @relation("HifzEntryRecorder")
   hifzParasTested          HifzParaProgress[]       @relation("HifzParaTester")
   staffProfile             StaffProfile?            @relation("StaffUser")
+  employeeDetail           EmployeeDetail? // Track D: BD official details (teachers + staff)
   auditLogs                AuditLog[]
   refreshTokens            RefreshToken[]
   sentMessages             Message[]                @relation("SentMessages")
@@ -1017,7 +1045,35 @@ model Student {
   deletedAt       DateTime?
   deletedByUserId String?
 
+  // ── Track D: Bangladesh default fields ──────────────────────────────
+  // Parents' names and NIDs live on the student (board forms need them even
+  // when the parent has no login); NIDs are redacted for roles that may not
+  // see them (student.service.ts → redactStudentSensitive).
+  nameBn              String?
+  birthRegistrationNo String? // 17 digits
+  fatherNameEn        String?
+  fatherNameBn        String?
+  motherNameEn        String?
+  motherNameBn        String?
+  fatherNid           String? // 10, 13 or 17 digits
+  motherNid           String?
+  presentDivision     String?
+  presentDistrict     String?
+  presentUpazila      String?
+  presentUnion        String?
+  presentVillage      String? // village / road / house
+  presentPostOffice   String?
+  presentPostCode     String?
+  permanentDivision   String?
+  permanentDistrict   String?
+  permanentUpazila    String?
+  permanentUnion      String?
+  permanentVillage    String?
+  permanentPostOffice String?
+  permanentPostCode   String?
+
   @@index([institutionId])
+  @@index([institutionId, birthRegistrationNo])
   @@index([branchId])
   @@index([studentId])
   @@index([status])
@@ -1075,6 +1131,9 @@ model Guardian {
 
   // T17 property engine: custom property values { key: value }
   customFields Json?
+
+  // Track D: name in Bangla (nidNumber above is checked as 10/13/17 digits)
+  nameBn String?
 
   @@index([userId])
   @@index([institutionId])
@@ -1142,6 +1201,10 @@ model FeeCategory {
 
   // T17 property engine: custom property values { key: value }
   customFields Json?
+
+  // Track D: fee head type and Bangla name
+  feeHeadType String? // TUITION, ADMISSION, SESSION, DEVELOPMENT, EXAM, BOARD_REGISTRATION, ID_CARD, TRANSPORT, HOSTEL, OTHER
+  nameBn      String?
 
   @@index([institutionId])
 }
@@ -1374,6 +1437,14 @@ model ExamResult {
   remarks       String?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+
+  // Track D: board-style parts (optional; marksObtained stays the total)
+  cqMarks        Decimal? @db.Decimal(5, 2)
+  mcqMarks       Decimal? @db.Decimal(5, 2)
+  practicalMarks Decimal? @db.Decimal(5, 2)
+  caMarks        Decimal? @db.Decimal(5, 2)
+  gradePoint     Decimal? @db.Decimal(3, 2) // 0.00–5.00
+  isAbsent       Boolean  @default(false)
 
   @@unique([institutionId, examId, studentId, subject])
   @@index([institutionId])
@@ -1758,6 +1829,43 @@ model StaffProfile {
   @@index([staffRoleId])
 }
 
+// Track D: Bangladesh official details for any employee login (a teacher made
+// on /teacher/add has a Teacher row, a staff member made on /staff has a
+// StaffProfile row; both have a User). One row per User, so the same fields
+// are never stored twice. NID and bank details are redacted for viewers who
+// may not see them (employee-details.service.ts).
+model EmployeeDetail {
+  id                String      @id @default(cuid())
+  institutionId     String
+  institution       Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  userId            String      @unique
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nameBn            String?
+  fatherNameEn      String?
+  fatherNameBn      String?
+  motherNameEn      String?
+  motherNameBn      String?
+  nidNumber         String? // 10, 13 or 17 digits
+  employmentType    String? // PERMANENT, PART_TIME, GUEST, CONTRACT
+  firstJoiningDate  DateTime? @db.Date // career start (current joining date stays on Teacher/StaffProfile)
+  mpoStatus         String? // MPO, NON_MPO, GOVT
+  mpoIndexNumber    String?
+  mpoEnlistingDate  DateTime? @db.Date
+  payScaleGrade     String? // national pay scale grade, e.g. "10"
+  bankName          String?
+  bankBranchName    String?
+  bankRoutingNumber String? // 9 digits
+  bankAccountName   String?
+  bankAccountNumber String?
+  // [{ degree, institution, board, subject, passingYear, result }] — checked
+  // by employee-details.dto.ts (max 12 rows).
+  educationHistory  Json?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([institutionId])
+}
+
 // Custom staff roles (Staff Management > Roles & Permissions). permissions
 // holds "<module>.<action>" keys, e.g. "student.list".
 model StaffRole {
@@ -1791,6 +1899,9 @@ model PayrollRecord {
   updatedAt     DateTime     @updatedAt
   breakdown     Json?
   payslipNo     String?      @unique
+  // Track D: how the salary was paid
+  paymentMethod String? // CASH, BANK, MFS, CHEQUE
+  paymentRef    String? // bank ref / cheque no. / MFS TrxID
 
 
   // T17 property engine: custom property values { key: value }
@@ -1821,6 +1932,9 @@ model LeaveType {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   leaveRequests LeaveRequest[]
+  // Track D: days allowed per year (null = no limit) and carry-forward
+  annualEntitlementDays Int?
+  carryForward          Boolean @default(false)
 
   @@unique([institutionId, name])
   @@index([institutionId])
@@ -5961,6 +6075,10 @@ model HifzEnrollment {
   note          String?
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
+  // Track D: level at admission
+  entryParas      Int? // paras (juz) already memorised, 0–30
+  nazeraCompleted Boolean?
+  tajweedLevel    String? // BASIC, INTERMEDIATE, ADVANCED
 
   @@unique([halaqaId, studentId])
   @@index([institutionId, studentId])

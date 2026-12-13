@@ -267,6 +267,9 @@ const enrollmentOut = (e: {
   status: string;
   completedAt: Date | null;
   note: string | null;
+  entryParas?: number | null;
+  nazeraCompleted?: boolean | null;
+  tajweedLevel?: string | null;
 }) => ({
   id: e.id,
   halaqaId: e.halaqaId,
@@ -276,6 +279,10 @@ const enrollmentOut = (e: {
   status: e.status,
   completedAt: e.completedAt,
   note: e.note,
+  // Track D: level at admission
+  entryParas: e.entryParas ?? null,
+  nazeraCompleted: e.nazeraCompleted ?? null,
+  tajweedLevel: e.tajweedLevel ?? null,
 });
 
 export async function listHalaqaStudents(ctx: HifzCtx, halaqaId: string) {
@@ -399,6 +406,10 @@ export async function updateEnrollment(ctx: HifzCtx, id: string, input: UpdateEn
   }
   if (input.direction) data.direction = input.direction;
   if (input.note !== undefined) data.note = input.note;
+  // Track D: level at admission
+  if (input.entryParas !== undefined) data.entryParas = input.entryParas;
+  if (input.nazeraCompleted !== undefined) data.nazeraCompleted = input.nazeraCompleted;
+  if (input.tajweedLevel !== undefined) data.tajweedLevel = input.tajweedLevel;
   const updated = await prisma.hifzEnrollment.update({ where: { id: e.id }, data });
   return enrollmentOut(updated);
 }

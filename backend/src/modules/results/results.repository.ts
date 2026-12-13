@@ -1,5 +1,6 @@
 import { prisma } from '../../config/prisma';
 import { gradeFor, type GradeBandInput } from '../grading/grading.core';
+import { gradePointFor } from '../../utils/grading'; // Track D
 import type {
   CreateExamDtoType,
   UpdateExamDtoType,
@@ -90,7 +91,16 @@ export async function upsertBulkResults(
     // Grade is always server-computed from marks, never trusted from the
     // client — a client-supplied grade could drift from the actual marks
     // and corrupt report cards / transcripts.
-    const grade = gradeFor(res.marksObtained, maxMarks, bands);
+    const grade = res.isAbsent ? 'F' : gradeFor(res.marksObtained, maxMarks, bands);
+    // Track D: board-style parts, absent flag and grade point (server-computed).
+    const parts = {
+      cqMarks: res.cqMarks ?? null,
+      mcqMarks: res.mcqMarks ?? null,
+      practicalMarks: res.practicalMarks ?? null,
+      caMarks: res.caMarks ?? null,
+      isAbsent: res.isAbsent ?? false,
+      gradePoint: gradePointFor(grade),
+    };
     const data = {
       institutionId,
       examId,
@@ -100,6 +110,7 @@ export async function upsertBulkResults(
       maxMarks,
       grade,
       remarks: res.remarks || null,
+      ...parts,
     };
     return prisma.examResult.upsert({
       where: {
@@ -115,6 +126,7 @@ export async function upsertBulkResults(
         maxMarks,
         grade,
         remarks: res.remarks || null,
+        ...parts,
       },
       create: data,
     });

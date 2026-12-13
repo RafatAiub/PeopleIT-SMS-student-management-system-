@@ -3,7 +3,6 @@ import { Users, Landmark, RefreshCw, CheckCircle, Printer, DollarSign, Layers } 
 import { useTableParams } from '@/hooks/useTableParams';
 import { DataTable, Column } from '@/components/DataTable/DataTable';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { Modal, Select, Input, Button, StatCard, ErrorState, Alert } from '@/components/ui';
 import { formatCurrency, useT } from '@/i18n';
 import { usePayrollList, useProcessPayroll, usePayPayroll, usePayrollBatch } from './hr.queries';
@@ -42,6 +41,8 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
 
   const [isProcessOpen, setIsProcessOpen] = useState(!!presetStaff);
   const [payTarget, setPayTarget] = useState<PayrollRecord | null>(null);
+  const [payMethod, setPayMethod] = useState(''); // Track D
+  const [payRef, setPayRef] = useState('');
   const [payslip, setPayslip] = useState<PayrollRecord | null>(null);
 
   const [selectedStaff, setSelectedStaff] = useState<StaffProfile | null>(presetStaff);
@@ -94,8 +95,10 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
 
   const handleMarkPaid = async () => {
     if (!payTarget) return;
-    await payMutation.mutateAsync(payTarget.id);
+    await payMutation.mutateAsync({ id: payTarget.id, paymentMethod: payMethod, paymentRef: payRef.trim() });
     setPayTarget(null);
+    setPayMethod('');
+    setPayRef('');
   };
 
   const columns: Column<PayrollRecord>[] = [
@@ -372,16 +375,43 @@ export default function PayrollTab({ canWrite, presetStaff, onConsumePreset }: P
         </div>
       </Modal>
 
-      <ConfirmModal
+      <Modal
         isOpen={!!payTarget}
-        title="Mark payroll as paid"
-        message={payTarget ? `Confirm that ${formatCurrency(payTarget.netAmount)} has been paid to ${payTarget.staffName} for ${payTarget.payPeriod}?` : ''}
-        confirmLabel="Mark Paid"
-        variant="info"
-        isLoading={payMutation.isPending}
-        onConfirm={handleMarkPaid}
-        onCancel={() => setPayTarget(null)}
-      />
+        onClose={() => setPayTarget(null)}
+        title={t('Mark payroll as paid')}
+        size="md"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setPayTarget(null)} disabled={payMutation.isPending}>{t('Cancel')}</Button>
+            <Button type="button" variant="primary" isLoading={payMutation.isPending} onClick={handleMarkPaid}>{t('Mark Paid')}</Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            {payTarget ? `${t('Confirm that')} ${formatCurrency(payTarget.netAmount)} ${t('has been paid to')} ${payTarget.staffName} (${payTarget.payPeriod})?` : ''}
+          </p>
+          <Select
+            label={t('Payment method')}
+            value={payMethod}
+            onChange={(e) => setPayMethod(e.target.value)}
+            placeholder={t('Not specified')}
+            options={[
+              { value: 'CASH', label: t('Cash') },
+              { value: 'BANK', label: t('Bank transfer') },
+              { value: 'MFS', label: t('Mobile banking (bKash / Nagad)') },
+              { value: 'CHEQUE', label: t('Cheque') },
+            ]}
+          />
+          <Input
+            label={t('Payment reference')}
+            maxLength={60}
+            value={payRef}
+            onChange={(e) => setPayRef(e.target.value)}
+            helperText={t('Optional. Transaction ID or cheque number.')}
+          />
+        </div>
+      </Modal>
 
       {/* Payslip print modal */}
       <Modal isOpen={!!payslip} onClose={() => setPayslip(null)} size="lg">

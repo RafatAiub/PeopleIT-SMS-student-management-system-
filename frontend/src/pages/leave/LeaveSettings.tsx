@@ -4,9 +4,10 @@ import { DataTable, Column } from '@/components/DataTable/DataTable';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Input, Textarea, PageHeader, ErrorState } from '@/components/ui';
+import { Input, Textarea, Checkbox, PageHeader, ErrorState } from '@/components/ui';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { useLeaveTypes, useCreateLeaveType, useUpdateLeaveType, useDeleteLeaveType } from '@/hooks/useLeave';
+import { useT } from '@/i18n';
 import type { LeaveType } from '@/api/leave.api';
 
 interface LeaveTypeFormState {
@@ -15,11 +16,14 @@ interface LeaveTypeFormState {
   isPaid: boolean;
   color: string;
   isActive: boolean;
+  annualEntitlementDays: string; // '' = no limit
+  carryForward: boolean;
 }
 
-const EMPTY_LEAVE_TYPE_FORM: LeaveTypeFormState = { name: '', description: '', isPaid: true, color: '', isActive: true };
+const EMPTY_LEAVE_TYPE_FORM: LeaveTypeFormState = { name: '', description: '', isPaid: true, color: '', isActive: true, annualEntitlementDays: '', carryForward: false };
 
 export default function LeaveSettings() {
+  const tr = useT();
   const { data: leaveTypes = [], isLoading, isError, refetch } = useLeaveTypes(true);
   const createLeaveTypeMutation = useCreateLeaveType();
   const updateLeaveTypeMutation = useUpdateLeaveType();
@@ -36,6 +40,8 @@ export default function LeaveSettings() {
     const errs: Record<string, string> = {};
     if (!state.name.trim()) errs.name = 'Name is required';
     else if (state.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
+    const days = state.annualEntitlementDays.trim();
+    if (days && (!/^\d+$/.test(days) || Number(days) > 366)) errs.annualEntitlementDays = tr('Enter a whole number from 0 to 366');
     return errs;
   };
 
@@ -59,6 +65,8 @@ export default function LeaveSettings() {
       isPaid: leaveType.isPaid,
       color: leaveType.color || '',
       isActive: leaveType.isActive,
+      annualEntitlementDays: leaveType.annualEntitlementDays != null ? String(leaveType.annualEntitlementDays) : '',
+      carryForward: !!leaveType.carryForward,
     });
     setLeaveTypeErrors({});
     setIsLeaveTypeModalOpen(true);
@@ -80,6 +88,8 @@ export default function LeaveSettings() {
             isPaid: leaveTypeForm.isPaid,
             color: leaveTypeForm.color.trim() || undefined,
             isActive: leaveTypeForm.isActive,
+            annualEntitlementDays: leaveTypeForm.annualEntitlementDays.trim() ? Number(leaveTypeForm.annualEntitlementDays) : null,
+            carryForward: leaveTypeForm.carryForward,
           },
         });
       } else {
@@ -88,6 +98,8 @@ export default function LeaveSettings() {
           description: leaveTypeForm.description.trim() || undefined,
           isPaid: leaveTypeForm.isPaid,
           color: leaveTypeForm.color.trim() || undefined,
+          annualEntitlementDays: leaveTypeForm.annualEntitlementDays.trim() ? Number(leaveTypeForm.annualEntitlementDays) : null,
+          carryForward: leaveTypeForm.carryForward,
         });
       }
       setIsLeaveTypeModalOpen(false);
@@ -123,6 +135,17 @@ export default function LeaveSettings() {
       header: 'Paid / Unpaid',
       sortable: false,
       render: (t) => <Badge variant={t.isPaid ? 'success' : 'neutral'}>{t.isPaid ? 'Paid' : 'Unpaid'}</Badge>,
+    },
+    {
+      key: 'annualEntitlementDays',
+      header: tr('Days per year'),
+      sortable: false,
+      render: (t) => (
+        <span className="text-xs text-slate-600 dark:text-slate-400">
+          {t.annualEntitlementDays != null ? t.annualEntitlementDays : tr('No limit')}
+          {t.carryForward ? ` · ${tr('Carry forward')}` : ''}
+        </span>
+      ),
     },
     {
       key: 'isActive',
@@ -213,6 +236,21 @@ export default function LeaveSettings() {
             value={leaveTypeForm.description}
             onChange={(e) => setLeaveTypeForm((prev) => ({ ...prev, description: e.target.value }))}
             placeholder="Optional description"
+          />
+          <Input
+            label={tr('Annual entitlement (days)')}
+            type="number"
+            min={0}
+            max={366}
+            value={leaveTypeForm.annualEntitlementDays}
+            onChange={(e) => setLeaveTypeForm((prev) => ({ ...prev, annualEntitlementDays: e.target.value }))}
+            helperText={tr('Leave empty for no limit.')}
+            error={leaveTypeErrors.annualEntitlementDays}
+          />
+          <Checkbox
+            label={tr('Carry forward unused days to next year')}
+            checked={leaveTypeForm.carryForward}
+            onChange={(e) => setLeaveTypeForm((prev) => ({ ...prev, carryForward: e.target.checked }))}
           />
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-white/5">
             <Button type="button" variant="secondary" onClick={() => setIsLeaveTypeModalOpen(false)} className="py-2 px-4 text-sm">

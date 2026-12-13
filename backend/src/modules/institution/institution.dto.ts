@@ -1,4 +1,14 @@
 import { z } from 'zod';
+import { DIVISIONS, HAS_BANGLA_LETTER, optEnum, optText, postCodeSchema } from '../../utils/bdFields';
+
+// Track D
+export const INSTITUTION_TYPES = [
+  'PRIMARY', 'SECONDARY', 'SCHOOL_AND_COLLEGE', 'COLLEGE', 'DAKHIL_ALIM', 'QAWMI', 'KINDERGARTEN', 'ENGLISH_MEDIUM', 'TECHNICAL', 'OTHER',
+] as const;
+export const EDUCATION_BOARDS = [
+  'DHAKA', 'RAJSHAHI', 'CUMILLA', 'JASHORE', 'CHATTOGRAM', 'BARISHAL', 'SYLHET', 'DINAJPUR', 'MYMENSINGH',
+  'MADRASAH', 'TECHNICAL', 'BEFAQ', 'OTHER_QAWMI', 'DPE', 'OTHER',
+] as const;
 
 export const UpdateWebsiteConfigDto = z.object({
   // Core institution profile fields (real columns on the Institution model —
@@ -28,6 +38,31 @@ export const UpdateWebsiteConfigDto = z.object({
   aboutText: z.string().optional().nullable(),
   contactEmail: z.string().email('Invalid email format').or(z.literal('')).optional().nullable(),
   contactPhone: z.string().optional().nullable(),
+
+  // ── Track D: Bangladesh profile fields ──────────────────────────────
+  nameBn: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.string().trim().max(200).refine((s) => HAS_BANGLA_LETTER.test(s), 'Use Bangla script for the Bangla name').nullable().optional(),
+  ),
+  eiin: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.string().trim().regex(/^\d{4,8}$/, 'EIIN must be 4 to 8 digits').nullable().optional(),
+  ),
+  institutionType: optEnum([...INSTITUTION_TYPES]),
+  educationBoard: optEnum([...EDUCATION_BOARDS]),
+  boardInstituteCode: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.string().trim().regex(/^[A-Za-z0-9-]{1,20}$/, 'Board code: letters, digits or dashes').nullable().optional(),
+  ),
+  boardCentreCode: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.string().trim().regex(/^[A-Za-z0-9-]{1,20}$/, 'Centre code: letters, digits or dashes').nullable().optional(),
+  ),
+  addressDivision: optEnum([...DIVISIONS]),
+  addressDistrict: optText(60),
+  addressUpazila: optText(80),
+  addressUnion: optText(100),
+  addressPostCode: postCodeSchema,
 });
 
 export type UpdateWebsiteConfigDtoType = z.infer<typeof UpdateWebsiteConfigDto>;

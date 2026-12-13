@@ -35,7 +35,7 @@ async function scopeFor(institutionId: string, viewer?: GuardianViewer): Promise
 
 function redact<T extends { nidNumber?: string | null }>(row: T, viewer?: GuardianViewer): T {
   if (!viewer || viewer.canSeeNid) return row;
-  return { ...row, nidNumber: null };
+  return { ...row, nidNumber: null, nidHidden: true };
 }
 
 export async function listGuardians(institutionId: string, query: GuardianQueryDtoType, viewer?: GuardianViewer) {

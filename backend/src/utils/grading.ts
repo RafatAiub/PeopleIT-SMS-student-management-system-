@@ -28,3 +28,13 @@ export function gradeForPercentage(percentage: number, bands?: GradeBand[]): str
   const match = sorted.find((band) => percentage >= band.minPercent);
   return match ? match.grade : sorted[sorted.length - 1].grade;
 }
+
+// Track D: Bangladesh grade points (SSC/HSC scale). A letter outside this
+// scale (a school's own custom bands) has no grade point → null.
+const BD_GRADE_POINTS: Record<string, number> = { 'A+': 5, A: 4, 'A-': 3.5, B: 3, C: 2, D: 1, F: 0 };
+
+export function gradePointFor(grade: string | null | undefined): number | null {
+  if (!grade) return null;
+  const gp = BD_GRADE_POINTS[grade.trim()];
+  return gp === undefined ? null : gp;
+}

@@ -1,5 +1,25 @@
 import { z } from 'zod';
 import { fileOrHttpUrl } from '../../utils/url';
+import { addressFields, banglaNameSchema, bdLocalMobileSchema, birthRegSchema, nidSchema, optText } from '../../utils/bdFields';
+
+// Track D: Bangladesh default fields (real columns on Student). fatherNid /
+// motherNid are dropped by the service for writers who may not see them.
+export const STUDENT_NID_FIELDS = ['fatherNid', 'motherNid'] as const;
+
+function bdStudentFields() {
+  return {
+    nameBn: banglaNameSchema,
+    birthRegistrationNo: birthRegSchema,
+    fatherNameEn: optText(150),
+    fatherNameBn: banglaNameSchema,
+    motherNameEn: optText(150),
+    motherNameBn: banglaNameSchema,
+    fatherNid: nidSchema,
+    motherNid: nidSchema,
+    ...addressFields('present'),
+    ...addressFields('permanent'),
+  };
+}
 
 // =============================================================================
 // Student DTOs — Zod schemas for student endpoints
@@ -15,7 +35,8 @@ export const CreateStudentDto = z.object({
   lastName: z.string().min(1, 'Last name is required').max(100),
   dateOfBirth: z.coerce.date().optional().nullable(),
   gender: z.preprocess((val) => typeof val === 'string' ? val.toUpperCase() : val, z.enum(['MALE', 'FEMALE', 'OTHER'])).optional().nullable(),
-  phone: z.string().max(20).optional().nullable(),
+  // Track D: BD mobile (01XXXXXXXXX); '' clears it.
+  phone: bdLocalMobileSchema,
   // Required (not just optional) — every student created here also gets a
   // linked login User account (role STUDENT), so the Students page and the
   // Users page never diverge. Email is the User's unique login identifier.
@@ -41,6 +62,8 @@ export const CreateStudentDto = z.object({
   avatarUrl: z.string().optional().nullable(),
   // ── Wave C profile extras — all optional, so existing payloads are unchanged.
   ...profileExtraFields(),
+  // ── Track D: Bangladesh default fields — all optional.
+  ...bdStudentFields(),
   // Values keyed by CustomFieldDefinition.key; validated against the tenant's
   // definitions in student.service.ts (types + required), unknown keys dropped.
   // T17: any property type (validated by the property engine).
@@ -60,7 +83,7 @@ function profileExtraFields() {
 function emergencyContactFields() {
   return {
     emergencyContactName: z.string().max(150).optional().nullable(),
-    emergencyContactPhone: z.string().max(20).optional().nullable(),
+    emergencyContactPhone: bdLocalMobileSchema,
     emergencyContactRelation: z.string().max(50).optional().nullable(),
   };
 }
@@ -70,7 +93,7 @@ function emergencyContactFields() {
 // emergency contact. Name, class, status, email, etc. stay staff-managed; any
 // other key in the body is stripped by zod, never written.
 export const SelfUpdateStudentDto = z.object({
-  phone: z.string().max(20).optional().nullable(),
+  phone: bdLocalMobileSchema,
   address: z.string().max(500).optional().nullable(),
   permanentAddress: z.string().max(500).optional().nullable(),
   avatarUrl: z.string().optional().nullable(),

@@ -46,6 +46,7 @@ const userSelect = {
       relationship: true,
       occupation: true,
       nidNumber: true,
+      nameBn: true, // Track D
       emergencyPhone: true,
       students: {
         select: {
