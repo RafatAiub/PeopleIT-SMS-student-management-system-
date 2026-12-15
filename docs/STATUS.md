@@ -80,7 +80,7 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 - **Strategy:** flat tiers vs per-student pricing; iDEA grant; ask bKash about an Education Fee listing; next countries.
 
 - **P1 platform billing:** issuer address/phone/email on invoices; bKash merchant keys
-- **P5 SMS credits:** welcome credits, pack prices, backup SMS provider. **Provider decided 2026-12-15: sms.bd** (adapter `SMSBD` built). Owner to do: sign up, recharge, get the API key, apply for a masking sender ID, then set `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY` (and `SMSBD_SENDER_ID`) on Render; send one live test SMS.
+- **P5 SMS credits:** welcome credits, pack prices, backup SMS provider. **Provider: sms.bd, live in production since 2026-12-16** (adapter `SMSBD`; Render prod has `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY`). Owner to do: recharge (balance ৳2.10 on 2026-12-16), apply for a masking sender ID and then set `SMSBD_SENDER_ID`. Queued SMS (reminders, notifications) only send once `BACKGROUND_JOBS=true` on prod, after Rafat's old `peopleitsms-6b0h` is suspended.
 - **T6 permissions:** who sees unassigned enquiries; lock billing & SMS purchase to admin only; approvals screen
 - **T8 ledger:** stock-purchase double counting; attachment storage
 - **T9 appointments:** SMS on/off default, Bangla SMS, booking cut-off and window defaults, walk-in booking
