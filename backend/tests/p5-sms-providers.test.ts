@@ -9,10 +9,12 @@ import {
   parseBulkSmsBdResponse,
   parseGreenwebResponse,
   parseProviderName,
+  parseSmsBdResponse,
   parseSslWirelessResponse,
   providerChain,
   redact,
   sendWithFailover,
+  smsBdProvider,
   type SmsProvider,
 } from '../src/utils/sms.providers';
 import {
@@ -32,7 +34,7 @@ import { parseDlrPayload } from '../src/modules/sms-credits/smsCredits.delivery'
 
 const mockFetch = jest.fn();
 const realFetch = global.fetch;
-const ENV_KEYS = ['SMS_PROVIDER_PRIMARY', 'SMS_PROVIDER_FALLBACK', 'BULKSMSBD_API_KEY', 'BULKSMSBD_SENDER_ID', 'SSLWIRELESS_API_TOKEN', 'SSLWIRELESS_SID'];
+const ENV_KEYS = ['SMS_PROVIDER_PRIMARY', 'SMS_PROVIDER_FALLBACK', 'BULKSMSBD_API_KEY', 'BULKSMSBD_SENDER_ID', 'SSLWIRELESS_API_TOKEN', 'SSLWIRELESS_SID', 'SMSBD_API_KEY', 'SMSBD_SENDER_ID', 'SMSBD_BASE_URL'];
 const saved: Record<string, string | undefined> = {};
 
 beforeAll(() => {
@@ -136,6 +138,69 @@ describe('adapters over HTTP (fetch mocked)', () => {
     mockFetch.mockClear();
     await sendWithFailover({ to: '8801712345678', message: 'hi', unicode: false, clientRef: 'C2' }, { senderId: 'MYSCHOOL', senderProvider: 'GREENWEB' });
     expect(JSON.parse(mockFetch.mock.calls[0][1].body as string).sid).toBe('NONMASK');
+  });
+});
+
+describe('sms.bd (Alpha SMS) adapter', () => {
+  it('parser: error 0 is accepted with request_id (number or string code)', () => {
+    expect(parseSmsBdResponse('{"error":0,"msg":"Request successfully submitted","data":{"request_id":1234}}')).toEqual({
+      ok: true,
+      providerMessageId: '1234',
+      detail: 'Request successfully submitted',
+    });
+    expect(parseSmsBdResponse('{"error":"0","msg":"ok","data":{"request_id":"9"}}')).toMatchObject({ ok: true, providerMessageId: '9' });
+  });
+  it('parser: 416 no valid number is a recipient error; 417 balance is a provider error', () => {
+    expect(parseSmsBdResponse('{"error":416,"msg":"No valid number found"}')).toMatchObject({ ok: false, recipientError: true });
+    const bal = parseSmsBdResponse('{"error":417,"msg":""}');
+    expect(bal).toMatchObject({ ok: false, recipientError: false });
+    expect(bal.detail).toMatch(/417: Insufficient balance/);
+  });
+  it('parser: junk, empty and missing code are failures', () => {
+    expect(parseSmsBdResponse('').ok).toBe(false);
+    expect(parseSmsBdResponse('<html/>').ok).toBe(false);
+    expect(parseSmsBdResponse('{"msg":"hi"}').ok).toBe(false);
+  });
+  it('posts api_key/msg/to as UTF-8 form, adds sender_id only when set, never leaks the key', async () => {
+    process.env.SMS_PROVIDER_PRIMARY = 'sms.bd';
+    process.env.SMSBD_API_KEY = 'smsbd-secret';
+    mockFetch.mockResolvedValue(reply('{"error":0,"msg":"Request successfully submitted","data":{"request_id":42}}'));
+    const chain = providerChain();
+    expect(chain.map((p) => p.name)).toEqual(['SMSBD']);
+    const r = await sendWithFailover({ to: '8801712345678', message: 'আসসালামু আলাইকুম', unicode: true, clientRef: 'S1' }, null, chain);
+    expect(r).toMatchObject({ ok: true, provider: 'SMSBD', providerMessageId: '42' });
+    expect(mockFetch.mock.calls[0][0]).toBe('https://api.sms.net.bd/sendsms');
+    const body = new URLSearchParams(mockFetch.mock.calls[0][1].body as string);
+    expect(body.get('api_key')).toBe('smsbd-secret');
+    expect(body.get('msg')).toBe('আসসালামু আলাইকুম');
+    expect(body.get('to')).toBe('8801712345678');
+    expect(body.has('sender_id')).toBe(false);
+    expect(JSON.stringify(r)).not.toContain('smsbd-secret');
+
+    mockFetch.mockClear();
+    await sendWithFailover({ to: '8801712345678', message: 'hi', unicode: false, clientRef: 'S2' }, { senderId: 'MYSCHOOL', senderProvider: 'SMSBD' }, chain);
+    expect(new URLSearchParams(mockFetch.mock.calls[0][1].body as string).get('sender_id')).toBe('MYSCHOOL');
+  });
+  it('an API error with a non-2xx status still reports the sms.bd code', async () => {
+    process.env.SMSBD_API_KEY = 'k';
+    mockFetch.mockResolvedValue(reply('{"error":405,"msg":"Authorization required"}', 401));
+    const r = await smsBdProvider.send({ to: '8801712345678', message: 'x', unicode: false, clientRef: 'S3' });
+    expect(r).toMatchObject({ ok: false });
+    expect(r.detail).toMatch(/405/);
+  });
+  it('balance and delivery report', async () => {
+    process.env.SMSBD_API_KEY = 'k';
+    mockFetch.mockResolvedValueOnce(reply('{"error":0,"msg":"Success","data":{"balance":"152.3400"}}'));
+    expect(await smsBdProvider.getBalance!()).toMatchObject({ ok: true, balance: 152.34 });
+    mockFetch.mockResolvedValueOnce(reply('{"error":0,"data":{"request_id":7,"request_status":"Complete","recipients":[{"number":"8801712345678","charge":0.35,"status":"Delivered"}]}}'));
+    expect((await smsBdProvider.getDeliveryStatus!('7')).state).toBe('DELIVERED');
+    expect(mockFetch.mock.calls[1][0]).toBe('https://api.sms.net.bd/report/request/7/?api_key=k');
+    mockFetch.mockResolvedValueOnce(reply('{"error":0,"data":{"recipients":[{"status":"Failed"}]}}'));
+    expect((await smsBdProvider.getDeliveryStatus!('8')).state).toBe('FAILED');
+  });
+  it('name aliases', () => {
+    expect(parseProviderName('sms.bd')).toBe('SMSBD');
+    expect(parseProviderName('Alpha SMS')).toBe('SMSBD');
   });
 });
 

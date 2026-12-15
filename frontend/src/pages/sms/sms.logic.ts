@@ -7,7 +7,7 @@
 
 export type SmsStatus = 'QUEUED' | 'SENT' | 'DELIVERED' | 'FAILED' | 'SKIPPED';
 export type LedgerType = 'PURCHASE' | 'DEDUCT' | 'REFUND' | 'ADJUST' | 'BONUS';
-export type ProviderName = 'GREENWEB' | 'BULKSMSBD' | 'SSLWIRELESS';
+export type ProviderName = 'GREENWEB' | 'BULKSMSBD' | 'SSLWIRELESS' | 'SMSBD';
 
 const GSM_BASIC =
   '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞ\u001bÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?' +
@@ -68,6 +68,7 @@ export const PROVIDER_LABEL: Record<ProviderName, string> = {
   GREENWEB: 'Greenweb',
   BULKSMSBD: 'BulkSMSBD',
   SSLWIRELESS: 'SSL Wireless',
+  SMSBD: 'sms.bd',
 };
 
 export const PURPOSE_LABEL: Record<string, string> = {

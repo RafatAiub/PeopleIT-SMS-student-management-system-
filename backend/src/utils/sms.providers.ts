@@ -5,7 +5,7 @@ import { logger } from './logger';
 // P5: SMS provider layer — one interface, three Bangladeshi gateways, and
 // automatic failover from the primary to the fallback provider.
 //
-//   SMS_PROVIDER_PRIMARY   GREENWEB (default) | BULKSMSBD | SSLWIRELESS
+//   SMS_PROVIDER_PRIMARY   GREENWEB (default) | BULKSMSBD | SSLWIRELESS | SMSBD (sms.bd)
 //   SMS_PROVIDER_FALLBACK  optional, tried ONCE when the primary fails with a
 //                          provider/HTTP/network error (never for a
 //                          recipient error such as "invalid number")
@@ -20,8 +20,8 @@ import { logger } from './logger';
 // P5-sms-credits.md. Every parser treats an unknown reply as a failure.
 // =============================================================================
 
-export type SmsProviderName = 'GREENWEB' | 'BULKSMSBD' | 'SSLWIRELESS';
-export const SMS_PROVIDER_NAMES: SmsProviderName[] = ['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS'];
+export type SmsProviderName = 'GREENWEB' | 'BULKSMSBD' | 'SSLWIRELESS' | 'SMSBD';
+export const SMS_PROVIDER_NAMES: SmsProviderName[] = ['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS', 'SMSBD'];
 
 export interface ProviderSendInput {
   /** Normalised 8801XXXXXXXXX. */
@@ -346,12 +346,112 @@ export const sslWirelessProvider: SmsProvider = {
   },
 };
 
+// ── sms.bd / Alpha SMS (api.sms.net.bd) — UNVERIFIED against a live account ─
+//
+//   POST {base}/sendsms              api_key, msg, to, sender_id?  → {error, msg, data:{request_id}}
+//   GET  {base}/user/balance/        api_key                       → {error, msg, data:{balance}}
+//   GET  {base}/report/request/{id}/ api_key → {error, data:{request_status, recipients:[{number,status}]}}
+// `error` is 0 on success (the docs show it as a number and as a string).
+// Bangla is sent as plain UTF-8 — the API has no unicode/type flag.
+
+export const SMSBD_CODES: Record<number, string> = {
+  400: 'Missing or invalid parameter',
+  403: 'No permission',
+  404: 'Resource not found',
+  405: 'Authorization required',
+  409: 'Unknown server error',
+  410: 'Account expired',
+  411: 'Reseller account expired or suspended',
+  412: 'Invalid schedule',
+  413: 'Invalid Sender ID',
+  414: 'Message is empty',
+  415: 'Message is too long',
+  416: 'No valid number found',
+  417: 'Insufficient balance',
+  420: 'Content blocked',
+};
+/** Errors about this number/message — another provider would fail too, so no failover. */
+const SMSBD_RECIPIENT_CODES = new Set([414, 415, 416]);
+
+export function parseSmsBdResponse(body: string): ProviderSendResult {
+  const text = (body ?? '').trim();
+  if (!text) return { ok: false, detail: 'empty response from sms.bd' };
+  const json = tryJson(text);
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
+    return { ok: false, detail: `unrecognised sms.bd reply: ${text.slice(0, 200)}` };
+  }
+  const r = json as Record<string, unknown>;
+  const code = Number(r.error);
+  const msg = String(r.msg ?? r.message ?? '').trim();
+  if (r.error === undefined || r.error === null || r.error === '' || !Number.isFinite(code)) {
+    return { ok: false, detail: `sms.bd reply without an error code: ${text.slice(0, 200)}` };
+  }
+  if (code === 0) {
+    const data = (r.data ?? {}) as Record<string, unknown>;
+    const id = data.request_id;
+    return { ok: true, providerMessageId: id !== undefined && id !== null && id !== '' ? String(id) : undefined, detail: msg || 'Request successfully submitted' };
+  }
+  return { ok: false, recipientError: SMSBD_RECIPIENT_CODES.has(code), detail: `sms.bd ${code}: ${msg || SMSBD_CODES[code] || 'unknown error code'}` };
+}
+
+function smsBdBase(): string {
+  return (clean(process.env.SMSBD_BASE_URL) ?? 'https://api.sms.net.bd').replace(/\/+$/, '');
+}
+
+export const smsBdProvider: SmsProvider = {
+  name: 'SMSBD',
+  label: 'sms.bd',
+  // The sender ID is optional: without one sms.bd sends from its non-masking number.
+  isConfigured: () => !!clean(process.env.SMSBD_API_KEY),
+  async send(input) {
+    const params = new URLSearchParams({
+      api_key: clean(process.env.SMSBD_API_KEY) as string,
+      msg: input.message,
+      to: input.to,
+    });
+    const senderId = input.senderId || clean(process.env.SMSBD_SENDER_ID);
+    if (senderId) params.set('sender_id', senderId);
+    const r = await httpText(`${smsBdBase()}/sendsms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', Accept: 'application/json' },
+      body: params.toString(),
+    });
+    // sms.bd may answer an API error with a non-2xx status and a JSON body — read the body first.
+    const parsed = parseSmsBdResponse(r.body);
+    if (!r.ok && parsed.ok) return { ok: false, detail: `sms.bd API responded with status ${r.status}` };
+    if (!r.ok && !r.body.trim()) return { ok: false, detail: `sms.bd API responded with status ${r.status}` };
+    return { ...parsed, detail: redact(parsed.detail) };
+  },
+  async getBalance() {
+    const r = await httpText(`${smsBdBase()}/user/balance/?api_key=${encodeURIComponent(clean(process.env.SMSBD_API_KEY) as string)}`, { method: 'GET' });
+    const json = tryJson(r.body.trim()) as Record<string, unknown> | undefined;
+    const okCode = json && Number(json.error) === 0;
+    const balance = r.ok && okCode ? extractBalance(r.body) : undefined;
+    return { ok: balance !== undefined, balance, detail: redact(r.body.slice(0, 200)) };
+  },
+  async getDeliveryStatus(providerMessageId) {
+    const r = await httpText(
+      `${smsBdBase()}/report/request/${encodeURIComponent(providerMessageId)}/?api_key=${encodeURIComponent(clean(process.env.SMSBD_API_KEY) as string)}`,
+      { method: 'GET' },
+    );
+    if (!r.ok) return { state: 'UNKNOWN', detail: `HTTP ${r.status}` };
+    const json = tryJson(r.body.trim()) as Record<string, unknown> | undefined;
+    if (!json || Number(json.error) !== 0) return { state: 'UNKNOWN', detail: redact(r.body.slice(0, 200)) };
+    const data = (json.data ?? {}) as Record<string, unknown>;
+    const first = Array.isArray(data.recipients) ? (data.recipients[0] as Record<string, unknown> | undefined) : undefined;
+    const word = (first?.status ?? data.request_status) as string | undefined;
+    // sms.bd says "Sent" once the operator accepted it — mapDeliveryWord keeps that as PENDING.
+    return { state: mapDeliveryWord(word), detail: redact(r.body.slice(0, 200)) };
+  },
+};
+
 // ── Registry, config, failover ──────────────────────────────────────────────
 
 export const SMS_PROVIDERS: Record<SmsProviderName, SmsProvider> = {
   GREENWEB: greenwebProvider,
   BULKSMSBD: bulkSmsBdProvider,
   SSLWIRELESS: sslWirelessProvider,
+  SMSBD: smsBdProvider,
 };
 
 export function parseProviderName(v: string | undefined | null): SmsProviderName | null {
@@ -359,6 +459,7 @@ export function parseProviderName(v: string | undefined | null): SmsProviderName
   if (s === 'GREENWEB') return 'GREENWEB';
   if (s === 'BULKSMSBD') return 'BULKSMSBD';
   if (s === 'SSLWIRELESS' || s === 'SSL') return 'SSLWIRELESS';
+  if (s === 'SMSBD' || s === 'SMSNETBD' || s === 'ALPHASMS') return 'SMSBD';
   return null;
 }
 

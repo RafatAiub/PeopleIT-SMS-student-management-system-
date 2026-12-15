@@ -36,7 +36,7 @@ export const DemoConfirmDto = z.object({ outcome: z.enum(['success', 'failure'])
 export const LogQueryDto = z.object({
   status: z.enum(['QUEUED', 'SENT', 'DELIVERED', 'FAILED', 'SKIPPED']).optional(),
   purpose: z.string().trim().max(60).optional(),
-  provider: z.enum(['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS']).optional(),
+  provider: z.enum(['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS', 'SMSBD']).optional(),
   billing: z.enum(['SCHOOL', 'PLATFORM']).optional(),
   institutionId: z.string().trim().max(60).optional(),
   search: z.string().trim().max(40).optional(),
@@ -90,7 +90,7 @@ export const ReviewSenderIdDto = z.discriminatedUnion('decision', [
   z.object({
     decision: z.literal('APPROVE'),
     approvedValue: senderId,
-    provider: z.enum(['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS']).nullable().optional(),
+    provider: z.enum(['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS', 'SMSBD']).nullable().optional(),
     reviewNote: optionalText(1000),
   }),
   z.object({

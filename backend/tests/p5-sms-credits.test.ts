@@ -331,7 +331,7 @@ describe('routes', () => {
     expect((await request(app).get('/api/v1/sms-credits/admin/overview').set(auth(UserRole.ADMIN))).status).toBe(403);
     const r = await request(app).get('/api/v1/sms-credits/admin/overview').set(auth(UserRole.SUPER_ADMIN));
     expect(r.status).toBe(200);
-    expect(r.body.data.providers.map((p: { name: string }) => p.name)).toEqual(['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS']);
+    expect(r.body.data.providers.map((p: { name: string }) => p.name)).toEqual(['GREENWEB', 'BULKSMSBD', 'SSLWIRELESS', 'SMSBD']);
   });
 
   it('CSV export works and contains the Bangla BOM', async () => {

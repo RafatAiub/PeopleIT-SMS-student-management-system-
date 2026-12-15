@@ -100,11 +100,12 @@ Providers charge a one-time masking fee and a higher per-SMS masking rate. Appro
 | Name | Meaning |
 |---|---|
 | `SMS_ENABLED` | Master switch (existing) |
-| `SMS_PROVIDER_PRIMARY` | `GREENWEB` (default), `BULKSMSBD` or `SSLWIRELESS` |
+| `SMS_PROVIDER_PRIMARY` | `GREENWEB` (code default), `BULKSMSBD`, `SSLWIRELESS` or `SMSBD`. **Production uses `SMSBD`** (sms.bd) |
 | `SMS_PROVIDER_FALLBACK` | Optional backup, tried once on a provider error |
 | `GREENWEB_API_TOKEN`, `GREENWEB_BASE_URL` | Existing Greenweb settings |
 | `BULKSMSBD_API_KEY`, `BULKSMSBD_SENDER_ID`, `BULKSMSBD_BASE_URL` | BulkSMSBD (sender ID = the non-masking number) |
 | `SSLWIRELESS_API_TOKEN`, `SSLWIRELESS_SID`, `SSLWIRELESS_BASE_URL` | SSL Wireless ISMS v3 |
+| `SMSBD_API_KEY`, `SMSBD_SENDER_ID`, `SMSBD_BASE_URL` | sms.bd / Alpha SMS (`https://api.sms.net.bd`: `/sendsms`, `/user/balance/`, `/report/request/{id}/`). Key from the sms.bd panel → API. Sender ID optional (approved masking name); empty = non-masking. Bangla is sent as UTF-8 (no type flag). Codes 414/415/416 count as message/number errors (no failover). Not yet verified against a live account |
 | `SMS_CREDITS_ENFORCED` | `false` = log only, never deduct (rollout kill-switch). Default on |
 | `SMS_WELCOME_CREDITS` | Bonus credits for each school's new wallet. Default 0 |
 | `SMS_DLR_TOKEN` | Enables the delivery-report webhook |
