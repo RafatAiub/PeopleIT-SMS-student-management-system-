@@ -365,6 +365,8 @@ const FAQ = [
   { q: 'Can parents pay with bKash or Nagad?', a: 'Yes. Parents pay to your own bKash or Nagad number and enter the TrxID. Your staff check it and the receipt is issued.' },
   { q: 'Do parents need a separate account?', a: "No. Parents sign in with their child's student ID and password." },
   { q: 'Is it suitable for a madrasa?', a: 'Yes. Madrasa mode adds Hifz tracking (Sabaq, Sabqi, Manzil and para progress), character records and donations.' },
+  { q: 'What can the AI do, and what does it cost?', a: 'It flags students who may need help, drafts messages and report-card comments, forecasts admissions and answers questions from your own knowledge base. Each AI task can be switched on or off, with a monthly limit you set.' },
+  { q: 'Can we run our school website from it?', a: 'Yes. Build pages, publish notices, results and admission circulars, connect your own domain, and add a shop or online courses if you need them.' },
   { q: 'Can teachers use it on a phone?', a: 'Yes. Attendance, marks and Hifz lessons all work on a mobile browser.' },
   { q: 'Is our data kept separate from other schools?', a: "Yes. Each institution's data is kept separate, and staff only see what their role allows." },
 ];

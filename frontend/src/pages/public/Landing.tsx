@@ -8,6 +8,7 @@ import { C, EASE, PrimaryButton, useDisplayFont } from './landing/kit';
 import { Hero } from './landing/Hero';
 import { FeatureTabs } from './landing/FeatureTabs';
 import { ClosingCta, Faq, HowItWorks, LocalStrip, MadrasaMode, ParentPortal, Roles, SchoolDay } from './landing/Sections';
+import { AiSection, AllModules, CommsSection, CrmSection, WebsiteSection } from './landing/Platform';
 
 /**
  * Public front page (logged-out visitors at "/").
@@ -19,10 +20,11 @@ import { ClosingCta, Faq, HowItWorks, LocalStrip, MadrasaMode, ParentPortal, Rol
 
 const NAV = [
   { href: '#features', label: 'Features' },
-  { href: '#day', label: 'A school day' },
-  { href: '#parents', label: 'Parents' },
+  { href: '#ai', label: 'AI' },
+  { href: '#crm', label: 'Admissions' },
+  { href: '#website', label: 'Website' },
   { href: '#madrasa', label: 'Madrasa' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#modules', label: 'All modules' },
 ];
 
 function LangSwitch() {
@@ -120,7 +122,7 @@ function Header() {
 function Footer() {
   const t = useT();
   const cols = [
-    { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'A school day', href: '#day' }, { label: 'Parents', href: '#parents' }, { label: 'Madrasa', href: '#madrasa' }] },
+    { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'AI', href: '#ai' }, { label: 'Admissions', href: '#crm' }, { label: 'Website', href: '#website' }, { label: 'Chat and communication', href: '#chat' }, { label: 'Madrasa', href: '#madrasa' }, { label: 'All modules', href: '#modules' }] },
     { title: 'Get started', links: [{ label: 'Book a demo', to: '/request-demo' }, { label: 'Sign in', to: '/login' }, { label: 'FAQ', href: '#faq' }] },
     { title: 'Legal', links: [{ label: 'Terms', to: '/terms' }, { label: 'Privacy', to: '/privacy' }, { label: 'Refunds', to: '/refund' }] },
   ];
@@ -183,9 +185,14 @@ export default function Landing() {
           <Hero />
           <LocalStrip />
           <FeatureTabs />
+          <AiSection />
           <SchoolDay />
+          <CrmSection />
+          <WebsiteSection />
+          <CommsSection />
           <ParentPortal />
           <MadrasaMode />
+          <AllModules />
           <Roles />
           <HowItWorks />
           <Faq />

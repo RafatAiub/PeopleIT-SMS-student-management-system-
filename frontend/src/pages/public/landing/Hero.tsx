@@ -277,7 +277,7 @@ export function Hero() {
           className="mt-6 mx-auto max-w-2xl text-lg md:text-xl leading-[1.6]"
           style={{ color: C.text2 }}
         >
-          {t('Attendance, fees, exams, Hifz and parent SMS for institutions in Bangladesh, in Bangla and English.')}
+          {t('School management, admissions CRM, AI, a website builder and parent chat in one app for institutions in Bangladesh, in Bangla and English.')}
         </motion.p>
 
         <motion.div
