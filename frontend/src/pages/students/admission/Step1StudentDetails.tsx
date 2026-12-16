@@ -88,6 +88,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
             required
             type="email"
             name="email"
+            autoComplete="off"
             placeholder="e.g. john.doe@school.edu"
             value={data.email}
             onChange={handleCreateChange}
@@ -99,6 +100,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
             required
             type="password"
             name="password"
+            autoComplete="new-password"
             minLength={8}
             placeholder="••••••••"
             value={data.password}
@@ -109,9 +111,8 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
         </div>
       </div>
 
-      {/* Row: Caste | Religion */}
+      {/* Row: Religion | Nationality (B123: "Caste" removed — not used in Bangladesh) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Input label="Caste" name="caste" placeholder="Caste" value={data.caste} onChange={handleCreateChange} />
         <Input label="Religion" name="religion" placeholder="Religion" value={data.religion} onChange={handleCreateChange} />
         <Input
           label="Nationality"

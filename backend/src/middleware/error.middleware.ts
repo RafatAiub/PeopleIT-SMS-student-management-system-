@@ -113,7 +113,13 @@ export function globalErrorHandler(
     if (err.code === 'P2002') {
       const fields = (err.meta?.target as string[] | undefined)?.join(', ') ?? 'unknown field';
       logger.warn('Prisma unique constraint violation', { fields, path: req.path });
-      return errorResponse(res, `Duplicate value for: ${fields}`, 409);
+      // B124: plain words for the common cases instead of the column name.
+      const friendly = /phone|mobile/i.test(fields)
+        ? 'This mobile number is already used by another account. Use a different number.'
+        : /email/i.test(fields)
+          ? 'This email is already used by another account. Use a different email.'
+          : `This ${fields.replace(/institutionId,?\s*/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() || 'value'} already exists.`;
+      return errorResponse(res, friendly, 409);
     }
 
     if (err.code === 'P2025') {

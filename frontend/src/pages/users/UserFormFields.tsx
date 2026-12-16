@@ -98,6 +98,7 @@ export default function UserFormFields({
                 label="Email"
                 type="email"
                 name="email"
+                autoComplete="off"
                 required
                 placeholder="e.g. john.doe@school.edu"
                 value={values.email || ''}
@@ -109,6 +110,7 @@ export default function UserFormFields({
                 label="Password"
                 type="password"
                 name="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 placeholder="••••••••"

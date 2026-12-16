@@ -104,6 +104,8 @@ const SetupWizard: React.FC = () => {
   const update = useUpdateOnboarding();
   const [index, setIndex] = useState(0);
   const [regionalSaved, setRegionalSaved] = useState(false);
+  // B127: tick "Type of institution" once it has been saved in this visit.
+  const [kindSaved, setKindSaved] = useState(false);
 
   const steps: WizardStep[] = useMemo(
     () => [
@@ -119,7 +121,9 @@ const SetupWizard: React.FC = () => {
   const [positioned, setPositioned] = useState(false);
   useEffect(() => {
     if (!data || positioned) return;
-    const firstOpen = steps.findIndex((s) => s.kind === 'item' && !s.item.done && !s.item.skipped);
+    // B127: a brand-new institution starts on step 1 (regional settings);
+    // a returning one jumps to its first open checklist step.
+    const firstOpen = data.completed > 0 ? steps.findIndex((s) => s.kind === 'item' && !s.item.done && !s.item.skipped) : 0;
     setIndex(firstOpen > 0 ? firstOpen : 0);
     setPositioned(true);
   }, [data, positioned, steps]);
@@ -149,7 +153,7 @@ const SetupWizard: React.FC = () => {
 
   const current = steps[Math.min(index, steps.length - 1)];
   const stateOf = (s: WizardStep): 'done' | 'skipped' | 'todo' =>
-    s.kind === 'item' ? (s.item.done ? 'done' : s.item.skipped ? 'skipped' : 'todo') : s.kind === 'regional' && regionalSaved ? 'done' : s.kind === 'institutionKind' ? 'todo' : s.kind === 'finish' && data.allDone ? 'done' : 'todo';
+    s.kind === 'item' ? (s.item.done ? 'done' : s.item.skipped ? 'skipped' : 'todo') : s.kind === 'regional' && regionalSaved ? 'done' : s.kind === 'institutionKind' ? (kindSaved ? 'done' : 'todo') : s.kind === 'finish' && data.allDone ? 'done' : 'todo';
 
   const mutate = (patch: { skip?: string; unskip?: string; dismissed?: boolean }, message: string, after?: () => void) =>
     update.mutate(patch, {
@@ -228,7 +232,7 @@ const SetupWizard: React.FC = () => {
             </>
           )}
 
-          {current.kind === 'institutionKind' && <InstitutionKindStep onDone={() => go(1)} />}
+          {current.kind === 'institutionKind' && <InstitutionKindStep onDone={() => { setKindSaved(true); go(1); }} />}
 
           {current.kind === 'item' && (
             <Card>

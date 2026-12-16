@@ -10,6 +10,18 @@ Everything below down to the 2026-12-12 release is now live: backend `peoplenit-
 
 ## Unreleased
 
+- **E2E bug fixes B119–B129** (B118 closed: by design, parents sign in with the student's ID and password):
+  - Approving a school now says plainly if the set-password email failed and shows the link to copy (B119).
+  - Past-due invoices turn Overdue when the invoice list is opened, at most once per 10 minutes per school, even with background jobs off (B120).
+  - Phone, address and EIIN from the application are copied to the new school's profile (B121).
+  - Browser autofill no longer puts the admin's own login into the add teacher, student or user forms (B122).
+  - Admission form: optional uploads, guardian date of birth and occupation are no longer marked required; "Caste" is removed (B123).
+  - A duplicate mobile number or email now gives a plain message (B124).
+  - Hifz: no completion estimate until there are 7 lesson days in the last 30; the para the student is on shows as In progress (B125). Number fields select their value on click (B126).
+  - Setup wizard opens on step 1 for a new school and ticks "Type of institution" after saving (B127).
+  - The welcome message follows the chosen language (B128).
+  - Attendance: unmarked students stay unmarked; the footer says they will be saved as Present (B129).
+
 - **sms.bd SMS provider (2026-12-15; tsc both, 39/39 provider and 20/20 SMS-credits tests).** New provider `SMSBD` for sms.bd (Alpha SMS, `api.sms.net.bd`): send, balance and delivery status, with failover like the others. Set `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY` and optionally `SMSBD_SENDER_ID`. Super-admin SMS pages show it as "sms.bd". Not yet checked against a live account.
 
 - **Fix B076, B077 (HR staff, 2026-12-13; tsc both, 2/2 new phone tests).** HR → Add Staff takes Role from the school's Staff designations and Department from departments staff already use (editing never forces a change). HR and Staff Management store Bangladesh mobiles as 01XXXXXXXXX (`tidyPhone` in `backend/src/utils/phone.ts`; foreign numbers kept as typed) and HR shows them as 01XXX-XXXXXX.

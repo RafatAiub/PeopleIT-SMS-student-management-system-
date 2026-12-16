@@ -203,7 +203,7 @@ export const Step3Guardian: React.FC<{ form: AdmissionFormApi }> = ({ form }) =>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Guardian Date of Birth <span className="text-rose-500">*</span>
+            Guardian Date of Birth
           </label>
           <input
             type="date"
@@ -216,7 +216,7 @@ export const Step3Guardian: React.FC<{ form: AdmissionFormApi }> = ({ form }) =>
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Guardian Occupation <span className="text-rose-500">*</span>
+            Guardian Occupation
           </label>
           <input
             type="text"
@@ -231,7 +231,6 @@ export const Step3Guardian: React.FC<{ form: AdmissionFormApi }> = ({ form }) =>
         {!guardianData.guardianId ? (
           <UploadButtonField
             label="Guardian Image"
-            required
             fileName={guardianPhotoFileName}
             accept="image/*"
             onFileSelected={handleGuardianPhotoSelected}

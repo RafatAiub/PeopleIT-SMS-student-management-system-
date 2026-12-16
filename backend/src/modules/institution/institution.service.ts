@@ -275,6 +275,9 @@ export async function provisionInstitutionAndAdmin(data: {
   adminPassword: string;
   adminFirstName: string;
   adminLastName: string;
+  /** B121: details from the public application, copied onto the profile. */
+  address?: string | null;
+  phone?: string | null;
 }) {
   const { prisma } = require('../../config/prisma');
   const bcrypt = require('bcryptjs');
@@ -312,6 +315,10 @@ export async function provisionInstitutionAndAdmin(data: {
         name: data.name,
         slug: data.slug,
         trialEndsAt,
+        address: data.address?.trim() || null,
+        phone: data.phone?.trim() || null,
+        // The code is the EIIN when it looks like one (4–8 digits).
+        eiin: /^\d{4,8}$/.test(data.slug) ? data.slug : null,
       },
     });
 

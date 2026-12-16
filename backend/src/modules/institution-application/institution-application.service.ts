@@ -88,6 +88,8 @@ export async function approveApplication(id: string, actorUserId: string) {
     adminPassword,
     adminFirstName: application.applicantFirstName,
     adminLastName: application.applicantLastName,
+    address: application.address,
+    phone: application.phone,
   });
 
   await applicationRepository.markApproved(id, actorUserId, result.institution.id);
@@ -135,7 +137,7 @@ async function sendSetupLink(p: {
   adminId: string;
   adminEmail: string;
   adminFirstName: string;
-}): Promise<{ passwordSetupEmailed: boolean; setPasswordUrl: string | null; setupLinkExpiresInHours: number }> {
+}): Promise<{ passwordSetupEmailed: boolean; emailFailed: boolean; setPasswordUrl: string | null; setupLinkExpiresInHours: number }> {
   let setupToken: string | null = null;
   try {
     setupToken = await issuePasswordSetupToken(p.adminId, p.adminEmail, SETUP_LINK_TTL_HOURS * 60);
@@ -158,21 +160,39 @@ async function sendSetupLink(p: {
     loginUrl: `${env.FRONTEND_URL}/login`,
   });
   const emailOn = currentTransportMode() !== 'demo';
-  sendEmail({
-    to: p.adminEmail,
-    subject: approvalMail.subject,
-    html: approvalMail.html,
-    text: approvalMail.text,
-    template: 'institution-application.approved',
-    priority: EmailPriority.P0_SECURITY,
-    institutionId: p.institutionId,
-  }).catch((error) => {
+  // B119: wait for the result so the super admin is told the truth. It was
+  // fire-and-forget, and the dialog said "emailed" even when Brevo refused it.
+  let emailed = false;
+  try {
+    const result = await sendEmail({
+      to: p.adminEmail,
+      subject: approvalMail.subject,
+      html: approvalMail.html,
+      text: approvalMail.text,
+      template: 'institution-application.approved',
+      priority: EmailPriority.P0_SECURITY,
+      institutionId: p.institutionId,
+    });
+    emailed = result.ok;
+    if (!result.ok && emailOn) {
+      logger.error('Institution-approved set-password email not sent', {
+        institutionId: p.institutionId,
+        status: result.status,
+        error: result.error,
+      });
+    }
+  } catch (error) {
     logger.error('Failed to send institution-approved set-password email', {
       institutionId: p.institutionId,
       error: error instanceof Error ? error.message : String(error),
     });
-  });
-  return { passwordSetupEmailed: emailOn, setPasswordUrl, setupLinkExpiresInHours: SETUP_LINK_TTL_HOURS };
+  }
+  return {
+    passwordSetupEmailed: emailed,
+    emailFailed: emailOn && !emailed,
+    setPasswordUrl,
+    setupLinkExpiresInHours: SETUP_LINK_TTL_HOURS,
+  };
 }
 
 /** B043: "Resend link" on an approved application (SUPER_ADMIN only). */

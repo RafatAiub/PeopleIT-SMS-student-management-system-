@@ -239,6 +239,12 @@ export function buildParaGrid(rows: ParaRow[]) {
   });
 }
 
+/** B125: the para a student is currently on shows as In progress, not Not started. */
+export function markCurrentPara<T extends { para: number; status: ParaStatusOut }>(grid: T[], currentPara: number | null | undefined): T[] {
+  if (!currentPara) return grid;
+  return grid.map((p) => (p.para === currentPara && p.status === 'NOT_STARTED' ? { ...p, status: 'IN_PROGRESS' as const } : p));
+}
+
 export function memorizedParaNumbers(grid: Array<{ para: number; status: string }>): number[] {
   return grid.filter((p) => p.status === 'MEMORIZED' || p.status === 'TESTED').map((p) => p.para);
 }
@@ -248,9 +254,17 @@ export function memorizedParaNumbers(grid: Array<{ para: number; status: string 
  * what is left (memorised paras counted as done). Null when there is no pace,
  * the Qur'an is complete, or the answer is beyond 40 years.
  */
-export function estimateCompletion(memorizedAyahs: number, ayahsLast30Days: number, today: Date): string | null {
+/** B125: a pace from one or two lessons is noise — wait for this many lesson days. */
+export const MIN_PACE_DAYS = 7;
+
+export function estimateCompletion(
+  memorizedAyahs: number,
+  ayahsLast30Days: number,
+  today: Date,
+  lessonDaysLast30 = MIN_PACE_DAYS,
+): string | null {
   const left = TOTAL_AYAHS - memorizedAyahs;
-  if (left <= 0 || ayahsLast30Days <= 0) return null;
+  if (left <= 0 || ayahsLast30Days <= 0 || lessonDaysLast30 < MIN_PACE_DAYS) return null;
   const days = Math.ceil(left / (ayahsLast30Days / 30));
   if (days > 365 * 40) return null;
   return dayString(addDays(today, days));

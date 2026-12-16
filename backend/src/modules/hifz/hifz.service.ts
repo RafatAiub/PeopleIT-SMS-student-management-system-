@@ -11,6 +11,7 @@ import {
   ayahsInParas,
   buildHeatmap,
   buildParaGrid,
+  markCurrentPara,
   currentPositionOf,
   dayString,
   entryProblem,
@@ -597,11 +598,16 @@ async function buildProgress(institutionId: string, student: { id: string; first
     }),
   ]);
 
-  const grid = buildParaGrid(
-    paraRows.map((r) => ({ para: r.para, status: r.status, completedAt: r.completedAt, testScore: r.testScore })),
+  const currentPosition = currentPositionOf(latestSabaq);
+  const grid = markCurrentPara(
+    buildParaGrid(
+      paraRows.map((r) => ({ para: r.para, status: r.status, completedAt: r.completedAt, testScore: r.testScore })),
+    ),
+    currentPosition?.para,
   );
   const memorized = memorizedParaNumbers(grid);
   const ayahsLast30Days = newAyahsBetween(last30, addDays(today, -29), today);
+  const lessonDaysLast30 = new Set(last30.map((e) => e.date.toISOString().slice(0, 10))).size;
   const chosen = enrollments.find((e) => e.status === 'ACTIVE') ?? enrollments[0] ?? null;
 
   return {
@@ -615,9 +621,9 @@ async function buildProgress(institutionId: string, student: { id: string; first
     paras: grid,
     memorizedParas: memorized.length,
     percent: percentOfParas(memorized),
-    currentPosition: currentPositionOf(latestSabaq),
+    currentPosition,
     ayahsLast30Days,
-    estimatedCompletion: estimateCompletion(ayahsInParas(memorized), ayahsLast30Days, today),
+    estimatedCompletion: estimateCompletion(ayahsInParas(memorized), ayahsLast30Days, today, lessonDaysLast30),
     heatmap: buildHeatmap(heatSabaq, today, 120),
     recent: recent.map(entryOut),
   };

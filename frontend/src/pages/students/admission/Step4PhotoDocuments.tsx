@@ -20,7 +20,6 @@ export const Step4PhotoDocuments: React.FC<{ form: AdmissionFormApi }> = ({ form
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <UploadButtonField
           label="Image"
-          required
           fileName={photoFileName}
           accept="image/*"
           onFileSelected={handlePhotoSelected}
@@ -30,14 +29,12 @@ export const Step4PhotoDocuments: React.FC<{ form: AdmissionFormApi }> = ({ form
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <UploadButtonField
           label="Birth Certificate"
-          required
           fileName={birthCertificate?.name || ''}
           accept="image/*,application/pdf"
           onFileSelected={(file) => handleDocumentSelected(file, setBirthCertificate)}
         />
         <UploadButtonField
           label="Last Passing Result"
-          required
           fileName={lastPassingResult?.name || ''}
           accept="image/*,application/pdf"
           onFileSelected={(file) => handleDocumentSelected(file, setLastPassingResult)}

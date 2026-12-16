@@ -44,6 +44,33 @@ async function markForTenant(institutionId: string, cutoff: Date): Promise<numbe
   return updated;
 }
 
+// B120: the daily sweep only runs where BACKGROUND_JOBS=true (production has
+// it off), so invoices past their due date stayed UNPAID/PARTIAL. Reads of a
+// school's invoices now run the same idempotent sweep for that school first,
+// at most once every 10 minutes per school per process.
+const FRESH_MS = 10 * 60 * 1000;
+const lastSweep = new Map<string, number>();
+
+export async function ensureOverdueFresh(institutionId: string, now: Date = new Date()): Promise<void> {
+  const last = lastSweep.get(institutionId) ?? 0;
+  if (now.getTime() - last < FRESH_MS) return;
+  lastSweep.set(institutionId, now.getTime());
+  try {
+    await markOverdueInvoices({ institutionId, now });
+  } catch (error) {
+    lastSweep.delete(institutionId);
+    logger.error('On-read overdue sweep failed', {
+      institutionId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+/** Test helper: forget when each school was last swept. */
+export function resetOverdueFreshness() {
+  lastSweep.clear();
+}
+
 /** Run for one tenant (on-demand endpoint) or all tenants (daily job). */
 export async function markOverdueInvoices(opts: { institutionId?: string; now?: Date } = {}) {
   const cutoff = startOfTodayAt(opts.now ?? new Date());

@@ -10,6 +10,8 @@ import {
   estimateCompletion,
   juzAyahCount,
   juzOf,
+  markCurrentPara,
+  MIN_PACE_DAYS,
   mergeConfig,
   monthlyRow,
   newAyahsBetween,
@@ -118,6 +120,21 @@ describe('T15 percent and pace', () => {
     // 6236 left at 6236/30 per day => 30 days
     expect(estimateCompletion(0, 6236, today)).toBe('2026-12-30');
     expect(estimateCompletion(0, 1, today)).toBeNull(); // far beyond 40 years
+  });
+
+  it('B125: waits for enough lesson days before estimating', () => {
+    const today = parseDay('2026-11-30');
+    expect(estimateCompletion(0, 6236, today, 1)).toBeNull();
+    expect(estimateCompletion(0, 6236, today, MIN_PACE_DAYS - 1)).toBeNull();
+    expect(estimateCompletion(0, 6236, today, MIN_PACE_DAYS)).toBe('2026-12-30');
+  });
+
+  it('B125: marks the current para In progress, never downgrades a finished one', () => {
+    const grid = buildParaGrid([{ para: 2, status: 'MEMORIZED' }]);
+    const marked = markCurrentPara(grid, 1);
+    expect(marked[0].status).toBe('IN_PROGRESS');
+    expect(markCurrentPara(grid, 2)[1].status).toBe('MEMORIZED');
+    expect(markCurrentPara(grid, null)).toBe(grid);
   });
 
   it('sums new ayahs and finds the current position / heatmap', () => {

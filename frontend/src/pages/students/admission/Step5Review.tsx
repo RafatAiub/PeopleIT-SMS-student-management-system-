@@ -53,7 +53,6 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
             { label: 'Gender', value: data.gender },
             { label: 'Date of Birth', value: data.dateOfBirth },
             { label: 'Email', value: data.email },
-            { label: 'Caste', value: data.caste },
             { label: 'Religion', value: data.religion },
             { label: 'Nationality', value: data.nationality },
             { label: 'Blood Group', value: data.bloodGroup },

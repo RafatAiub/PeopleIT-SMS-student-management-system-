@@ -298,6 +298,11 @@ export const InstitutionApplications: React.FC = () => {
                       email: approvalResult.admin.email,
                       hours: approvalResult.setupLinkExpiresInHours,
                     })
+                  : approvalResult.emailFailed
+                  ? t('The email could not be sent. Copy the set-password link below and send it to {email} yourself. It works once and is valid for {hours} hours.', {
+                      email: approvalResult.admin.email,
+                      hours: approvalResult.setupLinkExpiresInHours,
+                    })
                   : t('Email is not switched on, so nothing was emailed. Copy the set-password link below and send it to {email} yourself. It works once and is valid for {hours} hours.', {
                       email: approvalResult.admin.email,
                       hours: approvalResult.setupLinkExpiresInHours,

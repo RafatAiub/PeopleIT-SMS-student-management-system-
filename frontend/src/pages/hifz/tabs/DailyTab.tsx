@@ -82,6 +82,7 @@ const TypeBlock: React.FC<{
             label={t('From ayah')}
             data-hf
             type="number"
+            onFocus={(e) => e.currentTarget.select()}
             inputMode="numeric"
             min={1}
             value={draft.fromAyah ?? ''}
@@ -92,6 +93,7 @@ const TypeBlock: React.FC<{
             label={t('To ayah')}
             data-hf
             type="number"
+            onFocus={(e) => e.currentTarget.select()}
             inputMode="numeric"
             min={1}
             value={draft.toAyah ?? ''}
@@ -101,6 +103,7 @@ const TypeBlock: React.FC<{
             label={t('Mistakes')}
             data-hf
             type="number"
+            onFocus={(e) => e.currentTarget.select()}
             inputMode="numeric"
             min={0}
             value={draft.mistakes}
@@ -110,6 +113,7 @@ const TypeBlock: React.FC<{
             label={t('Hesitations')}
             data-hf
             type="number"
+            onFocus={(e) => e.currentTarget.select()}
             inputMode="numeric"
             min={0}
             value={draft.hesitations}

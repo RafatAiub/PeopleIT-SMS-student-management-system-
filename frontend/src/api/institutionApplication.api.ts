@@ -36,6 +36,8 @@ export interface ApproveApplicationResult {
   admin: { id: string; email: string; firstName: string; lastName: string };
   /** B043: no password is ever shown — the admin sets one through this link. */
   passwordSetupEmailed: boolean;
+  /** B119: email is switched on but this send failed (e.g. provider refused it). */
+  emailFailed?: boolean;
   setPasswordUrl: string | null;
   setupLinkExpiresInHours: number;
 }

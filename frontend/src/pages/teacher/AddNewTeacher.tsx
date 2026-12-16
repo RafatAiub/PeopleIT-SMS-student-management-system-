@@ -218,6 +218,7 @@ const AddNewTeacher = () => {
               id="teacher-email"
               name="email"
               type="email"
+              autoComplete="off"
               label="Email"
               required
               value={formData.email}
@@ -229,6 +230,7 @@ const AddNewTeacher = () => {
               id="teacher-password"
               name="password"
               type="password"
+              autoComplete="new-password"
               label="Login Password"
               required
               minLength={8}

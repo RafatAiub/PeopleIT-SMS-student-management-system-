@@ -15,6 +15,7 @@ import {
   Eraser,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { translate } from '@/i18n';
 import { Kbd, Alert } from '../../components/ui';
 import { AttendanceStudentRow } from './AttendanceStudentRow';
 import { AttendanceDailyTable } from './AttendanceDailyTable';
@@ -670,7 +671,9 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
               <span className="text-rose-600 font-bold">{absentCount} Absent</span>
               <span className="text-amber-600 font-bold">{lateCount} Late</span>
               <span className="text-blue-600 font-bold">{halfDayCount} Half-day</span>
-              {unmarkedCount > 0 && <span className="text-slate-500 font-bold">({unmarkedCount} Unmarked)</span>}
+              {unmarkedCount > 0 && (
+                <span className="text-slate-500 font-bold">({translate('{n} unmarked, saved as Present', { n: unmarkedCount })})</span>
+              )}
             </div>
 
             <button

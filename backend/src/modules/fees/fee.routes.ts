@@ -24,6 +24,7 @@ import manualFeeRouter from './manual/manualFee.routes';
 import { BulkInvoiceDto, ListBatchesQueryDto } from './bulk/bulk.dto';
 import { ReconciliationQueryDto } from './reconciliation/reconciliation.service';
 import { receiptPdf } from '../print-templates/printTemplate.controller'; // P3
+import { ensureOverdueFresh } from './overdue/overdue.service'; // B120
 
 const ALL_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.GUARDIAN, UserRole.STUDENT];
 const STAFF_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT];
@@ -186,6 +187,11 @@ router.get(
 router.get(
   '/invoices',
   requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.GUARDIAN, UserRole.STUDENT),
+  // B120: mark past-due invoices OVERDUE before listing (throttled, idempotent).
+  async (req, _res, next) => {
+    if (req.tenantId) await ensureOverdueFresh(req.tenantId);
+    next();
+  },
   FeeController.listInvoices
 );
 

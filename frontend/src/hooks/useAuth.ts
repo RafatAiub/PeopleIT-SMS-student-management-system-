@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { authApi, isTwoFactorChallenge, type LoginResponse } from '@/api/auth.api';
 import toast from 'react-hot-toast';
+import { translate } from '@/i18n';
 
 export function useAuth() {
   const { user, isAuthenticated, setAuth, clearAuth } = useAuthStore();
@@ -9,7 +10,8 @@ export function useAuth() {
   /** Shared by both login steps — a verified 2FA code finishes the same way. */
   const completeLogin = ({ user: u, accessToken, refreshToken }: LoginResponse) => {
     setAuth(u, accessToken, refreshToken);
-    toast.success(`স্বাগতম, ${u.firstName}!`);
+    // B128: follow the chosen language (was always Bangla).
+    toast.success(`${translate('Welcome, {name}', { name: u.firstName })}!`);
   };
 
   // No `response` means the request never reached the server (network

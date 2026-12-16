@@ -195,7 +195,8 @@ const AttendanceEntry = () => {
       const initialNotes: Record<string, string> = {};
 
       sheetData.forEach((student: any) => {
-        initialAttendance[student.id] = student.status || 'PRESENT';
+        // B129: leave unmarked students unmarked, so the footer counts are honest.
+        if (student.status) initialAttendance[student.id] = student.status;
         initialNotes[student.id] = student.notes || '';
       });
 

@@ -193,6 +193,7 @@ export const ParaDialog: React.FC<{ studentId: string; para: number | null; curr
           <Input
             label={t('Para test score (0-100)')}
             type="number"
+            onFocus={(e) => e.currentTarget.select()}
             inputMode="numeric"
             min={0}
             max={100}
