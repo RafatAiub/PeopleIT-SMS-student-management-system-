@@ -182,3 +182,19 @@ export const Window: React.FC<{ children: React.ReactNode; title?: string; class
     {children}
   </div>
 );
+
+/**
+ * A real screenshot of the app (taken from the local showcase school, phone
+ * numbers masked). Files live in public/landing/, 1520×654 WebP.
+ */
+export const Shot: React.FC<{ src: string; alt: string; eager?: boolean }> = ({ src, alt, eager }) => (
+  <img
+    src={`/landing/${src}.webp`}
+    alt={alt}
+    width={1520}
+    height={654}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    className="block w-full h-auto"
+  />
+);

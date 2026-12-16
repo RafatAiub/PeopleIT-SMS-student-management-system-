@@ -401,7 +401,8 @@ export async function getDashboardInsights(ctx: AiCallContext, refresh = false, 
   // B002: fee/collection queries run only for viewers with the fees view right.
   const finance = includeFinance
     ? await Promise.all([
-        prisma.invoice.aggregate({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL'] } }, _sum: { dueAmount: true }, _count: { _all: true } }),
+        // B131: OVERDUE invoices are still owed; leaving them out showed ৳0 once the overdue sweep ran.
+        prisma.invoice.aggregate({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL', 'OVERDUE'] } }, _sum: { dueAmount: true }, _count: { _all: true } }),
         prisma.invoice.count({ where: { institutionId, status: { in: ['UNPAID', 'PARTIAL', 'OVERDUE'] }, dueDate: { lt: now } } }),
         prisma.payment.aggregate({ where: { invoice: { institutionId }, status: 'COMPLETED', paidAt: { gte: monthStart } }, _sum: { amount: true } }),
       ])

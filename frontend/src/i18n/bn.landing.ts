@@ -332,4 +332,14 @@ export const bnLanding: Record<string, string> = {
   "Switch modules on or off in Settings to match your institution. Pick a group to see what is inside.": "সেটিংসে আপনার প্রতিষ্ঠান অনুযায়ী মডিউল চালু বা বন্ধ করুন। ভেতরে কী আছে দেখতে একটি গ্রুপ বেছে নিন।",
   "Module groups": "মডিউল গ্রুপ",
   "Everything works in Bangla and English, on a computer or a phone.": "সবকিছু বাংলা ও ইংরেজিতে, কম্পিউটার বা ফোনে চলে।",
+  // real screenshots
+  "The PeopleNIT SMS dashboard: money collected, bKash and Nagad payments to check, attendance today and admissions": "PeopleNIT SMS ড্যাশবোর্ড: আদায়কৃত টাকা, যাচাইয়ের অপেক্ষায় বিকাশ ও নগদ পেমেন্ট, আজকের উপস্থিতি ও ভর্তি",
+  "The weekly attendance register with holidays locked": "সাপ্তাহিক হাজিরা খাতা, ছুটির দিন লক করা",
+  "Fees and billing: invoices, collected, outstanding and bKash / Nagad TrxIDs to check": "ফি ও বিলিং: ইনভয়েস, আদায়, বকেয়া এবং যাচাইয়ের জন্য বিকাশ / নগদ TrxID",
+  "The Hifz daily sheet: Sabaq, Sabqi and Manzil for each student": "হিফজের দৈনিক শিট: প্রত্যেক শিক্ষার্থীর সবক, সবকি ও মানজিল",
+  "AI academic risk: each student gets a score from attendance, marks, missed assignments and late arrivals, with the main factors explained": "AI পড়ালেখার ঝুঁকি: উপস্থিতি, নম্বর, বাদ পড়া অ্যাসাইনমেন্ট ও দেরিতে আসা থেকে প্রত্যেক শিক্ষার্থীর স্কোর, মূল কারণসহ",
+  "The admissions board: enquiries in columns New, Contacted, Visit scheduled and Applied, with follow-ups and overdue tasks": "ভর্তি বোর্ড: নতুন, যোগাযোগ হয়েছে, ভিজিট নির্ধারিত ও আবেদন করেছে কলামে জিজ্ঞাসা, ফলো-আপ ও বকেয়া কাজসহ",
+  "A school website made with the builder, with menu, welcome banner and Bangla / English switch": "বিল্ডার দিয়ে তৈরি স্কুলের ওয়েবসাইট: মেনু, স্বাগত ব্যানার ও বাংলা / ইংরেজি বদলের সুবিধা",
+  "Direct messages between the principal and staff": "অধ্যক্ষ ও স্টাফদের মধ্যে সরাসরি বার্তা",
+  "What the AI does for you": "AI আপনার জন্য যা করে",
 };

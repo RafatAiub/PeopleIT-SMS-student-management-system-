@@ -1,230 +1,73 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowRight,
-  BookOpenText,
-  CalendarCheck2,
-  ClipboardList,
-  LayoutDashboard,
-  MessageSquareText,
-  ReceiptText,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, MessageSquareText, ReceiptText } from 'lucide-react';
 import { useT } from '@/i18n';
-import { C, CountUp, EASE, PrimaryButton, SERIF, Tick, Window } from './kit';
+import { C, EASE, PrimaryButton, SERIF, Shot, Window } from './kit';
 
-const ROWS: Array<{ roll: number; name: string; status: 'P' | 'A' | 'L' }> = [
-  { roll: 1, name: 'Ayesha Rahman', status: 'P' },
-  { roll: 2, name: 'Tanvir Hossain', status: 'P' },
-  { roll: 3, name: 'Nusrat Jahan', status: 'A' },
-  { roll: 4, name: 'Arif Chowdhury', status: 'P' },
-  { roll: 5, name: 'Sumaiya Akter', status: 'L' },
-  { roll: 6, name: 'Rafi Islam', status: 'P' },
-  { roll: 7, name: 'Mehjabin Sultana', status: 'P' },
-];
-
-const STEP_MS = 420;
-
-/** Plays the register once: rows mark in turn, then the SMS and the receipt. */
-function useRegisterSequence() {
+/** Two cards that land on the screenshot: an absence SMS and a stamped receipt. */
+function FloatingCards() {
+  const t = useT();
   const reduce = useReducedMotion();
-  const total = ROWS.length + 3; // rows, sms toast, receipt, stamp
-  const [step, setStep] = useState(reduce ? total : 0);
+  const [stamp, setStamp] = useState(!!reduce);
   useEffect(() => {
     if (reduce) return;
-    const start = setTimeout(() => {
-      let s = 0;
-      const id = setInterval(() => {
-        s += 1;
-        setStep(s);
-        if (s >= total) clearInterval(id);
-      }, STEP_MS);
-    }, 900);
-    return () => clearTimeout(start);
-  }, [reduce, total]);
-  return step;
-}
-
-function Sidebar() {
-  const t = useT();
-  const items = [
-    { icon: LayoutDashboard, label: 'Dashboard' },
-    { icon: CalendarCheck2, label: 'Attendance', active: true },
-    { icon: ReceiptText, label: 'Fees' },
-    { icon: ClipboardList, label: 'Exams' },
-    { icon: BookOpenText, label: 'Hifz' },
-    { icon: Users, label: 'Parents' },
-  ];
+    const id = setTimeout(() => setStamp(true), 2600);
+    return () => clearTimeout(id);
+  }, [reduce]);
   return (
-    <aside className="hidden lg:flex flex-col w-52 shrink-0 p-3 gap-0.5" style={{ background: C.ink }}>
-      <p className="px-3 pt-1 pb-3 text-[13px] font-medium" style={{ color: '#efe9de' }}>
-        Al-Noor Model Madrasa
-      </p>
-      {items.map((i) => (
-        <div
-          key={i.label}
-          className="h-9 px-3 flex items-center gap-2.5 rounded-lg text-[13px]"
-          style={{
-            color: i.active ? '#fff7f0' : '#aaa398',
-            background: i.active ? 'rgba(245,119,34,0.18)' : undefined,
-            boxShadow: i.active ? 'inset 0 1px 0 rgba(255,255,255,0.06)' : undefined,
-          }}
-        >
-          <i.icon className="w-4 h-4" strokeWidth={1.5} style={{ color: i.active ? C.accent : '#8a847a' }} />
-          {t(i.label)}
+    <>
+      <motion.div
+        initial={{ opacity: 0, x: 24, y: 8 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ type: 'spring', stiffness: 220, damping: 22, delay: 1.4 }}
+        className="hidden md:flex absolute -right-4 lg:-right-10 -top-7 w-72 rounded-xl p-3 gap-3"
+        style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: '0 18px 40px -16px rgba(31,27,22,0.35)' }}
+      >
+        <span className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: C.accentSoft }}>
+          <MessageSquareText className="w-4 h-4" strokeWidth={1.5} style={{ color: C.accentInk }} />
+        </span>
+        <div className="min-w-0 text-left">
+          <p className="text-xs font-medium" style={{ color: C.text }}>{t('SMS sent to guardian')}</p>
+          <p className="mt-0.5 text-xs leading-snug" style={{ color: C.text2 }}>{t('Nusrat Jahan was absent today.')}</p>
         </div>
-      ))}
-    </aside>
-  );
-}
+      </motion.div>
 
-function Register({ step }: { step: number }) {
-  const t = useT();
-  const marked = Math.min(step, ROWS.length);
-  const present = ROWS.slice(0, marked).filter((r) => r.status !== 'A').length;
-  const label = { P: t('Present'), A: t('Absent'), L: t('Late') };
-  return (
-    <div className="flex-1 min-w-0">
-      <div className="flex items-center justify-between px-5 h-14" style={{ borderBottom: `1px solid ${C.line}` }}>
-        <div>
-          <p className="text-sm font-medium" style={{ color: C.text }}>{t('Class 6 · Section A')}</p>
-          <p className="text-xs font-mono" style={{ color: C.muted }}>{t('Thursday, 17 December')}</p>
+      <motion.div
+        initial={{ opacity: 0, y: 30, rotate: -2 }}
+        animate={{ opacity: 1, y: 0, rotate: -2 }}
+        transition={{ type: 'spring', stiffness: 180, damping: 20, delay: 2 }}
+        className="hidden md:block absolute -left-4 lg:-left-10 -bottom-6 w-64 rounded-xl p-4 text-left"
+        style={{ background: '#fffdf8', border: `1px solid ${C.line}`, boxShadow: '0 18px 40px -16px rgba(31,27,22,0.35)' }}
+      >
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-medium" style={{ color: C.text2 }}>{t('Fee receipt')}</p>
+          <ReceiptText className="w-4 h-4" strokeWidth={1.5} style={{ color: C.muted }} />
         </div>
-        <div className="text-right">
-          <p className="text-xs font-mono tabular-nums" style={{ color: C.text2 }}>
-            {t('{p} of {n} present', { p: present, n: ROWS.length })}
-          </p>
-          <div className="mt-1.5 h-1 w-28 rounded-full overflow-hidden" style={{ background: C.raised }}>
-            <motion.div
-              className="h-full rounded-full origin-left"
-              style={{ background: C.ok }}
-              animate={{ scaleX: present / ROWS.length }}
-              initial={false}
-              transition={{ duration: 0.4, ease: EASE }}
-            />
-          </div>
-        </div>
-      </div>
-      <ul>
-        {ROWS.map((r, i) => {
-          const on = i < marked;
-          return (
-            <li
-              key={r.roll}
-              className="flex items-center gap-3 px-5 h-11 text-sm transition-colors duration-300"
-              style={{
-                borderTop: i ? `1px solid ${C.line}` : undefined,
-                background: on && i === marked - 1 && step <= ROWS.length ? 'rgba(245,119,34,0.06)' : undefined,
-              }}
-            >
-              <span className="w-6 text-xs font-mono tabular-nums" style={{ color: C.muted }}>{String(r.roll).padStart(2, '0')}</span>
-              <span className="flex-1 truncate" style={{ color: C.text }}>{r.name}</span>
-              <span className="w-24 flex justify-end">
-                <AnimatePresence>
-                  {on && (
-                    <motion.span
-                      initial={{ opacity: 0, x: 6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.25, ease: EASE }}
-                      className="inline-flex items-center gap-2 text-xs"
-                      style={{ color: r.status === 'A' ? C.bad : C.text2 }}
-                    >
-                      {r.status === 'P' ? <Tick draw /> : <span className="w-4 text-center font-mono font-medium">{r.status}</span>}
-                      <span className="hidden sm:inline">{label[r.status]}</span>
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function SidePanel({ step }: { step: number }) {
-  const t = useT();
-  const smsOn = step >= ROWS.length + 1;
-  const receiptOn = step >= ROWS.length + 2;
-  const stampOn = step >= ROWS.length + 3;
-  return (
-    <div className="hidden md:flex flex-col gap-3 w-72 shrink-0 p-4" style={{ borderLeft: `1px solid ${C.line}`, background: '#faf7f1' }}>
-      <div className="rounded-xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-        <p className="text-xs" style={{ color: C.muted }}>{t('Collected today')}</p>
-        <p className="mt-1 text-[28px] leading-none font-medium" style={{ color: C.text }}>
-          <CountUp to={18450} prefix="৳" duration={2.2} />
-        </p>
-        <p className="mt-2 text-xs" style={{ color: C.ok }}>{t('12 receipts · 3 by bKash')}</p>
-      </div>
-
-      <div className="relative h-[76px]">
+        <p className="mt-3 text-sm" style={{ color: C.text }}>Ayesha Rahman</p>
+        <p className="text-xs" style={{ color: C.muted }}>{t('December tuition')}</p>
+        <p className="mt-2 text-[24px] leading-none font-medium tabular-nums" style={{ color: C.text }}>৳1,500</p>
+        <p className="mt-3 pt-3 text-[11px] font-mono" style={{ borderTop: '1px dashed rgba(31,27,22,0.18)', color: C.muted }}>bKash · TrxID</p>
         <AnimatePresence>
-          {smsOn && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-              className="absolute inset-0 rounded-xl p-3 flex gap-3"
-              style={{ background: C.card, border: `1px solid ${C.line}` }}
+          {stamp && (
+            <motion.span
+              initial={{ opacity: 0, scale: 1.6, rotate: -18 }}
+              animate={{ opacity: 1, scale: 1, rotate: -12 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+              className="absolute right-4 top-11 px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide"
+              style={{ color: C.ok, border: `2px solid ${C.ok}`, background: 'rgba(220,252,231,0.6)' }}
             >
-              <span className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: C.accentSoft }}>
-                <MessageSquareText className="w-4 h-4" strokeWidth={1.5} style={{ color: C.accentInk }} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium" style={{ color: C.text }}>{t('SMS sent to guardian')}</p>
-                <p className="mt-0.5 text-xs leading-snug" style={{ color: C.text2 }}>
-                  {t('Nusrat Jahan was absent today.')}
-                </p>
-              </div>
-            </motion.div>
+              {t('PAID')}
+            </motion.span>
           )}
         </AnimatePresence>
-      </div>
-
-      <AnimatePresence>
-        {receiptOn && (
-          <motion.div
-            initial={{ opacity: 0, y: 24, rotate: -1 }}
-            animate={{ opacity: 1, y: 0, rotate: 1.5 }}
-            transition={{ type: 'spring', stiffness: 180, damping: 20 }}
-            className="relative rounded-xl p-4"
-            style={{ background: '#fffdf8', border: `1px solid ${C.line}`, boxShadow: '0 12px 28px rgba(31,27,22,0.10)' }}
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium" style={{ color: C.text2 }}>{t('Fee receipt')}</p>
-              <p className="text-[11px] font-mono" style={{ color: C.muted }}>INV-2026-000142</p>
-            </div>
-            <p className="mt-3 text-sm" style={{ color: C.text }}>Ayesha Rahman</p>
-            <p className="text-xs" style={{ color: C.muted }}>{t('December tuition')}</p>
-            <p className="mt-2 text-[26px] leading-none font-medium tabular-nums" style={{ color: C.text }}>৳1,500</p>
-            <p className="mt-3 pt-3 text-[11px] font-mono" style={{ borderTop: `1px dashed rgba(31,27,22,0.18)`, color: C.muted }}>
-              bKash · TrxID 9KD71XQ2PA
-            </p>
-            <AnimatePresence>
-              {stampOn && (
-                <motion.span
-                  initial={{ opacity: 0, scale: 1.6, rotate: -18 }}
-                  animate={{ opacity: 1, scale: 1, rotate: -12 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                  className="absolute right-4 top-12 px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide"
-                  style={{ color: C.ok, border: `2px solid ${C.ok}`, background: 'rgba(220,252,231,0.6)' }}
-                >
-                  {t('PAID')}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      </motion.div>
+    </>
   );
 }
 
 export function Hero() {
   const t = useT();
-  const step = useRegisterSequence();
   const words = t('Run your school or madrasa from one register').split(' ');
 
   return (
@@ -307,13 +150,12 @@ export function Hero() {
         transition={{ duration: 1, ease: EASE, delay: 0.5 }}
         className="relative mx-auto max-w-6xl px-4 sm:px-6 mt-16 md:mt-20 pb-4"
       >
-        <Window title="PeopleNIT SMS · Attendance">
-          <div className="flex">
-            <Sidebar />
-            <Register step={step} />
-            <SidePanel step={step} />
-          </div>
-        </Window>
+        <div className="relative">
+          <Window title={`PeopleNIT SMS · ${t('Dashboard')}`}>
+            <Shot src="dashboard" eager alt={t('The PeopleNIT SMS dashboard: money collected, bKash and Nagad payments to check, attendance today and admissions')} />
+          </Window>
+          <FloatingCards />
+        </div>
       </motion.div>
       <div aria-hidden className="h-16" />
     </section>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { BookOpenText, CalendarCheck2, ClipboardList, Lock, MessageSquareText, ReceiptText } from 'lucide-react';
 import { useT } from '@/i18n';
-import { C, EASE, SectionTitle, Tick, Window } from './kit';
+import { C, EASE, SectionTitle, Shot, Tick, Window } from './kit';
 
 type TabKey = 'attendance' | 'fees' | 'exams' | 'parents' | 'hifz';
 
@@ -20,96 +20,6 @@ const ROTATE_MS = 6500;
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const item = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } } };
-
-function AttendancePreview() {
-  const t = useT();
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const names = ['Ayesha Rahman', 'Tanvir Hossain', 'Nusrat Jahan', 'Arif Chowdhury', 'Sumaiya Akter'];
-  const grid = [
-    'PPPPP--',
-    'PPLPP--',
-    'PAPPA--',
-    'PPPPP--',
-    'PPPLP--',
-  ];
-  return (
-    <div className="p-5">
-      <div className="grid grid-cols-[1fr_repeat(7,40px)] gap-y-1 items-center text-xs">
-        <span />
-        {days.map((d, i) => (
-          <span key={d} className="text-center font-mono" style={{ color: i >= 5 ? C.accentInk : C.muted }}>{t(d)}</span>
-        ))}
-      </div>
-      <motion.div variants={stagger} initial="hidden" animate="show" className="mt-2">
-        {names.map((n, r) => (
-          <motion.div key={n} variants={item} className="grid grid-cols-[1fr_repeat(7,40px)] items-center h-10 text-sm" style={{ borderTop: `1px solid ${C.line}` }}>
-            <span className="truncate pr-2" style={{ color: C.text }}>{n}</span>
-            {grid[r].split('').map((s, c) => (
-              <span key={c} className="flex justify-center">
-                {s === '-' ? (
-                  <Lock className="w-3.5 h-3.5" strokeWidth={1.5} style={{ color: '#c9bfb1' }} />
-                ) : s === 'P' ? (
-                  <Tick draw delay={0.15 + r * 0.06 + c * 0.03} />
-                ) : (
-                  <span className="text-xs font-mono font-medium" style={{ color: s === 'A' ? C.bad : C.text2 }}>{s}</span>
-                )}
-              </span>
-            ))}
-          </motion.div>
-        ))}
-      </motion.div>
-      <p className="mt-4 text-xs flex items-center gap-2" style={{ color: C.muted }}>
-        <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> {t('Friday and Saturday are weekly holidays')}
-      </p>
-    </div>
-  );
-}
-
-function FeesPreview() {
-  const t = useT();
-  const rows = [
-    { name: 'Ayesha Rahman', amt: '৳1,500', status: 'Paid', c: C.ok, bg: C.okSoft },
-    { name: 'Tanvir Hossain', amt: '৳1,500', status: 'Partial', c: '#a16207', bg: '#fef3c7' },
-    { name: 'Nusrat Jahan', amt: '৳1,500', status: 'Overdue', c: C.bad, bg: '#fee2e2' },
-    { name: 'Arif Chowdhury', amt: '৳1,500', status: 'Paid', c: C.ok, bg: C.okSoft },
-  ];
-  const [approved, setApproved] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setApproved(true), 1600);
-    return () => clearTimeout(id);
-  }, []);
-  return (
-    <div className="p-5 grid sm:grid-cols-[1fr_220px] gap-4">
-      <motion.ul variants={stagger} initial="hidden" animate="show">
-        {rows.map((r) => (
-          <motion.li key={r.name} variants={item} className="h-11 flex items-center gap-3 text-sm" style={{ borderBottom: `1px solid ${C.line}` }}>
-            <span className="flex-1 truncate" style={{ color: C.text }}>{r.name}</span>
-            <span className="font-mono tabular-nums text-xs" style={{ color: C.text2 }}>{r.amt}</span>
-            <span className="w-20 text-center text-[11px] font-medium rounded-md py-0.5" style={{ color: r.c, background: r.bg }}>{t(r.status)}</span>
-          </motion.li>
-        ))}
-      </motion.ul>
-      <motion.div
-        initial={{ opacity: 0, x: 12 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, ease: EASE, delay: 0.3 }}
-        className="rounded-xl p-4 self-start"
-        style={{ background: '#fffdf8', border: `1px solid ${C.line}` }}
-      >
-        <p className="text-xs font-medium" style={{ color: C.text2 }}>{t('TrxID to check')}</p>
-        <p className="mt-2 text-sm" style={{ color: C.text }}>Tanvir Hossain · ৳750</p>
-        <p className="text-[11px] font-mono" style={{ color: C.muted }}>Nagad · 7HXQ29LMDA</p>
-        <div className="mt-3 h-9 rounded-lg flex items-center justify-center text-sm font-medium transition-colors duration-300" style={{ background: approved ? C.okSoft : C.button, color: approved ? C.ok : '#fff' }}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={String(approved)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="inline-flex items-center gap-1.5">
-              {approved ? <><Tick draw className="w-4 h-4" /> {t('Approved')}</> : t('Approve')}
-            </motion.span>
-          </AnimatePresence>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
 
 function ExamsPreview() {
   const t = useT();
@@ -177,55 +87,25 @@ function ParentsPreview() {
   );
 }
 
-function HifzPreview() {
+const AttendanceShot = () => {
   const t = useT();
-  return (
-    <div className="p-5">
-      <div className="flex items-baseline justify-between">
-        <p className="text-sm font-medium" style={{ color: C.text }}>Abdullah Karim · {t('Hifz progress')}</p>
-        <p className="text-xs font-mono" style={{ color: C.muted }}>{t('{n} of 30 paras', { n: 11 })}</p>
-      </div>
-      <div className="mt-4 grid grid-cols-10 gap-1.5">
-        {Array.from({ length: 30 }, (_, i) => {
-          const para = 30 - i;
-          const done = para >= 20;
-          const current = para === 19;
-          return (
-            <motion.div
-              key={para}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, ease: EASE, delay: i * 0.025 }}
-              className="h-8 rounded-md flex items-center justify-center text-[11px] font-mono tabular-nums"
-              style={{ background: done ? C.text : current ? C.accentSoft : C.raised, color: done ? '#fdfbf7' : current ? C.accentInk : C.muted, border: current ? `1px solid ${C.accent}` : undefined }}
-            >
-              {para}
-            </motion.div>
-          );
-        })}
-      </div>
-      <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-        {[
-          { k: 'Sabaq', v: 'An-Naba 1–16' },
-          { k: 'Sabqi', v: 'Para 20' },
-          { k: 'Manzil', v: 'Para 27–28' },
-        ].map((x) => (
-          <div key={x.k} className="rounded-lg p-2.5" style={{ background: C.raised }}>
-            <p style={{ color: C.muted }}>{t(x.k)}</p>
-            <p className="mt-0.5 flex items-center gap-1" style={{ color: C.text }}><Tick className="w-3.5 h-3.5" /> {x.v}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+  return <Shot src="attendance" alt={t('The weekly attendance register with holidays locked')} />;
+};
+const FeesShot = () => {
+  const t = useT();
+  return <Shot src="fees" alt={t('Fees and billing: invoices, collected, outstanding and bKash / Nagad TrxIDs to check')} />;
+};
+const HifzShot = () => {
+  const t = useT();
+  return <Shot src="hifz" alt={t('The Hifz daily sheet: Sabaq, Sabqi and Manzil for each student')} />;
+};
 
 const PREVIEW: Record<TabKey, React.FC> = {
-  attendance: AttendancePreview,
-  fees: FeesPreview,
+  attendance: AttendanceShot,
+  fees: FeesShot,
   exams: ExamsPreview,
   parents: ParentsPreview,
-  hifz: HifzPreview,
+  hifz: HifzShot,
 };
 
 export function FeatureTabs() {
