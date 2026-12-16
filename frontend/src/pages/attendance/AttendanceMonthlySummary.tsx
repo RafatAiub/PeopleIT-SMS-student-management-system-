@@ -6,6 +6,7 @@ import { DataTable, type Column } from '../../components/DataTable/DataTable';
 import { Checkbox, ErrorState, SkeletonStatGrid, StatCard } from '../../components/ui';
 import { useT, formatNumber } from '../../i18n';
 import ClassSectionPicker from '../subject-attendance/ClassSectionPicker';
+import { ym } from './dates';
 
 interface SummaryRow {
   id: string;
@@ -40,7 +41,7 @@ interface MonthlySummary {
   };
 }
 
-const currentMonth = () => new Date().toISOString().slice(0, 7);
+const currentMonth = () => ym(new Date());
 const pct = (p: number | null) => (p === null ? '—' : `${p}%`);
 
 /**

@@ -2,6 +2,7 @@ import React from 'react';
 import { Lock, Zap, Check, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import type { AttendanceStatus, StudentRecord } from './AttendanceRegisterSheet';
+import { ymd } from './dates';
 
 export interface WeekDayInfo {
   dateStr: string;
@@ -42,7 +43,7 @@ export const AttendanceWeeklyMatrix: React.FC<AttendanceWeeklyMatrixProps> = ({
   onFocusCell,
   bodyRef,
 }) => {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = ymd(new Date());
 
   return (
     <div className="glass-card rounded-2xl border border-slate-200/70 dark:border-white/10 overflow-hidden shadow-sm relative">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CalendarDays } from 'lucide-react';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
+import { ym } from './dates';
 
 interface StudentSheetRow {
   id: string;
@@ -19,7 +20,7 @@ const STATUS_DOT: Record<string, string> = {
   LATE: 'bg-purple-500',
 };
 
-const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+const currentMonthStr = () => ym(new Date());
 
 const AttendanceMonthly = () => {
   const [sections, setSections] = useState<any[]>([]);

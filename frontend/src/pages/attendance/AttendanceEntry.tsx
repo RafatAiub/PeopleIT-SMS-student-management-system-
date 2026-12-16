@@ -12,8 +12,8 @@ import { ErrorState } from '../../components/ui/Feedback';
 import { useClassSectionMeta } from '../../utils/classSections';
 import { useOfflineAttendanceQueue } from '../../pwa/useOfflineAttendanceQueue';
 import { OfflineBanner } from '../../components/saas/OfflineBanner';
+import { todayStr, ymd, parseYmd } from './dates';
 
-const todayStr = () => new Date().toISOString().split('T')[0];
 
 interface ChildSummary {
   id: string;
@@ -218,7 +218,7 @@ const AttendanceEntry = () => {
 
   const fetchWeeklySheet = async (refDate: string) => {
     try {
-      const ref = new Date(refDate);
+      const ref = parseYmd(refDate);
       const validRef = isNaN(ref.getTime()) ? new Date() : ref;
       const dayOfWeek = validRef.getDay();
       const distanceToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
@@ -227,8 +227,8 @@ const AttendanceEntry = () => {
       const sunday = new Date(monday);
       sunday.setDate(monday.getDate() + 6);
 
-      const startDateStr = monday.toISOString().split('T')[0];
-      const endDateStr = sunday.toISOString().split('T')[0];
+      const startDateStr = ymd(monday);
+      const endDateStr = ymd(sunday);
 
       const res = await apiClient.get(
         `/attendance/sheet/weekly?className=${encodeURIComponent(selectedClass)}&sectionName=${encodeURIComponent(selectedSection)}&startDate=${startDateStr}&endDate=${endDateStr}`

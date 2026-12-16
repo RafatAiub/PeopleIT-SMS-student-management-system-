@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { DataTable, Column } from '../../components/DataTable/DataTable';
+import { ymd } from './dates';
 
 interface StudentSheetRow {
   id: string;
@@ -39,8 +40,8 @@ const AttendanceReport = () => {
     const section = sections.find((s) => s.id === sectionId);
     if (!section) { setRows([]); return; }
     setLoading(true);
-    const endDate = new Date().toISOString().slice(0, 10);
-    const startDate = new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0, 10);
+    const endDate = ymd(new Date());
+    const startDate = ymd(new Date(new Date().getFullYear(), 0, 1));
     apiClient.get('/attendance/sheet/weekly', { params: { className: section.class?.name, sectionName: section.name, startDate, endDate } })
       .then((res) => {
         const sheet: StudentSheetRow[] = res.data.data || [];

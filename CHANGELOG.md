@@ -20,7 +20,9 @@ Everything below down to the 2026-12-12 release is now live: backend `peoplenit-
   - Hifz: no completion estimate until there are 7 lesson days in the last 30; the para the student is on shows as In progress (B125). Number fields select their value on click (B126).
   - Setup wizard opens on step 1 for a new school and ticks "Type of institution" after saving (B127).
   - The welcome message follows the chosen language (B128).
-  - Attendance: unmarked students stay unmarked; the footer says they will be saved as Present (B129).
+  - Attendance: unmarked students stay unmarked (the server no longer reports them as Present); the footer says they will be saved as Present (B129).
+  - Attendance: between midnight and 6 am Bangladesh time, today was treated as a future date and could not be marked; attendance pages now use local dates (B130).
+  - Checked in the browser on 2026-12-17: B120, B122, B125, B126, B127, B129, B130.
 
 - **sms.bd SMS provider (2026-12-15; tsc both, 39/39 provider and 20/20 SMS-credits tests).** New provider `SMSBD` for sms.bd (Alpha SMS, `api.sms.net.bd`): send, balance and delivery status, with failover like the others. Set `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY` and optionally `SMSBD_SENDER_ID`. Super-admin SMS pages show it as "sms.bd". Not yet checked against a live account.
 

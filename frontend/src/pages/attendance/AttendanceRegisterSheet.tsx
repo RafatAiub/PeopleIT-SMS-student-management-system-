@@ -21,6 +21,7 @@ import { AttendanceStudentRow } from './AttendanceStudentRow';
 import { AttendanceDailyTable } from './AttendanceDailyTable';
 import { AttendanceWeeklyMatrix, type WeekDayInfo } from './AttendanceWeeklyMatrix';
 import { STATUS_BY_KEY } from './attendanceStatus';
+import { todayStr, ymd, parseYmd } from './dates';
 
 export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'HALF_DAY';
 
@@ -67,7 +68,6 @@ function nextCycleStatus(current?: AttendanceStatus): AttendanceStatus {
   return CYCLE_STATUS_ORDER[(idx + 1) % CYCLE_STATUS_ORDER.length];
 }
 
-const todayStr = () => new Date().toISOString().split('T')[0];
 
 const isTypingTarget = (el: EventTarget | null) => {
   const tag = (el as HTMLElement)?.tagName;
@@ -117,7 +117,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
 
   // ── Calculate 7 Days of the Week ────────────────────────────────────────
   const getWeekDays = (refDateStr: string): WeekDayInfo[] => {
-    const ref = new Date(refDateStr);
+    const ref = parseYmd(refDateStr);
     const validRef = isNaN(ref.getTime()) ? new Date() : ref;
     const dayOfWeek = validRef.getDay();
     const distanceToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
@@ -129,7 +129,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
     for (let i = 0; i < 7; i++) {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = ymd(d);
       const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
       const dayNum = d.getDate();
 
@@ -203,9 +203,9 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
 
   // Date Navigation
   const changeWeekByDays = (days: number) => {
-    const d = new Date(selectedDate);
+    const d = parseYmd(selectedDate);
     d.setDate(d.getDate() + days);
-    const nextDateStr = d.toISOString().split('T')[0];
+    const nextDateStr = ymd(d);
     setSelectedDate(nextDateStr > todayStr() ? todayStr() : nextDateStr);
   };
 

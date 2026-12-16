@@ -289,7 +289,8 @@ export async function getAttendanceSheet(
     const record = (attendanceRecords || []).find((r: any) => r.studentId === student.id);
     return {
       ...student,
-      status: record ? record.status : 'PRESENT',
+      // B129: no record means not marked yet (null), not Present.
+      status: record ? record.status : null,
       notes: record ? record.notes : null,
     };
   });
