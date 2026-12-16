@@ -10,6 +10,9 @@ Everything below down to the 2026-12-12 release is now live: backend `peoplenit-
 
 ## Unreleased
 
+- **Public front page (2026-12-17; tsc, vite build, checked in Chrome in English and Bangla).** Visitors who are not signed in now see a front page at `/` instead of being sent to the login page: what the app does, a preview of the attendance register and a paid fee receipt, the features, Madrasa mode, how to start, FAQ, and "Book a demo" / "Sign in". Signed-in users still land on their dashboard. No prices or unverified claims. The login page logo now links back to the front page. Designed with the Unslop skill (warm paper neutrals, brand orange as the only accent).
+- **Fix B130 (attendance, major):** between midnight and 6 am Bangladesh time, today counted as a future date and could not be marked; attendance pages now use local dates. B128 (welcome message language) confirmed in the browser.
+
 - **E2E bug fixes B119–B129** (B118 closed: by design, parents sign in with the student's ID and password):
   - Approving a school now says plainly if the set-password email failed and shows the link to copy (B119).
   - Past-due invoices turn Overdue when the invoice list is opened, at most once per 10 minutes per school, even with background jobs off (B120).

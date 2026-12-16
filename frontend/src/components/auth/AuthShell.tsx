@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, Languages } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { LogoMark } from '../common/LogoMark';
 import { useLocaleStore } from '@/i18n';
 
@@ -42,7 +43,9 @@ export function AuthShell({ children, liveMessage }: AuthShellProps) {
             {/* The wordmark only appears here on small screens, where the
                 brand panel beside it is hidden. */}
             <div className="text-center mb-8 lg:hidden">
-              <LogoMark className="w-14 h-14 mx-auto mb-4 shadow-lg" />
+              <Link to="/" aria-label="PeopleNIT SMS home" className="inline-block">
+                <LogoMark className="w-14 h-14 mx-auto mb-4 shadow-lg" />
+              </Link>
               <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-2">
                 PeopleNIT <span className="text-accent-500">SMS</span>
               </h1>
@@ -88,10 +91,11 @@ function BrandPanel() {
       <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-accent-400/10 blur-3xl" />
       <div className="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-primary-300/10 blur-3xl" />
 
-      <div className="relative z-10 flex items-center gap-3">
+      {/* Logo goes back to the public front page */}
+      <Link to="/" className="relative z-10 flex items-center gap-3 self-start rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="PeopleNIT SMS home">
         <LogoMark className="w-10 h-10 shadow-lg" />
         <span className="text-white font-bold text-lg tracking-tight">PeopleNIT SMS</span>
-      </div>
+      </Link>
 
       <div className="relative z-10">
         <svg

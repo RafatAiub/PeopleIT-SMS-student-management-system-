@@ -20,6 +20,7 @@ import { bnUatFix } from './bn.uatfix'; // Track F UAT bug fixes
 import { bnBdFields } from './bn.bdFields'; // Track D
 import { bnRecordPages } from './bn.recordPages'; // Track E record pages
 import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
+import { bnLanding } from './bn.landing'; // public front page
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -38,6 +39,7 @@ export const bn: Record<string, string> = {
   ...bnAiConfig, // Track H AI settings + usage
   ...bnUatFix, // Track F UAT bug fixes
   ...bnRecordPages, // Track E record pages
+  ...bnLanding, // public front page
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

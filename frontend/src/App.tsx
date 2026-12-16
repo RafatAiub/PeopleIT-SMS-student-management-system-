@@ -158,6 +158,7 @@ const AuthorizedEmails = lazyWithRetry(() => import('./pages/superadmin/Authoriz
 const ApplyInstitution = lazyWithRetry(() => import('./pages/public/ApplyInstitution'));
 const StudentRegistration = lazyWithRetry(() => import('./pages/public/StudentRegistration'));
 const RequestDemo = lazyWithRetry(() => import('./pages/public/RequestDemo'));
+const Landing = lazyWithRetry(() => import('./pages/public/Landing'));
 const TermsPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 const RefundPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
@@ -225,6 +226,14 @@ const DeniedRedirect = () => {
     toast.error(translate("You don't have access to that page."), { id: 'route-denied' });
   }, []);
   return <Navigate to="/" replace />;
+};
+
+// "/" — visitors who are not signed in see the public front page; signed-in
+// users get their dashboard. Other protected paths still send visitors to /login.
+const HomeRoute = ({ children }: { children: React.ReactNode }) => {
+  const { isAuthenticated, hasHydrated } = useAuthStore();
+  if (hasHydrated && !isAuthenticated) return <Landing />;
+  return <>{children}</>;
 };
 
 const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.ReactNode, allowedRoles?: string[], module?: string }) => {
@@ -615,11 +624,13 @@ const App = () => {
 
         {/* Protected Dashboard Routes */}
         <Route path="/" element={
-          <ProtectedRoute>
-            <DashboardLayout>
-              <DashboardRouter />
-            </DashboardLayout>
-          </ProtectedRoute>
+          <HomeRoute>
+            <ProtectedRoute>
+              <DashboardLayout>
+                <DashboardRouter />
+              </DashboardLayout>
+            </ProtectedRoute>
+          </HomeRoute>
         } />
         
         <Route path="/teacher" element={
