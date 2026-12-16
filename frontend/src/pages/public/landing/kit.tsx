@@ -1,200 +1,225 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useLocaleStore } from '@/i18n';
 
 /**
- * Shared look and motion for the public front page.
- * World: a Bangladeshi school office (ruled register paper, receipt books).
- * Warm paper neutrals, brand orange as the one accent (never under white
- * text — buttons use #c2550a), ink-dark band for the closing call.
+ * Front page design system (v4, from the product-design-engineer review).
+ * Clean white SaaS surfaces, one dark section (AI), brand orange only for
+ * buttons (#c2550a, white text), small labels and dots. #f57722 never
+ * carries text. Geist for English, Anek Bangla / Hind Siliguri for Bangla.
+ * Real app screenshots (2x, from the local showcase school) in a light frame.
  */
 export const C = {
-  page: '#f7f4ee',
-  card: '#fdfbf7',
-  raised: '#efe9df',
-  text: '#1f1b16',
-  text2: '#5e554a',
-  muted: '#7b7266',
-  line: 'rgba(31,27,22,0.09)',
-  accent: '#f57722',
-  accentSoft: '#fde4d1',
-  accentInk: '#7a3606',
+  page: '#ffffff',
+  alt: '#fafaf9',
+  text: '#0c0a09',
+  text2: '#57534e',
+  muted: '#78716c',
+  line: '#e7e5e4',
   button: '#c2550a',
   buttonHover: '#a8480a',
-  ok: '#16a34a',
-  okSoft: '#dcfce7',
-  bad: '#dc2626',
-  ink: '#1c1915',
+  accent: '#f57722',
+  accentSoft: '#fff4ec',
+  accentInk: '#9a3f06',
+  ok: '#15803d',
+  dark: '#0c0a09',
+  darkCard: '#1c1917',
+  darkLine: 'rgba(255,255,255,0.08)',
+  darkText: '#fafaf9',
+  darkText2: '#a8a29e',
 };
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
-export const SERIF = "'Instrument Serif', 'Hind Siliguri', Georgia, serif";
 
-/** Loads the display serif once (headlines only). */
-export function useDisplayFont() {
-  useEffect(() => {
-    const id = 'landing-display-font';
-    if (document.getElementById(id)) return;
-    const l = document.createElement('link');
-    l.id = id;
-    l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap';
-    document.head.appendChild(l);
-  }, []);
+export const FONT_HEAD = "'Geist', 'Anek Bangla', 'Hind Siliguri', system-ui, sans-serif";
+export const FONT_BODY = "'Geist', 'Hind Siliguri', system-ui, sans-serif";
+export const FONT_MONO = "'Geist Mono', ui-monospace, 'Anek Bangla', monospace";
+
+// Load the front-page fonts as soon as this chunk loads (the signed-in app
+// keeps its own fonts). Google only serves the Bangla files when Bangla
+// characters are on the page.
+if (typeof document !== 'undefined' && !document.getElementById('landing-fonts')) {
+  const pre = document.createElement('link');
+  pre.rel = 'preconnect';
+  pre.href = 'https://fonts.gstatic.com';
+  pre.crossOrigin = '';
+  document.head.appendChild(pre);
+  const l = document.createElement('link');
+  l.id = 'landing-fonts';
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Anek+Bangla:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap';
+  document.head.appendChild(l);
 }
 
-export const Tick: React.FC<{ className?: string; color?: string; draw?: boolean; delay?: number }> = ({
-  className = 'w-4 h-4',
-  color = C.ok,
-  draw = false,
-  delay = 0,
-}) => (
-  <svg viewBox="0 0 16 16" className={className} aria-hidden fill="none">
-    <motion.path
-      d="M3.5 8.5l3 3 6-7"
-      stroke={color}
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      initial={draw ? { pathLength: 0 } : false}
-      animate={draw ? { pathLength: 1 } : undefined}
-      transition={{ duration: 0.35, ease: EASE, delay }}
-    />
-  </svg>
-);
+export function useBn() {
+  return useLocaleStore((s) => s.lang) === 'bn';
+}
 
-/** Fade and rise into view once. */
-export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string; y?: number }> = ({
-  children,
-  delay = 0,
-  className,
-  y = 16,
-}) => (
+/** Heading styles; Bangla never gets negative tracking (it breaks conjuncts). */
+export function useType() {
+  const bn = useBn();
+  return {
+    bn,
+    h1: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.035em', lineHeight: bn ? 1.25 : 1.04 } as React.CSSProperties,
+    h2: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.03em', lineHeight: bn ? 1.3 : 1.1 } as React.CSSProperties,
+    h3: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.01em', lineHeight: bn ? 1.4 : 1.3 } as React.CSSProperties,
+    eyebrow: (bn
+      ? { fontFamily: FONT_HEAD, fontSize: 14, fontWeight: 600 }
+      : { fontFamily: FONT_MONO, fontSize: 12, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase' }) as React.CSSProperties,
+    lead: { fontFamily: FONT_BODY, lineHeight: bn ? 1.75 : 1.55 } as React.CSSProperties,
+    body: { fontFamily: FONT_BODY, lineHeight: bn ? 1.75 : 1.6 } as React.CSSProperties,
+  };
+}
+
+/** Fade and rise into view once (short, played once). */
+export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string }> = ({ children, delay = 0, className }) => (
   <motion.div
     className={className}
-    initial={{ opacity: 0, y }}
+    initial={{ opacity: 0, y: 12 }}
     whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: '-80px' }}
-    transition={{ duration: 0.6, ease: EASE, delay }}
+    viewport={{ once: true, margin: '-60px' }}
+    transition={{ duration: 0.5, ease: EASE, delay }}
   >
     {children}
   </motion.div>
 );
 
-/** Counts up to `to` when scrolled into view. */
-export const CountUp: React.FC<{ to: number; prefix?: string; suffix?: string; className?: string; duration?: number }> = ({
-  to,
-  prefix = '',
-  suffix = '',
-  className,
-  duration = 1.4,
-}) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
-  const reduce = useReducedMotion();
-  const [v, setV] = useState(reduce ? to : 0);
-  useEffect(() => {
-    if (!inView || reduce) {
-      if (reduce) setV(to);
-      return;
-    }
-    const c = animate(0, to, { duration, ease: EASE, onUpdate: (n) => setV(Math.round(n)) });
-    return () => c.stop();
-  }, [inView, reduce, to, duration]);
+export const PrimaryButton: React.FC<{ to: string; children: React.ReactNode; size?: 'md' | 'lg' }> = ({ to, children, size = 'lg' }) => (
+  <Link
+    to={to}
+    className={`group inline-flex items-center justify-center gap-2 rounded-lg font-medium text-white bg-[#c2550a] hover:bg-[#a8480a] transition-colors duration-150 shadow-[0_1px_2px_rgba(12,10,9,0.12),inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2550a] ${
+      size === 'lg' ? 'h-12 px-6 text-[15px]' : 'h-9 px-4 text-sm'
+    }`}
+  >
+    {children}
+  </Link>
+);
+
+export const SecondaryButton: React.FC<{ to: string; children: React.ReactNode; dark?: boolean }> = ({ to, children, dark }) => (
+  <Link
+    to={to}
+    className={`inline-flex items-center justify-center h-12 px-6 rounded-lg text-[15px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2550a] ${
+      dark ? 'text-white border border-white/20 hover:bg-white/10' : 'text-[#0c0a09] bg-white border border-[#e7e5e4] hover:bg-[#fafaf9] shadow-[0_1px_2px_rgba(12,10,9,0.06)]'
+    }`}
+  >
+    {children}
+  </Link>
+);
+
+export const Eyebrow: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ children, dark }) => {
+  const ty = useType();
   return (
-    <span ref={ref} className={className} style={{ fontVariantNumeric: 'tabular-nums' }}>
-      {prefix}
-      {v.toLocaleString('en-US')}
-      {suffix}
-    </span>
+    <p style={{ ...ty.eyebrow, color: dark ? '#fdba74' : C.button }} className="flex items-center gap-2">
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: C.accent }} aria-hidden />
+      {children}
+    </p>
   );
 };
 
-export const PrimaryButton: React.FC<{ to: string; children: React.ReactNode; size?: 'md' | 'lg'; tone?: 'brand' | 'bright' }> = ({
-  to,
-  children,
-  size = 'lg',
-  tone = 'brand',
-}) => {
-  // "bright" = brand orange with ink text, for the dark closing band.
-  const bg = tone === 'bright' ? C.accent : C.button;
-  const hover = tone === 'bright' ? '#ff8a3d' : C.buttonHover;
-  return (
-    <motion.span whileTap={{ scale: 0.97 }} className="inline-flex">
-      <Link
-        to={to}
-        className={`group inline-flex items-center gap-2 rounded-[10px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          size === 'lg' ? 'h-12 px-5 text-[15px]' : 'h-9 px-4 text-sm'
-        }`}
-        style={{ background: bg, color: tone === 'bright' ? C.ink : '#fff', outlineColor: C.button }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = hover)}
-        onMouseLeave={(e) => (e.currentTarget.style.background = bg)}
-      >
-        {children}
-      </Link>
-    </motion.span>
-  );
-};
-
-export const SectionTitle: React.FC<{ eyebrow?: string; title: string; body?: string; center?: boolean; dark?: boolean }> = ({
+export const SectionHead: React.FC<{ eyebrow?: string; title: string; body?: string; center?: boolean; dark?: boolean }> = ({
   eyebrow,
   title,
   body,
   center,
   dark,
-}) => (
-  <Reveal className={center ? 'text-center mx-auto max-w-2xl' : 'max-w-2xl'}>
-    {eyebrow && (
-      <p className="text-sm font-medium" style={{ color: dark ? '#ffb27d' : C.button }}>
-        {eyebrow}
-      </p>
-    )}
-    <h2
-      className="mt-3 text-[40px] md:text-[52px] leading-[1.04]"
-      style={{ fontFamily: SERIF, color: dark ? '#f7f4ee' : C.text, letterSpacing: '-0.01em' }}
-    >
-      {title}
-    </h2>
-    {body && (
-      <p className="mt-4 text-[17px] leading-[1.65]" style={{ color: dark ? '#cfc6b8' : C.text2 }}>
-        {body}
-      </p>
-    )}
-  </Reveal>
-);
-
-/** A thin app-window frame around previews. */
-export const Window: React.FC<{ children: React.ReactNode; title?: string; className?: string }> = ({ children, title, className = '' }) => (
-  <div
-    className={`rounded-2xl overflow-hidden ${className}`}
-    style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 24px 64px -24px rgba(31,27,22,0.28)' }}
-  >
-    <div className="h-10 px-4 flex items-center gap-2" style={{ background: C.raised, borderBottom: `1px solid ${C.line}` }}>
-      <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#d9cfc0' }} />
-      <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#d9cfc0' }} />
-      <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#d9cfc0' }} />
-      {title && (
-        <span className="ml-3 text-xs font-mono truncate" style={{ color: C.muted }}>
-          {title}
-        </span>
+}) => {
+  const ty = useType();
+  return (
+    <Reveal className={center ? 'text-center mx-auto max-w-3xl flex flex-col items-center' : 'max-w-2xl'}>
+      {eyebrow && <Eyebrow dark={dark}>{eyebrow}</Eyebrow>}
+      <h2 className="mt-4 text-[30px] md:text-[44px] max-w-[20ch]" style={{ ...ty.h2, color: dark ? C.darkText : C.text }}>
+        {title}
+      </h2>
+      {body && (
+        <p className="mt-5 text-[17px] md:text-[19px] max-w-[60ch]" style={{ ...ty.lead, color: dark ? C.darkText2 : C.text2 }}>
+          {body}
+        </p>
       )}
+    </Reveal>
+  );
+};
+
+// ── Screenshots ─────────────────────────────────────────────────────────────
+
+/** Pixel sizes of public/landing/*.webp (prevents layout shift). */
+const SIZES: Record<string, [number, number]> = {
+  'ai-risk': [1800, 1312],
+  analytics: [1800, 1312],
+  chat: [1800, 1092],
+  'crm-board': [1800, 1174],
+  'dash-payments': [732, 752],
+  'hero-dashboard': [2400, 1500],
+  'phone-fees': [780, 1688],
+  'phone-portal': [780, 1688],
+  'phone-today': [780, 1688],
+  'site-home': [1800, 975],
+  'tile-attendance': [1600, 977],
+  'tile-hifz': [1300, 948],
+  'tile-result': [1300, 646],
+  'tile-trxid': [1400, 1020],
+};
+/** Screens that also have a Bangla capture (others are shown in English). */
+const HAS_BN = new Set(['hero-dashboard', 'dash-payments', 'tile-hifz', 'ai-risk', 'analytics', 'phone-today', 'phone-portal', 'phone-fees']);
+
+/**
+ * A real screenshot of the app (local showcase school, phone numbers masked),
+ * in Bangla when the visitor reads Bangla and a Bangla capture exists.
+ */
+export const Shot: React.FC<{ name: string; alt: string; eager?: boolean; className?: string; style?: React.CSSProperties }> = ({
+  name,
+  alt,
+  eager,
+  className = 'block w-full h-auto',
+  style,
+}) => {
+  const bn = useBn();
+  const [w, h] = SIZES[name] ?? [1600, 1000];
+  const file = bn && HAS_BN.has(name) ? `${name}-bn` : name;
+  return (
+    <img
+      src={`/landing/${file}.webp`}
+      alt={alt}
+      width={w}
+      height={h}
+      loading={eager ? 'eager' : 'lazy'}
+      // fetchpriority is valid HTML; React 18 passes it through in lower case.
+      {...(eager ? { fetchpriority: 'high' } : {})}
+      decoding="async"
+      className={className}
+      style={style}
+      draggable={false}
+    />
+  );
+};
+
+/** Light glass frame around a screenshot (no fake title bar). */
+export const Frame: React.FC<{ children: React.ReactNode; className?: string; dark?: boolean }> = ({ children, className = '', dark }) => (
+  <div
+    className={`rounded-[20px] p-1.5 ${className}`}
+    style={{
+      background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.65)',
+      border: `1px solid ${dark ? 'rgba(255,255,255,0.1)' : C.line}`,
+      boxShadow: dark
+        ? '0 30px 80px -20px rgba(0,0,0,0.6)'
+        : '0 0 0 1px rgba(12,10,9,0.03), 0 24px 48px -12px rgba(12,10,9,0.18), 0 60px 120px -40px rgba(194,85,10,0.18)',
+      backdropFilter: 'blur(8px)',
+    }}
+  >
+    <div className="rounded-[14px] overflow-hidden" style={{ border: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : 'rgba(12,10,9,0.06)'}` }}>
+      {children}
     </div>
-    {children}
   </div>
 );
 
-/**
- * A real screenshot of the app (taken from the local showcase school, phone
- * numbers masked). Files live in public/landing/, 1520×654 WebP.
- */
-export const Shot: React.FC<{ src: string; alt: string; eager?: boolean }> = ({ src, alt, eager }) => (
-  <img
-    src={`/landing/${src}.webp`}
-    alt={alt}
-    width={1520}
-    height={654}
-    loading={eager ? 'eager' : 'lazy'}
-    decoding="async"
-    className="block w-full h-auto"
-  />
+/** A plain phone: dark 2px bezel, rounded, no notch drawing. */
+export const Phone: React.FC<{ name: string; alt: string; className?: string }> = ({ name, alt, className = 'w-[240px]' }) => (
+  <div
+    className={`${className} rounded-[40px] p-[7px] bg-[#0c0a09]`}
+    style={{ boxShadow: '0 0 0 1px rgba(12,10,9,0.1), 0 30px 60px -20px rgba(12,10,9,0.35)' }}
+  >
+    <div className="rounded-[33px] overflow-hidden bg-white">
+      <Shot name={name} alt={alt} />
+    </div>
+  </div>
 );

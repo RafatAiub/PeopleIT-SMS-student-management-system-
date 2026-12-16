@@ -1,30 +1,28 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { Languages, Menu, X } from 'lucide-react';
 import { LogoMark } from '../../components/common/LogoMark';
 import { useLocaleStore, useT } from '@/i18n';
-import { C, EASE, PrimaryButton, useDisplayFont } from './landing/kit';
+import { C, EASE, FONT_BODY, PrimaryButton } from './landing/kit';
 import { Hero } from './landing/Hero';
-import { FeatureTabs } from './landing/FeatureTabs';
-import { ClosingCta, Faq, HowItWorks, LocalStrip, MadrasaMode, ParentPortal, Roles, SchoolDay } from './landing/Sections';
+import { Bento } from './landing/Bento';
+import { ClosingCta, Faq, ParentsAndMadrasa } from './landing/Sections';
 import { AiSection, AllModules, CommsSection, CrmSection, WebsiteSection } from './landing/Platform';
 
 /**
  * Public front page (logged-out visitors at "/").
- * Direction: a Bangladeshi school office — ruled register paper and the
- * receipt book. Warm paper neutrals, brand orange as the one accent,
- * Instrument Serif for headlines. Facts only: every feature shown exists.
- * Motion respects the visitor's reduced-motion setting (MotionConfig).
+ * v4 (product-design-engineer spec): clean white SaaS surfaces, Geist /
+ * Anek Bangla type, real 2x app screenshots, one dark section (AI), calm
+ * motion. Facts only: every feature shown exists. Motion respects the
+ * visitor's reduced-motion setting (MotionConfig).
  */
 
 const NAV = [
   { href: '#features', label: 'Features' },
   { href: '#ai', label: 'AI' },
-  { href: '#crm', label: 'Admissions' },
-  { href: '#website', label: 'Website' },
   { href: '#madrasa', label: 'Madrasa' },
-  { href: '#modules', label: 'All modules' },
+  { href: '#faq', label: 'FAQ' },
 ];
 
 function LangSwitch() {
@@ -33,7 +31,7 @@ function LangSwitch() {
     <button
       type="button"
       onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
-      className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm cursor-pointer transition-colors duration-150 hover:bg-[#efe9df]"
+      className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm cursor-pointer transition-colors duration-150 hover:bg-[#f5f5f4]"
       style={{ color: C.text2 }}
       aria-label={lang === 'en' ? 'বাংলায় দেখুন' : 'View in English'}
     >
@@ -47,15 +45,14 @@ function Header() {
   const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { scrollY, scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, mass: 0.3 });
+  const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 8));
 
   return (
     <header
       className="sticky top-0 z-40 transition-[box-shadow,background-color] duration-200"
       style={{
-        background: scrolled ? 'rgba(247,244,238,0.88)' : 'rgba(247,244,238,0)',
+        background: scrolled ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0)',
         backdropFilter: scrolled ? 'blur(10px)' : undefined,
         WebkitBackdropFilter: scrolled ? 'blur(10px)' : undefined,
         boxShadow: scrolled ? `0 1px 0 ${C.line}` : 'none',
@@ -68,14 +65,14 @@ function Header() {
         </Link>
         <nav className="hidden lg:flex items-center gap-1 text-sm" aria-label={t('Main')}>
           {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="h-9 px-3 inline-flex items-center rounded-lg transition-colors duration-150 hover:bg-[#efe9df]" style={{ color: C.text2 }}>
+            <a key={n.href} href={n.href} className="h-9 px-3 inline-flex items-center rounded-lg transition-colors duration-150 hover:bg-[#f5f5f4]" style={{ color: C.text2 }}>
               {t(n.label)}
             </a>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <LangSwitch />
-          <Link to="/login" className="hidden sm:inline-flex h-9 px-3 items-center rounded-lg text-sm transition-colors duration-150 hover:bg-[#efe9df]" style={{ color: C.text }}>
+          <Link to="/login" className="hidden sm:inline-flex h-9 px-3 items-center rounded-lg text-sm transition-colors duration-150 hover:bg-[#f5f5f4]" style={{ color: C.text }}>
             {t('Sign in')}
           </Link>
           <span className="hidden sm:inline-flex ml-2">
@@ -113,8 +110,6 @@ function Header() {
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Reading progress */}
-      <motion.div aria-hidden className="absolute left-0 right-0 bottom-0 h-[2px] origin-left" style={{ scaleX: progress, background: C.accent }} />
     </header>
   );
 }
@@ -145,9 +140,9 @@ function Footer() {
               {c.links.map((l) => (
                 <li key={l.label}>
                   {'to' in l && l.to ? (
-                    <Link to={l.to} className="transition-colors duration-150 hover:text-[#1f1b16]" style={{ color: C.text2 }}>{t(l.label)}</Link>
+                    <Link to={l.to} className="transition-colors duration-150 hover:text-[#0c0a09]" style={{ color: C.text2 }}>{t(l.label)}</Link>
                   ) : (
-                    <a href={(l as { href: string }).href} className="transition-colors duration-150 hover:text-[#1f1b16]" style={{ color: C.text2 }}>{t(l.label)}</a>
+                    <a href={(l as { href: string }).href} className="transition-colors duration-150 hover:text-[#0c0a09]" style={{ color: C.text2 }}>{t(l.label)}</a>
                   )}
                 </li>
               ))}
@@ -164,7 +159,6 @@ function Footer() {
 
 export default function Landing() {
   const t = useT();
-  useDisplayFont();
   // Smooth in-page jumps for the header links (the dashboard keeps the default).
   React.useEffect(() => {
     const el = document.documentElement;
@@ -176,25 +170,20 @@ export default function Landing() {
   }, []);
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh scroll-smooth" style={{ background: C.page, color: C.text }}>
+      <div className="min-h-dvh scroll-smooth antialiased" style={{ background: C.page, color: C.text, fontFamily: FONT_BODY }}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white">
           {t('Skip to content')}
         </a>
         <Header />
         <main id="main">
           <Hero />
-          <LocalStrip />
-          <FeatureTabs />
+          <Bento />
           <AiSection />
-          <SchoolDay />
           <CrmSection />
           <WebsiteSection />
           <CommsSection />
-          <ParentPortal />
-          <MadrasaMode />
+          <ParentsAndMadrasa />
           <AllModules />
-          <Roles />
-          <HowItWorks />
           <Faq />
           <ClosingCta />
         </main>

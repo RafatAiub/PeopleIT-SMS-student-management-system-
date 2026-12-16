@@ -1,41 +1,39 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from 'framer-motion';
+import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Activity,
   AlarmClock,
+  ArrowRight,
   Award,
   Banknote,
   Bell,
   BookCopy,
   BookOpenText,
-  Brain,
   Building2,
   Bus,
   CalendarDays,
   CalendarRange,
-  LineChart,
+  Check,
   ClipboardCheck,
   ClipboardList,
   Code2,
   Contact,
+  Contact2,
   CreditCard,
   Database,
-  Download,
   Eraser,
   FileText,
   Filter,
-  FormInput,
   Gauge,
   Globe,
   GraduationCap,
   HandCoins,
   HeartHandshake,
-  Contact2,
-  Image,
   KeyRound,
   Landmark,
   LayoutTemplate,
   Library,
+  LineChart,
   ListChecks,
   Mail,
   Megaphone,
@@ -53,8 +51,8 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
-  ShoppingBag,
   SlidersHorizontal,
+  SlidersVertical,
   Sparkles,
   Store,
   TrendingUp,
@@ -62,285 +60,252 @@ import {
   UserPlus,
   Users,
   Wallet,
-  Webhook,
 } from 'lucide-react';
 import { useT } from '@/i18n';
-import { C, EASE, Reveal, SectionTitle, Shot, Tick, Window } from './kit';
+import { C, EASE, Eyebrow, Frame, Reveal, SectionHead, Shot, useType } from './kit';
 
 // ════════════════════════════════════════════════════════════════════════════
-// AI
+// AI: the one dark section
 // ════════════════════════════════════════════════════════════════════════════
 
-/** Types a string out once it is in view. */
-function useTypewriter(text: string, start: boolean, speed = 22) {
-  const reduce = useReducedMotion();
-  const [n, setN] = useState(reduce ? text.length : 0);
-  useEffect(() => {
-    if (!start || reduce) {
-      if (reduce) setN(text.length);
-      return;
-    }
-    setN(0);
-    const id = setInterval(() => setN((v) => (v >= text.length ? v : v + 1)), speed);
-    return () => clearInterval(id);
-  }, [text, start, reduce, speed]);
-  return text.slice(0, n);
-}
+const AI_GROUPS: Array<{ title: string; items: Array<{ icon: React.ElementType; label: string }> }> = [
+  {
+    title: 'Spots risk',
+    items: [
+      { icon: ShieldAlert, label: 'Academic risk' },
+      { icon: CalendarRange, label: 'Attendance patterns' },
+      { icon: Wallet, label: 'Fee risk' },
+      { icon: Gauge, label: 'Teacher workload' },
+    ],
+  },
+  {
+    title: 'Writes drafts',
+    items: [
+      { icon: Send, label: 'Message drafts' },
+      { icon: PenLine, label: 'Report-card comments' },
+      { icon: Globe, label: 'AI website generation' },
+      { icon: Eraser, label: 'Data clean-up' },
+    ],
+  },
+  {
+    title: 'Answers questions',
+    items: [
+      { icon: BookOpenText, label: 'Staff knowledge assistant' },
+      { icon: MessageCircle, label: 'Guardian chat' },
+      { icon: UserPlus, label: 'Admission assistant' },
+      { icon: TrendingUp, label: 'Enrolment forecast' },
+    ],
+  },
+];
 
-function AssistantChat() {
+function AdmissionChat() {
   const t = useT();
-  const ref = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-120px' });
-  const [phase, setPhase] = useState(0); // 0 question, 1 thinking, 2 answer
-  useEffect(() => {
-    if (!inView) return;
-    const a = setTimeout(() => setPhase(1), 900);
-    const b = setTimeout(() => setPhase(2), 2100);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [inView]);
-  const answer = useTypewriter(
-    t('Admission forms for Class 6 are open until 15 January. The fee is ৳500 and the test is on 20 January. You can apply online from our website.'),
-    phase === 2,
-  );
   return (
-    <div ref={ref} className="rounded-2xl p-5 h-full flex flex-col" style={{ background: '#2a2621', border: '1px solid rgba(247,244,238,0.08)' }}>
-      <div className="flex items-center gap-2 text-xs" style={{ color: '#aaa398' }}>
-        <span className="w-2 h-2 rounded-full" style={{ background: '#4cc38a' }} />
+    <div className="rounded-[20px] p-6 h-full flex flex-col" style={{ background: C.darkCard, border: `1px solid ${C.darkLine}` }}>
+      <p className="flex items-center gap-2 text-xs" style={{ color: C.darkText2 }}>
+        <span className="w-2 h-2 rounded-full bg-[#22c55e]" aria-hidden />
         {t('Admission assistant on your website')}
-      </div>
-      <div className="mt-5 space-y-3 flex-1">
+      </p>
+      <div className="mt-6 space-y-3 flex-1">
+        <div className="ml-auto max-w-[80%] w-fit rounded-2xl rounded-br-md px-4 py-2.5 text-[15px] text-white" style={{ background: C.button }}>
+          {t('When is the last date for Class 6 admission?')}
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 8 }}
-          animate={inView ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.4, ease: EASE, delay: 0.2 }}
-          className="ml-auto max-w-[80%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm"
-          style={{ background: C.accent, color: C.ink }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.4, ease: EASE, delay: 0.4 }}
+          className="max-w-[88%] w-fit rounded-2xl rounded-bl-md px-4 py-3 text-[15px] leading-relaxed"
+          style={{ background: '#292524', color: '#e7e5e4' }}
         >
-          {t('When is the last date for Class 6 admission?')}
+          {t('Admission forms for Class 6 are open until 15 January. The fee is ৳500 and the test is on 20 January. You can apply online from our website.')}
         </motion.div>
-        <AnimatePresence mode="wait">
-          {phase === 1 && (
-            <motion.div key="dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex gap-1 rounded-2xl rounded-bl-md px-4 py-3" style={{ background: '#3a352e' }}>
-              {[0, 1, 2].map((i) => (
-                <motion.span key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: '#cfc6b8' }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }} />
-              ))}
-            </motion.div>
-          )}
-          {phase === 2 && (
-            <motion.div key="answer" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="max-w-[88%] rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed" style={{ background: '#3a352e', color: '#efe9de' }}>
-              {answer}
-              <span className="inline-block w-1.5 h-4 align-middle ml-0.5 animate-pulse" style={{ background: answer.length ? '#cfc6b8' : 'transparent' }} />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
-      <p className="mt-4 text-[11px]" style={{ color: '#8a847a' }}>{t('Answers come from the knowledge base your school writes.')}</p>
+      <p className="mt-6 text-xs" style={{ color: '#78716c' }}>{t('Answers come from the knowledge base your school writes.')}</p>
     </div>
   );
 }
 
-const AI_LIST: Array<{ icon: React.ElementType; title: string }> = [
-  { icon: ShieldAlert, title: 'Academic risk' },
-  { icon: CalendarRange, title: 'Attendance patterns' },
-  { icon: Wallet, title: 'Fee risk' },
-  { icon: Send, title: 'Message drafts' },
-  { icon: Gauge, title: 'Teacher workload' },
-  { icon: TrendingUp, title: 'Enrolment forecast' },
-  { icon: BookOpenText, title: 'Staff knowledge assistant' },
-  { icon: MessageCircle, title: 'Guardian chat' },
-  { icon: UserPlus, title: 'Admission assistant' },
-  { icon: PenLine, title: 'Report-card comments' },
-  { icon: Eraser, title: 'Data clean-up' },
-  { icon: Globe, title: 'AI website generation' },
-];
-
 export function AiSection() {
   const t = useT();
+  const ty = useType();
   return (
-    <section id="ai" className="scroll-mt-20 relative overflow-hidden py-24 md:py-32" style={{ background: C.ink }}>
-      <div aria-hidden className="absolute inset-0 pointer-events-none opacity-60" style={{ backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 35px, rgba(247,244,238,0.04) 35px, rgba(247,244,238,0.04) 36px)' }} />
+    <section id="ai" className="scroll-mt-20 relative overflow-hidden py-24 md:py-32" style={{ background: C.dark }}>
+      <div
+        aria-hidden
+        className="absolute right-[-200px] top-[80px] w-[900px] h-[700px] pointer-events-none"
+        style={{ background: 'radial-gradient(closest-side, rgba(245,119,34,0.18), rgba(245,119,34,0) 70%)', filter: 'blur(30px)' }}
+      />
       <div className="relative mx-auto max-w-6xl px-6">
-        <SectionTitle
-          dark
-          eyebrow={t('AI built in')}
-          title={t('An assistant that knows your school')}
-          body={t('It spots students who need help, drafts messages and report-card comments, forecasts admissions and answers parents’ questions. Every AI task can be switched on or off, with a monthly limit you set.')}
-        />
+        <div className="grid lg:grid-cols-[1fr_1.25fr] gap-12 lg:gap-16 items-start">
+          <div>
+            <SectionHead
+              dark
+              eyebrow={t('AI built in')}
+              title={t('An assistant that knows your school')}
+              body={t('It spots students who need help, drafts messages and report-card comments, forecasts admissions and answers parents’ questions. Every AI task can be switched on or off, with a monthly limit you set.')}
+            />
+          </div>
+          <Reveal delay={0.1} className="lg:-mr-[200px]">
+            <Frame dark>
+              <Shot
+                name="ai-risk"
+                alt={t('AI academic risk: each student gets a score from attendance, marks, missed assignments and late arrivals, with the main factors explained')}
+              />
+            </Frame>
+          </Reveal>
+        </div>
 
-        <div className="mt-14 grid md:grid-cols-5 gap-4">
-          <Reveal className="md:col-span-2"><AssistantChat /></Reveal>
-          <Reveal className="md:col-span-3" delay={0.08}>
-            <div className="rounded-2xl p-6 h-full" style={{ background: '#2a2621', border: '1px solid rgba(247,244,238,0.08)' }}>
-              <p className="text-sm font-medium" style={{ color: '#efe9de' }}>{t('What the AI does for you')}</p>
-              <ul className="mt-5 grid sm:grid-cols-2 gap-x-6 gap-y-3.5">
-                {AI_LIST.map((a) => (
-                  <li key={a.title} className="flex items-center gap-2.5 text-sm" style={{ color: '#cfc6b8' }}>
-                    <a.icon className="w-4 h-4 shrink-0" strokeWidth={1.5} style={{ color: '#ffb27d' }} aria-hidden />
-                    {t(a.title)}
+        <div className="mt-16 grid sm:grid-cols-3 gap-8 pt-10" style={{ borderTop: `1px solid ${C.darkLine}` }}>
+              {AI_GROUPS.map((g, gi) => (
+                <Reveal key={g.title} delay={gi * 0.06}>
+                  <p className="text-[15px] font-semibold" style={{ ...ty.h3, color: C.darkText }}>{t(g.title)}</p>
+                  <ul className="mt-3 space-y-2.5">
+                    {g.items.map((it) => (
+                      <li key={it.label} className="flex items-center gap-2.5 text-sm" style={{ color: C.darkText2 }}>
+                        <it.icon className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: '#fdba74' }} aria-hidden />
+                        {t(it.label)}
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              ))}
+            </div>
+
+        <div className="mt-12 grid md:grid-cols-2 gap-4">
+          <Reveal><AdmissionChat /></Reveal>
+          <Reveal delay={0.06}>
+            <div className="rounded-[20px] p-6 h-full" style={{ background: C.darkCard, border: `1px solid ${C.darkLine}` }}>
+              <p className="text-[17px]" style={{ ...ty.h3, color: C.darkText }}>{t('You stay in control')}</p>
+              <ul className="mt-5 space-y-4">
+                {[
+                  'Each AI task is switched on or off in Settings.',
+                  'A monthly limit you set, with usage you can see.',
+                  'Anything for guardians or students is reviewed by staff first.',
+                  'English and Bangla',
+                ].map((x) => (
+                  <li key={x} className="flex gap-3 text-[15px]" style={{ ...ty.body, color: C.darkText2 }}>
+                    <Check className="w-4 h-4 mt-1 shrink-0" strokeWidth={2.25} style={{ color: '#fdba74' }} aria-hidden />
+                    {t(x)}
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-xs" style={{ color: '#8a847a' }}>{t('English and Bangla')} · {t('The teacher reviews every draft before it is used.')}</p>
             </div>
           </Reveal>
         </div>
-
-        <Reveal delay={0.1} className="mt-4 block">
-          <Window title={`PeopleNIT SMS · ${t('AI Assistant')}`}>
-            <Shot src="ai-risk" alt={t('AI academic risk: each student gets a score from attendance, marks, missed assignments and late arrivals, with the main factors explained')} />
-          </Window>
-        </Reveal>
       </div>
     </section>
   );
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// Admissions CRM: a card walks through the pipeline
+// Side-by-side rows: admissions CRM, website builder, chat
 // ════════════════════════════════════════════════════════════════════════════
 
-export function CrmSection() {
+function FeatureRow({
+  id,
+  eyebrow,
+  title,
+  body,
+  bullets,
+  shot,
+  alt,
+  flip,
+  tint,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  bullets: string[];
+  shot: string;
+  alt: string;
+  flip?: boolean;
+  tint?: boolean;
+}) {
   const t = useT();
-  const features: Array<{ icon: React.ElementType; title: string }> = [
-    { icon: FormInput, title: 'Public enquiry form on your website' },
-    { icon: ListChecks, title: 'Pipeline stages and follow-up tasks' },
-    { icon: Activity, title: 'Timeline of every call and visit' },
-    { icon: Contact, title: 'Duplicate check and merge' },
-    { icon: LineChart, title: 'Funnel and conversion report' },
-    { icon: UserPlus, title: 'Online admission form with approval' },
-  ];
-
+  const ty = useType();
   return (
-    <section id="crm" className="scroll-mt-20 py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6">
-        <SectionTitle
-          eyebrow={t('Admissions CRM')}
-          title={t('Never lose an admission enquiry again')}
-          body={t('Every call, walk-in and website enquiry lands on one board. Move families from first call to admitted student, with tasks so nobody forgets to follow up.')}
-        />
-        <Reveal className="mt-12 block">
-          <Window title={`PeopleNIT SMS · ${t('Admissions')}`}>
-            <Shot src="admissions" alt={t('The admissions board: enquiries in columns New, Contacted, Visit scheduled and Applied, with follow-ups and overdue tasks')} />
-          </Window>
-        </Reveal>
-        <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
-          {features.map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.05}>
-              <li className="flex items-center gap-3 text-[15px]" style={{ color: C.text }}>
-                <f.icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.5} style={{ color: C.button }} aria-hidden />
-                {t(f.title)}
-              </li>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-// Website builder: the school site assembles itself
-// ════════════════════════════════════════════════════════════════════════════
-
-export function WebsiteSection() {
-  const t = useT();
-  const chips: Array<{ icon: React.ElementType; label: string }> = [
-    { icon: LayoutTemplate, label: 'Page editor with blocks' },
-    { icon: Sparkles, label: 'Generate a site with AI' },
-    { icon: Newspaper, label: 'Blog and notices' },
-    { icon: FormInput, label: 'Forms' },
-    { icon: Image, label: 'Photo albums and media' },
-    { icon: Download, label: 'Downloads and circulars' },
-    { icon: Globe, label: 'Your own domain' },
-    { icon: ShoppingBag, label: 'Shop' },
-    { icon: GraduationCap, label: 'Online courses' },
-    { icon: Upload, label: 'Import an existing site' },
-    { icon: Code2, label: 'Custom code modules' },
-    { icon: Users, label: 'Committee and staff pages' },
-  ];
-  return (
-    <section id="website" className="scroll-mt-20 py-24 md:py-32" style={{ background: C.card, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
-      <div className="mx-auto max-w-6xl px-6 grid gap-12">
+    <section id={id} className="scroll-mt-20 py-24 md:py-28 overflow-hidden" style={{ background: tint ? C.alt : C.page }}>
+      <div className={`mx-auto max-w-6xl px-6 grid lg:grid-cols-[5fr_7fr] gap-12 lg:gap-16 items-center ${flip ? 'lg:[&>*:first-child]:order-2' : ''}`}>
         <div>
-          <SectionTitle
-            eyebrow={t('Website builder')}
-            title={t('Your school website, built in the same app')}
-            body={t('Notices, results, admission circulars and photo albums go live from the dashboard. Start from an AI draft, connect your own domain, even sell books or run online courses.')}
-          />
-          <Reveal delay={0.1}>
-            <ul className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3">
-              {chips.map((c) => (
-                <li key={c.label} className="flex items-center gap-2.5 text-sm" style={{ color: C.text }}>
-                  <c.icon className="w-4 h-4 shrink-0" strokeWidth={1.5} style={{ color: C.button }} aria-hidden />
-                  {t(c.label)}
+          <SectionHead eyebrow={eyebrow} title={title} body={body} />
+          <Reveal delay={0.08}>
+            <ul className="mt-8 space-y-3.5">
+              {bullets.map((b) => (
+                <li key={b} className="flex gap-3 text-[16px]" style={{ ...ty.body, color: C.text }}>
+                  <span className="mt-1 w-5 h-5 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.accentSoft }}>
+                    <Check className="w-3 h-3" strokeWidth={3} style={{ color: C.button }} aria-hidden />
+                  </span>
+                  {t(b)}
                 </li>
               ))}
             </ul>
+            <a href="#modules" className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium hover:gap-2.5 transition-all duration-150" style={{ color: C.button }}>
+              {t('See all features')} <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden />
+            </a>
           </Reveal>
         </div>
-
-        <Reveal delay={0.1}>
-          <Window title="your-school.edu.bd">
-            <Shot src="website" alt={t('A school website made with the builder, with menu, welcome banner and Bangla / English switch')} />
-          </Window>
+        <Reveal delay={0.05} className={flip ? 'lg:-ml-[160px]' : 'lg:-mr-[160px]'}>
+          <Frame>
+            <Shot name={shot} alt={t(alt)} />
+          </Frame>
         </Reveal>
       </div>
     </section>
   );
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// Chat and communication
-// ════════════════════════════════════════════════════════════════════════════
+export function CrmSection() {
+  const t = useT();
+  return (
+    <FeatureRow
+      id="crm"
+      eyebrow={t('Admissions CRM')}
+      title={t('Never lose an admission enquiry again')}
+      body={t('Every call, walk-in and website enquiry lands on one board. Move families from first call to admitted student, with tasks so nobody forgets to follow up.')}
+      bullets={['Public enquiry form on your website', 'Pipeline stages and follow-up tasks', 'Funnel and conversion report']}
+      shot="crm-board"
+      alt="The admissions board: enquiries in columns New, Contacted, Visit scheduled and Applied, with follow-ups and overdue tasks"
+      tint
+    />
+  );
+}
+
+export function WebsiteSection() {
+  const t = useT();
+  return (
+    <FeatureRow
+      id="website"
+      eyebrow={t('Website builder')}
+      title={t('Your school website, built in the same app')}
+      body={t('Notices, results, admission circulars and photo albums go live from the dashboard. Start from an AI draft, connect your own domain, even sell books or run online courses.')}
+      bullets={['Generate a site with AI', 'Your own domain', 'Online shop and courses']}
+      shot="site-home"
+      alt="A school website made with the builder, with menu, welcome banner and Bangla / English switch"
+      flip
+    />
+  );
+}
 
 export function CommsSection() {
   const t = useT();
-  const tools: Array<{ icon: React.ElementType; title: string; body: string }> = [
-    { icon: MessagesSquare, title: 'Direct messages', body: 'One-to-one chat between staff, teachers and parents' },
-    { icon: Megaphone, title: 'Notice board', body: 'Notices for everyone, or just teachers, guardians or students' },
-    { icon: Bell, title: 'Notifications', body: 'In the app, by email and by SMS, with editable templates' },
-    { icon: Mail, title: 'SMS and email campaigns', body: 'Send to a class, a role or a saved group, now or on a schedule' },
-    { icon: CalendarDays, title: 'Parent-teacher meetings', body: 'Slots, bookings and reminders for parents’ day' },
-    { icon: CalendarRange, title: 'Events calendar', body: 'Exams, holidays and school events in one calendar' },
-  ];
   return (
-    <section id="chat" className="scroll-mt-20 py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6 grid gap-12">
-        <Reveal className="order-2">
-          <Window title={`PeopleNIT SMS · ${t('Messages')}`}>
-            <Shot src="messages" alt={t('Direct messages between the principal and staff')} />
-          </Window>
-        </Reveal>
-        <div className="order-1">
-          <SectionTitle
-            eyebrow={t('Chat and communication')}
-            title={t('Talk to every family from one place')}
-            body={t('Teachers and parents chat in the app. Notices, SMS, email and meeting bookings all go out from the same place.')}
-          />
-          <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
-            {tools.map((x, i) => (
-              <Reveal key={x.title} delay={i * 0.05}>
-                <li className="flex gap-3">
-                  <x.icon className="w-[18px] h-[18px] mt-0.5 shrink-0" strokeWidth={1.5} style={{ color: C.button }} aria-hidden />
-                  <div>
-                    <p className="text-[15px] font-medium" style={{ color: C.text }}>{t(x.title)}</p>
-                    <p className="text-sm" style={{ color: C.text2 }}>{t(x.body)}</p>
-                  </div>
-                </li>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+    <FeatureRow
+      id="chat"
+      eyebrow={t('Chat and communication')}
+      title={t('Talk to every family from one place')}
+      body={t('Teachers and parents chat in the app. Notices, SMS, email and meeting bookings all go out from the same place.')}
+      bullets={['Direct messages', 'Notice board', 'SMS and email campaigns']}
+      shot="chat"
+      alt="Direct messages between the principal and staff"
+      tint
+    />
   );
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// Every module, filterable
+// Every feature, filterable
 // ════════════════════════════════════════════════════════════════════════════
 
 type Cat = 'Academics' | 'Finance' | 'People' | 'Communication' | 'Website' | 'AI' | 'Madrasa' | 'Operations' | 'Platform';
@@ -425,12 +390,15 @@ const CATS: Array<'All' | Cat> = ['All', 'Academics', 'Finance', 'People', 'Comm
 
 export function AllModules() {
   const t = useT();
+  const ty = useType();
   const [cat, setCat] = useState<'All' | Cat>('All');
+  const [all, setAll] = useState(false);
   const list = useMemo(() => (cat === 'All' ? MODULES : MODULES.filter((m) => m.cat === cat)), [cat]);
+  const shown = all || cat !== 'All' ? list : list.slice(0, 12);
   return (
-    <section id="modules" className="scroll-mt-20 py-24 md:py-32" style={{ background: C.raised }}>
+    <section id="modules" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-6">
-        <SectionTitle
+        <SectionHead
           eyebrow={t('Everything included')}
           title={t('{n} features, one login', { n: MODULES.length })}
           body={t('Switch modules on or off in Settings to match your institution. Pick a group to see what is inside.')}
@@ -444,39 +412,33 @@ export function AllModules() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setCat(c)}
-                className="relative h-10 px-4 rounded-full text-sm cursor-pointer focus-visible:outline focus-visible:outline-2"
-                style={{ color: on ? '#f7f4ee' : C.text2, outlineColor: C.button }}
+                className="h-9 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
+                style={on ? { background: C.text, color: '#fff' } : { background: C.page, color: C.text2, border: `1px solid ${C.line}` }}
               >
-                {on && <motion.span layoutId="module-chip" className="absolute inset-0 rounded-full" style={{ background: C.ink }} transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
-                {!on && <span className="absolute inset-0 rounded-full" style={{ border: `1px solid rgba(31,27,22,0.14)` }} />}
-                <span className="relative">{t(c)}</span>
+                {t(c)}
               </button>
             );
           })}
         </div>
-        <motion.ul layout className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <AnimatePresence mode="popLayout">
-            {list.map((m) => (
-              <motion.li
-                layout
-                key={m.name}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.25, ease: EASE }}
-                className="rounded-xl px-4 h-14 flex items-center gap-3"
-                style={{ background: C.card, border: `1px solid ${C.line}` }}
-              >
-                <m.icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.5} style={{ color: C.button }} aria-hidden />
-                <span className="text-sm flex-1" style={{ color: C.text }}>{t(m.name)}</span>
-                <span className="hidden sm:inline text-[11px] font-mono" style={{ color: C.muted }}>{t(m.cat)}</span>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </motion.ul>
-        <p className="mt-6 text-sm flex items-center gap-2" style={{ color: C.text2 }}>
-          <Tick /> {t('Everything works in Bangla and English, on a computer or a phone.')}
-        </p>
+        <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-4">
+          {shown.map((m) => (
+            <li key={m.name} className="flex items-start gap-3 text-[15px]" style={{ ...ty.body, color: C.text }}>
+              <Check className="w-4 h-4 mt-1 shrink-0" strokeWidth={2.25} style={{ color: C.button }} aria-hidden />
+              {t(m.name)}
+            </li>
+          ))}
+        </ul>
+        {cat === 'All' && !all && (
+          <button
+            type="button"
+            onClick={() => setAll(true)}
+            className="mt-10 h-11 px-5 rounded-lg text-[15px] font-medium cursor-pointer transition-colors duration-150 hover:bg-[#fafaf9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
+            style={{ color: C.text, border: `1px solid ${C.line}` }}
+          >
+            {t('Show all {n}', { n: MODULES.length })}
+          </button>
+        )}
+        <p className="mt-8 text-sm" style={{ color: C.muted }}>{t('Everything works in Bangla and English, on a computer or a phone.')}</p>
       </div>
     </section>
   );
