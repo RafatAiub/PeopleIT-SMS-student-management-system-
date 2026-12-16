@@ -46,6 +46,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 
 Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), Next: the L UI pass (D, G, L strings and E merged 2026-12-13).
 
+- **E2E browser test 2026-12-16 (Track J, part):** new madrasa from apply → approve → setup → admit → fees → attendance → Hifz → parent portal works; 12 new bugs B118–B129, major: B118 (admission guardian has no login, Add User duplicates it), B119 (approval says email sent when it failed), B120 (past-due invoices never Overdue without background jobs). Report: [qa/E2E-2026-12-16.md](qa/E2E-2026-12-16.md). Not yet covered: exams, parent TrxID payment, teacher/student portals, Bangla mode.
 - **UAT leftovers:** B109 (campaigns stuck "Sending" after a restart with background jobs off) still open. Owner decisions: B046, B053, B067, B069, B094, B017, B032 (GR number held until approval needs an application-number field). See the tracker.
 
 ## Strategy (2026-11-30)
