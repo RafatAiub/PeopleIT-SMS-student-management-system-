@@ -10,6 +10,8 @@ Everything below down to the 2026-12-12 release is now live: backend `peoplenit-
 
 ## Unreleased
 
+- **Front page v2 (2026-12-17; tsc, vite build, checked in Chrome at desktop and phone width).** Rebuilt with motion: a live app window in the hero (the register fills in row by row, an absence SMS appears, a fee receipt gets stamped Paid) on ruled register paper; a "Made for Bangladesh" strip; five interactive feature tabs that rotate on their own (attendance, fees with TrxID approval, exams with GPA, parent SMS, Hifz); a "school day" timeline that draws as you scroll; a parent-portal phone; a working Madrasa mode switch; role cards; steps; an animated FAQ; a dark closing band and a fuller footer. Instrument Serif for headlines. Respects reduced-motion. Files: `pages/public/landing/` (kit, Hero, FeatureTabs, Sections). Built with the ui-ux-pro-max and Unslop skills.
+
 - **Public front page (2026-12-17; tsc, vite build, checked in Chrome in English and Bangla).** Visitors who are not signed in now see a front page at `/` instead of being sent to the login page: what the app does, a preview of the attendance register and a paid fee receipt, the features, Madrasa mode, how to start, FAQ, and "Book a demo" / "Sign in". Signed-in users still land on their dashboard. No prices or unverified claims. The login page logo now links back to the front page. Designed with the Unslop skill (warm paper neutrals, brand orange as the only accent).
 - **Fix B130 (attendance, major):** between midnight and 6 am Bangladesh time, today counted as a future date and could not be marked; attendance pages now use local dates. B128 (welcome message language) confirmed in the browser.
 
