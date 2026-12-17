@@ -20,7 +20,7 @@ Whole-repo Glob and Grep can time out because of `node_modules`, so always give 
 - **Never `git push`** unless the owner asks in that message.
 - **Tenancy:** scope every query by `institutionId`.
 - **Text:** all UI text goes in English and Bangla (`frontend/src/i18n/bn.ts`).
-- **Brand colours:** orange `#f57722` never carries white text; buttons use `#c2550a`.
+- **Brand colours (since 2026-12-17):** ink `#0a0a0a` + red `#e5241d`. Buttons are ink pills (red `.btn-brand` / `variant="brand"` only for the single main call to action). Danger keeps `#dc2626` with an icon or label. Orange is retired; `node scripts/check-brand.cjs` must print "clean". Schools' own colours (site builder, print designs, ID cards) are untouched.
 - **Schema changes:** make one additive migration per change:
   ```
   npx prisma migrate diff --from-schema-datamodel <old schema> --to-schema-datamodel prisma/schema.prisma --script
