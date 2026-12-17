@@ -1,46 +1,49 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'framer-motion';
-import { Maximize2, X } from 'lucide-react';
+import { ArrowRight, Maximize2, X } from 'lucide-react';
 import { useLocaleStore, useT } from '@/i18n';
 import { bn as BN } from '@/i18n/bn';
 
 /**
- * Front page design system (v4, from the product-design-engineer review).
- * Clean white SaaS surfaces, one dark section (AI), brand orange only for
- * buttons (#c2550a, white text), small labels and dots. #f57722 never
- * carries text. Geist for English, Anek Bangla / Hind Siliguri for Bangla.
- * Real app screenshots (2x, from the local showcase school) in a light frame.
+ * Front page design system (v6, black-and-red rebrand, FairLaunch-style).
+ * White and soft-grey surfaces, ink text and ink pill buttons. Red (#e5241d)
+ * is rare: the logo, the main call to action, a few markers. Clash Display
+ * for headings, General Sans for text, Anek Bangla / Hind Siliguri for Bangla.
+ * Real app screenshots (2x, from the local showcase school).
  */
 export const C = {
-  page: '#fdfcfa',
-  alt: '#f7f5f1',
-  text: '#0c0a09',
-  text2: '#57534e',
-  muted: '#78716c',
-  line: '#e9e5df',
-  button: '#c2550a',
-  buttonHover: '#a8480a',
-  accent: '#f57722',
-  accentSoft: '#fff4ec',
-  accentInk: '#9a3f06',
+  page: '#ffffff',
+  alt: '#f3f3f3',
+  text: '#0a0a0a',
+  text2: '#5c5c5c',
+  muted: '#8a8a8a',
+  line: '#e8e8e8',
+  button: '#0a0a0a',
+  buttonHover: '#262626',
+  brand: '#e5241d',
+  brandHover: '#d11f18',
+  accent: '#e5241d',
+  accentSoft: '#f3f3f3',
+  accentInk: '#0a0a0a',
   ok: '#15803d',
-  dark: '#0c0a09',
-  darkCard: '#1c1917',
+  dark: '#0a0a0a',
+  darkCard: '#161616',
   darkLine: 'rgba(255,255,255,0.08)',
-  darkText: '#fafaf9',
-  darkText2: '#a8a29e',
+  darkText: '#fafafa',
+  darkText2: '#a3a3a3',
 };
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const FONT_HEAD = "'Geist', 'Anek Bangla', 'Hind Siliguri', system-ui, sans-serif";
-export const FONT_BODY = "'Geist', 'Hind Siliguri', system-ui, sans-serif";
-export const FONT_MONO = "'Geist Mono', ui-monospace, 'Anek Bangla', monospace";
+export const FONT_HEAD = "'Clash Display', 'Anek Bangla', 'Hind Siliguri', system-ui, sans-serif";
+export const FONT_BODY = "'General Sans', 'Hind Siliguri', system-ui, sans-serif";
+/** Kept for old call sites; the front page no longer uses a mono face. */
+export const FONT_MONO = FONT_BODY;
 
-// Load the front-page fonts as soon as this chunk loads (the signed-in app
-// keeps its own fonts). Google only serves the Bangla files when Bangla
-// characters are on the page.
+// Load the front-page fonts as soon as this chunk loads. Clash Display and
+// General Sans come from Fontshare (free licence); Bangla from Google, which
+// only serves the Bangla files when Bangla characters are on the page.
 if (typeof document !== 'undefined' && !document.getElementById('landing-fonts')) {
   const pre = document.createElement('link');
   pre.rel = 'preconnect';
@@ -50,8 +53,12 @@ if (typeof document !== 'undefined' && !document.getElementById('landing-fonts')
   const l = document.createElement('link');
   l.id = 'landing-fonts';
   l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Anek+Bangla:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap';
+  l.href = 'https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap';
   document.head.appendChild(l);
+  const fs = document.createElement('link');
+  fs.rel = 'stylesheet';
+  fs.href = 'https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=general-sans@400,500,600&display=swap';
+  document.head.appendChild(fs);
 }
 
 export function useBn() {
@@ -63,12 +70,10 @@ export function useType() {
   const bn = useBn();
   return {
     bn,
-    h1: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.035em', lineHeight: bn ? 1.25 : 1.04 } as React.CSSProperties,
-    h2: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.03em', lineHeight: bn ? 1.3 : 1.1 } as React.CSSProperties,
-    h3: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.01em', lineHeight: bn ? 1.4 : 1.3 } as React.CSSProperties,
-    eyebrow: (bn
-      ? { fontFamily: FONT_HEAD, fontSize: 14, fontWeight: 600 }
-      : { fontFamily: FONT_MONO, fontSize: 12, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase' }) as React.CSSProperties,
+    h1: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.02em', lineHeight: bn ? 1.25 : 1 } as React.CSSProperties,
+    h2: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.02em', lineHeight: bn ? 1.3 : 1.05 } as React.CSSProperties,
+    h3: { fontFamily: FONT_HEAD, fontWeight: 500, letterSpacing: bn ? 0 : '-0.005em', lineHeight: bn ? 1.4 : 1.25 } as React.CSSProperties,
+    eyebrow: { fontFamily: FONT_BODY, fontSize: 14, fontWeight: 500 } as React.CSSProperties,
     lead: { fontFamily: FONT_BODY, lineHeight: bn ? 1.75 : 1.55 } as React.CSSProperties,
     body: { fontFamily: FONT_BODY, lineHeight: bn ? 1.75 : 1.6 } as React.CSSProperties,
   };
@@ -87,22 +92,52 @@ export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; class
   </motion.div>
 );
 
-export const PrimaryButton: React.FC<{ to: string; children: React.ReactNode; size?: 'md' | 'lg' }> = ({ to, children, size = 'lg' }) => (
-  <Link
-    to={to}
-    className={`group inline-flex items-center justify-center gap-2 rounded-lg font-medium text-white bg-[#c2550a] hover:bg-[#a8480a] transition-colors duration-150 shadow-[0_1px_2px_rgba(12,10,9,0.12),inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2550a] ${
-      size === 'lg' ? 'h-12 px-6 text-[15px]' : 'h-9 px-4 text-sm'
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]';
+const PRESS =
+  'transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100';
+
+/**
+ * Round chip with an arrow, used inside pill buttons. On hover of the parent
+ * `group` the arrow slides 3px and the chip inverts.
+ */
+export const ArrowChip: React.FC<{ tone?: 'ink' | 'brand' | 'light' }> = ({ tone = 'ink' }) => (
+  <span
+    aria-hidden
+    className={`inline-flex items-center justify-center w-8 h-8 rounded-full transition-colors duration-200 ${
+      tone === 'light' ? 'bg-[#0a0a0a] text-white group-hover:bg-white group-hover:text-[#0a0a0a]' : 'bg-white/15 text-white group-hover:bg-white group-hover:text-[#0a0a0a]'
     }`}
   >
+    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-[3px] motion-reduce:group-hover:translate-x-0" strokeWidth={2} />
+  </span>
+);
+
+export const PrimaryButton: React.FC<{ to: string; children: React.ReactNode; size?: 'md' | 'lg'; tone?: 'ink' | 'brand'; withArrow?: boolean }> = ({
+  to,
+  children,
+  size = 'lg',
+  tone = 'ink',
+  withArrow,
+}) => (
+  <Link
+    to={to}
+    className={`group inline-flex items-center justify-center gap-3 rounded-full font-medium text-white ${PRESS} ${FOCUS} ${
+      tone === 'brand' ? 'bg-[#e5241d] hover:bg-[#d11f18]' : 'bg-[#0a0a0a] hover:bg-[#262626]'
+    } ${size === 'lg' ? (withArrow ? 'h-12 pl-6 pr-2 text-[15px]' : 'h-12 px-6 text-[15px]') : withArrow ? 'h-10 pl-4 pr-1 text-sm' : 'h-10 px-5 text-sm'}`}
+  >
     {children}
+    {withArrow && <ArrowChip tone={tone} />}
   </Link>
 );
 
-export const SecondaryButton: React.FC<{ to: string; children: React.ReactNode; dark?: boolean }> = ({ to, children, dark }) => (
+export const SecondaryButton: React.FC<{ to: string; children: React.ReactNode; dark?: boolean; size?: 'md' | 'lg' }> = ({ to, children, dark, size = 'lg' }) => (
   <Link
     to={to}
-    className={`inline-flex items-center justify-center h-12 px-6 rounded-lg text-[15px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2550a] ${
-      dark ? 'text-white border border-white/20 hover:bg-white/10' : 'text-[#0c0a09] bg-white border border-[#e7e5e4] hover:bg-[#fafaf9] shadow-[0_1px_2px_rgba(12,10,9,0.06)]'
+    className={`inline-flex items-center justify-center rounded-full font-medium ${PRESS} ${FOCUS} ${
+      size === 'lg' ? 'h-12 px-6 text-[15px]' : 'h-10 px-5 text-sm'
+    } ${
+      dark
+        ? 'text-white border border-white/20 hover:border-white/60 hover:bg-white/10'
+        : 'text-[#0a0a0a] bg-white border border-[#e0e0e0] hover:border-[#0a0a0a] hover:bg-[#f6f6f6]'
     }`}
   >
     {children}
@@ -110,17 +145,19 @@ export const SecondaryButton: React.FC<{ to: string; children: React.ReactNode; 
 );
 
 /**
- * Section label, the page's signature: English and Bangla side by side in
- * both language modes ("Attendance · হাজিরা"). Pass the English text.
+ * Section label, the page's signature: a small red dot, then English and
+ * Bangla side by side in both language modes ("Attendance · হাজিরা").
+ * Pass the English text.
  */
 export const Eyebrow: React.FC<{ label: string; dark?: boolean; center?: boolean }> = ({ label, dark, center }) => {
   const bnText = BN[label];
   return (
-    <p className={`flex flex-wrap items-baseline gap-x-2 text-[14px] font-medium ${center ? 'justify-center text-center' : ''}`} style={{ fontFamily: FONT_BODY, color: dark ? '#fdba74' : C.accentInk }}>
+    <p className={`flex flex-wrap items-center gap-x-2 text-[14px] font-medium ${center ? 'justify-center text-center' : ''}`} style={{ fontFamily: FONT_BODY, color: dark ? C.darkText2 : C.text2 }}>
+      <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: C.brand }} />
       <span>{label}</span>
       {bnText && bnText !== label && (
         <>
-          <span aria-hidden style={{ color: dark ? '#57534e' : '#d6cfc6' }}>·</span>
+          <span aria-hidden style={{ color: dark ? '#525252' : '#d4d4d4' }}>·</span>
           <span lang="bn" style={{ fontFamily: "'Hind Siliguri', 'Anek Bangla', sans-serif", color: dark ? C.darkText2 : C.muted }}>{bnText}</span>
         </>
       )}
@@ -139,7 +176,7 @@ export const SectionHead: React.FC<{ eyebrow?: string; title: string; body?: str
   return (
     <Reveal className={center ? 'text-center mx-auto max-w-3xl flex flex-col items-center' : 'max-w-2xl'}>
       {eyebrow && <Eyebrow dark={dark} label={eyebrow} center={center} />}
-      <h2 className="mt-4 text-[30px] md:text-[44px] max-w-[20ch]" style={{ ...ty.h2, color: dark ? C.darkText : C.text }}>
+      <h2 className="mt-4 text-[34px] md:text-[56px] max-w-[18ch]" style={{ ...ty.h2, color: dark ? C.darkText : C.text }}>
         {title}
       </h2>
       {body && (
@@ -210,16 +247,16 @@ export const Shot: React.FC<{ name: string; alt: string; eager?: boolean; classN
 /** Light glass frame around a screenshot (no fake title bar). */
 export const Frame: React.FC<{ children: React.ReactNode; className?: string; dark?: boolean }> = ({ children, className = '', dark }) => (
   <div
-    className={`rounded-[20px] p-1.5 ${className}`}
+    className={`rounded-[24px] p-1.5 ${className}`}
     style={{
       background: dark ? 'rgba(255,255,255,0.06)' : '#ffffff',
       border: `1px solid ${dark ? 'rgba(255,255,255,0.1)' : C.line}`,
       boxShadow: dark
         ? '0 30px 80px -20px rgba(0,0,0,0.6)'
-        : '0 1px 2px rgba(12,10,9,0.04), 0 24px 48px -16px rgba(12,10,9,0.16)',
+        : '0 1px 2px rgba(10,10,10,0.04), 0 24px 48px -16px rgba(10,10,10,0.16)',
     }}
   >
-    <div className="rounded-[14px] overflow-hidden" style={{ border: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : 'rgba(12,10,9,0.06)'}` }}>
+    <div className="rounded-[18px] overflow-hidden" style={{ border: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : 'rgba(10,10,10,0.06)'}` }}>
       {children}
     </div>
   </div>
@@ -228,8 +265,8 @@ export const Frame: React.FC<{ children: React.ReactNode; className?: string; da
 /** A plain phone: dark 2px bezel, rounded, no notch drawing. */
 export const Phone: React.FC<{ name: string; alt: string; className?: string }> = ({ name, alt, className = 'w-[240px]' }) => (
   <div
-    className={`${className} rounded-[40px] p-[7px] bg-[#0c0a09]`}
-    style={{ boxShadow: '0 0 0 1px rgba(12,10,9,0.1), 0 30px 60px -20px rgba(12,10,9,0.35)' }}
+    className={`${className} rounded-[40px] p-[7px] bg-[#0a0a0a]`}
+    style={{ boxShadow: '0 0 0 1px rgba(10,10,10,0.1), 0 30px 60px -20px rgba(10,10,10,0.35)' }}
   >
     <div className="rounded-[33px] overflow-hidden bg-white">
       <Shot name={name} alt={alt} />
@@ -308,7 +345,7 @@ export const LightboxProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             aria-modal="true"
             aria-label={z.alt}
             className="fixed inset-0 z-[60] flex items-center justify-center p-4 md:p-10"
-            style={{ background: 'rgba(12,10,9,0.72)', backdropFilter: 'blur(6px)' }}
+            style={{ background: 'rgba(10,10,10,0.72)', backdropFilter: 'blur(6px)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -330,7 +367,7 @@ export const LightboxProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 type="button"
                 onClick={() => setZ(null)}
                 aria-label={t('Close')}
-                className="absolute -top-3 -right-3 md:-top-4 md:-right-4 w-11 h-11 rounded-full bg-white flex items-center justify-center cursor-pointer shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
+                className="absolute -top-3 -right-3 md:-top-4 md:-right-4 w-11 h-11 rounded-full bg-white flex items-center justify-center cursor-pointer shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0a0a0a]"
                 style={{ color: C.text }}
               >
                 <X className="w-5 h-5" strokeWidth={2} />
@@ -358,7 +395,7 @@ export const ZoomShot: React.FC<{ name: string; alt: string; dark?: boolean; eag
     <button
       type="button"
       onClick={() => open({ name, alt })}
-      className={`group/zoom relative block w-full text-left cursor-zoom-in rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c2550a] ${className ?? ''}`}
+      className={`group/zoom relative block w-full text-left cursor-zoom-in rounded-[24px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0a0a0a] ${className ?? ''}`}
       aria-label={`${t('View full size')}: ${alt}`}
     >
       <Frame dark={dark}>
@@ -373,7 +410,7 @@ export const ZoomShot: React.FC<{ name: string; alt: string; dark?: boolean; eag
       <span
         aria-hidden
         className="absolute right-4 top-4 h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-medium opacity-0 translate-y-1 group-hover/zoom:opacity-100 group-hover/zoom:translate-y-0 group-focus-visible/zoom:opacity-100 transition-[opacity,transform] duration-200"
-        style={{ background: 'rgba(12,10,9,0.78)', color: '#fff' }}
+        style={{ background: 'rgba(10,10,10,0.78)', color: '#fff' }}
       >
         <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} /> {t('View full size')}
       </span>

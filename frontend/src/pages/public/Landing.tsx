@@ -4,7 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll, 
 import { Languages, Menu, X } from 'lucide-react';
 import { LogoMark } from '../../components/common/LogoMark';
 import { useLocaleStore, useT } from '@/i18n';
-import { C, EASE, FONT_BODY, LightboxProvider, PrimaryButton } from './landing/kit';
+import { C, EASE, FONT_BODY, FONT_HEAD, LightboxProvider, PrimaryButton } from './landing/kit';
 import { Hero } from './landing/Hero';
 import { FinanceSection, SchoolShowcase } from './landing/Showcase';
 import { ClosingCta, Faq, ParentsAndMadrasa } from './landing/Sections';
@@ -12,7 +12,7 @@ import { AiSection, AllModules, PlatformShowcase } from './landing/Platform';
 
 /**
  * Public front page (logged-out visitors at "/").
- * v5: premium SaaS presentation of real 2x app screenshots: line-by-line
+ * v6 (black-and-red rebrand, FairLaunch-style). v5: premium SaaS presentation of real 2x app screenshots: line-by-line
  * hero, scroll-tilted dashboard, sticky school showcase, finance wipe-in,
  * dark AI section, sideways-scrolling admissions / website / chat, parallax
  * phones, searchable feature grid, lightbox on every large screenshot. Facts only: every feature shown exists. Motion respects the
@@ -65,7 +65,7 @@ function ScrollProgress() {
     <motion.div
       aria-hidden
       className="fixed left-0 right-0 top-0 h-[3px] z-50 origin-left"
-      style={{ scaleX, background: C.button }}
+      style={{ scaleX, background: C.brand }}
     />
   );
 }
@@ -76,7 +76,7 @@ function LangSwitch() {
     <button
       type="button"
       onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
-      className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm cursor-pointer transition-colors duration-150 hover:bg-[#f2efea]"
+      className="inline-flex items-center gap-2 h-9 px-3 rounded-full text-sm cursor-pointer transition-colors duration-200 hover:bg-[#f3f3f3]"
       style={{ color: C.text2 }}
       aria-label={lang === 'en' ? 'বাংলায় দেখুন' : 'View in English'}
     >
@@ -98,7 +98,7 @@ function Header() {
     <header
       className="sticky top-0 z-40 transition-[box-shadow,background-color] duration-200"
       style={{
-        background: scrolled ? 'rgba(253,252,250,0.88)' : 'rgba(253,252,250,0)',
+        background: scrolled ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0)',
         backdropFilter: scrolled ? 'blur(10px)' : undefined,
         WebkitBackdropFilter: scrolled ? 'blur(10px)' : undefined,
         boxShadow: scrolled ? `0 1px 0 ${C.line}` : 'none',
@@ -107,7 +107,7 @@ function Header() {
       <div className="mx-auto max-w-6xl px-6 h-16 flex items-center gap-6">
         <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="PeopleNIT SMS">
           <LogoMark className="w-8 h-8" />
-          <span className="text-[17px] font-semibold" style={{ color: C.text }}>PeopleNIT SMS</span>
+          <span className="text-[18px] font-semibold tracking-[-0.01em]" style={{ color: C.text, fontFamily: FONT_HEAD }}>PeopleNIT SMS</span>
         </Link>
         <nav className="hidden lg:flex items-center gap-1 text-sm" aria-label={t('Main')}>
           {NAV.map((n) => {
@@ -117,10 +117,10 @@ function Header() {
                 key={n.href}
                 href={n.href}
                 aria-current={on ? 'true' : undefined}
-                className="relative h-9 px-3 inline-flex items-center rounded-lg transition-colors duration-150 hover:text-[#0c0a09]"
+                className="relative h-9 px-3.5 inline-flex items-center rounded-full transition-colors duration-200 hover:text-[#0a0a0a]"
                 style={{ color: on ? C.text : C.text2 }}
               >
-                {on && <motion.span layoutId="lp-nav" className="absolute inset-0 rounded-lg" style={{ background: '#f2efea' }} transition={{ duration: 0.25, ease: EASE }} />}
+                {on && <motion.span layoutId="lp-nav" className="absolute inset-0 rounded-full" style={{ background: '#f3f3f3' }} transition={{ duration: 0.25, ease: EASE }} />}
                 <span className="relative">{t(n.label)}</span>
               </a>
             );
@@ -128,7 +128,7 @@ function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <LangSwitch />
-          <Link to="/login" className="hidden sm:inline-flex h-9 px-3 items-center rounded-lg text-sm transition-colors duration-150 hover:bg-[#f5f5f4]" style={{ color: C.text }}>
+          <Link to="/login" className="hidden sm:inline-flex h-9 px-3.5 items-center rounded-full text-sm transition-colors duration-200 hover:bg-[#f3f3f3]" style={{ color: C.text }}>
             {t('Sign in')}
           </Link>
           <span className="hidden sm:inline-flex ml-2">
@@ -183,7 +183,7 @@ function Footer() {
         <div>
           <div className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
-            <span className="text-[16px] font-semibold" style={{ color: C.text }}>PeopleNIT SMS</span>
+            <span className="text-[17px] font-semibold" style={{ color: C.text, fontFamily: FONT_HEAD }}>PeopleNIT SMS</span>
           </div>
           <p className="mt-4 text-sm leading-[1.65] max-w-xs" style={{ color: C.text2 }}>
             {t('School and madrasa management for Bangladesh, in Bangla and English.')}
@@ -196,9 +196,9 @@ function Footer() {
               {c.links.map((l) => (
                 <li key={l.label}>
                   {'to' in l && l.to ? (
-                    <Link to={l.to} className="transition-colors duration-150 hover:text-[#0c0a09]" style={{ color: C.text2 }}>{t(l.label)}</Link>
+                    <Link to={l.to} className="transition-colors duration-150 hover:text-[#0a0a0a]" style={{ color: C.text2 }}>{t(l.label)}</Link>
                   ) : (
-                    <a href={(l as { href: string }).href} className="transition-colors duration-150 hover:text-[#0c0a09]" style={{ color: C.text2 }}>{t(l.label)}</a>
+                    <a href={(l as { href: string }).href} className="transition-colors duration-150 hover:text-[#0a0a0a]" style={{ color: C.text2 }}>{t(l.label)}</a>
                   )}
                 </li>
               ))}
