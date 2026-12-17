@@ -70,9 +70,9 @@ export function useType() {
   const bn = useBn();
   return {
     bn,
-    h1: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.02em', lineHeight: bn ? 1.25 : 1 } as React.CSSProperties,
-    h2: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.02em', lineHeight: bn ? 1.3 : 1.05 } as React.CSSProperties,
-    h3: { fontFamily: FONT_HEAD, fontWeight: 500, letterSpacing: bn ? 0 : '-0.005em', lineHeight: bn ? 1.4 : 1.25 } as React.CSSProperties,
+    h1: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.015em', wordSpacing: bn ? undefined : '0.1em', lineHeight: bn ? 1.25 : 1 } as React.CSSProperties,
+    h2: { fontFamily: FONT_HEAD, fontWeight: 600, letterSpacing: bn ? 0 : '-0.01em', wordSpacing: bn ? undefined : '0.08em', lineHeight: bn ? 1.3 : 1.05 } as React.CSSProperties,
+    h3: { fontFamily: FONT_HEAD, fontWeight: 500, letterSpacing: bn ? 0 : '-0.005em', wordSpacing: bn ? undefined : '0.05em', lineHeight: bn ? 1.4 : 1.25 } as React.CSSProperties,
     eyebrow: { fontFamily: FONT_BODY, fontSize: 14, fontWeight: 500 } as React.CSSProperties,
     lead: { fontFamily: FONT_BODY, lineHeight: bn ? 1.75 : 1.55 } as React.CSSProperties,
     body: { fontFamily: FONT_BODY, lineHeight: bn ? 1.75 : 1.6 } as React.CSSProperties,

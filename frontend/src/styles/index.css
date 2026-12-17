@@ -15,8 +15,9 @@
     -moz-osx-font-smoothing: grayscale;
   }
   /* Display face for page titles; Bangla falls through to Hind Siliguri. */
-  h1, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
-  html[lang='bn'] h1 { font-family: var(--font-bangla); letter-spacing: 0; }
+  h1, .font-display { font-family: var(--font-display); letter-spacing: -0.005em; word-spacing: 0.08em; }
+  html[lang='bn'] .font-display { word-spacing: normal; }
+  html[lang='bn'] h1 { font-family: var(--font-bangla); letter-spacing: 0; word-spacing: normal; }
   /* Bangla UI: Hind Siliguri first, slightly taller line-height for conjuncts */
   html[lang='bn'] body,
   :lang(bn) {
@@ -236,3 +237,10 @@
   .print-avoid-break { break-inside: avoid; }
   a[href]::after { content: none !important; }
 }
+
+/* Dark mode: an ink fill (#0a0a0a) vanishes on dark surfaces, and ~60 screens
+   use `bg-primary-600 text-white` directly. Invert them in one place: off-white
+   fill, ink text. Unlayered so it wins over Tailwind's utility layer. */
+.dark .bg-primary-600 { background-color: #F3F3F3; color: #0A0A0A; }
+.dark .hover\:bg-primary-700:hover { background-color: #FFFFFF; }
+.dark .bg-primary-600 .text-white { color: #0A0A0A; }
