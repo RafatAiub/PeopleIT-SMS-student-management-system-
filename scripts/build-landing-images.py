@@ -1,7 +1,7 @@
 """Crop and convert the captures from capture-landing-shots.cjs into the
 front page's WebP images (frontend/public/landing/).
 
-  python scripts/build-landing-images.py <shotsDir>
+  python scripts/build-landing-images.py <shotsDir> [name ...]
 
 Crop boxes are in CSS pixels of the 1440x900 desktop capture (images are 2x).
 Phone captures (m-*) are 390x844 @3x and are kept whole.
@@ -11,6 +11,7 @@ import sys
 from PIL import Image
 
 SRC = sys.argv[1]
+ONLY = set(sys.argv[2:])  # optional: only these output names
 OUT = os.path.join(os.path.dirname(__file__), '..', 'frontend', 'public', 'landing')
 os.makedirs(OUT, exist_ok=True)
 
@@ -29,6 +30,9 @@ JOBS = {
     'site-home': ('website', (0, 0, 1440, 780), 1800, False),
     'chat': ('messages', (256, 72, 1440, 790), 1800, False),
     'analytics': ('analytics', MAIN, 1800, True),
+    'students': ('students', (256, 37, 1440, 900), 1800, False),  # Bangla page half translated
+    'fees-overview': ('fees', (256, 37, 1440, 760), 1800, False),
+    'site-builder': ('website-builder', (256, 37, 1440, 900), 1800, False),
 }
 PHONES = {'phone-today': 'm-today', 'phone-portal': 'm-portal', 'phone-fees': 'm-portal-fees'}
 
@@ -42,6 +46,8 @@ def save(im, name, width, quality=82):
 
 
 for name, (src, box, width, bn) in JOBS.items():
+    if ONLY and name not in ONLY:
+        continue
     for suffix in ([''] + (['-bn'] if bn else [])):
         f = os.path.join(SRC, src + suffix + '.png')
         if not os.path.exists(f):
@@ -50,6 +56,8 @@ for name, (src, box, width, bn) in JOBS.items():
         save(im, name + suffix, width)
 
 for name, src in PHONES.items():
+    if ONLY and name not in ONLY:
+        continue
     for suffix in ('', '-bn'):
         f = os.path.join(SRC, src + suffix + '.png')
         if os.path.exists(f):

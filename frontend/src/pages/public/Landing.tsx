@@ -1,29 +1,74 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import { Languages, Menu, X } from 'lucide-react';
 import { LogoMark } from '../../components/common/LogoMark';
 import { useLocaleStore, useT } from '@/i18n';
-import { C, EASE, FONT_BODY, PrimaryButton } from './landing/kit';
+import { C, EASE, FONT_BODY, LightboxProvider, PrimaryButton } from './landing/kit';
 import { Hero } from './landing/Hero';
-import { Bento } from './landing/Bento';
+import { FinanceSection, SchoolShowcase } from './landing/Showcase';
 import { ClosingCta, Faq, ParentsAndMadrasa } from './landing/Sections';
-import { AiSection, AllModules, CommsSection, CrmSection, WebsiteSection } from './landing/Platform';
+import { AiSection, AllModules, PlatformShowcase } from './landing/Platform';
 
 /**
  * Public front page (logged-out visitors at "/").
- * v4 (product-design-engineer spec): clean white SaaS surfaces, Geist /
- * Anek Bangla type, real 2x app screenshots, one dark section (AI), calm
- * motion. Facts only: every feature shown exists. Motion respects the
+ * v5: premium SaaS presentation of real 2x app screenshots: line-by-line
+ * hero, scroll-tilted dashboard, sticky school showcase, finance wipe-in,
+ * dark AI section, sideways-scrolling admissions / website / chat, parallax
+ * phones, searchable feature grid, lightbox on every large screenshot. Facts only: every feature shown exists. Motion respects the
  * visitor's reduced-motion setting (MotionConfig).
  */
 
 const NAV = [
   { href: '#features', label: 'Features' },
+  { href: '#finance', label: 'Fees' },
   { href: '#ai', label: 'AI' },
+  { href: '#crm', label: 'Admissions' },
   { href: '#madrasa', label: 'Madrasa' },
   { href: '#faq', label: 'FAQ' },
 ];
+// Which header link lights up while each section is on screen.
+const SECTION_NAV: Record<string, string> = {
+  features: '#features',
+  finance: '#finance',
+  ai: '#ai',
+  platform: '#crm',
+  madrasa: '#madrasa',
+  modules: '#features',
+  faq: '#faq',
+};
+
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const els = Object.keys(SECTION_NAV)
+      .map((id) => document.getElementById(id))
+      .filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(SECTION_NAV[e.target.id]);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+  return active;
+}
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
+  return (
+    <motion.div
+      aria-hidden
+      className="fixed left-0 right-0 top-0 h-[3px] z-50 origin-left"
+      style={{ scaleX, background: 'linear-gradient(90deg, #c2550a, #f57722)' }}
+    />
+  );
+}
 
 function LangSwitch() {
   const { lang, setLang } = useLocaleStore();
@@ -47,6 +92,7 @@ function Header() {
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 8));
+  const active = useActiveSection();
 
   return (
     <header
@@ -64,11 +110,21 @@ function Header() {
           <span className="text-[17px] font-semibold" style={{ color: C.text }}>PeopleNIT SMS</span>
         </Link>
         <nav className="hidden lg:flex items-center gap-1 text-sm" aria-label={t('Main')}>
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="h-9 px-3 inline-flex items-center rounded-lg transition-colors duration-150 hover:bg-[#f5f5f4]" style={{ color: C.text2 }}>
-              {t(n.label)}
-            </a>
-          ))}
+          {NAV.map((n) => {
+            const on = active === n.href;
+            return (
+              <a
+                key={n.href}
+                href={n.href}
+                aria-current={on ? 'true' : undefined}
+                className="relative h-9 px-3 inline-flex items-center rounded-lg transition-colors duration-150 hover:text-[#0c0a09]"
+                style={{ color: on ? C.text : C.text2 }}
+              >
+                {on && <motion.span layoutId="lp-nav" className="absolute inset-0 rounded-lg" style={{ background: '#f5f5f4' }} transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+                <span className="relative">{t(n.label)}</span>
+              </a>
+            );
+          })}
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <LangSwitch />
@@ -117,7 +173,7 @@ function Header() {
 function Footer() {
   const t = useT();
   const cols = [
-    { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'AI', href: '#ai' }, { label: 'Admissions', href: '#crm' }, { label: 'Website', href: '#website' }, { label: 'Chat and communication', href: '#chat' }, { label: 'Madrasa', href: '#madrasa' }, { label: 'All modules', href: '#modules' }] },
+    { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'Fees', href: '#finance' }, { label: 'AI', href: '#ai' }, { label: 'Admissions', href: '#crm' }, { label: 'Website', href: '#website' }, { label: 'Chat and communication', href: '#chat' }, { label: 'Madrasa', href: '#madrasa' }, { label: 'All modules', href: '#modules' }] },
     { title: 'Get started', links: [{ label: 'Book a demo', to: '/request-demo' }, { label: 'Sign in', to: '/login' }, { label: 'FAQ', href: '#faq' }] },
     { title: 'Legal', links: [{ label: 'Terms', to: '/terms' }, { label: 'Privacy', to: '/privacy' }, { label: 'Refunds', to: '/refund' }] },
   ];
@@ -170,18 +226,19 @@ export default function Landing() {
   }, []);
   return (
     <MotionConfig reducedMotion="user">
+      <LightboxProvider>
       <div className="min-h-dvh scroll-smooth antialiased" style={{ background: C.page, color: C.text, fontFamily: FONT_BODY }}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white">
           {t('Skip to content')}
         </a>
+        <ScrollProgress />
         <Header />
         <main id="main">
           <Hero />
-          <Bento />
+          <SchoolShowcase />
+          <FinanceSection />
           <AiSection />
-          <CrmSection />
-          <WebsiteSection />
-          <CommsSection />
+          <PlatformShowcase />
           <ParentsAndMadrasa />
           <AllModules />
           <Faq />
@@ -189,6 +246,7 @@ export default function Landing() {
         </main>
         <Footer />
       </div>
+      </LightboxProvider>
     </MotionConfig>
   );
 }

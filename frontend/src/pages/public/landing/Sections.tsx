@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, BookOpenText, HandCoins, HeartHandshake, Minus, Plus } from 'lucide-react';
 import { useT } from '@/i18n';
-import { C, EASE, Eyebrow, Phone, PrimaryButton, Reveal, SecondaryButton, SectionHead, Shot, useType } from './kit';
+import { C, EASE, Eyebrow, Phone, PrimaryButton, Reveal, SecondaryButton, SectionHead, Shot, useCalm, useType } from './kit';
 
 // ── Parents and Madrasa, side by side ───────────────────────────────────────
 
@@ -10,6 +10,11 @@ export function ParentsAndMadrasa() {
   const t = useT();
   const ty = useType();
   const [on, setOn] = useState(true);
+  const calm = useCalm();
+  const phones = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: phones, offset: ['start end', 'end start'] });
+  const yBack = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [40, -30]);
+  const yFront = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [110, -60]);
   const extra = [
     { icon: BookOpenText, label: 'Hifz' },
     { icon: HeartHandshake, label: 'Character' },
@@ -32,13 +37,13 @@ export function ParentsAndMadrasa() {
                 {t('No extra accounts. Parents sign in with the student ID and password and see attendance, dues, results and Hifz progress, in Bangla or English.')}
               </p>
             </div>
-            <div className="relative mt-10 h-[320px] sm:h-[380px] md:h-[420px] overflow-hidden">
-              <div className="absolute left-1/2 top-0 -translate-x-[80%] md:-translate-x-[95%]">
+            <div ref={phones} className="relative mt-10 h-[320px] sm:h-[380px] md:h-[420px] overflow-hidden">
+              <motion.div style={{ y: yBack }} className="absolute left-1/2 top-0 -translate-x-[80%] md:-translate-x-[95%]">
                 <Phone name="phone-portal" alt={t('The parent and student home on a phone: attendance, fees due, assignments and character badges')} className="w-[160px] sm:w-[200px] md:w-[240px]" />
-              </div>
-              <div className="absolute left-1/2 top-12 -translate-x-[8%] md:-translate-x-[2%]">
+              </motion.div>
+              <motion.div style={{ y: yFront }} className="absolute left-1/2 top-12 -translate-x-[8%] md:-translate-x-[2%]">
                 <Phone name="phone-fees" alt={t('My fees on a phone, with paid invoices and payment history')} className="w-[160px] sm:w-[200px] md:w-[240px]" />
-              </div>
+              </motion.div>
             </div>
           </article>
         </Reveal>
@@ -178,7 +183,8 @@ export function ClosingCta() {
     <section className="px-4 sm:px-6 py-24">
       <Reveal>
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-8 py-14 md:px-14 md:py-20" style={{ background: C.accentSoft, border: '1px solid #fde3cf' }}>
-          <div className="grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
+          <div aria-hidden className="absolute -right-40 -top-40 w-[520px] h-[520px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(closest-side, rgba(245,119,34,0.18), rgba(245,119,34,0))' }} />
+          <div className="relative grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
             <div>
               <h2 className="text-[32px] md:text-[48px] max-w-[16ch]" style={{ ...ty.h2, color: C.text }}>
                 {t('See it with your own classes')}
@@ -193,17 +199,34 @@ export function ClosingCta() {
                 <SecondaryButton to="/login">{t('Sign in')}</SecondaryButton>
               </div>
             </div>
-            <ol className="space-y-6">
+            <ol className="relative space-y-8">
+              <span aria-hidden className="absolute left-4 top-4 bottom-4 w-px" style={{ background: '#fbd5b5' }} />
+              <motion.span
+                aria-hidden
+                className="absolute left-4 top-4 bottom-4 w-px"
+                style={{ background: C.button, transformOrigin: '50% 0%' }}
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
+              />
               {steps.map((s, i) => (
-                <li key={s.title} className="flex gap-4">
-                  <span className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-semibold bg-white" style={{ color: C.button, border: '1px solid #fbd5b5' }}>
+                <motion.li
+                  key={s.title}
+                  className="relative flex gap-4"
+                  initial={{ opacity: 0, x: 14 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ duration: 0.45, ease: EASE, delay: 0.25 + i * 0.35 }}
+                >
+                  <span className="relative w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-semibold bg-white" style={{ color: C.button, border: '1px solid #fbd5b5' }}>
                     {i + 1}
                   </span>
                   <div>
                     <p className="text-[16px]" style={{ ...ty.h3, color: C.text }}>{t(s.title)}</p>
                     <p className="mt-1 text-[15px]" style={{ ...ty.body, color: C.text2 }}>{t(s.body)}</p>
                   </div>
-                </li>
+                </motion.li>
               ))}
             </ol>
           </div>

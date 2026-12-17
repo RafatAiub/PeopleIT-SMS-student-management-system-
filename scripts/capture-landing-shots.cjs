@@ -45,6 +45,7 @@ const RUNS = [
       { name: 'analytics', url: '/analytics' },
       { name: 'result', url: '/exams/result', result: true },
       { name: 'website', url: '/s/102030/' },
+      { name: 'students', url: '/students' },
     ],
   },
   { who: ADMIN, device: PHONE, shots: [{ name: 'm-today', url: '/today' }] },

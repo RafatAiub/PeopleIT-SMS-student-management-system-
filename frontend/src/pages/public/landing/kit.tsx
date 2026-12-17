@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useLocaleStore } from '@/i18n';
+import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import { Maximize2, X } from 'lucide-react';
+import { useLocaleStore, useT } from '@/i18n';
 
 /**
  * Front page design system (v4, from the product-design-engineer review).
@@ -158,6 +159,9 @@ const SIZES: Record<string, [number, number]> = {
   'tile-hifz': [1300, 948],
   'tile-result': [1300, 646],
   'tile-trxid': [1400, 1020],
+  students: [1800, 1312],
+  'fees-overview': [1800, 1099],
+  'site-builder': [1800, 1312],
 };
 /** Screens that also have a Bangla capture (others are shown in English). */
 const HAS_BN = new Set(['hero-dashboard', 'dash-payments', 'tile-hifz', 'ai-risk', 'analytics', 'phone-today', 'phone-portal', 'phone-fees']);
@@ -223,3 +227,147 @@ export const Phone: React.FC<{ name: string; alt: string; className?: string }> 
     </div>
   </div>
 );
+
+// ── Motion helpers ──────────────────────────────────────────────────────────
+
+/** True on lg screens (1024px+); scroll-pinned layouts only run there. */
+export function useIsDesktop() {
+  const q = '(min-width: 1024px)';
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setOn(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return on;
+}
+
+/** Scroll-linked effects are switched off for visitors who ask for less motion. */
+export function useCalm() {
+  return useReducedMotion() ?? false;
+}
+
+/** Counts up to a real number once, when it scrolls into view. */
+export const Counter: React.FC<{ to: number; className?: string; style?: React.CSSProperties }> = ({ to, className, style }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const seen = useInView(ref, { once: true, margin: '-40px' });
+  const calm = useCalm();
+  const bn = useBn();
+  const [n, setN] = useState(calm ? to : 0);
+  useEffect(() => {
+    if (!seen || calm) return;
+    const c = animate(0, to, { duration: 1.2, ease: EASE, onUpdate: (v) => setN(Math.round(v)) });
+    return () => c.stop();
+  }, [seen, calm, to]);
+  const text = bn ? n.toLocaleString('bn-BD') : String(n);
+  return (
+    <span ref={ref} className={className} style={{ fontVariantNumeric: 'tabular-nums', ...style }}>
+      {text}
+    </span>
+  );
+};
+
+// ── Lightbox: click a screenshot to see it full size ────────────────────────
+
+type Zoom = { name: string; alt: string } | null;
+const ZoomCtx = createContext<(z: Zoom) => void>(() => {});
+
+export const LightboxProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const t = useT();
+  const [z, setZ] = useState<Zoom>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!z) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setZ(null);
+    window.addEventListener('keydown', onKey);
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [z]);
+  return (
+    <ZoomCtx.Provider value={setZ}>
+      {children}
+      <AnimatePresence>
+        {z && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={z.alt}
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 md:p-10"
+            style={{ background: 'rgba(12,10,9,0.72)', backdropFilter: 'blur(6px)' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            onClick={() => setZ(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.94, y: 12 }}
+              animate={{ scale: 1, y: 0, transition: { duration: 0.3, ease: EASE } }}
+              exit={{ scale: 0.97, transition: { duration: 0.15 } }}
+              className="relative max-w-[1400px] w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="rounded-2xl overflow-hidden bg-white shadow-2xl max-h-[86vh] overflow-y-auto">
+                <Shot name={z.name} alt={z.alt} eager />
+              </div>
+              <p className="mt-3 text-center text-sm text-white/80">{z.alt}</p>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => setZ(null)}
+                aria-label={t('Close')}
+                className="absolute -top-3 -right-3 md:-top-4 md:-right-4 w-11 h-11 rounded-full bg-white flex items-center justify-center cursor-pointer shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
+                style={{ color: C.text }}
+              >
+                <X className="w-5 h-5" strokeWidth={2} />
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </ZoomCtx.Provider>
+  );
+};
+
+/** A framed screenshot that opens full size on click (keyboard too). */
+export const ZoomShot: React.FC<{ name: string; alt: string; dark?: boolean; eager?: boolean; className?: string; fit?: boolean }> = ({
+  name,
+  alt,
+  dark,
+  eager,
+  className,
+  fit,
+}) => {
+  const open = useContext(ZoomCtx);
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={() => open({ name, alt })}
+      className={`group/zoom relative block w-full text-left cursor-zoom-in rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c2550a] ${className ?? ''}`}
+      aria-label={`${t('View full size')}: ${alt}`}
+    >
+      <Frame dark={dark}>
+        {fit ? (
+          <div className="aspect-[1800/1312] flex items-start justify-center" style={{ background: '#fafafa' }}>
+            <Shot name={name} alt={alt} eager={eager} className="block w-full h-full object-contain object-top" />
+          </div>
+        ) : (
+          <Shot name={name} alt={alt} eager={eager} />
+        )}
+      </Frame>
+      <span
+        aria-hidden
+        className="absolute right-4 top-4 h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-medium opacity-0 translate-y-1 group-hover/zoom:opacity-100 group-hover/zoom:translate-y-0 group-focus-visible/zoom:opacity-100 transition-all duration-200"
+        style={{ background: 'rgba(12,10,9,0.78)', color: '#fff' }}
+      >
+        <Maximize2 className="w-3.5 h-3.5" strokeWidth={2} /> {t('View full size')}
+      </span>
+    </button>
+  );
+};
