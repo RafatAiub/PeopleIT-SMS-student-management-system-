@@ -9,6 +9,7 @@ import { Hero } from './landing/Hero';
 import { FinanceSection, SchoolShowcase } from './landing/Showcase';
 import { ClosingCta, Faq, ParentsAndMadrasa } from './landing/Sections';
 import { AiSection, AllModules, PlatformShowcase } from './landing/Platform';
+import { GetStarted } from './landing/Steps';
 
 /**
  * Public front page (logged-out visitors at "/").
@@ -104,7 +105,7 @@ function Header() {
         boxShadow: scrolled ? `0 1px 0 ${C.line}` : 'none',
       }}
     >
-      <div className="mx-auto max-w-6xl px-6 h-16 flex items-center gap-6">
+      <div className="mx-auto max-w-7xl px-6 h-16 flex items-center gap-6">
         <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="PeopleNIT SMS">
           <LogoMark className="w-8 h-8" />
           <span className="text-[18px] font-semibold tracking-[-0.01em]" style={{ color: C.text, fontFamily: FONT_HEAD }}>PeopleNIT SMS</span>
@@ -179,7 +180,7 @@ function Footer() {
   ];
   return (
     <footer style={{ borderTop: `1px solid ${C.line}` }}>
-      <div className="mx-auto max-w-6xl px-6 py-16 grid md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10">
+      <div className="mx-auto max-w-7xl px-6 py-16 grid md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10">
         <div>
           <div className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
@@ -206,7 +207,7 @@ function Footer() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-6xl px-6 py-6 text-xs" style={{ color: C.muted, borderTop: `1px solid ${C.line}` }}>
+      <div className="mx-auto max-w-7xl px-6 py-6 text-xs" style={{ color: C.muted, borderTop: `1px solid ${C.line}` }}>
         © {new Date().getFullYear()} PeopleNIT SMS
       </div>
     </footer>
@@ -240,6 +241,7 @@ export default function Landing() {
           <AiSection />
           <PlatformShowcase />
           <ParentsAndMadrasa />
+          <GetStarted />
           <AllModules />
           <Faq />
           <ClosingCta />

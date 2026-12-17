@@ -65,7 +65,7 @@ import { useT } from '@/i18n';
 import { C, Counter, EASE, Eyebrow, Reveal, SectionHead, Shot, ZoomShot, useCalm, useIsDesktop, useType } from './kit';
 
 // ════════════════════════════════════════════════════════════════════════════
-// C. AI: the one dark section
+// C. AI: a bento of soft grey cards, one black card for "you stay in control"
 // ════════════════════════════════════════════════════════════════════════════
 
 /** What each AI task does, in the words of what it actually shows. */
@@ -90,14 +90,13 @@ function SpotCard({ icon: Icon, title, body, i }: { icon: React.ElementType; tit
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.5, ease: EASE, delay: (i % 3) * 0.08 + Math.floor(i / 3) * 0.05 }}
-      className="relative rounded-[16px] p-6 bg-[#1c1917] transition-colors duration-150 hover:bg-[#231f1d]"
-      style={{ border: `1px solid ${C.darkLine}` }}
+      className="relative rounded-[24px] p-6 bg-[#f3f3f3] transition-colors duration-200 hover:bg-[#ebebeb]"
     >
-      <span className="relative w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(245,119,34,0.12)', color: '#fdba74' }}>
+      <span className="relative w-10 h-10 rounded-full flex items-center justify-center bg-white" style={{ color: C.text }}>
         <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden />
       </span>
-      <p className="relative mt-5 text-[16px]" style={{ ...ty.h3, color: C.darkText }}>{t(title)}</p>
-      <p className="relative mt-1.5 text-[14px]" style={{ ...ty.body, color: C.darkText2 }}>{t(body)}</p>
+      <p className="relative mt-6 text-[18px]" style={{ ...ty.h3, color: C.text }}>{t(title)}</p>
+      <p className="relative mt-1.5 text-[14px]" style={{ ...ty.body, color: C.text2 }}>{t(body)}</p>
     </motion.li>
   );
 }
@@ -118,8 +117,8 @@ function AdmissionChat() {
     };
   }, [seen, calm]);
   return (
-    <div ref={ref} className="rounded-[20px] p-6 h-full flex flex-col" style={{ background: C.darkCard, border: `1px solid ${C.darkLine}` }}>
-      <p className="flex items-center gap-2 text-xs" style={{ color: C.darkText2 }}>
+    <div ref={ref} className="rounded-[24px] p-6 h-full flex flex-col" style={{ background: C.alt }}>
+      <p className="flex items-center gap-2 text-xs" style={{ color: C.text2 }}>
         <span className="w-2 h-2 rounded-full bg-[#22c55e]" aria-hidden />
         {t('Admission assistant on your website')}
       </p>
@@ -135,9 +134,9 @@ function AdmissionChat() {
         </motion.div>
         <AnimatePresence mode="wait">
           {stage === 1 && (
-            <motion.div key="dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-fit rounded-2xl rounded-bl-md px-4 py-3 flex gap-1" style={{ background: '#292524' }} aria-hidden>
+            <motion.div key="dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-fit rounded-2xl rounded-bl-md px-4 py-3 flex gap-1 bg-white" aria-hidden>
               {[0, 1, 2].map((d) => (
-                <motion.span key={d} className="w-1.5 h-1.5 rounded-full bg-[#a8a29e]" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: 1, delay: d * 0.15 }} />
+                <motion.span key={d} className="w-1.5 h-1.5 rounded-full bg-[#8a8a8a]" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: 1, delay: d * 0.15 }} />
               ))}
             </motion.div>
           )}
@@ -148,14 +147,14 @@ function AdmissionChat() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: EASE }}
               className="max-w-[88%] w-fit rounded-2xl rounded-bl-md px-4 py-3 text-[15px] leading-relaxed"
-              style={{ background: '#292524', color: '#e7e5e4' }}
+              style={{ background: '#ffffff', color: C.text }}
             >
               {t('Admission forms for Class 6 are open until 15 January. The fee is ৳500 and the test is on 20 January. You can apply online from our website.')}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-      <p className="mt-6 text-xs" style={{ color: '#a8a29e' }}>{t('Answers come from the knowledge base your school writes.')}</p>
+      <p className="mt-6 text-xs" style={{ color: C.muted }}>{t('Answers come from the knowledge base your school writes.')}</p>
     </div>
   );
 }
@@ -170,20 +169,18 @@ export function AiSection() {
   const y = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [60, 0]);
 
   return (
-    <section id="ai" className="scroll-mt-20 relative overflow-hidden py-24 md:py-36" style={{ background: C.dark }}>
-
-      <div className="relative mx-auto max-w-6xl px-6">
+    <section id="ai" className="scroll-mt-20 relative overflow-hidden py-24 md:py-32">
+      <div className="relative mx-auto max-w-7xl px-6">
         <SectionHead
           center
-          dark
           eyebrow="AI built in"
           title={t('An assistant that knows your school')}
           body={t('It spots students who need help, drafts messages and report-card comments, forecasts admissions and answers parents’ questions. Every AI task can be switched on or off, with a monthly limit you set.')}
         />
 
-        <motion.div ref={shotRef} style={{ scale, y }} className="relative mt-16 mx-auto max-w-5xl">
+        <div className="mt-16 rounded-[32px] p-4 md:p-10" style={{ background: C.alt }}>
+        <motion.div ref={shotRef} style={{ scale, y }} className="relative mx-auto max-w-5xl">
           <ZoomShot
-            dark
             name="ai-risk"
             alt={t('AI academic risk: each student gets a score from attendance, marks, missed assignments and late arrivals, with the main factors explained')}
           />
@@ -193,8 +190,8 @@ export function AiSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.6, ease: EASE, delay: 0.3 }}
-            className="hidden md:flex absolute -left-8 lg:-left-16 bottom-10 gap-1 rounded-2xl p-1.5"
-            style={{ background: 'rgba(28,25,23,0.92)', border: `1px solid ${C.darkLine}`, boxShadow: '0 30px 60px -20px rgba(0,0,0,0.7)', backdropFilter: 'blur(10px)' }}
+            className="hidden md:flex absolute -left-4 lg:-left-10 bottom-10 gap-1 rounded-[20px] p-1.5"
+            style={{ background: C.dark, boxShadow: '0 30px 60px -20px rgba(10,10,10,0.5)' }}
           >
             {[
               { n: 1, label: 'High risk', c: '#f87171' },
@@ -210,17 +207,18 @@ export function AiSection() {
             ))}
           </motion.div>
         </motion.div>
+        </div>
 
-        <ul className="mt-20 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <ul className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {AI_CARDS.map((c, i) => (
             <SpotCard key={c.title} {...c} i={i} />
           ))}
         </ul>
 
-        <div className="mt-4 grid md:grid-cols-2 gap-3">
+        <div className="mt-3 grid md:grid-cols-2 gap-3">
           <Reveal><AdmissionChat /></Reveal>
           <Reveal delay={0.06}>
-            <div className="rounded-[20px] p-6 h-full" style={{ background: C.darkCard, border: `1px solid ${C.darkLine}` }}>
+            <div className="rounded-[24px] p-6 md:p-8 h-full" style={{ background: C.dark }}>
               <p className="text-[17px]" style={{ ...ty.h3, color: C.darkText }}>{t('You stay in control')}</p>
               <ul className="mt-5 space-y-4">
                 {[
@@ -230,7 +228,7 @@ export function AiSection() {
                   'English and Bangla',
                 ].map((x) => (
                   <li key={x} className="flex gap-3 text-[15px]" style={{ ...ty.body, color: C.darkText2 }}>
-                    <Check className="w-4 h-4 mt-1 shrink-0" strokeWidth={2} style={{ color: '#fdba74' }} aria-hidden />
+                    <Check className="w-4 h-4 mt-1 shrink-0" strokeWidth={2} style={{ color: C.brand }} aria-hidden />
                     {t(x)}
                   </li>
                 ))}
@@ -301,13 +299,13 @@ function PanelText({ p }: { p: Panel }) {
   return (
     <div>
       <Eyebrow label={p.eyebrow} />
-      <h2 className="mt-4 text-[30px] md:text-[40px] max-w-[16ch]" style={{ ...ty.h2, color: C.text }}>{t(p.title)}</h2>
+      <h2 className="mt-4 text-[32px] md:text-[48px] max-w-[16ch]" style={{ ...ty.h2, color: C.text }}>{t(p.title)}</h2>
       <p className="mt-5 text-[17px] max-w-[44ch]" style={{ ...ty.lead, color: C.text2 }}>{t(p.body)}</p>
       <ul className="mt-7 space-y-3">
         {p.bullets.map((b) => (
           <li key={b} className="flex gap-3 text-[16px]" style={{ ...ty.body, color: C.text }}>
-            <span className="mt-1 w-5 h-5 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.accentSoft }}>
-              <Check className="w-3 h-3" strokeWidth={2.5} style={{ color: C.button }} aria-hidden />
+            <span className="mt-1 w-5 h-5 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.text }}>
+              <Check className="w-3 h-3" strokeWidth={2.5} style={{ color: '#fff' }} aria-hidden />
             </span>
             {t(b)}
           </li>
@@ -323,7 +321,7 @@ function PanelShot({ p }: { p: Panel }) {
     <div className="relative">
       <ZoomShot name={p.shot} alt={t(p.alt)} />
       {p.overlay && (
-        <div className="hidden md:block absolute -left-10 -bottom-10 w-[46%] rounded-xl overflow-hidden bg-white pointer-events-none" style={{ border: `1px solid ${C.line}`, boxShadow: '0 30px 60px -20px rgba(12,10,9,0.35)' }}>
+        <div className="hidden md:block absolute -left-10 -bottom-10 w-[46%] rounded-xl overflow-hidden bg-white pointer-events-none" style={{ border: `1px solid ${C.line}`, boxShadow: '0 30px 60px -20px rgba(10,10,10,0.35)' }}>
           <Shot name={p.overlay.shot} alt={t(p.overlay.alt)} />
         </div>
       )}
@@ -348,7 +346,7 @@ export function PlatformShowcase() {
       <section id="platform" className="relative">
         {PANELS.map((p, i) => (
           <div key={p.id} id={p.id} className="scroll-mt-20 py-20 md:py-28" style={{ background: i % 2 ? C.alt : C.page }}>
-            <div className="mx-auto max-w-6xl px-6 grid gap-12">
+            <div className="mx-auto max-w-7xl px-6 grid gap-12">
               <Reveal><PanelText p={p} /></Reveal>
               <Reveal delay={0.05}><PanelShot p={p} /></Reveal>
             </div>
@@ -365,14 +363,14 @@ export function PlatformShowcase() {
         <span key={p.id} id={p.id} className="absolute left-0 w-px h-px" style={{ top: `${(0.05 + (i * 0.9) / (n - 1)) * ((n - 1) / n) * 100}%` }} aria-hidden />
       ))}
       <div className="sticky top-0 h-screen overflow-hidden flex flex-col" style={{ background: C.alt, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
-        <div className="mx-auto w-full max-w-6xl px-6 pt-24 flex items-center gap-6">
+        <div className="mx-auto w-full max-w-7xl px-6 pt-24 flex items-center gap-6">
           {PANELS.map((p, i) => (
             <div key={p.id} className="flex-1">
               <p className="text-sm font-medium transition-colors duration-300" style={{ color: i === active ? C.text : C.muted }}>
                 {String(i + 1).padStart(2, '0')} · {t(p.label)}
               </p>
-              <span className="mt-2 block h-0.5 rounded-full overflow-hidden" style={{ background: C.line }}>
-                <motion.span className="block h-full" style={{ background: C.button, transformOrigin: '0 50%' }} animate={{ scaleX: i <= active ? 1 : 0 }} transition={{ duration: 0.4, ease: EASE }} />
+              <span className="mt-2 block h-1 rounded-full overflow-hidden" style={{ background: '#e0e0e0' }}>
+                <motion.span className="block h-full" style={{ background: C.brand, transformOrigin: '0 50%' }} animate={{ scaleX: i <= active ? 1 : 0 }} transition={{ duration: 0.4, ease: EASE }} />
               </span>
             </div>
           ))}
@@ -380,7 +378,7 @@ export function PlatformShowcase() {
         <motion.div className="flex flex-1 items-center" style={{ x, width: `${n * 100}vw` }}>
           {PANELS.map((p) => (
             <div key={p.id} className="w-screen shrink-0">
-              <div className="mx-auto max-w-6xl px-6 grid grid-cols-[4fr_7fr] gap-14 items-center">
+              <div className="mx-auto max-w-7xl px-6 grid grid-cols-[4fr_7fr] gap-14 items-center">
                 <PanelText p={p} />
                 <div className="max-h-[64vh] [&_img]:max-h-[60vh] [&_img]:object-cover [&_img]:object-left-top">
                   <PanelShot p={p} />
@@ -499,7 +497,7 @@ export function AllModules() {
 
   return (
     <section id="modules" className="scroll-mt-20 py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <SectionHead
             eyebrow="Everything included"
@@ -514,11 +512,11 @@ export function AllModules() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t('Search features')}
-                className="w-full h-12 pl-10 pr-10 rounded-xl text-[15px] outline-none transition-shadow duration-150 focus:shadow-[0_0_0_3px_rgba(194,85,10,0.18)]"
-                style={{ border: `1px solid ${C.line}`, background: '#fff', color: C.text }}
+                className="w-full h-12 pl-10 pr-10 rounded-full text-[15px] outline-none transition-[border-color,box-shadow] duration-200 border border-[#e0e0e0] focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10,10,10,0.08)]"
+                style={{ background: '#fff', color: C.text }}
               />
               {q && (
-                <button type="button" onClick={() => setQ('')} aria-label={t('Clear search')} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer hover:bg-[#f5f5f4]" style={{ color: C.muted }}>
+                <button type="button" onClick={() => setQ('')} aria-label={t('Clear search')} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center cursor-pointer hover:bg-[#f3f3f3]" style={{ color: C.muted }}>
                   <X className="w-4 h-4" />
                 </button>
               )}
@@ -535,8 +533,8 @@ export function AllModules() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setCat(c)}
-                className="relative h-9 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
-                style={{ color: on ? '#fff' : C.text2, border: on ? '1px solid transparent' : `1px solid ${C.line}` }}
+                className={`relative h-10 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a] ${on ? '' : 'hover:bg-[#ebebeb]'}`}
+                style={{ color: on ? '#fff' : C.text, background: on ? 'transparent' : C.alt }}
               >
                 {on && <motion.span layoutId="lp-cat" className="absolute inset-0 rounded-full" style={{ background: C.text }} transition={{ duration: 0.25, ease: EASE }} />}
                 <span className="relative">{t(c)}</span>
@@ -555,10 +553,9 @@ export function AllModules() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
                 transition={{ duration: 0.25, ease: EASE }}
-                className="group flex items-center gap-3.5 rounded-2xl p-4 transition-colors duration-150 hover:border-[#d6cfc6]"
-                style={{ border: `1px solid ${C.line}`, background: '#fff' }}
+                className="group flex items-center gap-3.5 rounded-[20px] p-4 bg-[#f3f3f3] transition-colors duration-200 hover:bg-[#ebebeb]"
               >
-                <span className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center transition-colors duration-150 group-hover:bg-[#fff4ec]" style={{ background: C.alt, color: C.button }}>
+                <span className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center bg-white transition-colors duration-200 group-hover:bg-[#0a0a0a] group-hover:text-white" style={{ color: C.text }}>
                   <m.icon className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden />
                 </span>
                 <span className="min-w-0">
@@ -577,8 +574,8 @@ export function AllModules() {
           <button
             type="button"
             onClick={() => setAll(true)}
-            className="mt-8 h-11 px-5 rounded-lg text-[15px] font-medium cursor-pointer transition-colors duration-150 hover:bg-[#fafaf9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
-            style={{ color: C.text, border: `1px solid ${C.line}` }}
+            className="mt-8 h-12 px-6 rounded-full text-[15px] font-medium cursor-pointer transition-[background-color,border-color,transform] duration-200 border border-[#e0e0e0] hover:border-[#0a0a0a] hover:bg-[#f6f6f6] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+            style={{ color: C.text }}
           >
             {t('Show all {n}', { n: MODULES.length })}
           </button>
