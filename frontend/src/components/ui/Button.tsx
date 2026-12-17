@@ -4,18 +4,19 @@ import { LoadingSpinner } from '../common/LoadingSpinner';
 
 /**
  * Button variants:
- *  primary   — darkened brand orange (#c2550a) + white text, AA-compliant
+ *  primary   — ink pill (#0a0a0a, hover #262626) + white text; off-white in dark mode
+ *  brand     — red pill (#e5241d, hover #d11f18): only the single main CTA
  *  gradient  — kept for backward compatibility (49 call sites): the larger
- *              "standout CTA" look, now the same brand fill at size lg
+ *              "standout CTA" look, now the same ink fill
  *  secondary — white/outlined
- *  outline   — brand-coloured outline
+ *  outline   — ink outline
  *  ghost     — no chrome
  *  danger    — solid red for destructive confirmation
  *  danger-soft — tinted red for secondary destructive actions
  *  link      — inline text link
  */
 export type ButtonVariant =
-  | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft' | 'link' | 'gradient';
+  | 'primary' | 'brand' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft' | 'link' | 'gradient';
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -28,30 +29,32 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 font-semibold rounded-lg whitespace-nowrap select-none ' +
-  'transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0';
+  'inline-flex items-center justify-center gap-2 font-medium rounded-full whitespace-nowrap select-none ' +
+  'transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ' +
+  'active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary-600 hover:bg-primary-700 text-white shadow-xs',
-  gradient: 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm',
+  primary: 'bg-primary-600 hover:bg-primary-700 text-white shadow-xs dark:bg-[#F3F3F3] dark:hover:bg-white dark:text-[#0A0A0A]',
+  brand: 'bg-brand-500 hover:bg-brand-600 text-white shadow-xs',
+  gradient: 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm dark:bg-[#F3F3F3] dark:hover:bg-white dark:text-[#0A0A0A]',
   secondary:
-    'bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-xs ' +
+    'bg-white hover:bg-primary-50 text-slate-800 border border-slate-200 hover:border-primary-600 shadow-xs ' +
     'dark:bg-white/6 dark:hover:bg-white/10 dark:text-slate-100 dark:border-white/12',
   outline:
     'bg-transparent text-primary-700 border border-primary-600/40 hover:bg-primary-50 hover:border-primary-600 ' +
-    'dark:text-primary-300 dark:border-primary-400/40 dark:hover:bg-primary-500/10',
+    'dark:text-slate-100 dark:border-white/25 dark:hover:bg-white/8',
   ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/6 font-medium',
   danger: 'bg-red-600 hover:bg-red-700 text-white shadow-xs',
   'danger-soft':
     'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 ' +
     'dark:bg-red-500/15 dark:hover:bg-red-500/25 dark:text-red-300 dark:border-red-500/25',
-  link: 'bg-transparent text-primary-600 hover:text-primary-700 hover:underline underline-offset-2 dark:text-blue-400 dark:hover:text-blue-300 px-0! py-0! h-auto!',
+  link: 'bg-transparent text-primary-600 hover:text-brand-600 hover:underline underline-offset-2 dark:text-blue-400 dark:hover:text-blue-300 px-0! py-0! h-auto!',
 };
 
-// B056: a disabled filled button must not fade to white-on-pale-orange (brand
-// rule: no white text on light orange). It turns neutral grey with dark text.
-const FILLED_VARIANTS: ButtonVariant[] = ['primary', 'gradient', 'danger'];
+// B056: a disabled filled button must not fade to white-on-pale fill. It turns
+// neutral grey with dark text.
+const FILLED_VARIANTS: ButtonVariant[] = ['primary', 'brand', 'gradient', 'danger'];
 const FILLED_DISABLED =
   'bg-slate-200 hover:bg-slate-200 text-slate-500 shadow-none disabled:opacity-100 ' +
   'dark:bg-white/10 dark:hover:bg-white/10 dark:text-slate-400';

@@ -7,7 +7,7 @@ import type React from 'react';
  */
 export const CHART_SERIES_VARS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'] as const;
 
-export const CHART_COLORS_FALLBACK = ['#F57722', '#67ADED', '#FF9D2A', '#0E9F6E', '#737373', '#A3460B'];
+export const CHART_COLORS_FALLBACK = ['#E5241D', '#67ADED', '#3A3A3A', '#0E9F6E', '#8A8A8A', '#AE1A14'];
 
 /** Resolve the current series colours (call inside render so theme switches apply). */
 export function chartColors(): string[] {

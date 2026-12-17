@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=general-sans@400,500,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "./theme.css";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -12,8 +13,10 @@
     color: var(--fg-default);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv11', 'ss01';
   }
+  /* Display face for page titles; Bangla falls through to Hind Siliguri. */
+  h1, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+  html[lang='bn'] h1 { font-family: var(--font-bangla); letter-spacing: 0; }
   /* Bangla UI: Hind Siliguri first, slightly taller line-height for conjuncts */
   html[lang='bn'] body,
   :lang(bn) {
@@ -39,7 +42,7 @@
   button:focus:not(:focus-visible),
   a:focus:not(:focus-visible) { outline: none; }
 
-  ::selection { background: rgb(245 119 34 / 0.22); }
+  ::selection { background: rgb(229 36 29 / 0.18); }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -64,7 +67,7 @@
 
 /* Shared bases, defined as utilities so component classes can @apply them */
 @utility btn-base {
-  @apply inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 select-none whitespace-nowrap pointer-coarse:min-h-11;
+  @apply inline-flex items-center justify-center gap-2 font-medium rounded-full transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 select-none whitespace-nowrap pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)];
 }
 @utility badge {
   @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold whitespace-nowrap;
@@ -73,32 +76,40 @@
 @layer components {
   /* ── Surfaces ─────────────────────────────────────────────────────── */
   .glass-card {
-    @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/8 rounded-xl shadow-xs;
+    @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/8 rounded-2xl shadow-xs;
   }
   .glass-card-hover {
-    @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/8 rounded-xl shadow-xs transition-[box-shadow,transform,border-color] duration-200;
+    @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/8 rounded-2xl shadow-xs transition-[box-shadow,transform,border-color] duration-200;
   }
   .glass-card-hover:hover {
     @apply shadow-md border-slate-300 dark:border-white/14;
   }
 
   /* ── Buttons ──────────────────────────────────────────────────────
-     primary uses primary-600 (#c2550a): the darkened brand orange that
-     passes AA with white text. #f57722 itself never carries white text. */
+     Pills. primary = ink (#0a0a0a, lifts to #262626 on hover); brand = the
+     red (#e5241d → #d11f18), only for the single main call to action;
+     secondary = white with a hairline that turns ink; ghost = text whose
+     grey pill fades in; danger keeps red-600 and always has an icon/label. */
   .btn-primary {
     @apply btn-base bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 text-sm shadow-xs;
   }
+  .dark .btn-primary { @apply bg-[#F3F3F3] hover:bg-white text-[#0A0A0A]; }
+  .btn-brand {
+    @apply btn-base bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 text-sm shadow-xs;
+  }
   /* B056: disabled stays readable: grey with dark text, never white on pale orange. */
   .btn-primary:disabled,
+  .btn-brand:disabled,
   .btn-danger:disabled {
     @apply bg-slate-200 text-slate-500 opacity-100 shadow-none;
   }
   .dark .btn-primary:disabled,
+  .dark .btn-brand:disabled,
   .dark .btn-danger:disabled {
     @apply bg-white/10 text-slate-400;
   }
   .btn-secondary {
-    @apply btn-base bg-white hover:bg-slate-50 dark:bg-white/6 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 px-4 py-2 text-sm border border-slate-300 dark:border-white/12 shadow-xs;
+    @apply btn-base bg-white hover:bg-primary-50 dark:bg-white/6 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 px-4 py-2 text-sm border border-slate-200 hover:border-primary-600 dark:border-white/12 dark:hover:border-white/40 shadow-xs;
   }
   .btn-danger {
     @apply btn-base bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm shadow-xs;
@@ -112,7 +123,7 @@
 
   /* ── Form controls ──────────────────────────────────────────────── */
   .input-field {
-    @apply w-full min-h-10 bg-white dark:bg-white/4 border border-slate-300 dark:border-white/12 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 shadow-xs transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-white/2 disabled:cursor-not-allowed aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20;
+    @apply w-full min-h-10 bg-white dark:bg-white/4 border border-slate-300 dark:border-white/12 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 shadow-xs transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-primary-600 focus:ring-3 focus:ring-primary-600/10 disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-white/2 disabled:cursor-not-allowed aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20;
   }
   select.input-field { @apply pr-8 cursor-pointer; }
   /* Track L: 44px tap target on touch screens (utilities can still override). */
@@ -130,7 +141,7 @@
   .badge-warning { @apply badge bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-600/20 dark:ring-amber-400/20; }
   .badge-danger  { @apply badge bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-600/20 dark:ring-red-400/20; }
   .badge-info    { @apply badge bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20 dark:ring-blue-400/20; }
-  .badge-primary { @apply badge bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 ring-1 ring-inset ring-primary-600/20 dark:ring-primary-400/20; }
+  .badge-primary { @apply badge bg-slate-100 dark:bg-white/8 text-slate-800 dark:text-slate-200 ring-1 ring-inset ring-slate-500/20 dark:ring-white/12; }
   .badge-accent  { @apply badge bg-accent-50 dark:bg-accent-500/15 text-accent-800 dark:text-accent-300 ring-1 ring-inset ring-accent-600/25 dark:ring-accent-400/20; }
   .badge-neutral { @apply badge bg-slate-100 dark:bg-white/8 text-slate-700 dark:text-slate-300 ring-1 ring-inset ring-slate-500/15 dark:ring-white/10; }
 
@@ -141,6 +152,11 @@
   }
   .sidebar-link:hover { background: var(--bg-sidebar-hover); color: #FFFFFF; }
   .sidebar-link.active { background: var(--bg-sidebar-active); color: var(--fg-sidebar-active); }
+  /* Brand marker: a 3px red bar on the active item. */
+  .sidebar-link.active::before {
+    content: ''; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px;
+    border-radius: 3px; background: var(--color-brand-500);
+  }
 
   /* ── Tables ─────────────────────────────────────────────────────── */
   .table-header {
@@ -155,19 +171,19 @@
     @apply inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-[11px] font-medium text-slate-600 dark:text-slate-300 font-sans;
   }
   .link {
-    @apply font-medium text-primary-600 hover:text-primary-700 dark:text-blue-400 dark:hover:text-blue-300 underline-offset-2 hover:underline;
+    @apply font-medium text-primary-600 hover:text-brand-600 dark:text-blue-400 dark:hover:text-blue-300 underline-offset-2 hover:underline;
   }
 }
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(135deg, #F57722, #FF9D2A);
+    background: linear-gradient(135deg, #0A0A0A, #3A3A3A);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  .glow-primary { box-shadow: 0 0 20px rgb(245 119 34 / 0.25); }
-  .glow-accent  { box-shadow: 0 0 20px rgb(255 157 42 / 0.25); }
+  .glow-primary { box-shadow: 0 0 20px rgb(229 36 29 / 0.2); }
+  .glow-accent  { box-shadow: 0 0 20px rgb(10 10 10 / 0.12); }
   .shimmer-bg {
     background: linear-gradient(90deg, rgb(0 0 0 / 0.04) 25%, rgb(0 0 0 / 0.08) 50%, rgb(0 0 0 / 0.04) 75%);
     background-size: 200% 100%;

@@ -683,7 +683,7 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
                   <span className={cn('shrink-0 relative', hasActiveChild && 'text-primary-400')}>
                     {entry.icon}
                     {pendingCount > 0 && !isOpen && visibleChildren.some((c) => c.to === PENDING_VERIFICATIONS_LINK) && (
-                      <span aria-hidden className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#f57722]" />
+                      <span aria-hidden className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-brand-500" />
                     )}
                   </span>
                   {showLabels && <span className="truncate">{t(entry.label)}</span>}
@@ -728,7 +728,7 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
                             <span className="truncate">{t(label)}</span>
                             {child.to === PENDING_VERIFICATIONS_LINK && pendingCount > 0 && (
                               <span
-                                className="ml-auto min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold leading-5 text-center bg-[#f57722] text-slate-900"
+                                className="ml-auto min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold leading-5 text-center bg-brand-500 text-white"
                                 aria-label={t('{n} waiting', { n: pendingCount })}
                               >
                                 {pendingCount > 99 ? '99+' : pendingCount}
