@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'framer-motion';
 import { Maximize2, X } from 'lucide-react';
 import { useLocaleStore, useT } from '@/i18n';
+import { bn as BN } from '@/i18n/bn';
 
 /**
  * Front page design system (v4, from the product-design-engineer review).
@@ -12,12 +13,12 @@ import { useLocaleStore, useT } from '@/i18n';
  * Real app screenshots (2x, from the local showcase school) in a light frame.
  */
 export const C = {
-  page: '#ffffff',
-  alt: '#fafaf9',
+  page: '#fdfcfa',
+  alt: '#f7f5f1',
   text: '#0c0a09',
   text2: '#57534e',
   muted: '#78716c',
-  line: '#e7e5e4',
+  line: '#e9e5df',
   button: '#c2550a',
   buttonHover: '#a8480a',
   accent: '#f57722',
@@ -108,12 +109,21 @@ export const SecondaryButton: React.FC<{ to: string; children: React.ReactNode; 
   </Link>
 );
 
-export const Eyebrow: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ children, dark }) => {
-  const ty = useType();
+/**
+ * Section label, the page's signature: English and Bangla side by side in
+ * both language modes ("Attendance · হাজিরা"). Pass the English text.
+ */
+export const Eyebrow: React.FC<{ label: string; dark?: boolean; center?: boolean }> = ({ label, dark, center }) => {
+  const bnText = BN[label];
   return (
-    <p style={{ ...ty.eyebrow, color: dark ? '#fdba74' : C.button }} className="flex items-center gap-2">
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: C.accent }} aria-hidden />
-      {children}
+    <p className={`flex flex-wrap items-baseline gap-x-2 text-[14px] font-medium ${center ? 'justify-center text-center' : ''}`} style={{ fontFamily: FONT_BODY, color: dark ? '#fdba74' : C.accentInk }}>
+      <span>{label}</span>
+      {bnText && bnText !== label && (
+        <>
+          <span aria-hidden style={{ color: dark ? '#57534e' : '#d6cfc6' }}>·</span>
+          <span lang="bn" style={{ fontFamily: "'Hind Siliguri', 'Anek Bangla', sans-serif", color: dark ? C.darkText2 : C.muted }}>{bnText}</span>
+        </>
+      )}
     </p>
   );
 };
@@ -128,7 +138,7 @@ export const SectionHead: React.FC<{ eyebrow?: string; title: string; body?: str
   const ty = useType();
   return (
     <Reveal className={center ? 'text-center mx-auto max-w-3xl flex flex-col items-center' : 'max-w-2xl'}>
-      {eyebrow && <Eyebrow dark={dark}>{eyebrow}</Eyebrow>}
+      {eyebrow && <Eyebrow dark={dark} label={eyebrow} center={center} />}
       <h2 className="mt-4 text-[30px] md:text-[44px] max-w-[20ch]" style={{ ...ty.h2, color: dark ? C.darkText : C.text }}>
         {title}
       </h2>
@@ -202,12 +212,11 @@ export const Frame: React.FC<{ children: React.ReactNode; className?: string; da
   <div
     className={`rounded-[20px] p-1.5 ${className}`}
     style={{
-      background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.65)',
+      background: dark ? 'rgba(255,255,255,0.06)' : '#ffffff',
       border: `1px solid ${dark ? 'rgba(255,255,255,0.1)' : C.line}`,
       boxShadow: dark
         ? '0 30px 80px -20px rgba(0,0,0,0.6)'
-        : '0 0 0 1px rgba(12,10,9,0.03), 0 24px 48px -12px rgba(12,10,9,0.18), 0 60px 120px -40px rgba(194,85,10,0.18)',
-      backdropFilter: 'blur(8px)',
+        : '0 1px 2px rgba(12,10,9,0.04), 0 24px 48px -16px rgba(12,10,9,0.16)',
     }}
   >
     <div className="rounded-[14px] overflow-hidden" style={{ border: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : 'rgba(12,10,9,0.06)'}` }}>
@@ -363,10 +372,10 @@ export const ZoomShot: React.FC<{ name: string; alt: string; dark?: boolean; eag
       </Frame>
       <span
         aria-hidden
-        className="absolute right-4 top-4 h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-medium opacity-0 translate-y-1 group-hover/zoom:opacity-100 group-hover/zoom:translate-y-0 group-focus-visible/zoom:opacity-100 transition-all duration-200"
+        className="absolute right-4 top-4 h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-medium opacity-0 translate-y-1 group-hover/zoom:opacity-100 group-hover/zoom:translate-y-0 group-focus-visible/zoom:opacity-100 transition-[opacity,transform] duration-200"
         style={{ background: 'rgba(12,10,9,0.78)', color: '#fff' }}
       >
-        <Maximize2 className="w-3.5 h-3.5" strokeWidth={2} /> {t('View full size')}
+        <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} /> {t('View full size')}
       </span>
     </button>
   );

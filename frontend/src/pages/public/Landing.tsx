@@ -65,7 +65,7 @@ function ScrollProgress() {
     <motion.div
       aria-hidden
       className="fixed left-0 right-0 top-0 h-[3px] z-50 origin-left"
-      style={{ scaleX, background: 'linear-gradient(90deg, #c2550a, #f57722)' }}
+      style={{ scaleX, background: C.button }}
     />
   );
 }
@@ -76,7 +76,7 @@ function LangSwitch() {
     <button
       type="button"
       onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
-      className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm cursor-pointer transition-colors duration-150 hover:bg-[#f5f5f4]"
+      className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm cursor-pointer transition-colors duration-150 hover:bg-[#f2efea]"
       style={{ color: C.text2 }}
       aria-label={lang === 'en' ? 'বাংলায় দেখুন' : 'View in English'}
     >
@@ -98,7 +98,7 @@ function Header() {
     <header
       className="sticky top-0 z-40 transition-[box-shadow,background-color] duration-200"
       style={{
-        background: scrolled ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0)',
+        background: scrolled ? 'rgba(253,252,250,0.88)' : 'rgba(253,252,250,0)',
         backdropFilter: scrolled ? 'blur(10px)' : undefined,
         WebkitBackdropFilter: scrolled ? 'blur(10px)' : undefined,
         boxShadow: scrolled ? `0 1px 0 ${C.line}` : 'none',
@@ -120,7 +120,7 @@ function Header() {
                 className="relative h-9 px-3 inline-flex items-center rounded-lg transition-colors duration-150 hover:text-[#0c0a09]"
                 style={{ color: on ? C.text : C.text2 }}
               >
-                {on && <motion.span layoutId="lp-nav" className="absolute inset-0 rounded-lg" style={{ background: '#f5f5f4' }} transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+                {on && <motion.span layoutId="lp-nav" className="absolute inset-0 rounded-lg" style={{ background: '#f2efea' }} transition={{ duration: 0.25, ease: EASE }} />}
                 <span className="relative">{t(n.label)}</span>
               </a>
             );

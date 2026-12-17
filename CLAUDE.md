@@ -33,6 +33,14 @@ Whole-repo Glob and Grep can time out because of `node_modules`, so always give 
 - **Small change** (text, colour, a field, layout): edit directly. Check with `npx tsc --noEmit` in the workspace you touched. No agents, no worktree.
 - **Money, schema, permissions or multi-layer change:** use a git worktree (`../sms-<track>`, with a real `npm install`) on its own branch. Then run the full checks: migration replay, `tsc` in both workspaces, `vite build`, and the related tests.
 - **After every merged change:** add a line to `CHANGELOG.md`, update `docs/STATUS.md`, and update `docs/CODEMAP.md` if files moved or were added.
+- **Superpowers method (owner's choice, 2026-12-17):** use the Superpowers skills for real work.
+  - New feature or idea: `superpowers:brainstorming` first, then `superpowers:writing-plans` and `superpowers:executing-plans`.
+  - Any bug or failing test: `superpowers:systematic-debugging` before changing code.
+  - Code that has tests: `superpowers:test-driven-development`.
+  - Before saying "done" or committing: `superpowers:verification-before-completion` (show the evidence).
+  - Before merging a big change: `superpowers:requesting-code-review`.
+  - Small text, colour or layout tweaks keep the fast path above; don't slow them down.
+- UI polish: run `unslop:unslop` on screens that look generic.
 - Stop the backend before running `prisma generate`. Otherwise Windows locks the DLL and it fails with EPERM.
 
 ## Team rules (more than one person or chat works here)

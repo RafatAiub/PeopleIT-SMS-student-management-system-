@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { ArrowRight, Check, ClipboardCheck, FileText, LineChart, Users } from 'lucide-react';
 import { useT } from '@/i18n';
-import { C, EASE, Eyebrow, Reveal, SectionHead, Shot, ZoomShot, useCalm, useIsDesktop, useType } from './kit';
+import { C, EASE, Reveal, SectionHead, Shot, ZoomShot, useCalm, useIsDesktop, useType } from './kit';
 
 // ════════════════════════════════════════════════════════════════════════════
 // A. Complete school management: sticky screenshot that changes with the text
@@ -76,7 +76,7 @@ export function SchoolShowcase() {
     <section id="features" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-6">
         <SectionHead
-          eyebrow={t('Complete school management')}
+          eyebrow="Complete school management"
           title={t('One app for the whole school day')}
           body={t('Students, attendance, exams and reports, the way your office and teachers already work.')}
         />
@@ -150,14 +150,11 @@ export function FinanceSection() {
   const t = useT();
   const ty = useType();
   const calm = useCalm();
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const cardY = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [80, -80]);
   const bullets = ['Monthly and bulk invoicing', 'bKash and Nagad TrxID checking', 'Concessions, scholarships and late fines', 'Dues and defaulter lists', 'Ledger, cash book, income and expense'];
 
   return (
     <section id="finance" className="scroll-mt-20 py-24 md:py-32 overflow-hidden" style={{ background: C.alt, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
-      <div ref={ref} className="mx-auto max-w-6xl px-6 grid lg:grid-cols-[7fr_5fr] gap-14 lg:gap-16 items-center">
+      <div className="mx-auto max-w-6xl px-6 grid lg:grid-cols-[7fr_5fr] gap-14 lg:gap-16 items-center">
         <div className="relative order-2 lg:order-1 lg:-ml-[140px]">
           {/* The visible parent watches the viewport; a fully clipped child never "intersects". */}
           <motion.div initial="hidden" whileInView="shown" viewport={{ once: true, margin: '-120px' }}>
@@ -171,7 +168,12 @@ export function FinanceSection() {
               <ZoomShot name="fees-overview" alt={t('Fees and billing: total invoiced, collected, outstanding and overdue, with the invoice list')} />
             </motion.div>
           </motion.div>
-          <motion.div style={{ y: cardY }} className="hidden md:block absolute -right-6 lg:-right-12 -bottom-24 w-[250px] z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-120px' }}
+            transition={{ duration: 0.5, ease: EASE, delay: 0.8 }}
+            className="hidden md:block absolute -right-6 lg:-right-12 -bottom-24 w-[250px] z-10">
             <div className="rounded-2xl overflow-hidden bg-white" style={{ border: `1px solid ${C.line}`, boxShadow: '0 30px 60px -20px rgba(12,10,9,0.35)' }}>
               <Shot name="dash-payments" alt={t('Parent bKash and Nagad payments waiting for the office to check')} />
             </div>
@@ -180,7 +182,7 @@ export function FinanceSection() {
 
         <div className="order-1 lg:order-2">
           <SectionHead
-            eyebrow={t('Finance and fees')}
+            eyebrow="Finance and fees"
             title={t('Collect fees without the queue')}
             body={t('Monthly invoices, counter collection, concessions and late fines. Parents pay by bKash or Nagad and send the TrxID; your office checks it and the receipt goes out.')}
           />
@@ -196,7 +198,7 @@ export function FinanceSection() {
                 style={{ ...ty.body, color: C.text }}
               >
                 <span className="mt-1 w-5 h-5 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.accentSoft }}>
-                  <Check className="w-3 h-3" strokeWidth={3} style={{ color: C.button }} aria-hidden />
+                  <Check className="w-3 h-3" strokeWidth={2.5} style={{ color: C.button }} aria-hidden />
                 </span>
                 {t(b)}
               </motion.li>
@@ -204,11 +206,11 @@ export function FinanceSection() {
           </ul>
           <Reveal delay={0.3}>
             <div className="mt-8 rounded-xl px-4 py-3 text-sm" style={{ background: '#fff', border: `1px solid ${C.line}`, color: C.text2 }}>
-              <Eyebrow>{t('No payment gateway in between')}</Eyebrow>
-              <span className="mt-1.5 block" style={ty.body}>{t('Parents pay straight to your own bKash or Nagad number.')}</span>
+              <span className="block text-[14px] font-medium" style={{ color: C.text }}>{t('No payment gateway in between')}</span>
+              <span className="mt-1 block" style={ty.body}>{t('Parents pay straight to your own bKash or Nagad number.')}</span>
             </div>
-            <a href="#modules" className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium hover:gap-2.5 transition-all duration-150" style={{ color: C.button }}>
-              {t('See all features')} <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden />
+            <a href="#modules" className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium transition-colors duration-150 hover:text-[#9a3f06]" style={{ color: C.button }}>
+              {t('See all features')} <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden />
             </a>
           </Reveal>
         </div>

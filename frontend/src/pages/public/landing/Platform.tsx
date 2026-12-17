@@ -84,29 +84,15 @@ const AI_CARDS: Array<{ icon: React.ElementType; title: string; body: string }> 
 function SpotCard({ icon: Icon, title, body, i }: { icon: React.ElementType; title: string; body: string; i: number }) {
   const t = useT();
   const ty = useType();
-  const ref = useRef<HTMLLIElement>(null);
-  const onMove = (e: React.MouseEvent) => {
-    const r = ref.current?.getBoundingClientRect();
-    if (!r || !ref.current) return;
-    ref.current.style.setProperty('--x', `${e.clientX - r.left}px`);
-    ref.current.style.setProperty('--y', `${e.clientY - r.top}px`);
-  };
   return (
     <motion.li
-      ref={ref}
-      onMouseMove={onMove}
-      initial={{ opacity: 0, scale: 0.94, y: 18 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.5, ease: EASE, delay: (i % 3) * 0.08 + Math.floor(i / 3) * 0.05 }}
-      className="group relative rounded-[18px] p-6 overflow-hidden"
-      style={{ background: C.darkCard, border: `1px solid ${C.darkLine}` }}
+      className="relative rounded-[16px] p-6 bg-[#1c1917] transition-colors duration-150 hover:bg-[#231f1d]"
+      style={{ border: `1px solid ${C.darkLine}` }}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: 'radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgba(245,119,34,0.16), transparent 70%)' }}
-      />
       <span className="relative w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(245,119,34,0.12)', color: '#fdba74' }}>
         <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden />
       </span>
@@ -185,23 +171,12 @@ export function AiSection() {
 
   return (
     <section id="ai" className="scroll-mt-20 relative overflow-hidden py-24 md:py-36" style={{ background: C.dark }}>
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none opacity-[0.5]"
-        style={{
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 60% 50% at 50% 30%, #000, transparent 80%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 60% 50% at 50% 30%, #000, transparent 80%)',
-        }}
-      />
-      <div aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[260px] w-[1000px] h-[600px] pointer-events-none" style={{ background: 'radial-gradient(closest-side, rgba(245,119,34,0.22), rgba(245,119,34,0) 70%)', filter: 'blur(30px)' }} />
 
       <div className="relative mx-auto max-w-6xl px-6">
         <SectionHead
           center
           dark
-          eyebrow={t('AI built in')}
+          eyebrow="AI built in"
           title={t('An assistant that knows your school')}
           body={t('It spots students who need help, drafts messages and report-card comments, forecasts admissions and answers parents’ questions. Every AI task can be switched on or off, with a monthly limit you set.')}
         />
@@ -255,7 +230,7 @@ export function AiSection() {
                   'English and Bangla',
                 ].map((x) => (
                   <li key={x} className="flex gap-3 text-[15px]" style={{ ...ty.body, color: C.darkText2 }}>
-                    <Check className="w-4 h-4 mt-1 shrink-0" strokeWidth={2.25} style={{ color: '#fdba74' }} aria-hidden />
+                    <Check className="w-4 h-4 mt-1 shrink-0" strokeWidth={2} style={{ color: '#fdba74' }} aria-hidden />
                     {t(x)}
                   </li>
                 ))}
@@ -325,14 +300,14 @@ function PanelText({ p }: { p: Panel }) {
   const ty = useType();
   return (
     <div>
-      <Eyebrow>{t(p.eyebrow)}</Eyebrow>
+      <Eyebrow label={p.eyebrow} />
       <h2 className="mt-4 text-[30px] md:text-[40px] max-w-[16ch]" style={{ ...ty.h2, color: C.text }}>{t(p.title)}</h2>
       <p className="mt-5 text-[17px] max-w-[44ch]" style={{ ...ty.lead, color: C.text2 }}>{t(p.body)}</p>
       <ul className="mt-7 space-y-3">
         {p.bullets.map((b) => (
           <li key={b} className="flex gap-3 text-[16px]" style={{ ...ty.body, color: C.text }}>
             <span className="mt-1 w-5 h-5 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.accentSoft }}>
-              <Check className="w-3 h-3" strokeWidth={3} style={{ color: C.button }} aria-hidden />
+              <Check className="w-3 h-3" strokeWidth={2.5} style={{ color: C.button }} aria-hidden />
             </span>
             {t(b)}
           </li>
@@ -527,7 +502,7 @@ export function AllModules() {
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <SectionHead
-            eyebrow={t('Everything included')}
+            eyebrow="Everything included"
             title={t('{n} features, one login', { n: MODULES.length })}
             body={t('Switch modules on or off in Settings to match your institution. Pick a group to see what is inside.')}
           />
@@ -563,7 +538,7 @@ export function AllModules() {
                 className="relative h-9 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2550a]"
                 style={{ color: on ? '#fff' : C.text2, border: on ? '1px solid transparent' : `1px solid ${C.line}` }}
               >
-                {on && <motion.span layoutId="lp-cat" className="absolute inset-0 rounded-full" style={{ background: C.text }} transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+                {on && <motion.span layoutId="lp-cat" className="absolute inset-0 rounded-full" style={{ background: C.text }} transition={{ duration: 0.25, ease: EASE }} />}
                 <span className="relative">{t(c)}</span>
               </button>
             );
@@ -580,10 +555,10 @@ export function AllModules() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
                 transition={{ duration: 0.25, ease: EASE }}
-                className="group flex items-center gap-3.5 rounded-2xl p-4 transition-[border-color,box-shadow] duration-200 hover:border-[#fbd5b5] hover:shadow-[0_10px_30px_-14px_rgba(194,85,10,0.35)]"
+                className="group flex items-center gap-3.5 rounded-2xl p-4 transition-colors duration-150 hover:border-[#d6cfc6]"
                 style={{ border: `1px solid ${C.line}`, background: '#fff' }}
               >
-                <span className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center transition-colors duration-200 group-hover:bg-[#fff4ec]" style={{ background: C.alt, color: C.button }}>
+                <span className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center transition-colors duration-150 group-hover:bg-[#fff4ec]" style={{ background: C.alt, color: C.button }}>
                   <m.icon className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden />
                 </span>
                 <span className="min-w-0">

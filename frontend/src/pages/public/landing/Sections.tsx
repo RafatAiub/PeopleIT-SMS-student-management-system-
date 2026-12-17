@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, BookOpenText, HandCoins, HeartHandshake, Minus, Plus } from 'lucide-react';
 import { useT } from '@/i18n';
-import { C, EASE, Eyebrow, Phone, PrimaryButton, Reveal, SecondaryButton, SectionHead, Shot, useCalm, useType } from './kit';
+import { C, EASE, Eyebrow, Phone, PrimaryButton, Reveal, SecondaryButton, SectionHead, Shot, useType } from './kit';
 
 // ── Parents and Madrasa, side by side ───────────────────────────────────────
 
@@ -10,11 +10,6 @@ export function ParentsAndMadrasa() {
   const t = useT();
   const ty = useType();
   const [on, setOn] = useState(true);
-  const calm = useCalm();
-  const phones = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: phones, offset: ['start end', 'end start'] });
-  const yBack = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [40, -30]);
-  const yFront = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [110, -60]);
   const extra = [
     { icon: BookOpenText, label: 'Hifz' },
     { icon: HeartHandshake, label: 'Character' },
@@ -29,7 +24,7 @@ export function ParentsAndMadrasa() {
         <Reveal className="h-full">
           <article className="h-full rounded-[28px] overflow-hidden flex flex-col" style={{ background: C.alt, border: `1px solid ${C.line}` }}>
             <div className="p-8 md:p-10 pb-0">
-              <Eyebrow>{t('For parents')}</Eyebrow>
+              <Eyebrow label="For parents" />
               <h3 className="mt-4 text-[26px] md:text-[32px] max-w-[18ch]" style={{ ...ty.h2, color: C.text }}>
                 {t('Parents follow everything on their phone')}
               </h3>
@@ -37,11 +32,11 @@ export function ParentsAndMadrasa() {
                 {t('No extra accounts. Parents sign in with the student ID and password and see attendance, dues, results and Hifz progress, in Bangla or English.')}
               </p>
             </div>
-            <div ref={phones} className="relative mt-10 h-[320px] sm:h-[380px] md:h-[420px] overflow-hidden">
-              <motion.div style={{ y: yBack }} className="absolute left-1/2 top-0 -translate-x-[80%] md:-translate-x-[95%]">
+            <div className="relative mt-10 h-[320px] sm:h-[380px] md:h-[420px] overflow-hidden">
+              <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.5, ease: EASE }} className="absolute left-1/2 top-0 -translate-x-[80%] md:-translate-x-[95%]">
                 <Phone name="phone-portal" alt={t('The parent and student home on a phone: attendance, fees due, assignments and character badges')} className="w-[160px] sm:w-[200px] md:w-[240px]" />
               </motion.div>
-              <motion.div style={{ y: yFront }} className="absolute left-1/2 top-12 -translate-x-[8%] md:-translate-x-[2%]">
+              <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.5, ease: EASE, delay: 0.1 }} className="absolute left-1/2 top-12 -translate-x-[8%] md:-translate-x-[2%]">
                 <Phone name="phone-fees" alt={t('My fees on a phone, with paid invoices and payment history')} className="w-[160px] sm:w-[200px] md:w-[240px]" />
               </motion.div>
             </div>
@@ -52,7 +47,7 @@ export function ParentsAndMadrasa() {
         <Reveal delay={0.06} className="h-full">
           <article className="h-full rounded-[28px] overflow-hidden flex flex-col" style={{ background: C.alt, border: `1px solid ${C.line}` }}>
             <div className="p-8 md:p-10">
-              <Eyebrow>{t('Madrasa mode')}</Eyebrow>
+              <Eyebrow label="Madrasa mode" />
               <h3 className="mt-4 text-[26px] md:text-[32px] max-w-[18ch]" style={{ ...ty.h2, color: C.text }}>
                 {t('One switch turns it into a madrasa system')}
               </h3>
@@ -71,7 +66,7 @@ export function ParentsAndMadrasa() {
                 >
                   <span className="text-[15px] font-medium" style={{ color: C.text }}>{t('Madrasa mode')}</span>
                   <span className="relative w-11 h-6 rounded-full transition-colors duration-200" style={{ background: on ? C.button : '#d6d3d1' }}>
-                    <motion.span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow" animate={{ left: on ? 22 : 2 }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />
+                    <motion.span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow" animate={{ x: on ? 20 : 0 }} transition={{ duration: 0.2, ease: EASE }} />
                   </span>
                 </button>
                 <ul className="mt-1">
@@ -129,7 +124,7 @@ export function Faq() {
     <section id="faq" className="scroll-mt-20 py-24 md:py-32" style={{ background: C.alt, borderTop: `1px solid ${C.line}` }}>
       <div className="mx-auto max-w-6xl px-6 grid lg:grid-cols-[1fr_1.6fr] gap-12">
         <div className="lg:sticky lg:top-28 self-start">
-          <SectionHead eyebrow={t('FAQ')} title={t('Questions schools ask')} />
+          <SectionHead eyebrow="FAQ" title={t('Questions schools ask')} />
         </div>
         <div>
           {FAQ.map((f, i) => {
@@ -183,7 +178,6 @@ export function ClosingCta() {
     <section className="px-4 sm:px-6 py-24">
       <Reveal>
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-8 py-14 md:px-14 md:py-20" style={{ background: C.accentSoft, border: '1px solid #fde3cf' }}>
-          <div aria-hidden className="absolute -right-40 -top-40 w-[520px] h-[520px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(closest-side, rgba(245,119,34,0.18), rgba(245,119,34,0))' }} />
           <div className="relative grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
             <div>
               <h2 className="text-[32px] md:text-[48px] max-w-[16ch]" style={{ ...ty.h2, color: C.text }}>
@@ -194,7 +188,7 @@ export function ClosingCta() {
               </p>
               <div className="mt-9 flex flex-col sm:flex-row gap-3">
                 <PrimaryButton to="/request-demo">
-                  {t('Book a demo')} <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
+                  {t('Book a demo')} <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden />
                 </PrimaryButton>
                 <SecondaryButton to="/login">{t('Sign in')}</SecondaryButton>
               </div>

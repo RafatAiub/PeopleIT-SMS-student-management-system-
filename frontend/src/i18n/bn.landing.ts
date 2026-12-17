@@ -410,4 +410,7 @@ export const bnLanding: Record<string, string> = {
   "Monthly and bulk invoicing": "মাসিক ও একসাথে অনেক ইনভয়েস",
   "bKash and Nagad TrxID checking": "বিকাশ ও নগদ TrxID যাচাই",
   "Concessions, scholarships and late fines": "ছাড়, বৃত্তি ও বিলম্ব জরিমানা",
+  "Run your entire school or madrasa": "আপনার পুরো স্কুল বা মাদ্রাসা চালান",
+  "in one app, Bangla and English": "এক অ্যাপে, বাংলা ও ইংরেজিতে",
+  "Admissions, students, fees, attendance, exams, parent messages and AI risk alerts, built for schools and madrasas in Bangladesh.": "ভর্তি, শিক্ষার্থী, ফি, হাজিরা, পরীক্ষা, অভিভাবকের বার্তা ও AI ঝুঁকি সতর্কতা, বাংলাদেশের স্কুল ও মাদ্রাসার জন্য তৈরি।",
 };
