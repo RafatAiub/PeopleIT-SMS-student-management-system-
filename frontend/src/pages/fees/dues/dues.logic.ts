@@ -6,8 +6,8 @@
 export type CellStatus = 'PAID' | 'PARTIAL' | 'UNPAID' | 'NO_INVOICE' | 'WAIVED';
 
 /**
- * Cell look. Brand orange (#f57722) is never used behind white text; dark
- * text sits on the light tints. Each status also has its own symbol, so the
+ * Cell look. Status cells use light tints with dark text (never white on a pale
+ * fill). Each status also has its own symbol, so the
  * grid never relies on colour alone.
  */
 export const CELL_STYLE: Record<CellStatus, { cls: string; symbol: string; label: string }> = {

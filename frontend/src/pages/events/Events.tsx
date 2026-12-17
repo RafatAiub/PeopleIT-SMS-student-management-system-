@@ -21,7 +21,7 @@ const CATEGORIES: { value: EventCategory; label: string; style: string }[] = [
   { value: 'SPORTS', label: 'Sports', style: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20' },
   { value: 'CULTURAL', label: 'Cultural', style: 'bg-fuchsia-50 dark:bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 border-fuchsia-200 dark:border-fuchsia-500/20' },
   { value: 'CELEBRATION', label: 'Celebration', style: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20' },
-  { value: 'COMPETITION', label: 'Competition', style: 'bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-500/20' },
+  { value: 'COMPETITION', label: 'Competition', style: 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-200 dark:border-violet-500/20' },
   { value: 'EXAM', label: 'Exam', style: 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/20' },
   { value: 'MEETING', label: 'Parent / Staff Meeting', style: 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-500/20' },
   { value: 'TRIP', label: 'Trip / Excursion', style: 'bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-200 dark:border-teal-500/20' },

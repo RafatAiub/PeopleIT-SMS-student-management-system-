@@ -120,7 +120,7 @@ export default function EnquiriesPage() {
         description={t('Track prospective students from first contact through admission.')}
         actions={
           <>
-            <ManagePropertiesLink object="ENQUIRY" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#c2550a] hover:underline self-center" />
+            <ManagePropertiesLink object="ENQUIRY" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-slate-100 hover:underline self-center" />
             <Button variant="secondary" leftIcon={<Settings2 className="w-4 h-4" />} onClick={() => setPipelineOpen(true)}>
               {t('Pipeline stages')}
             </Button>

@@ -14,7 +14,7 @@ import { StudentEditDrawer } from './StudentEditDrawer';
 const QUICK_LINKS = [
   { to: '/attendance', icon: UserCheck, label: 'Attendance', desc: 'My attendance history & fines', color: 'from-emerald-500 to-accent-500' },
   { to: '/results', icon: BookOpen, label: 'Results', desc: 'Exam marks & report cards', color: 'from-primary-500 to-blue-500' },
-  { to: '/fees', icon: Receipt, label: 'Fees & Billing', desc: 'Invoices & online payment', color: 'from-amber-500 to-orange-500' },
+  { to: '/fees', icon: Receipt, label: 'Fees & Billing', desc: 'Invoices & online payment', color: 'from-amber-500 to-amber-600' },
   { to: '/timetables', icon: Calendar, label: 'Timetable', desc: 'My class routine', color: 'from-purple-500 to-fuchsia-500' },
   { to: '/library', icon: Library, label: 'Library', desc: 'My borrowed books', color: 'from-cyan-500 to-sky-500' },
   { to: '/transport', icon: Bus, label: 'Transport', desc: 'My route & vehicle', color: 'from-rose-500 to-pink-500' },

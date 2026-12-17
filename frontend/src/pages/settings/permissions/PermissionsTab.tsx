@@ -48,7 +48,7 @@ type Selection = { kind: 'admin' } | { kind: 'builtIn'; role: string } | { kind:
 
 const roleName = (role: string, lang: 'en' | 'bn') => (ROLE_LABELS[role] ? ROLE_LABELS[role][lang] : role);
 
-/** Native checkbox with a mixed state. Brand-coloured (#c2550a) tick. */
+/** Native checkbox with a mixed state. Ink (#0a0a0a) tick. */
 const TriCheckbox: React.FC<{ state: TriState; disabled?: boolean; label: string; onChange: (on: boolean) => void }> = ({ state, disabled, label, onChange }) => {
   const ref = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => {

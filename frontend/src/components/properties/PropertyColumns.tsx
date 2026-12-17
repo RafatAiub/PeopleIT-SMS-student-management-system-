@@ -92,7 +92,7 @@ export const PropertyColumnsMenu: React.FC<{ all: PropertyColumn[]; visibleIds: 
         <button
           {...p}
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white"
         >
           <Columns3 className="w-4 h-4" aria-hidden />
           {t('Columns')}

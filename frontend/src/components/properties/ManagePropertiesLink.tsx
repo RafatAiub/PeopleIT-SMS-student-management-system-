@@ -23,7 +23,7 @@ export const ManagePropertiesLink: React.FC<{ object: string; className?: string
       to={`/settings/properties?object=${encodeURIComponent(object)}`}
       className={
         className ??
-        'inline-flex items-center gap-1.5 text-xs font-medium text-[#c2550a] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] rounded'
+        'inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 dark:text-slate-100 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white rounded'
       }
     >
       <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden />

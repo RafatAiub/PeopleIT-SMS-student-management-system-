@@ -128,7 +128,7 @@ export const ImportWizard: React.FC<{
             <span
               className={cn(
                 'inline-flex h-6 w-6 items-center justify-center rounded-full font-semibold tabular-nums',
-                i < stepIndex ? 'bg-emerald-600 text-white' : i === stepIndex ? 'bg-[#c2550a] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300',
+                i < stepIndex ? 'bg-emerald-600 text-white' : i === stepIndex ? 'bg-[#0a0a0a] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300',
               )}
             >
               {formatNumber(i + 1)}
@@ -150,7 +150,7 @@ export const ImportWizard: React.FC<{
         <div className="space-y-3">
           <label
             htmlFor="import-file"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/15 p-8 text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-white/3 focus-within:ring-2 focus-within:ring-[#c2550a]"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/15 p-8 text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-white/3 focus-within:ring-2 focus-within:ring-[#0a0a0a]"
           >
             <Upload className="w-8 h-8 text-slate-400" aria-hidden />
             <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{busy ? t('Reading the file…') : t('Choose a CSV or Excel file')}</span>

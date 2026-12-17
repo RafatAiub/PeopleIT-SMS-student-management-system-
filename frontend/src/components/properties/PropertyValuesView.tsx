@@ -189,19 +189,19 @@ const ValueRow: React.FC<{
   if (def.type === 'file' || def.type === 'image') body = <ReadOnlyFiles value={value} single={def.type === 'image'} />;
   else if (def.type === 'url' && typeof value === 'string' && value)
     body = (
-      <a href={value} target="_blank" rel="noopener noreferrer" className="text-[#c2550a] hover:underline break-all">
+      <a href={value} target="_blank" rel="noopener noreferrer" className="text-primary-600 dark:text-slate-100 hover:underline break-all">
         {value}
       </a>
     );
   else if (def.type === 'email' && typeof value === 'string' && value)
     body = (
-      <a href={`mailto:${value}`} className="text-[#c2550a] hover:underline break-all">
+      <a href={`mailto:${value}`} className="text-primary-600 dark:text-slate-100 hover:underline break-all">
         {value}
       </a>
     );
   else if (def.type === 'phone' && typeof value === 'string' && value)
     body = (
-      <a href={`tel:${value}`} className="text-[#c2550a] hover:underline">
+      <a href={`tel:${value}`} className="text-primary-600 dark:text-slate-100 hover:underline">
         {value}
       </a>
     );

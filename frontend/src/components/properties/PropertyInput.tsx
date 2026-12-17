@@ -222,7 +222,7 @@ export const PropertyInput: React.FC<PropertyInputProps> = ({ def, value, onChan
                     if (!multi) onChange(o.value);
                     else onChange(on ? selected.filter((x) => x !== o.value) : [...selected, o.value]);
                   }}
-                  className="h-4 w-4 accent-[#c2550a]"
+                  className="h-4 w-4 accent-[#0a0a0a]"
                 />
                 {lang === 'bn' && o.labelBn ? o.labelBn : o.label}
               </label>
@@ -248,8 +248,8 @@ export const PropertyInput: React.FC<PropertyInputProps> = ({ def, value, onChan
           aria-describedby={describedBy}
           disabled={readOnly}
           onClick={() => onChange(!on)}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] focus-visible:ring-offset-2 disabled:opacity-50 ${
-            on ? 'bg-[#c2550a]' : 'bg-slate-300 dark:bg-white/20'
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white focus-visible:ring-offset-2 disabled:opacity-50 ${
+            on ? 'bg-primary-600 dark:bg-white/60' : 'bg-slate-300 dark:bg-white/20'
           }`}
         >
           <span className="sr-only">{label}</span>
@@ -354,7 +354,7 @@ export const ReadOnlyFiles: React.FC<{ value: unknown; single?: boolean }> = ({ 
         const f = files.find((x) => x.id === id);
         return (
           <li key={id}>
-            <FileLink href={fileOpenUrl(id)} className="text-sm text-[#c2550a] hover:underline break-all">
+            <FileLink href={fileOpenUrl(id)} className="text-sm text-primary-600 dark:text-slate-100 hover:underline break-all">
               {f?.originalName ?? t('Open file')}
             </FileLink>
           </li>

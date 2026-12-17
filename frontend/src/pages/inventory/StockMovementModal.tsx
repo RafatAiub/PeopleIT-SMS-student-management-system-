@@ -93,7 +93,7 @@ export const StockMovementModal: React.FC<{ item: StockItem | null; onClose: () 
               role="radio"
               aria-checked={mode === m.id}
               onClick={() => { setMode(m.id); setError(''); }}
-              // B091: the selected type is a solid #c2550a pill with a tick; the
+              // B091: the selected type is a solid #0a0a0a pill with a tick; the
               // keyboard focus ring only shows for keyboard focus, so it can no
               // longer be mistaken for the selection.
               className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ${

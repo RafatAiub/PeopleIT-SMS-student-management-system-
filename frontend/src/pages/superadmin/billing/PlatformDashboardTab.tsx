@@ -15,8 +15,8 @@ import { currentPeriod, periodLabel, shortPeriod } from '@/pages/billing/platfor
 // =============================================================================
 
 const COLORS = {
-  light: { billed: '#1a6fa8', collected: '#c2550a' },
-  dark: { billed: '#3d95cc', collected: '#d9692c' },
+  light: { billed: '#1a6fa8', collected: '#e5241d' },
+  dark: { billed: '#3d95cc', collected: '#ee6a65' },
 };
 
 const isDark = () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark');

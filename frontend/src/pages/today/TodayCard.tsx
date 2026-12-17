@@ -82,7 +82,7 @@ export const MetricSkeleton: React.FC = () => (
   <div className="space-y-1.5" aria-hidden><Skeleton className="h-7 w-24" /><Skeleton className="h-4 w-40" /></div>
 );
 
-/** Deep-link button. `primary` uses the brand fill (#c2550a via primary-600) with white text. */
+/** Deep-link button. `primary` uses the ink fill (#0a0a0a via primary-600) with white text. */
 export const ActionLink: React.FC<{ to: string; children: React.ReactNode; primary?: boolean }> = ({ to, children, primary }) => (
   <Link
     to={to}

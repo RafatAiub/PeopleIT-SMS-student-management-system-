@@ -38,14 +38,14 @@ export default function FileUrlField({ value, onChange, ...rest }: Props) {
           {isOwnFileUrl(v) && (
             <button
               type="button" onClick={() => void openPrivateFile(v)} aria-label={t('Open file')} title={t('Open file')}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] dark:text-slate-300 dark:hover:bg-white/10"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white dark:text-slate-300 dark:hover:bg-white/10"
             >
               <ExternalLink className="h-4 w-4" />
             </button>
           )}
           <button
             type="button" onClick={() => { setDto(null); onChange(''); }} aria-label={t('Remove file')} title={t('Remove file')}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] dark:text-slate-300 dark:hover:bg-white/10"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white dark:text-slate-300 dark:hover:bg-white/10"
           >
             <X className="h-4 w-4" />
           </button>

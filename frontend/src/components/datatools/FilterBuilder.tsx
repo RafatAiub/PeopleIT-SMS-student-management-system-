@@ -69,9 +69,9 @@ export const ValueInput: React.FC<{
               aria-pressed={on}
               onClick={() => onChange(on ? chosen.filter((x) => x !== o.value) : [...chosen, o.value])}
               className={cn(
-                'min-h-9 rounded-full border px-3 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a]',
+                'min-h-9 rounded-full border px-3 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white',
                 on
-                  ? 'border-[#c2550a] bg-[#c2550a] text-white'
+                  ? 'border-[#0a0a0a] dark:border-white bg-primary-600 dark:bg-white/20 text-white'
                   : 'border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5',
               )}
             >
@@ -212,7 +212,7 @@ export const FilterBuilder: React.FC<{
                 type="button"
                 onClick={() => setDraft((d) => ({ ...d, conditions: d.conditions.filter((_, j) => j !== i) }))}
                 aria-label={`${t('Remove')} ${rowLabel}`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white"
               >
                 <Trash2 className="w-4 h-4" aria-hidden />
               </button>

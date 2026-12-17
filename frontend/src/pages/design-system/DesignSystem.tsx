@@ -21,10 +21,10 @@ import { formatCurrency, formatDate, formatNumber, useLocale, useT } from '@/i18
  */
 
 const SWATCHES: { name: string; hex: string; use: string; text?: string }[] = [
-  { name: 'Primary', hex: '#F57722', use: 'Brand highlights, active nav, focus ring, charts. Never carries white text.' },
-  { name: 'Primary 600', hex: '#C2550A', use: 'Buttons & links (darkened primary): 4.57:1 with white', text: '#fff' },
-  { name: 'Primary 700', hex: '#A3460B', use: 'Hover, small link text: 6.11:1', text: '#fff' },
-  { name: 'Accent', hex: '#FF9D2A', use: 'Hover accents, badges, secondary chart series' },
+  { name: 'Brand red', hex: '#E5241D', use: 'Logo, active nav marker, chart series 1, the single main CTA: 4.57:1 with white', text: '#fff' },
+  { name: 'Ink (primary 600)', hex: '#0A0A0A', use: 'Buttons, links, focus ring: 19.8:1 with white', text: '#fff' },
+  { name: 'Primary 700', hex: '#262626', use: 'Button hover', text: '#fff' },
+  { name: 'Surface', hex: '#F3F3F3', use: 'Soft grey cards, tints and selected states' },
   { name: 'Info', hex: '#67ADED', use: 'Info states, charts, links in dark mode' },
   { name: 'Info 600', hex: '#2A6DB5', use: 'Info text on white: 5.31:1', text: '#fff' },
   { name: 'Dark neutral', hex: '#393939', use: 'Body text, headings, sidebar: 11.55:1', text: '#fff' },

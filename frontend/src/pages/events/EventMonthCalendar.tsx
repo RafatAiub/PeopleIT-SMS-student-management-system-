@@ -13,7 +13,7 @@ const CATEGORY_DOT: Record<EventCategory, string> = {
   SPORTS: 'bg-emerald-500',
   CULTURAL: 'bg-fuchsia-500',
   CELEBRATION: 'bg-amber-500',
-  COMPETITION: 'bg-orange-500',
+  COMPETITION: 'bg-violet-500',
   EXAM: 'bg-rose-500',
   MEETING: 'bg-sky-500',
   TRIP: 'bg-teal-500',

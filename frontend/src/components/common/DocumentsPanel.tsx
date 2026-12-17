@@ -79,7 +79,7 @@ function PreviewModal({ file, onClose }: { file: DocumentFile | null; onClose: (
         )}
         {url && (
           <div className="mt-3 flex justify-end">
-            <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-[#c2550a] underline">{t('Open in a new tab')}</a>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary-600 dark:text-slate-100 underline">{t('Open in a new tab')}</a>
           </div>
         )}
       </div>
@@ -187,7 +187,7 @@ export default function DocumentsPanel({ entityType, entityId, purpose, categori
     }
   };
 
-  const iconBtn = 'inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] dark:text-slate-300 dark:hover:bg-white/10';
+  const iconBtn = 'inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white dark:text-slate-300 dark:hover:bg-white/10';
 
   return (
     <div className="space-y-4">

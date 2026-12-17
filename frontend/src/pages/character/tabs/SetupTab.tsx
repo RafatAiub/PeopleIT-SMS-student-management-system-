@@ -158,7 +158,7 @@ const BadgeModal: React.FC<{ badge: BadgeDef | 'new' | null; onClose: () => void
   const traits = useTraits(Boolean(badge));
   const save = useSaveBadge();
   const editing = badge && badge !== 'new' ? badge : null;
-  const blank = { name: '', nameBn: '', description: '', icon: 'star' as BadgeIcon, color: '#c2550a', points: '10', rule: 'NONE' as BadgeRule, ruleTraitId: '', ruleThreshold: '', ruleStreakDays: '', active: true };
+  const blank = { name: '', nameBn: '', description: '', icon: 'star' as BadgeIcon, color: '#0a0a0a', points: '10', rule: 'NONE' as BadgeRule, ruleTraitId: '', ruleThreshold: '', ruleStreakDays: '', active: true };
   const [f, setF] = React.useState(blank);
   React.useEffect(() => {
     if (!badge) return;

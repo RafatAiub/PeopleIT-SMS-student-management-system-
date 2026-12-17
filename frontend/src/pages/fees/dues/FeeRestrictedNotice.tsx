@@ -46,7 +46,7 @@ export const FeesDueScreen: React.FC<{ feature?: string; contact?: NonNullable<D
       )}
       <div className="flex flex-col sm:flex-row justify-center gap-2 pt-1">
         {(role === 'GUARDIAN' || role === 'STUDENT') && (
-          <Link to="/fees" onClick={onClose} className="inline-flex items-center justify-center rounded-lg bg-[#c2550a] hover:bg-[#a84909] text-white font-semibold px-4 min-h-[40px]">{t('See my fees')}</Link>
+          <Link to="/fees" onClick={onClose} className="inline-flex items-center justify-center rounded-lg bg-primary-600 dark:bg-white/20 hover:bg-primary-700 text-white font-semibold px-4 min-h-[40px]">{t('See my fees')}</Link>
         )}
         {onClose && <Button variant="secondary" onClick={onClose}>{t('Close')}</Button>}
       </div>

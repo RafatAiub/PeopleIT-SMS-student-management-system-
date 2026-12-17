@@ -95,7 +95,7 @@ function UploadRow({
               className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
               role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('Uploading')}
             >
-              <div className="h-full bg-[#f57722] transition-all" style={{ width: `${progress}%` }} />
+              <div className="h-full bg-brand-500 transition-all" style={{ width: `${progress}%` }} />
             </div>
             <span className="w-10 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">{lang === 'bn' ? toBn(progress) : progress}%</span>
           </div>
@@ -120,7 +120,7 @@ function UploadRow({
 }
 
 const ICON_BTN =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] dark:text-slate-300 dark:hover:bg-white/10';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white dark:text-slate-300 dark:hover:bg-white/10';
 
 function toBn(n: number): string {
   return String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
@@ -192,7 +192,7 @@ export default function FileUpload({
           {(['file', 'link'] as const).map((m) => (
             <button
               key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] ${mode === m ? 'bg-[#c2550a] text-white' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white ${mode === m ? 'bg-primary-600 dark:bg-white/20 text-white' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}
             >
               {m === 'file' ? <UploadCloud className="h-4 w-4" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
               {m === 'file' ? t('Upload a file') : t('Or paste a link')}
@@ -231,7 +231,7 @@ export default function FileUpload({
               onDragOver={(e) => { e.preventDefault(); if (!disabled) setDragging(true); }}
               onDragLeave={() => setDragging(false)}
               onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
-              className={`flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] focus-visible:ring-offset-2 ${disabled ? 'cursor-not-allowed opacity-60' : ''} ${dragging ? 'border-[#c2550a] bg-orange-50 dark:bg-orange-500/10' : 'border-slate-300 bg-slate-50 hover:border-[#c2550a] dark:border-white/15 dark:bg-slate-900/30'}`}
+              className={`flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white focus-visible:ring-offset-2 ${disabled ? 'cursor-not-allowed opacity-60' : ''} ${dragging ? 'border-[#0a0a0a] bg-slate-50 dark:bg-white/6' : 'border-slate-300 bg-slate-50 hover:border-[#0a0a0a] dark:border-white/15 dark:bg-slate-900/30'}`}
             >
               <UploadCloud className="h-6 w-6 text-slate-500" aria-hidden />
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('Drag a file here, or tap to choose')}</span>

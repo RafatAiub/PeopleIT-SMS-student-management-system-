@@ -44,7 +44,7 @@ export function ConsentCheckbox({
         required
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 w-4 h-4 shrink-0 rounded border-slate-300 accent-[#c2550a]"
+        className="mt-0.5 w-4 h-4 shrink-0 rounded border-slate-300 accent-[#0a0a0a]"
       />
       <span>
         {parts.map((p, i) =>

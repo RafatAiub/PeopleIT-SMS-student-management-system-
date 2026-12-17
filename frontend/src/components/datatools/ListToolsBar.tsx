@@ -94,9 +94,9 @@ export const ListToolsBar: React.FC<{
 
   const tabClass = (on: boolean) =>
     cn(
-      'inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a] rounded-t-md',
+      'inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white rounded-t-md',
       on
-        ? 'border-[#c2550a] text-slate-900 dark:text-white'
+        ? 'border-[#0a0a0a] dark:border-white text-slate-900 dark:text-white'
         : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white',
     );
 
@@ -118,7 +118,7 @@ export const ListToolsBar: React.FC<{
           <Dropdown
             width="w-56"
             trigger={(p) => (
-              <button {...p} type="button" aria-label={t('View options')} className="mb-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a]">
+              <button {...p} type="button" aria-label={t('View options')} className="mb-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white">
                 <MoreHorizontal className="w-4 h-4" aria-hidden />
               </button>
             )}
@@ -153,7 +153,7 @@ export const ListToolsBar: React.FC<{
         >
           {t('Filters')}
           {tools.spec.conditions.length > 0 && (
-            <span className="ml-1 rounded-full bg-[#c2550a] px-1.5 text-xs font-semibold text-white tabular-nums">{formatNumber(tools.spec.conditions.length)}</span>
+            <span className="ml-1 rounded-full bg-primary-600 dark:bg-white/20 px-1.5 text-xs font-semibold text-white tabular-nums">{formatNumber(tools.spec.conditions.length)}</span>
           )}
         </Button>
         {sortable.length > 0 && (
@@ -219,7 +219,7 @@ export const ListToolsBar: React.FC<{
                 type="button"
                 aria-label={t('Remove filter')}
                 onClick={() => removeCondition(i)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2550a]"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] dark:focus-visible:ring-white"
               >
                 <X className="w-3.5 h-3.5" aria-hidden />
               </button>
@@ -229,7 +229,7 @@ export const ListToolsBar: React.FC<{
             <li className="text-xs text-slate-500">{tools.spec.match === 'any' ? t('Any filter matches') : t('All filters match')}</li>
           )}
           <li>
-            <button type="button" onClick={() => tools.setSpec({ match: 'all', conditions: [] })} className="text-xs font-medium text-[#c2550a] hover:underline min-h-7 px-1">
+            <button type="button" onClick={() => tools.setSpec({ match: 'all', conditions: [] })} className="text-xs font-medium text-primary-600 dark:text-slate-100 hover:underline min-h-7 px-1">
               {t('Clear all')}
             </button>
           </li>
@@ -260,7 +260,7 @@ export const ListToolsBar: React.FC<{
           </div>
           {canShare && (
             <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200">
-              <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[#c2550a]" checked={share} onChange={(e) => setShare(e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[#0a0a0a]" checked={share} onChange={(e) => setShare(e.target.checked)} />
               <span>
                 {t('Share with the whole school')}
                 <span className="block text-xs text-slate-500 dark:text-slate-400">{t('Everyone who can open this list sees the view as a tab.')}</span>

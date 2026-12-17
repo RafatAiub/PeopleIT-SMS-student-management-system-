@@ -31,7 +31,7 @@ export const SupportBanner: React.FC = () => {
   const timeFormatted = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 
   return (
-    <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white px-4 py-2.5 shadow-md flex items-center justify-between z-50 text-xs sm:text-sm font-medium animate-fadeIn">
+    <div className="bg-amber-700 text-white px-4 py-2.5 shadow-md flex items-center justify-between z-50 text-xs sm:text-sm font-medium animate-fadeIn">
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-1.5 bg-black/20 px-2.5 py-1 rounded-lg border border-white/20 font-bold uppercase tracking-wide text-[11px]">
           <ShieldAlert className="w-4 h-4 text-amber-200" />
