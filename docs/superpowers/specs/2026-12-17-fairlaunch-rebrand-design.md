@@ -81,6 +81,21 @@ They should change in colour, type, shapes and front-page sections. No feature i
 ### Components (`frontend/src/styles/index.css`)
 
 - **Buttons:** `.btn-base` uses `rounded-full`. `.btn-primary` is ink. A new `.btn-brand` is red with white text, for the rare main call to action.
+- **Button styles (owner asked 2026-12-17: "make different, with hover effect and transition, good design").** Each kind of button looks clearly different from the others:
+
+  | Button | Look | Hover |
+  |---|---|---|
+  | Primary | Ink pill | Lifts to `#262626` |
+  | Brand | Red pill | Darkens to `#d11f18` |
+  | Secondary | White pill with a hairline border | Border goes ink and the background goes `#f6f6f6` |
+  | Ghost | Text only | Grey pill background fades in |
+  | Danger | Red outline or soft red, always with an icon | Fills |
+
+  On every button:
+  - **Press:** shrinks to 0.97.
+  - **Keyboard focus:** a visible 2px ink ring with offset.
+  - **Front-page call-to-action pills:** a trailing arrow inside a small round chip. On hover the arrow slides 3px and the chip inverts colour.
+  - **Transitions:** `transition-[background-color,border-color,color,transform,box-shadow]`, 200ms, one ease curve. No glow, no bounce, and reduced motion turns movement off.
 - **Cards:** radius goes from `rounded-xl` to `rounded-2xl`, with hairline borders and the softest shadow.
 - **Inputs:** keep `rounded-lg` (they are dense), with an ink focus ring.
 - **Badges:** `.badge-primary` becomes neutral grey.
