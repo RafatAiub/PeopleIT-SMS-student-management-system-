@@ -94,7 +94,7 @@
   .btn-primary {
     @apply btn-base bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 text-sm shadow-xs;
   }
-  .dark .btn-primary { @apply bg-[#F3F3F3] hover:bg-white text-[#0A0A0A]; }
+  .dark .btn-primary { @apply text-[#0A0A0A]; }
   .btn-brand {
     @apply btn-base bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 text-sm shadow-xs;
   }
@@ -112,8 +112,9 @@
   .btn-secondary {
     @apply btn-base bg-white hover:bg-primary-50 dark:bg-white/6 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 px-4 py-2 text-sm border border-slate-200 hover:border-primary-600 dark:border-white/12 dark:hover:border-white/40 shadow-xs;
   }
+  /* Danger reads apart from the brand red: red outline that fills on hover. */
   .btn-danger {
-    @apply btn-base bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm shadow-xs;
+    @apply btn-base bg-white text-red-700 border border-red-300 hover:bg-red-600 hover:border-red-600 hover:text-white dark:bg-transparent dark:text-red-300 dark:border-red-500/40 dark:hover:bg-red-600 dark:hover:text-white px-4 py-2 text-sm;
   }
   .btn-danger-soft {
     @apply btn-base bg-red-50 hover:bg-red-100 dark:bg-red-500/15 dark:hover:bg-red-500/25 text-red-700 dark:text-red-300 px-4 py-2 text-sm border border-red-200 dark:border-red-500/25;
@@ -238,9 +239,12 @@
   a[href]::after { content: none !important; }
 }
 
-/* Dark mode: an ink fill (#0a0a0a) vanishes on dark surfaces, and ~60 screens
-   use `bg-primary-600 text-white` directly. Invert them in one place: off-white
-   fill, ink text. Unlayered so it wins over Tailwind's utility layer. */
-.dark .bg-primary-600 { background-color: #F3F3F3; color: #0A0A0A; }
-.dark .hover\:bg-primary-700:hover { background-color: #FFFFFF; }
-.dark .bg-primary-600 .text-white { color: #0A0A0A; }
+/* Dark mode: primary-600/700 turn off-white (theme.css), so text that sat on
+   an ink fill must turn ink. Only colour is touched, and elements that state
+   their own dark text/background keep it. A white knob inside such a fill
+   (switches) turns ink so it stays visible. */
+.dark .bg-primary-600:not([class*="dark:text-"]):not([class*="dark:bg-"]),
+.dark .bg-primary-700:not([class*="dark:text-"]):not([class*="dark:bg-"]) { color: #0A0A0A; }
+.dark .bg-primary-600:not([class*="dark:bg-"]) .text-white:not([class*="bg-"]),
+.dark .bg-primary-700:not([class*="dark:bg-"]) .text-white:not([class*="bg-"]) { color: #0A0A0A; }
+.dark .bg-primary-600:not([class*="dark:bg-"]) .bg-white { background-color: #0A0A0A; }

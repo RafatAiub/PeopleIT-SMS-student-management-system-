@@ -11,7 +11,7 @@ import { LoadingSpinner } from '../common/LoadingSpinner';
  *  secondary — white/outlined
  *  outline   — ink outline
  *  ghost     — no chrome
- *  danger    — solid red for destructive confirmation
+ *  danger    — red outline that fills on hover (reads apart from the brand red)
  *  danger-soft — tinted red for secondary destructive actions
  *  link      — inline text link
  */
@@ -45,7 +45,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     'bg-transparent text-primary-700 border border-primary-600/40 hover:bg-primary-50 hover:border-primary-600 ' +
     'dark:text-slate-100 dark:border-white/25 dark:hover:bg-white/8',
   ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/6 font-medium',
-  danger: 'bg-red-600 hover:bg-red-700 text-white shadow-xs',
+  danger:
+    'bg-white text-red-700 border border-red-300 hover:bg-red-600 hover:border-red-600 hover:text-white ' +
+    'dark:bg-transparent dark:text-red-300 dark:border-red-500/40 dark:hover:bg-red-600 dark:hover:text-white',
   'danger-soft':
     'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 ' +
     'dark:bg-red-500/15 dark:hover:bg-red-500/25 dark:text-red-300 dark:border-red-500/25',

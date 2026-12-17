@@ -34,7 +34,7 @@ export function Hero() {
             <span key={i} className="block overflow-hidden pb-[0.08em]" style={{ textWrap: 'balance' } as React.CSSProperties}>
               <motion.span
                 className="block"
-                style={i === 1 ? { color: '#b5b5b5' } : undefined}
+                style={i === 1 ? { color: '#8f8f8f' } : undefined}
                 initial={{ y: '105%' }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.8, ease: EASE, delay: 0.1 + i * 0.12 }}

@@ -21,7 +21,7 @@ export const pwaManifest = {
   display: 'standalone' as const,
   orientation: 'portrait' as const,
   background_color: '#171717',
-  theme_color: '#393939',
+  theme_color: '#0a0a0a',
   categories: ['education', 'productivity'],
   icons: [
     { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },

@@ -77,7 +77,7 @@ const SANS_FALLBACK = `${BANGLA}, system-ui, -apple-system, 'Segoe UI', Roboto, 
 const SERIF_FALLBACK = `${BANGLA}, Georgia, 'Times New Roman', serif`;
 
 export const SITE_FONTS: SiteFont[] = [
-  { key: 'inter', label: 'Inter', stack: `Inter, ${SANS_FALLBACK}`, google: null /* already loaded by the app */ },
+  { key: 'inter', label: 'Inter', stack: `Inter, ${SANS_FALLBACK}`, google: 'Inter:wght@400;500;600;700' },
   { key: 'poppins', label: 'Poppins', stack: `Poppins, ${SANS_FALLBACK}`, google: 'Poppins:wght@400;500;600;700' },
   { key: 'nunito', label: 'Nunito (rounded)', stack: `Nunito, ${SANS_FALLBACK}`, google: 'Nunito:wght@400;600;700;800' },
   { key: 'merriweather', label: 'Merriweather (serif)', stack: `Merriweather, ${SERIF_FALLBACK}`, google: 'Merriweather:wght@400;700' },

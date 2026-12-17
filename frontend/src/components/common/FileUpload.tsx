@@ -95,7 +95,7 @@ function UploadRow({
               className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
               role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('Uploading')}
             >
-              <div className="h-full bg-brand-500 transition-all" style={{ width: `${progress}%` }} />
+              <div className="h-full bg-primary-600 transition-all" style={{ width: `${progress}%` }} />
             </div>
             <span className="w-10 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">{lang === 'bn' ? toBn(progress) : progress}%</span>
           </div>
