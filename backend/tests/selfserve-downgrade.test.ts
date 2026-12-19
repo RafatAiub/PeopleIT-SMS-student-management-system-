@@ -15,7 +15,7 @@ const LOCKED = '/api/v1/fees/payments/gateways';
 const DAY = 24 * 3600_000;
 const dhakaLocal = (minutesAgo = 60) => new Date(Date.now() - minutesAgo * 60_000 + 6 * 3600_000).toISOString().slice(0, 16);
 let seq = 0;
-const bkashTrx = () => `S${Date.now().toString(36).toUpperCase()}${(++seq).toString(36).toUpperCase()}`.padEnd(10, '7').slice(0, 10);
+const bkashTrx = () => `S${String(Date.now() % 1e8).padStart(8, '0')}${++seq % 10}`; // always has digits
 const realFetch = global.fetch;
 
 async function planSlug() {
