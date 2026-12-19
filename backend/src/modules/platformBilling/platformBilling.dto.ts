@@ -22,7 +22,7 @@ const optionalText = (max: number) => z.string().trim().max(max).nullable().opti
 export const UpsertBillingProfileDto = z
   .object({
     isActive: z.boolean().default(true),
-    pricingModel: z.enum(['FLAT', 'PER_STUDENT']),
+    pricingModel: z.enum(['FLAT', 'PER_STUDENT', 'SLAB']),
     flatAmount: money.nullable().optional(),
     perStudentRate: money.nullable().optional(),
     minimumCharge: money.default(0),
@@ -252,3 +252,20 @@ export const ManualPayListQueryDto = z.object({
   q: z.string().trim().max(60).optional(),
 });
 export type ManualPayListQueryDtoType = z.infer<typeof ManualPayListQueryDto>;
+
+// ── PeopleNIT price list (2026-12-19) ───────────────────────────────────────
+// Row checks (sorted, first = 0, no negatives) live in priceList.logic
+// validateSlabs, so the service returns one readable 400 message.
+export const UpdatePriceListDto = z.object({
+  slabs: z.array(z.object({ minStudents: z.number(), rate: z.number(), minimum: z.number() })).min(1).max(20),
+  supportPhone: z.string().trim().max(20).nullable().optional(),
+  supportWhatsapp: z
+    .string()
+    .trim()
+    .max(20)
+    .nullable()
+    .optional()
+    .refine((v) => !v || /^\+?\d{10,15}$/.test(v.replace(/[\s-]/g, '')), 'Enter the WhatsApp number with country code, e.g. 8801711000000'),
+});
+export type UpdatePriceListDtoType = z.infer<typeof UpdatePriceListDto>;
+

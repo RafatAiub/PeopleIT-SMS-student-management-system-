@@ -14,6 +14,7 @@ import * as service from './platformBilling.service';
 import * as payments from './platformBilling.payments';
 import * as collections from './platformBilling.collections';
 import * as manual from './platformBilling.manual';
+import * as priceList from './priceList.service';
 import { runDailyReminders } from './platformBilling.reminders';
 import { renderPlatformInvoicePdf, renderPlatformReceiptPdf } from './platformBilling.pdf';
 import {
@@ -32,6 +33,7 @@ import {
   ReasonDto,
   SetOverrideDto,
   UpsertBillingProfileDto,
+  UpdatePriceListDto,
   type CollectionsQueryDtoType,
   type ListInvoicesQueryDtoType,
   type ManualPayListQueryDtoType,
@@ -127,6 +129,23 @@ tenantPlatformBillingRouter.post(
 
 export const adminPlatformBillingRouter = Router();
 adminPlatformBillingRouter.use(authenticate, requireRole(UserRole.SUPER_ADMIN));
+
+adminPlatformBillingRouter.get('/price-list', h(async (_req, res) => successResponse(res, await priceList.getPriceList())));
+adminPlatformBillingRouter.put(
+  '/price-list',
+  validate({ body: UpdatePriceListDto }),
+  h(async (req, res) =>
+    successResponse(
+      res,
+      await priceList.updatePriceList(req.body, { userId: req.user!.sub, institutionId: req.user!.institutionId ?? null }),
+      'Price list saved',
+    ),
+  ),
+);
+
+/** GET /api/v1/public/pricing — no sign-in; the front page and upgrade page read it. */
+export const publicPricingRouter = Router();
+publicPricingRouter.get('/', h(async (_req, res) => successResponse(res, await priceList.getPriceList())));
 
 adminPlatformBillingRouter.get('/dashboard', h(async (_req, res) => successResponse(res, await service.getDashboard())));
 
