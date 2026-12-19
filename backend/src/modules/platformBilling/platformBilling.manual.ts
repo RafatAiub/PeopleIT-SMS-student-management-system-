@@ -14,6 +14,7 @@ import { recordManualCreditInTx } from '../sms-credits/smsCredits.payments';
 import { duePaisa, formatTaka, paisaToDecimalString, paisaToNumber, toPaisa, UNPAID_STATUSES } from './platformBilling.logic';
 import { recordManualPaymentInTx } from './platformBilling.payments';
 import { afterSettlement } from './platformBilling.service';
+import { downgradeIfStillUnpaid, restoreAfterPayment } from './selfServe.service';
 import { sendPaymentReceipt, resolveBillingContacts } from './platformBilling.reminders';
 import { actorName, isUniqueViolation, writeAudit } from './platformBilling.shared';
 import {
@@ -307,6 +308,8 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
     metadata: { kind: row.kind, provider, trxId, amount: paisaToNumber(amount), invoiceNumber: row.invoiceNumber, packId: row.packId },
   });
   notifySuperAdminsOfSubmission(row).catch((e) => logger.error('P1b: super-admin notice failed', { id: row.id, error: (e as Error).message }));
+  // Self-serve: paying a bill puts a school that dropped to Free back on the paid plan at once (checked later).
+  if (row.kind === 'INVOICE') await restoreAfterPayment(institutionId);
   return view(row);
 }
 
@@ -468,7 +471,9 @@ export async function reject(actorUserId: string, id: string, reason: string, no
     throw new ConflictError('This submission was already approved');
   }
   notifySchoolOfDecision(sub, 'REJECTED', { reason }).catch((e) => logger.error('P1b: school rejection notice failed', { id, error: (e as Error).message }));
-  return { id, status: 'REJECTED' as const, alreadyProcessed: false };
+  // Self-serve: "Not received" on a bill already past due moves the school to Free now.
+  const movedToFree = sub.kind === 'INVOICE' && sub.invoiceId ? await downgradeIfStillUnpaid(sub.institutionId, sub.invoiceId, actorUserId, now) : false;
+  return { id, status: 'REJECTED' as const, alreadyProcessed: false, movedToFree };
 }
 
 // ── Notifications ───────────────────────────────────────────────────────────
