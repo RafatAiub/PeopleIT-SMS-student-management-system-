@@ -269,3 +269,8 @@ export const UpdatePriceListDto = z.object({
 });
 export type UpdatePriceListDtoType = z.infer<typeof UpdatePriceListDto>;
 
+// ── Plan upgrades (2026-12-19) ──────────────────────────────────────────────
+export const UpgradeRequestDto = z.object({ note: z.string().trim().max(1000).nullable().optional() });
+export const UpgradeRequestListDto = z.object({ status: z.enum(['OPEN', 'DONE', 'DISMISSED']).optional() });
+export const UpgradeInstitutionDto = z.object({ firstMonthFree: z.boolean().default(true) });
+

@@ -6,6 +6,7 @@ import { NotFoundError, ConflictError, BadRequestError } from '../../utils/AppEr
 import { logger } from '../../utils/logger';
 import * as applicationRepository from './institution-application.repository';
 import { provisionInstitutionAndAdmin } from '../institution/institution.service';
+import type { PlanChoice } from '../platformBilling/planUpgrade.service';
 import { checkEmailAuthorized } from '../authorized-email/authorized-email.service';
 import type { SubmitApplicationDtoType } from './institution-application.dto';
 import { sendEmail } from '../email/sender';
@@ -67,7 +68,7 @@ function generatePassword(): string {
 // P7: how long the admin has to follow the emailed set-password link.
 const SETUP_LINK_TTL_HOURS = 72;
 
-export async function approveApplication(id: string, actorUserId: string) {
+export async function approveApplication(id: string, actorUserId: string, planChoice?: PlanChoice) {
   const application = await applicationRepository.findById(id);
   if (!application) {
     throw new NotFoundError(`Application with ID '${id}' not found`);
@@ -90,6 +91,7 @@ export async function approveApplication(id: string, actorUserId: string) {
     adminLastName: application.applicantLastName,
     address: application.address,
     phone: application.phone,
+    planChoice,
   });
 
   await applicationRepository.markApproved(id, actorUserId, result.institution.id);

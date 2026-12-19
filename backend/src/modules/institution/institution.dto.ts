@@ -74,6 +74,7 @@ export const CreateInstitutionDto = z.object({
   adminPassword: z.string().min(6, 'Password must be at least 6 characters'),
   adminFirstName: z.string().min(1, 'First name is required'),
   adminLastName: z.string().min(1, 'Last name is required'),
+  planChoice: z.enum(['FREE', 'PAID_TRIAL', 'PAID']).optional(),
 });
 
 export type CreateInstitutionDtoType = z.infer<typeof CreateInstitutionDto>;

@@ -5,6 +5,7 @@ import { env } from '../../config/env';
 import { isSmsConfigured } from '../../utils/sms.service';
 import { currentTransportMode } from '../email/transport';
 import type { UpdateWebsiteConfigDtoType } from './institution.dto';
+import { applyPlanChoice, type PlanChoice } from '../platformBilling/planUpgrade.service';
 
 export async function listInstitutions() {
   return institutionRepository.listAll();
@@ -278,6 +279,12 @@ export async function provisionInstitutionAndAdmin(data: {
   /** B121: details from the public application, copied onto the profile. */
   address?: string | null;
   phone?: string | null;
+  /**
+   * 2026-12-19 pricing: FREE (free plan, ≤50 students), PAID_TRIAL (Standard,
+   * first month free) or PAID (Standard, billed from today). Omitted → the old
+   * 14-day trial, for callers that predate plans.
+   */
+  planChoice?: PlanChoice;
 }) {
   const { prisma } = require('../../config/prisma');
   const bcrypt = require('bcryptjs');
@@ -328,11 +335,14 @@ export async function provisionInstitutionAndAdmin(data: {
     // UI feature delivered separately — so fall back to the 'legacy' plan
     // (id 'legacy-plan'), which the subscription-billing migration always
     // seeds, guaranteeing this never fails at institution-creation time.
-    const trialPlan =
-      (await tx.plan.findUnique({ where: { slug: 'basic' } })) ??
-      (await tx.plan.findUnique({ where: { slug: 'legacy' } }));
+    const trialPlan = data.planChoice
+      ? null
+      : (await tx.plan.findUnique({ where: { slug: 'basic' } })) ??
+        (await tx.plan.findUnique({ where: { slug: 'legacy' } }));
 
-    if (trialPlan) {
+    if (data.planChoice) {
+      await applyPlanChoice(tx, institution.id, data.planChoice);
+    } else if (trialPlan) {
       await tx.subscription.create({
         data: {
           institutionId: institution.id,

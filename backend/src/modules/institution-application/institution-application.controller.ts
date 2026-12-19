@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { BadRequestError } from '../../utils/AppError';
 import { Request, Response, NextFunction } from 'express';
 import * as applicationService from './institution-application.service';
 import { successResponse } from '../../utils/response';
@@ -47,7 +49,9 @@ export async function approveApplication(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const result = await applicationService.approveApplication(req.params.id, req.user!.sub);
+    const parsed = ApprovePlanDto.safeParse(req.body ?? {});
+    if (!parsed.success) throw new BadRequestError('Choose Free plan, Paid with first month free, or Paid from today');
+    const result = await applicationService.approveApplication(req.params.id, req.user!.sub, parsed.data.planChoice);
     successResponse(res, result, 'Institution application approved and Admin account created', 201);
   } catch (error) {
     next(error);
@@ -76,3 +80,7 @@ export async function rejectApplication(
     next(error);
   }
 }
+
+/** 2026-12-19: the owner picks the school's plan when approving. */
+const ApprovePlanDto = z.object({ planChoice: z.enum(['FREE', 'PAID_TRIAL', 'PAID']).optional() });
+
