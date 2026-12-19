@@ -6,11 +6,15 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
-import { NotFoundError } from '../../utils/AppError';
-import { addMonths, dhakaParts, monthsBetween, periodBounds, periodOf, toPaisa, paisaToNumber } from './platformBilling.logic';
+import { ConflictError, NotFoundError } from '../../utils/AppError';
+import {
+  addMonths, asDbDate, dhakaDayKey, dhakaParts, duePaisa, monthsBetween, periodBounds, periodOf, toPaisa, paisaToNumber, trialEndDate, UNPAID_STATUSES,
+} from './platformBilling.logic';
 import { invalidatePlatformAccess } from './platformBilling.access';
-import { writeAudit } from './platformBilling.shared';
-import { FREE_PLAN_SLUG, STANDARD_PLAN_SLUG } from './priceList.service';
+import { isUniqueViolation, writeAudit } from './platformBilling.shared';
+import { FREE_PLAN_SLUG, STANDARD_PLAN_SLUG, getSlabs } from './priceList.service';
+import { priceForStudents } from './priceList.logic';
+import { countActiveStudents } from './platformBilling.service';
 
 export type PlanChoice = 'FREE' | 'PAID_TRIAL' | 'PAID';
 
@@ -109,6 +113,100 @@ export async function upgradeInstitution(institutionId: string, actorUserId: str
   }).catch((e) => logger.error('Audit write failed (plan upgrade)', { error: (e as Error).message }));
   invalidatePlatformAccess(institutionId);
   return { institutionId, plan: STANDARD_PLAN_SLUG };
+}
+
+// ── Self-serve trial and "Upgrade now" (2026-12-20) ─────────────────────────
+
+/** Billing profile data for a self-serve school whose service (billing) starts on `start`. */
+function selfServeProfileData(start: Date) {
+  return {
+    isActive: true,
+    pricingModel: 'SLAB' as const,
+    minimumCharge: 0,
+    billingStartMonth: periodOf(start),
+    serviceStartDate: asDbDate(start),
+    firstMonthMode: 'PRORATE' as const,
+    freeMonths: 0,
+    dueDay: 10,
+    autoRestrictAfterDays: null,
+  };
+}
+
+async function setPlan(tx: Tx, institutionId: string, slug: string) {
+  const plan = await tx.plan.findUnique({ where: { slug } });
+  if (!plan) throw new NotFoundError(`The "${slug}" plan is missing. Run the database migrations.`);
+  await tx.subscription.upsert({
+    where: { institutionId },
+    create: { institutionId, planId: plan.id, billingCycle: 'MONTHLY', status: 'ACTIVE' },
+    update: { planId: plan.id, status: 'ACTIVE', trialEndsAt: null, currentPeriodEnd: null, graceEndsAt: null, cancelAtPeriodEnd: false },
+  });
+  await tx.institution.update({ where: { id: institutionId }, data: { trialEndsAt: null } });
+}
+
+/** A school admin starts the 30-day free trial of the paid plan. Once per school. */
+export async function startTrial(institutionId: string, userId: string, now: Date = new Date()) {
+  const end = trialEndDate(now);
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (await tx.institutionBillingProfile.findUnique({ where: { institutionId }, select: { id: true } })) {
+        throw new ConflictError('Your free trial was already used');
+      }
+      await tx.institutionBillingProfile.create({ data: { institutionId, ...selfServeProfileData(end) } });
+      await setPlan(tx, institutionId, STANDARD_PLAN_SLUG);
+      await tx.planUpgradeRequest.updateMany({ where: { institutionId, status: 'OPEN' }, data: { status: 'DONE', handledAt: now } });
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new ConflictError('Your free trial was already used');
+    throw error;
+  }
+  await writeAudit(prisma, {
+    institutionId, userId, action: 'PLAN_TRIAL_START', resource: 'Subscription', resourceId: institutionId,
+    metadata: { plan: STANDARD_PLAN_SLUG, trialEndsAt: asDbDate(end).toISOString().slice(0, 10) },
+  }).catch((e) => logger.error('Audit write failed (trial start)', { error: (e as Error).message }));
+  invalidatePlatformAccess(institutionId);
+  return { plan: STANDARD_PLAN_SLUG, trialEndsAt: asDbDate(end) };
+}
+
+/** Back on the paid plan, billed from today. A school that never had a trial gets the trial. */
+export async function upgradeNow(institutionId: string, userId: string, now: Date = new Date()) {
+  const profile = await prisma.institutionBillingProfile.findUnique({ where: { institutionId }, select: { id: true } });
+  if (!profile) return startTrial(institutionId, userId, now);
+  const unpaid = await prisma.platformInvoice.count({ where: { institutionId, status: { in: UNPAID_STATUSES } } });
+  if (unpaid > 0) throw new ConflictError('Please pay your unpaid bill first');
+  await prisma.$transaction(async (tx) => {
+    await tx.institutionBillingProfile.update({ where: { institutionId }, data: selfServeProfileData(now) });
+    await setPlan(tx, institutionId, STANDARD_PLAN_SLUG);
+    await tx.planUpgradeRequest.updateMany({ where: { institutionId, status: 'OPEN' }, data: { status: 'DONE', handledAt: now } });
+  });
+  await writeAudit(prisma, {
+    institutionId, userId, action: 'PLAN_UPGRADE_SELF', resource: 'Subscription', resourceId: institutionId, metadata: { plan: STANDARD_PLAN_SLUG },
+  }).catch((e) => logger.error('Audit write failed (upgrade now)', { error: (e as Error).message }));
+  invalidatePlatformAccess(institutionId);
+  return { plan: STANDARD_PLAN_SLUG, trialEndsAt: null };
+}
+
+/** Plan facts for the school's own billing status (banner, upgrade page). */
+export async function planStatus(institutionId: string, now: Date = new Date()) {
+  const [sub, profile, unpaid, students] = await Promise.all([
+    prisma.subscription.findUnique({ where: { institutionId }, select: { plan: { select: { slug: true } } } }),
+    prisma.institutionBillingProfile.findUnique({ where: { institutionId }, select: { isActive: true, serviceStartDate: true, pricingModel: true } }),
+    prisma.platformInvoice.findFirst({
+      where: { institutionId, status: { in: UNPAID_STATUSES } },
+      orderBy: { dueDate: 'asc' },
+      select: { id: true, total: true, paidAmount: true, waivedAmount: true, status: true },
+    }),
+    countActiveStudents(institutionId),
+  ]);
+  const inTrial = !!profile?.isActive && !!profile.serviceStartDate && dhakaDayKey(profile.serviceStartDate) > dhakaDayKey(now);
+  const slabs = await getSlabs();
+  return {
+    slug: sub?.plan.slug ?? null,
+    trialUsed: !!profile,
+    trialEndsAt: inTrial ? profile!.serviceStartDate!.toISOString().slice(0, 10) : null,
+    unpaidInvoiceId: unpaid?.id ?? null,
+    unpaidAmount: unpaid ? paisaToNumber(duePaisa(unpaid)) : null,
+    firstBillEstimate: priceForStudents(slabs, students).total,
+  };
 }
 
 // ── Money summary (super-admin dashboard) ───────────────────────────────────
