@@ -4,6 +4,8 @@ import toast from 'react-hot-toast';
 import { Copy, Landmark, Smartphone } from 'lucide-react';
 import { platformBillingApi, type ManualProvider } from '@/api/platformBilling.api';
 import { Alert, Badge, Button, Input, Skeleton, Textarea } from '@/components/ui';
+import { PLATFORM_STATUS_KEY } from '@/hooks/usePlatformBilling';
+import { ENTITLEMENTS_KEY } from '@/components/saas/saas.api';
 import { BD_MOBILE, dhakaNow, MANUAL_PAY_KEY, manualApiError as apiError, manualStatusVariant, normalizeTrx, providerLabel, trxLooksValid } from './manualPay.logic';
 import { formatCurrency, formatDate, useLocaleStore, useT } from '@/i18n';
 
@@ -97,6 +99,9 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
       });
       toast.success(t('Submitted. PeopleNIT will verify your payment soon.'));
       qc.invalidateQueries({ queryKey: [MANUAL_PAY_KEY] });
+      // 2026-12-20: paying a bill switches a dropped school back on at once.
+      qc.invalidateQueries({ queryKey: [PLATFORM_STATUS_KEY] });
+      qc.invalidateQueries({ queryKey: ENTITLEMENTS_KEY });
       setTrx('');
       setNote('');
       setScreenshotUrl('');

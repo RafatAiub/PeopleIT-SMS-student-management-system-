@@ -6,6 +6,8 @@ import { useAuthStore } from '@/store/authStore';
 import { usePublicPricing, useRequestUpgrade } from '@/api/pricing.api';
 import { priceForStudents, taka, whatsappDigits } from '@/lib/pricing';
 import { useEntitlements } from './saas.api';
+import { PlanActions } from './PlanActions';
+import { usePlatformBillingStatus } from '@/hooks/usePlatformBilling';
 
 /** One line on what each locked part gives the school. */
 const WHAT_IT_DOES: Record<string, string> = {
@@ -35,6 +37,10 @@ export const UpgradePage: React.FC<Props> = ({ flag, label }) => {
   const { data: pricing } = usePublicPricing();
   const request = useRequestUpgrade();
   const [sent, setSent] = useState(false);
+  const { data: status } = usePlatformBillingStatus();
+  const plan = status?.plan;
+  // Self-serve covers Free schools; a paid school missing a feature still asks PeopleNIT.
+  const selfServe = !!plan && plan.slug !== 'standard';
 
   const students = ent?.limits?.students?.used ?? 0;
   const price = pricing ? priceForStudents(pricing.slabs, Math.max(students, 1)) : null;
@@ -71,12 +77,18 @@ export const UpgradePage: React.FC<Props> = ({ flag, label }) => {
               {taka(price.total)}
               <span className="ml-1 text-base font-normal text-slate-500 dark:text-slate-400">{t('/ month')}</span>
             </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t('First month free. No payment gateway needed.')}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {plan?.trialUsed
+                ? t('Pay by bKash, Nagad or bank. No card needed.')
+                : t('30 days free. Then pay by bKash, Nagad or bank, no card needed.')}
+            </p>
           </div>
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          {isAdmin ? (
+          {isAdmin && selfServe ? (
+            <PlanActions />
+          ) : isAdmin ? (
             sent ? (
               <p className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300" role="status">
                 <CheckCircle2 className="h-5 w-5" aria-hidden />

@@ -174,10 +174,10 @@ const ManualVerificationsTab: React.FC = () => {
                       {r.status === 'PENDING' && (
                         <>
                           <Button size="sm" leftIcon={<CheckCircle2 className="w-4 h-4" />} onClick={() => setApproving(r)}>
-                            {t('Approve')}
+                            {t('Mark received')}
                           </Button>
                           <Button size="sm" variant="danger-soft" leftIcon={<XCircle className="w-4 h-4" />} onClick={() => setRejecting(r)}>
-                            {t('Reject')}
+                            {t('Not received')}
                           </Button>
                         </>
                       )}
@@ -226,7 +226,7 @@ const ApproveModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDon
     <Modal
       isOpen
       onClose={onClose}
-      title={t('Approve payment')}
+      title={t('Money received')}
       description={`${row.institutionName ?? ''} · ${PROVIDER[row.provider]} ${row.trxId}`}
       footer={
         <div className="flex justify-end gap-2">
@@ -276,8 +276,8 @@ const RejectModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDone
   const save = async () => {
     setSaving(true);
     try {
-      await platformBillingApi.rejectManual(row.id, reason.trim());
-      toast.success(t('Rejected. The school was told why'));
+      const r = await platformBillingApi.rejectManual(row.id, reason.trim());
+      toast.success(r.movedToFree ? t('Marked not received. The school is back on the Free plan') : t('Rejected. The school was told why'));
       onDone();
       onClose();
     } catch (err) {
@@ -291,7 +291,7 @@ const RejectModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDone
     <Modal
       isOpen
       onClose={onClose}
-      title={t('Reject payment')}
+      title={t('Money not received')}
       description={`${row.institutionName ?? ''} · ${PROVIDER[row.provider]} ${row.trxId}`}
       footer={
         <div className="flex justify-end gap-2">
@@ -299,7 +299,7 @@ const RejectModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDone
             {t('Cancel')}
           </Button>
           <Button variant="danger" isLoading={saving} disabled={reason.trim().length < 3} onClick={save}>
-            {t('Reject')}
+            {t('Not received')}
           </Button>
         </div>
       }
@@ -313,6 +313,9 @@ const RejectModal: React.FC<{ row: ManualSubmission; onClose: () => void; onDone
         placeholder={t('e.g. TrxID not found in our statement')}
         required
       />
+      {row.kind === 'INVOICE' && (
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('Not received drops an overdue school to the Free plan. Its data is kept.')}</p>
+      )}
     </Modal>
   );
 };

@@ -130,3 +130,16 @@ export function previewMonthly(
   if (p.discountType === 'FIXED' && p.discountValue) disc = Math.round(p.discountValue * 100);
   return Math.max(0, gross - Math.min(gross, disc)) / 100;
 }
+
+/** Whole Dhaka-calendar days until the trial ends ("YYYY-MM-DD"); 0 on the last day, null without a trial. */
+export function trialDaysLeft(trialEndsAt: string | null | undefined, now: Date = new Date()): number | null {
+  if (!trialEndsAt) return null;
+  const today = new Date(now.getTime() + 6 * 3600_000).toISOString().slice(0, 10);
+  return Math.max(0, Math.round((Date.parse(trialEndsAt) - Date.parse(today)) / 86_400_000));
+}
+
+/** /billing shows PeopleNIT's monthly-bill page for schools with a billing profile and for Free schools (self-serve, 2026-12-20); older subscription schools keep the legacy page. */
+export function usesPlatformBillingPage(status: PlatformStatus | undefined | null): boolean {
+  if (!status) return false;
+  return status.hasProfile || status.plan?.slug === 'free';
+}

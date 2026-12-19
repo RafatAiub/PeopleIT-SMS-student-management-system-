@@ -9,6 +9,8 @@ import { Alert, Badge, Button, Card, PageHeader, Skeleton } from '@/components/u
 import { formatCurrency, formatDate, useT } from '@/i18n';
 import { computationText, invoiceStatusVariant, periodLabel, sumTaka } from './platformBilling.logic';
 import { ManualPayPanel, ManualSubmissionsList } from '@/components/billing/ManualPayPanel';
+import { MANUAL_PAY_KEY } from '@/components/billing/manualPay.logic';
+import { PlanActions } from '@/components/saas/PlanActions';
 
 const UNPAID = ['DUE', 'PARTIAL', 'OVERDUE'];
 
@@ -29,6 +31,19 @@ const PlatformBillingPage: React.FC = () => {
   const [busy, setBusy] = useState<string | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
   const { data: manualOptions } = useQuery({ queryKey: ['platform-manual-options'], queryFn: platformBillingApi.manualOptions });
+  // 2026-12-20: a bill with a TrxID waiting to be checked counts as paid for access.
+  const { data: mySubs } = useQuery({ queryKey: [MANUAL_PAY_KEY], queryFn: platformBillingApi.myManualPayments });
+  const checking = useMemo(
+    () => new Set((mySubs ?? []).filter((x) => x.kind === 'INVOICE' && x.status === 'PENDING').map((x) => x.invoiceId)),
+    [mySubs],
+  );
+  const statusBadge = (inv: PlatformInvoice) =>
+    checking.has(inv.id) && UNPAID.includes(inv.status) ? (
+      <Badge variant="info">{t('Paid, being checked')}</Badge>
+    ) : (
+      <Badge variant={invoiceStatusVariant(inv.status)}>{t(inv.status)}</Badge>
+    );
+  const plan = status?.plan;
 
   const unpaid = useMemo(() => (invoices ?? []).filter((i) => UNPAID.includes(i.status) && i.amountDue > 0), [invoices]);
   const selectedId = params.get('invoice');
@@ -108,6 +123,25 @@ const PlatformBillingPage: React.FC = () => {
         </Alert>
       )}
 
+      {status?.isAdmin && plan && plan.slug !== 'standard' && (
+        <Card className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t('You are on the Free plan')}</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {plan.trialUsed
+                ? t('Up to 50 students, records only. Upgrade to switch every feature back on.')
+                : t('Up to 50 students, records only. Try every feature free for 30 days.')}
+            </p>
+          </div>
+          <PlanActions />
+        </Card>
+      )}
+      {status?.isAdmin && plan?.trialEndsAt && (
+        <Alert tone="info" title={t('Free trial until {date}', { date: formatDate(plan.trialEndsAt) })}>
+          {t('Your first bill is made that day and is due 7 days later. Pay by bKash, Nagad or bank.')}
+        </Alert>
+      )}
+
       {isLoading ? (
         <Skeleton className="h-48 rounded-2xl" />
       ) : !selected ? (
@@ -118,7 +152,7 @@ const PlatformBillingPage: React.FC = () => {
             <div className="flex-1 min-w-0 space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">{t('Bill for {month}', { month: periodLabel(selected.period) })}</h2>
-                <Badge variant={invoiceStatusVariant(selected.status)}>{t(selected.status)}</Badge>
+                {statusBadge(selected)}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">{selected.invoiceNumber}</p>
               <p className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white" aria-label={t('Amount due')}>
@@ -151,7 +185,7 @@ const PlatformBillingPage: React.FC = () => {
                 ))}
                 {manualOptions?.enabled && (
                   <Button fullWidth size="lg" variant="outline" aria-expanded={manualOpen} aria-controls="manual-pay-panel" onClick={() => setManualOpen((v) => !v)}>
-                    {t('Pay by bKash / Nagad (manual)')}
+                    {t('Pay by bKash, Nagad or bank')}
                   </Button>
                 )}
                 {available.some((g) => g.demo) && <p className="text-xs text-amber-700 dark:text-amber-300">{t('Demo mode: no real money will be charged.')}</p>}
@@ -171,7 +205,7 @@ const PlatformBillingPage: React.FC = () => {
 
           {manualOpen && canPaySelected && (
             <div id="manual-pay-panel" className="mt-6 rounded-xl border border-primary-600/30 p-4 sm:p-5">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('Pay by bKash / Nagad (manual)')}</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('Pay by bKash, Nagad or bank')}</h3>
               <ManualPayPanel
                 key={selected.id}
                 target={{ kind: 'INVOICE', id: selected.id, reference: selected.invoiceNumber, amount: selected.amountDue }}
@@ -260,7 +294,7 @@ const PlatformBillingPage: React.FC = () => {
                   <span className="block text-xs text-slate-500 font-mono">{inv.invoiceNumber}</span>
                 </button>
                 <span className="tabular-nums text-sm">{formatCurrency(inv.total)}</span>
-                <Badge variant={invoiceStatusVariant(inv.status)}>{t(inv.status)}</Badge>
+                {statusBadge(inv)}
                 <Button variant="ghost" size="sm" aria-label={t('Download PDF for {n}', { n: inv.invoiceNumber })} onClick={() => platformBillingApi.downloadMyInvoicePdf(inv.id, inv.invoiceNumber).catch(() => toast.error(t('Download failed')))}>
                   <Download className="w-4 h-4" aria-hidden="true" />
                 </Button>
