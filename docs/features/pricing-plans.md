@@ -56,6 +56,11 @@ The public front page has a **Pricing** section (before the FAQ) built from the 
 
 1. Apply migration `20261219100000_pricing_plans` (Render applies it on start).
 2. In Super Admin → Billing → Price list, put in the real support phone and WhatsApp number. The seed has none.
+3. Before deploying, check that production has no plan already using the slug `free` or `standard` (the migration attaches the locks by slug).
+
+## Open decision
+
+"First month free" is the calendar month the school is approved in. A school approved on the 28th gets only a few free days. Options: start billing the month after next when approved after a cut-off day (for example the 15th), or count 30 days from approval.
 
 ## Where the code is
 
