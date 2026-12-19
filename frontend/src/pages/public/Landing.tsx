@@ -178,7 +178,7 @@ function Footer() {
   const t = useT();
   const cols = [
     { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'Fees', href: '#finance' }, { label: 'AI', href: '#ai' }, { label: 'Admissions', href: '#crm' }, { label: 'Website', href: '#website' }, { label: 'Chat and communication', href: '#chat' }, { label: 'Madrasa', href: '#madrasa' }, { label: 'All modules', href: '#modules' }] },
-    { title: 'Get started', links: [{ label: 'Book a demo', to: '/request-demo' }, { label: 'Sign in', to: '/login' }, { label: 'FAQ', href: '#faq' }] },
+    { title: 'Get started', links: [{ label: 'Start free trial', to: '/signup?plan=trial' }, { label: 'Book a demo', to: '/request-demo' }, { label: 'Sign in', to: '/login' }, { label: 'FAQ', href: '#faq' }] },
     { title: 'Legal', links: [{ label: 'Terms', to: '/terms' }, { label: 'Privacy', to: '/privacy' }, { label: 'Refunds', to: '/refund' }] },
   ];
   return (

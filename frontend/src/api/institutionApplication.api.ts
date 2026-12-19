@@ -45,7 +45,24 @@ export interface ApproveApplicationResult {
   setupLinkExpiresInHours: number;
 }
 
+/** 2026-12-20: self-serve sign-up (no approval). */
+export interface SignupPayload {
+  institutionName: string;
+  slug: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  password: string;
+  wantTrial: boolean;
+}
+
 export const institutionApplicationApi = {
+  signup: async (payload: SignupPayload): Promise<{ slug: string; email: string; trialEndsAt: string | null }> => {
+    const { data } = await apiClient.post<any>('/institution-applications/signup', payload);
+    return data.data;
+  },
+
   submit: async (payload: SubmitApplicationPayload): Promise<InstitutionApplication> => {
     const { data } = await apiClient.post<any>('/institution-applications/apply', payload);
     return data.data;

@@ -2,6 +2,7 @@
 // comes from GET /public/pricing (the super-admin's price list), never from
 // this file. When that call fails or is still loading, the section is hidden.
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { useT } from '@/i18n';
 import { usePublicPricing } from '@/api/pricing.api';
@@ -33,7 +34,7 @@ export function Pricing() {
         <SectionHead
           eyebrow="Pricing"
           title={t('Pay per student, every month')}
-          body={t('The more students you have, the less each one costs. First month free on any paid plan.')}
+          body={t('The more students you have, the less each one costs. Try the paid plan free for 30 days.')}
         />
 
         <div className="mt-14 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
@@ -63,6 +64,13 @@ export function Pricing() {
               <p className="mt-1 text-[14px]" style={{ ...ty.body, color: C.text2 }}>
                 {t('Student records, classes, attendance and notices. No time limit.')}
               </p>
+              <Link
+                to="/signup?plan=free"
+                className="mt-3 inline-block text-[15px] font-medium underline underline-offset-4 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ fontFamily: FONT_BODY, color: C.text }}
+              >
+                {t('Start on the Free plan')}
+              </Link>
             </div>
           </Reveal>
 
@@ -87,9 +95,9 @@ export function Pricing() {
                 <span data-testid="lp-price" className="text-[48px] md:text-[56px] font-semibold leading-none">{taka(total)}</span>
                 <span className="ml-2 text-[16px]" style={{ color: C.darkText2 }}>{t('per month')}</span>
               </p>
-              <p className="mt-4 text-[15px]" style={{ ...ty.body, color: C.darkText2 }}>{t('First month free on any paid plan')}</p>
+              <p className="mt-4 text-[15px]" style={{ ...ty.body, color: C.darkText2 }}>{t('30 days free. Then pay by bKash, Nagad or bank, no card needed.')}</p>
               <div className="mt-auto pt-8 flex flex-wrap items-center gap-3">
-                <PrimaryButton to="/request-demo" tone="brand" withArrow>{t('Book a demo')}</PrimaryButton>
+                <PrimaryButton to="/signup?plan=trial" tone="brand" withArrow>{t('Start 30-day free trial')}</PrimaryButton>
                 {wa && (
                   <a
                     href={`https://wa.me/${wa}`}
