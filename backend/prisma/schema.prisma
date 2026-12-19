@@ -258,6 +258,7 @@ model Institution {
   addressUnion       String? // union / pourashava / ward
   addressPostCode    String?
   employeeDetails    EmployeeDetail[]
+  planUpgradeRequests  PlanUpgradeRequest[]
 }
 
 // ── Institution Applications (public self-service onboarding) ─────────
@@ -4726,6 +4727,8 @@ model TrashEntry {
 enum PlatformPricingModel {
   FLAT
   PER_STUDENT
+  // Rate and minimum come from PlatformPriceList by student count (2026-12-19).
+  SLAB
 }
 
 enum PlatformDiscountType {
@@ -6302,4 +6305,42 @@ model AiUsageLog {
 
   @@index([institutionId, createdAt])
   @@index([institutionId, task, createdAt])
+}
+
+// =============================================================================
+// Pricing and plans (2026-12-19): the PeopleNIT price list (singleton) and
+// free-plan schools asking to upgrade. See docs/features/pricing-plans.md.
+// =============================================================================
+
+model PlatformPriceList {
+  id              String   @id @default("default")
+  // [{ minStudents, rate, minimum }] in taka, sorted by minStudents, first = 0.
+  slabs           Json
+  supportPhone    String?
+  supportWhatsapp String?
+  updatedById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+enum PlanUpgradeStatus {
+  OPEN
+  DONE
+  DISMISSED
+}
+
+model PlanUpgradeRequest {
+  id            String            @id @default(cuid())
+  institutionId String
+  institution   Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  requestedById String
+  note          String?           @db.Text
+  status        PlanUpgradeStatus @default(OPEN)
+  handledById   String?
+  handledAt     DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([institutionId])
+  @@index([status])
 }
