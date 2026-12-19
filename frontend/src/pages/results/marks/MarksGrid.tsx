@@ -177,7 +177,7 @@ export const MarksGrid: React.FC<MarksGridProps> = ({ data }) => {
         <p>Failed to load students for this class/section.</p>
         <button
           onClick={fetchStudentsAndMarks}
-          className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-sm font-semibold transition-all"
+          className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-sm font-semibold transition-colors"
         >
           Retry
         </button>

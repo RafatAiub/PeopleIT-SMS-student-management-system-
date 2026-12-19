@@ -41,9 +41,8 @@ export const FONT_BODY = "'General Sans', 'Hind Siliguri', system-ui, sans-serif
 /** Kept for old call sites; the front page no longer uses a mono face. */
 export const FONT_MONO = FONT_BODY;
 
-// Load the front-page fonts as soon as this chunk loads. Clash Display and
-// General Sans come from Fontshare (free licence); Bangla from Google, which
-// only serves the Bangla files when Bangla characters are on the page.
+// Load the front page's Bangla fonts as soon as this chunk loads. Google only
+// serves the Bangla files when Bangla characters are on the page.
 if (typeof document !== 'undefined' && !document.getElementById('landing-fonts')) {
   const pre = document.createElement('link');
   pre.rel = 'preconnect';
@@ -55,10 +54,7 @@ if (typeof document !== 'undefined' && !document.getElementById('landing-fonts')
   l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap';
   document.head.appendChild(l);
-  const fs = document.createElement('link');
-  fs.rel = 'stylesheet';
-  fs.href = 'https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=general-sans@400,500,600&display=swap';
-  document.head.appendChild(fs);
+  // Clash Display + General Sans are already loaded app-wide by styles/index.css.
 }
 
 export function useBn() {

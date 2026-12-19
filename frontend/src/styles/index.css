@@ -143,8 +143,8 @@
   .badge-warning { @apply badge bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-600/20 dark:ring-amber-400/20; }
   .badge-danger  { @apply badge bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-600/20 dark:ring-red-400/20; }
   .badge-info    { @apply badge bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20 dark:ring-blue-400/20; }
-  .badge-primary { @apply badge bg-slate-100 dark:bg-white/8 text-slate-800 dark:text-slate-200 ring-1 ring-inset ring-slate-500/20 dark:ring-white/12; }
-  .badge-accent  { @apply badge bg-accent-50 dark:bg-accent-500/15 text-accent-800 dark:text-accent-300 ring-1 ring-inset ring-accent-600/25 dark:ring-accent-400/20; }
+  .badge-primary { @apply badge bg-[#0A0A0A] dark:bg-[#F3F3F3] text-white dark:text-[#0A0A0A] ring-1 ring-inset ring-[#0A0A0A] dark:ring-[#F3F3F3]; }
+  .badge-accent  { @apply badge bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 ring-1 ring-inset ring-brand-600/25 dark:ring-brand-400/25; }
   .badge-neutral { @apply badge bg-slate-100 dark:bg-white/8 text-slate-700 dark:text-slate-300 ring-1 ring-inset ring-slate-500/15 dark:ring-white/10; }
 
   /* ── Navigation (sidebar is always dark neutral) ────────────────── */

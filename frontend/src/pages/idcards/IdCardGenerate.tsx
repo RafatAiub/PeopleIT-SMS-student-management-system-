@@ -415,7 +415,7 @@ export default function IdCardGenerate() {
               {/* Step 1 — template + live preview */}
               <div className="glass-card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-500 text-white text-xs font-bold flex-shrink-0">1</span>
+                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-600 text-white dark:bg-white dark:text-[#0a0a0a] text-xs font-bold flex-shrink-0">1</span>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">Choose a Template</h3>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -461,7 +461,7 @@ export default function IdCardGenerate() {
                 <div className="glass-card p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-500 text-white text-xs font-bold flex-shrink-0">2</span>
+                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-600 text-white dark:bg-white dark:text-[#0a0a0a] text-xs font-bold flex-shrink-0">2</span>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         Select {selectedTemplate.applicableTo === 'STUDENT' ? 'Students' : 'Staff'}
                       </h3>
@@ -659,7 +659,7 @@ export default function IdCardGenerate() {
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
                     <span className="flex items-center gap-2 text-xs font-semibold">
-                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-500 text-white text-[11px] font-bold flex-shrink-0">3</span>
+                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-600 text-white dark:bg-white dark:text-[#0a0a0a] text-[11px] font-bold flex-shrink-0">3</span>
                       <span className="text-slate-500 dark:text-slate-400">
                         {selectedCount === 0 ? 'Pick recipients above, then generate' : `Ready to issue ${selectedCount} card${selectedCount === 1 ? '' : 's'}`}
                       </span>
