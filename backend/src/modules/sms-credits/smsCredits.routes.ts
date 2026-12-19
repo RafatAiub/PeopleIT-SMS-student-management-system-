@@ -27,6 +27,7 @@ import {
   SettingsDto,
   type LogQueryDtoType,
 } from './smsCredits.dto';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // =============================================================================
 // P5 SMS credits routes, mounted in app.ts:
@@ -56,6 +57,7 @@ export const smsCreditsRouter = Router();
 const admin = [
   authenticate,
   setTenant,
+  requireFeature('sms'), // free plan: SMS locked (2026-12-19)
   rights('smsCredits', {
     rules: [
       { method: 'GET', path: /^\/messages\/export$/, action: 'export' },

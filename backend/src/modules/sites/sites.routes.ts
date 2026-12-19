@@ -144,6 +144,7 @@ import {
   UpdateDownloadDto,
   UpdateProfileDto,
 } from './sites.portal.dto';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // =============================================================================
 // Admin API — mounted at /api/v1/sites
@@ -155,6 +156,7 @@ export const sitesRouter = Router();
 sitesRouter.use(
   authenticate,
   setTenant,
+  requireFeature('website'), // free plan: website builder locked (2026-12-19)
   requireTenant,
   auditLog,
   // T6 role grid (website). The module-developer area keeps its own gate.

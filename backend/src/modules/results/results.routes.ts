@@ -24,9 +24,10 @@ import * as resultsController from './results.controller';
 import { requireFeeClearance } from '../fee-dues/restriction.middleware'; // P4
 
 const router = Router();
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // Apply auth + tenant to all results routes
-router.use(authenticate, setTenant, requireTenant, auditLog, rights('exams'));
+router.use(authenticate, setTenant, requireFeature('exams'), requireTenant, auditLog, rights('exams'));
 
 const STAFF_ROLES = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER);
 

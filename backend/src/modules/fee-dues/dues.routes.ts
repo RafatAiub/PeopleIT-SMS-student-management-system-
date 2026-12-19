@@ -12,6 +12,7 @@ import {
   BatchParamDto, DefaulterQueryDto, ExemptDto, GridQueryDto, LedgerQueryDto, ManualStateDto, ReminderDto, ReminderLogQueryDto,
   ReportParamDto, ReportQueryDto, RestrictedQueryDto, SettingsDto, StudentParamDto,
 } from './dues.dto';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // =============================================================================
 // P4 dues, fee reports and restrictions — /api/v1/fee-dues
@@ -29,6 +30,7 @@ export const feeDuesRouter = Router();
 feeDuesRouter.use(
   authenticate,
   setTenant,
+  requireFeature('fees'), // free plan: fees locked (2026-12-19)
   requireTenant, // P6 (B8)
   auditLog,
   // T6 role grid (feeDues): reminders = create, block/exempt/refresh/settings
