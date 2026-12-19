@@ -58,9 +58,17 @@ The public front page has a **Pricing** section (before the FAQ) built from the 
 2. In Super Admin → Billing → Price list, put in the real support phone and WhatsApp number. The seed has none.
 3. Before deploying, check that production has no plan already using the slug `free` or `standard` (the migration attaches the locks by slug).
 
-## Open decision
+## Self-serve sign-up, 30-day trial and pay-on-trust (2026-12-20)
 
-"First month free" is the calendar month the school is approved in. A school approved on the 28th gets only a few free days. Options: start billing the month after next when approved after a cut-off day (for example the 15th), or count 30 days from approval.
+Schools no longer wait for PeopleNIT. Design: `docs/superpowers/specs/2026-12-20-self-serve-signup-design.md`.
+
+1. **Sign up.** The front page's "Start 30-day free trial" (or "Start on the Free plan") opens `/signup`: school name, EIIN, admin name, email, mobile, password, captcha. The school is created on Free at once and the admin is signed in. The trial box is ticked unless the link says `?plan=free`. An EIIN or email already in use is refused with a clear message. Limit: 5 sign-ups per 15 minutes per IP.
+2. **Trial.** "Start 30-day free trial" (sign-up form, upgrade page, Billing page) works once per school and unlocks every feature immediately. The trial is **30 days from the day it starts** (Dhaka calendar); this replaces the old "first calendar month free" open decision.
+3. **Banner.** While the trial runs, admins see a black line "Free trial: N days left"; in the last 5 days it adds "First bill about ৳X on <date>".
+4. **First bill.** Made on the trial-end day, priced from the price list for the active students, due 7 days later.
+5. **Paying.** bKash, Nagad, Rocket or **bank transfer** (new; bank details in Super Admin → Manual verifications → Settings) with the transaction ID or bank reference. Paying keeps or switches access on at once; the bill reads "Paid, being checked".
+6. **Not paying.** The day after the due date passes unpaid (and no transaction ID is waiting), the daily billing job moves the school to Free. Data is kept; paid features lock. A school that never paid anything has its trial bill cancelled ("Trial ended without payment"). Paying later switches everything back on.
+7. **Owner review.** Super Admin → Manual verifications: **Received** credits the bill; **Not received** tells the school why, and if the bill is overdue drops it to Free at once.
 
 ## Where the code is
 

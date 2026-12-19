@@ -172,7 +172,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `Plan`, `PlanPrice`, `Subscription`, `SubscriptionPayment`
 - **Tests:** [billing-notifications.test.ts](../backend/tests/billing-notifications.test.ts), [billing-plan-delete.test.ts](../backend/tests/billing-plan-delete.test.ts), [p0-subscription-access.test.ts](../backend/tests/p0-subscription-access.test.ts)
 - **Feature doc:** [docs/features/P0-fixes.md](features/P0-fixes.md)
-- **Note:** BillingHome switches to PlatformBillingPage when the school has a platform billing profile; tenant routes are ADMIN-only via requireRole.
+- **Note:** BillingHome switches to PlatformBillingPage when the school has a platform billing profile or is on the Free plan; tenant routes are ADMIN-only via requireRole.
 
 ### Platform access levels (full / read-only / disabled when school has not paid)
 
@@ -195,6 +195,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** SUPER_ADMIN for platform-admin routes; school ADMIN for upgrade requests
 - **Tests:** [pricing-logic.test.ts](../backend/tests/pricing-logic.test.ts), [pricing-api.test.ts](../backend/tests/pricing-api.test.ts), [pricing-locks.test.ts](../backend/tests/pricing-locks.test.ts), [pricing-upgrade.test.ts](../backend/tests/pricing-upgrade.test.ts), [lib/__tests__/pricing.test.ts](../frontend/src/lib/__tests__/pricing.test.ts)
 - **Feature doc:** [docs/features/pricing-plans.md](features/pricing-plans.md)
+- **Self-serve (2026-12-20):** sign-up `POST /api/v1/institution-applications/signup` ([signup.service.ts](../backend/src/modules/institution-application/signup.service.ts)), trial and upgrade `POST /api/v1/billing/platform/trial` and `/upgrade-now` ([planUpgrade.service.ts](../backend/src/modules/platformBilling/planUpgrade.service.ts)), drop to Free and restore on payment ([selfServe.service.ts](../backend/src/modules/platformBilling/selfServe.service.ts), run by `runBillingCycle`), bank transfer provider (migration `20261220100000_selfserve_bank`). Frontend: `/signup` ([ApplyInstitution.tsx](../frontend/src/pages/public/ApplyInstitution.tsx)), [components/saas/PlanActions.tsx](../frontend/src/components/saas/PlanActions.tsx), trial banner in [PlatformBillingBanner.tsx](../frontend/src/pages/billing/platform/PlatformBillingBanner.tsx), Free schools routed to the bill page in [BillingHome.tsx](../frontend/src/pages/billing/BillingHome.tsx). Tests: `selfserve-logic`, `selfserve-billing`, `selfserve-trial`, `selfserve-downgrade`, `selfserve-bank`, `selfserve-signup`.
 - **Note:** PLAN_ROUTE_FEATURES in PlanRouteGate.tsx must match the server's requireFeature locks; a new locked module needs both.
 
 ### Platform billing for schools (invoices, pay links, reminders, collections - school side)
