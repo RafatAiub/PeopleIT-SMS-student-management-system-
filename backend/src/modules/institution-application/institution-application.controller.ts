@@ -3,6 +3,16 @@ import { BadRequestError } from '../../utils/AppError';
 import { Request, Response, NextFunction } from 'express';
 import * as applicationService from './institution-application.service';
 import { successResponse } from '../../utils/response';
+import { selfSignup } from './signup.service';
+
+/** 2026-12-20: public self-serve sign-up — the school exists (Free plan) when this returns. */
+export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    successResponse(res, await selfSignup(req.body), 'Your school account is ready', 201);
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function submitApplication(
   req: Request,

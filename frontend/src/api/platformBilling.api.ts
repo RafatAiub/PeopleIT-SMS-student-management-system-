@@ -75,7 +75,20 @@ export interface PlatformPaymentRow {
   invoices: Array<{ id: string; invoiceNumber: string; period: string; amount: number }>;
 }
 
+/** 2026-12-20 self-serve: the school's plan and trial (GET /billing/platform/status). */
+export interface PlanInfo {
+  slug: string | null;
+  trialUsed: boolean;
+  /** "YYYY-MM-DD" while the 30-day trial runs, else null. */
+  trialEndsAt: string | null;
+  unpaidInvoiceId: string | null;
+  unpaidAmount: number | null;
+  /** Monthly price for today's active students (taka). */
+  firstBillEstimate: number | null;
+}
+
 export interface PlatformStatus {
+  plan?: PlanInfo;
   hasProfile: boolean;
   accessLevel: AccessLevel;
   reason: AccessReason | null;
@@ -245,13 +258,23 @@ export interface InvoiceListQuery {
 }
 
 // ── P1b manual bKash / Nagad payments ──
-export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET';
+export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET' | 'BANK';
 export type ReceiverType = 'PERSONAL' | 'MERCHANT' | 'AGENT';
 export type ManualPayStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface ManualPayOptions {
   enabled: boolean;
-  providers: Array<{ provider: ManualProvider; label: string; number: string | null; type: ReceiverType | null; trxHint: string }>;
+  providers: Array<{
+    provider: ManualProvider;
+    label: string;
+    number: string | null;
+    type: ReceiverType | string | null;
+    trxHint: string;
+    /** BANK only. */
+    bankName?: string | null;
+    accountName?: string | null;
+    branch?: string | null;
+  }>;
   instructionsEn: string;
   instructionsBn: string;
 }
@@ -264,6 +287,10 @@ export interface ManualPaySettings {
   nagadType: ReceiverType;
   rocketNumber: string | null;
   rocketType: ReceiverType;
+  bankName: string | null;
+  bankAccountName: string | null;
+  bankAccountNumber: string | null;
+  bankBranch: string | null;
   instructionsEn: string | null;
   instructionsBn: string | null;
   defaultInstructionsEn: string;
@@ -392,5 +419,5 @@ export const platformBillingApi = {
     data<{ alreadyProcessed: boolean; creditedAmount: number | null; receiptNumber: string | null; partial: boolean }>(
       apiClient.post(`/billing/platform-admin/manual-payments/${id}/approve`, body),
     ),
-  rejectManual: (id: string, reason: string) => data<{ status: string }>(apiClient.post(`/billing/platform-admin/manual-payments/${id}/reject`, { reason })),
+  rejectManual: (id: string, reason: string) => data<{ status: string; movedToFree?: boolean }>(apiClient.post(`/billing/platform-admin/manual-payments/${id}/reject`, { reason })),
 };

@@ -11,7 +11,9 @@ import {
   dhakaMidnight,
   dhakaParts,
   duePaisa,
-  effectiveDueDate,
+  dateLabel,
+  dhakaDayKey,
+  firstBillDueDate,
   invoiceNumberFor,
   monthsBetween,
   nextSequence,
@@ -295,6 +297,10 @@ export async function generateInvoice(
   if (monthsBetween(profile.billingStartMonth, period) < 0) {
     return { institutionId, status: 'skipped', reason: `Billing starts in ${profile.billingStartMonth}` };
   }
+  // Self-serve trial: nothing is billed before the service start (trial end) day.
+  if (profile.serviceStartDate && dhakaDayKey(profile.serviceStartDate) > dhakaDayKey(now)) {
+    return { institutionId, status: 'skipped', reason: `Trial runs until ${dateLabel(profile.serviceStartDate)}` };
+  }
 
   const existing = await prisma.platformInvoice.findUnique({
     where: { institutionId_period: { institutionId, period } },
@@ -305,7 +311,7 @@ export async function generateInvoice(
   const studentCount = await countActiveStudents(institutionId);
   const computed = computeInvoiceAmounts(profile, period, studentCount, profile.pricingModel === 'SLAB' ? await getSlabs() : undefined);
   const { start, end } = periodBounds(period);
-  const dueDate = effectiveDueDate(period, profile.dueDay, now);
+  const dueDate = firstBillDueDate(period, profile.dueDay, profile.serviceStartDate, now);
   const zero = computed.totalPaisa === 0;
   const prefix = invoiceNumberFor(period, 0).replace(/0000$/, '');
 

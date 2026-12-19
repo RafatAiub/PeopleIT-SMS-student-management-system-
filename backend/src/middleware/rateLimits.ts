@@ -381,6 +381,17 @@ export function applyRateLimits(app: Express): void {
     }),
   );
   app.use(
+    '/api/v1/institution-applications/signup',
+    makeLimiter({
+      name: 'inst-signup',
+      windowMs: 15 * MIN,
+      max: 5,
+      devMax: 1000,
+      key: ipKey,
+      message: 'Too many sign-ups from this IP, please try again later',
+    }),
+  );
+  app.use(
     '/api/v1/leads',
     makeLimiter({
       name: 'leads',

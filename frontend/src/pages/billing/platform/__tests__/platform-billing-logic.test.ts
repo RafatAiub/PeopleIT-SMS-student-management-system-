@@ -21,6 +21,8 @@ import {
   previewMonthly,
   shouldShowDisabledScreen,
   sumTaka,
+  trialDaysLeft,
+  usesPlatformBillingPage,
 } from '../platformBilling.logic';
 
 let passed = 0;
@@ -92,6 +94,24 @@ test('labels', () => {
   eq(periodLabel('2026-11'), 'November 2026');
   eq(currentPeriod(new Date('2026-10-31T19:00:00Z')), '2026-11');
   eq(computationText({ pricingModel: 'PER_STUDENT', studentCount: 120, rate: 30, total: 3600 }, (n) => `৳${n}`), '120 × ৳30');
+});
+
+test('trial days left (Dhaka calendar)', () => {
+  const at = (iso: string) => new Date(iso);
+  eq(trialDaysLeft('2027-01-19', at('2026-12-20T04:00:00Z')), 30); // 20 Dec, 10:00 Dhaka
+  eq(trialDaysLeft('2027-01-19', at('2026-12-20T19:00:00Z')), 29); // 21 Dec, 01:00 Dhaka
+  eq(trialDaysLeft('2027-01-19', at('2027-01-18T10:00:00Z')), 1);
+  eq(trialDaysLeft('2027-01-19', at('2027-01-19T10:00:00Z')), 0);
+  eq(trialDaysLeft(null, at('2027-01-19T10:00:00Z')), null);
+});
+
+test('which billing page a school sees', () => {
+  const plan = (slug: string | null) => ({ slug, trialUsed: false, trialEndsAt: null, unpaidInvoiceId: null, unpaidAmount: null, firstBillEstimate: null });
+  eq(usesPlatformBillingPage({ ...base, hasProfile: true }), true);
+  eq(usesPlatformBillingPage({ ...base, hasProfile: false, plan: plan('free') }), true); // new self-serve school
+  eq(usesPlatformBillingPage({ ...base, hasProfile: false, plan: plan('legacy') }), false); // old subscription school
+  eq(usesPlatformBillingPage({ ...base, hasProfile: false }), false);
+  eq(usesPlatformBillingPage(undefined), false);
 });
 
 if (failures.length) {

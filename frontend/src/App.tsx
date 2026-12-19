@@ -597,6 +597,7 @@ const App = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/login" element={<Login />} />
         <Route path="/apply" element={<ApplyInstitution />} />
+        <Route path="/signup" element={<ApplyInstitution />} />
         <Route path="/apply-admission" element={<StudentRegistration />} />
         <Route path="/admission-enquiry" element={<PublicEnquiryPage />} />
         <Route path="/admission-status" element={<ApplicationStatusPage />} />

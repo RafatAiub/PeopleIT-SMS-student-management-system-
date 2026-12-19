@@ -203,12 +203,23 @@ export const ManualPaySettingsDto = z
       .transform((v) => (v ? v : null))
       .refine((v) => !v || /^01\d{9}\d?$/.test(v.replace(/[\s-]/g, '')), 'Enter the Rocket number (01XXXXXXXXX or 01XXXXXXXXXX)'),
     rocketType: receiverType,
+    bankName: optionalText(100),
+    bankAccountName: optionalText(100),
+    bankAccountNumber: z
+      .string()
+      .trim()
+      .max(40)
+      .nullable()
+      .optional()
+      .transform((v) => (v ? v.replace(/\s+/g, '') : null))
+      .refine((v) => !v || /^[0-9A-Za-z-]{6,40}$/.test(v), 'Enter the bank account number'),
+    bankBranch: optionalText(100),
     instructionsEn: optionalText(3000),
     instructionsBn: optionalText(3000),
   })
   .superRefine((v, ctx) => {
-    if (v.enabled && !v.bkashNumber && !v.nagadNumber && !v.rocketNumber) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['bkashNumber'], message: 'Add at least one receiving number before turning manual payment on' });
+    if (v.enabled && !v.bkashNumber && !v.nagadNumber && !v.rocketNumber && !v.bankAccountNumber) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['bkashNumber'], message: 'Add at least one receiving number or bank account before turning manual payment on' });
     }
   });
 export type ManualPaySettingsDtoType = z.infer<typeof ManualPaySettingsDto>;
@@ -218,8 +229,9 @@ export const ManualPaySubmitDto = z
     kind: z.enum(['INVOICE', 'SMS_PACK']),
     invoiceId: z.string().trim().min(1).max(60).optional(),
     packId: z.string().trim().min(1).max(60).optional(),
-    provider: z.enum(['BKASH', 'NAGAD', 'ROCKET']),
-    senderNumber: bdMobile,
+    provider: z.enum(['BKASH', 'NAGAD', 'ROCKET', 'BANK']),
+    // A mobile number for bKash / Nagad / Rocket; the sender's name or account for a bank transfer.
+    senderNumber: z.string().trim().min(2).max(80),
     trxId: z.string().trim().min(6, 'Enter the TrxID').max(30),
     amount: positiveMoney,
     paidAt: z.string().trim().min(10).max(40),
@@ -234,6 +246,9 @@ export const ManualPaySubmitDto = z
     note: optionalText(500),
   })
   .superRefine((v, ctx) => {
+    if (v.provider !== 'BANK' && normalizeBdMobile(v.senderNumber) === null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['senderNumber'], message: 'Enter a valid Bangladeshi mobile number (01XXXXXXXXX)' });
+    }
     if (v.kind === 'INVOICE' && !v.invoiceId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['invoiceId'], message: 'Choose the bill you paid' });
     if (v.kind === 'SMS_PACK' && !v.packId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['packId'], message: 'Choose the SMS pack you paid for' });
   });

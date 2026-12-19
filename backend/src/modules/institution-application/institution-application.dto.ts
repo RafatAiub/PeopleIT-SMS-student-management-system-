@@ -2,7 +2,7 @@ import { z } from 'zod';
 // Single source of truth for BD phone rules — see utils/phone.ts. The mobile
 // validator used to be duplicated here and in the frontend apply page; now
 // that the same number is a login identifier, both sides must agree exactly.
-import { optionalBdMobileSchema, institutionPhoneSchema } from '../../utils/phone';
+import { bdMobileSchema, optionalBdMobileSchema, institutionPhoneSchema } from '../../utils/phone';
 
 export const SubmitApplicationDto = z.object({
   institutionName: z
@@ -80,3 +80,25 @@ export const RejectApplicationDto = z.object({
 });
 
 export type RejectApplicationDtoType = z.infer<typeof RejectApplicationDto>;
+
+// 2026-12-20: public self-serve sign-up (no approval). Same name/code rules as the application form.
+const personName = (label: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, `${label} is required`)
+    .max(100, `${label} must not exceed 100 characters`)
+    .refine((val) => /^[a-zA-Z\s\-']*$/.test(val), { message: `${label} should only contain letters, spaces, hyphens, and apostrophes` });
+
+export const SignupDto = z.object({
+  institutionName: SubmitApplicationDto.shape.institutionName,
+  slug: SubmitApplicationDto.shape.slug,
+  firstName: personName('First name'),
+  lastName: personName('Last name'),
+  email: SubmitApplicationDto.shape.applicantEmail,
+  phone: bdMobileSchema,
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128, 'Password is too long'),
+  wantTrial: z.boolean().optional().default(false),
+});
+
+export type SignupDtoType = z.infer<typeof SignupDto>;

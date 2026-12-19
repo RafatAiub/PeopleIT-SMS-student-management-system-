@@ -14,11 +14,13 @@ import { recordManualCreditInTx } from '../sms-credits/smsCredits.payments';
 import { duePaisa, formatTaka, paisaToDecimalString, paisaToNumber, toPaisa, UNPAID_STATUSES } from './platformBilling.logic';
 import { recordManualPaymentInTx } from './platformBilling.payments';
 import { afterSettlement } from './platformBilling.service';
+import { downgradeIfStillUnpaid, restoreAfterPayment } from './selfServe.service';
 import { sendPaymentReceipt, resolveBillingContacts } from './platformBilling.reminders';
 import { actorName, isUniqueViolation, writeAudit } from './platformBilling.shared';
 import {
   amountProblem,
   availableProviders,
+  bankSenderProblem,
   DEFAULT_INSTRUCTIONS_BN,
   DEFAULT_INSTRUCTIONS_EN,
   isValidTrxId,
@@ -62,6 +64,7 @@ async function loadSettings() {
 function numberFor(s: NonNullable<Awaited<ReturnType<typeof loadSettings>>>, p: ManualProvider) {
   if (p === 'BKASH') return { number: s.bkashNumber, type: s.bkashType };
   if (p === 'NAGAD') return { number: s.nagadNumber, type: s.nagadType };
+  if (p === 'BANK') return { number: s.bankAccountNumber, type: s.bankName };
   return { number: s.rocketNumber, type: s.rocketType };
 }
 
@@ -76,6 +79,10 @@ export async function getAdminSettings() {
     nagadType: s?.nagadType ?? 'PERSONAL',
     rocketNumber: s?.rocketNumber ?? null,
     rocketType: s?.rocketType ?? 'PERSONAL',
+    bankName: s?.bankName ?? null,
+    bankAccountName: s?.bankAccountName ?? null,
+    bankAccountNumber: s?.bankAccountNumber ?? null,
+    bankBranch: s?.bankBranch ?? null,
     instructionsEn: s?.instructionsEn ?? null,
     instructionsBn: s?.instructionsBn ?? null,
     defaultInstructionsEn: DEFAULT_INSTRUCTIONS_EN,
@@ -94,6 +101,10 @@ export async function updateSettings(actorUserId: string, dto: ManualPaySettings
     nagadType: dto.nagadType ?? 'PERSONAL',
     rocketNumber: dto.rocketNumber ? dto.rocketNumber.replace(/[\s-]/g, '') : null,
     rocketType: dto.rocketType ?? 'PERSONAL',
+    bankName: dto.bankName || null,
+    bankAccountName: dto.bankAccountName || null,
+    bankAccountNumber: dto.bankAccountNumber || null,
+    bankBranch: dto.bankBranch || null,
     instructionsEn: dto.instructionsEn || null,
     instructionsBn: dto.instructionsBn || null,
     updatedById: actorUserId,
@@ -122,7 +133,13 @@ export async function getSchoolOptions() {
   return {
     enabled: providers.length > 0,
     providers: s
-      ? providers.map((p) => ({ provider: p, label: PROVIDER_LABEL[p], ...numberFor(s, p), trxHint: TRX_HINT[p] }))
+      ? providers.map((p) => ({
+          provider: p,
+          label: PROVIDER_LABEL[p],
+          ...numberFor(s, p),
+          trxHint: TRX_HINT[p],
+          ...(p === 'BANK' ? { bankName: s.bankName, accountName: s.bankAccountName, branch: s.bankBranch } : {}),
+        }))
       : [],
     instructionsEn: s?.instructionsEn || DEFAULT_INSTRUCTIONS_EN,
     instructionsBn: s?.instructionsBn || DEFAULT_INSTRUCTIONS_BN,
@@ -231,7 +248,14 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
   }
   const trxId = normalizeTrxId(dto.trxId);
   if (!isValidTrxId(provider, trxId)) throw new BadRequestError(`This does not look like a ${PROVIDER_LABEL[provider]} TrxID (${TRX_HINT[provider]})`);
-  const sender = normalizeBdMobile(dto.senderNumber);
+  let sender: string | null;
+  if (provider === 'BANK') {
+    const problem = bankSenderProblem(dto.senderNumber);
+    if (problem) throw new BadRequestError(problem);
+    sender = dto.senderNumber.trim();
+  } else {
+    sender = normalizeBdMobile(dto.senderNumber);
+  }
   if (!sender) throw new BadRequestError('Enter a valid Bangladeshi mobile number (01XXXXXXXXX)');
   const paidAt = parseDhakaDateTime(dto.paidAt);
   if (!paidAt) throw new BadRequestError('Enter when you paid (date and time)');
@@ -307,6 +331,8 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
     metadata: { kind: row.kind, provider, trxId, amount: paisaToNumber(amount), invoiceNumber: row.invoiceNumber, packId: row.packId },
   });
   notifySuperAdminsOfSubmission(row).catch((e) => logger.error('P1b: super-admin notice failed', { id: row.id, error: (e as Error).message }));
+  // Self-serve: paying a bill puts a school that dropped to Free back on the paid plan at once (checked later).
+  if (row.kind === 'INVOICE' && row.invoiceId) await restoreAfterPayment(institutionId, row.invoiceId);
   return view(row);
 }
 
@@ -468,7 +494,9 @@ export async function reject(actorUserId: string, id: string, reason: string, no
     throw new ConflictError('This submission was already approved');
   }
   notifySchoolOfDecision(sub, 'REJECTED', { reason }).catch((e) => logger.error('P1b: school rejection notice failed', { id, error: (e as Error).message }));
-  return { id, status: 'REJECTED' as const, alreadyProcessed: false };
+  // Self-serve: "Not received" on a bill already past due moves the school to Free now.
+  const movedToFree = sub.kind === 'INVOICE' && sub.invoiceId ? await downgradeIfStillUnpaid(sub.institutionId, sub.invoiceId, actorUserId, now) : false;
+  return { id, status: 'REJECTED' as const, alreadyProcessed: false, movedToFree };
 }
 
 // ── Notifications ───────────────────────────────────────────────────────────

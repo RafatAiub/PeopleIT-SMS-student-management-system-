@@ -3,7 +3,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { UserRole } from '@prisma/client';
-import { SubmitApplicationDto, RejectApplicationDto } from './institution-application.dto';
+import { SubmitApplicationDto, RejectApplicationDto, SignupDto } from './institution-application.dto';
 import * as applicationController from './institution-application.controller';
 import { requireTurnstile } from './turnstile'; // P7
 
@@ -18,6 +18,9 @@ router.post(
   validate({ body: SubmitApplicationDto }),
   applicationController.submitApplication
 );
+
+// 2026-12-20: self-serve sign-up from the website (no approval). Same bot protection.
+router.post('/signup', requireTurnstile, validate({ body: SignupDto }), applicationController.signup);
 
 // Review queue — Super Admin only
 router.get('/', authenticate, requireRole(UserRole.SUPER_ADMIN), applicationController.listApplications);

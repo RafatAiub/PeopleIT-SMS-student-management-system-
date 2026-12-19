@@ -117,6 +117,36 @@ export function effectiveDueDate(period: string, dueDay: number, now: Date): Dat
   return regular;
 }
 
+// ── Self-serve trial (2026-12-20) ───────────────────────────────────────────
+
+export const TRIAL_DAYS = 30;
+export const FIRST_BILL_GRACE_DAYS = 7;
+
+/** Dhaka midnight TRIAL_DAYS after today: the day the trial ends and billing starts. */
+export function trialEndDate(now: Date): Date {
+  const p = dhakaParts(now);
+  return new Date(dhakaMidnight(p.year, p.month, p.day).getTime() + TRIAL_DAYS * DAY_MS);
+}
+
+/** A Dhaka day as a @db.Date value (UTC midnight of that calendar date). */
+export function asDbDate(d: Date): Date {
+  const p = dhakaParts(d);
+  return new Date(Date.UTC(p.year, p.month - 1, p.day));
+}
+
+/**
+ * Due date for a new invoice. In the month the service starts (the trial
+ * end), the bill is never due sooner than FIRST_BILL_GRACE_DAYS after it.
+ */
+export function firstBillDueDate(period: string, dueDay: number, serviceStart: Date | null, now: Date): Date {
+  const normal = effectiveDueDate(period, dueDay, now);
+  if (!serviceStart || periodOf(serviceStart) !== period) return normal;
+  // serviceStart may be a @db.Date (UTC midnight) or a Dhaka midnight: use its Dhaka day.
+  const s = dhakaParts(serviceStart);
+  const graceEnd = new Date(dhakaMidnight(s.year, s.month, s.day).getTime() + FIRST_BILL_GRACE_DAYS * DAY_MS);
+  return graceEnd.getTime() > normal.getTime() ? graceEnd : normal;
+}
+
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_BN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 

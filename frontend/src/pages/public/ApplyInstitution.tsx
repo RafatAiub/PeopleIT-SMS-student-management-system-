@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Building2, User, Mail, Phone, MapPin, MessageSquare, CheckCircle2, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Building2, User, Mail, Phone, Lock, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { institutionApplicationApi } from '../../api/institutionApplication.api';
+import { authApi } from '../../api/auth.api';
+import { useAuthStore } from '../../store/authStore';
 import { LogoMark } from '../../components/common/LogoMark';
 import { LanguageToggle } from './LanguageToggle';
 import { ConsentCheckbox, LegalFooterLinks } from '../legal/LegalLinks';
@@ -40,26 +42,6 @@ const validateBDMobileNumber = (phone: string): string | null => {
   return null;
 };
 
-const validateInstitutionPhone = (phone: string): string | null => {
-  if (!phone.trim()) return null;
-
-  const digitsOnly = phone.replace(/\D/g, '');
-
-  if (digitsOnly.length < 7) {
-    return 'Phone number must have at least 7 digits';
-  }
-
-  if (!/^[+]?[0-9\s()-]*$/.test(phone)) {
-    return 'Phone number can only contain digits, +, -, (), and spaces';
-  }
-
-  if (phone.length > 25) {
-    return 'Phone number is too long';
-  }
-
-  return null;
-};
-
 const validateInstitutionName = (name: string): string | null => {
   const trimmed = name.trim();
   if (!trimmed || trimmed.length < 2) return 'Institution name must be at least 2 characters';
@@ -85,324 +67,190 @@ const validateName = (name: string, fieldName: string): string | null => {
   return null;
 };
 
+// 2026-12-20: self-serve sign-up. The school is created on the Free plan at
+// once (no approval); "Start my 30-day free trial" also turns on the paid plan.
+// The admin is then signed in with the same email + password + school code.
 const ApplyInstitution = () => {
   const t = useT();
-  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const setAuth = useAuthStore((s) => s.setAuth);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [rateLimitMessage, setRateLimitMessage] = useState<string | null>(null);
-  const [notAuthorized, setNotAuthorized] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
+  const [wantTrial, setWantTrial] = useState(params.get('plan') !== 'free');
   const [formData, setFormData] = useState({
     institutionName: '',
     slug: '',
-    address: '',
+    firstName: '',
+    lastName: '',
+    email: '',
     phone: '',
-    applicantFirstName: '',
-    applicantLastName: '',
-    applicantEmail: '',
-    applicantPhone: '',
-    message: '',
+    password: '',
+    confirm: '',
   });
+  const set = (k: keyof typeof formData, v: string) => setFormData((f) => ({ ...f, [k]: v }));
 
   const validate = () => {
     const errs: Record<string, string> = {};
-
-    const institutionNameError = validateInstitutionName(formData.institutionName);
-    if (institutionNameError) errs.institutionName = institutionNameError;
-
-    const eeinError = validateEIIN(formData.slug);
-    if (eeinError) errs.slug = eeinError;
-
-    const firstNameError = validateName(formData.applicantFirstName, 'First name');
-    if (firstNameError) errs.applicantFirstName = firstNameError;
-
-    const lastNameError = validateName(formData.applicantLastName, 'Last name');
-    if (lastNameError) errs.applicantLastName = lastNameError;
-
-    if (!formData.applicantEmail.trim() || !EMAIL_PATTERN.test(formData.applicantEmail.trim())) {
-      errs.applicantEmail = 'Please enter a valid email address (e.g., name@example.com)';
+    const nameErr = validateInstitutionName(formData.institutionName);
+    if (nameErr) errs.institutionName = nameErr;
+    const eiinErr = validateEIIN(formData.slug);
+    if (eiinErr) errs.slug = eiinErr;
+    const first = validateName(formData.firstName, 'First name');
+    if (first) errs.firstName = first;
+    const last = validateName(formData.lastName, 'Last name');
+    if (last) errs.lastName = last;
+    if (!formData.email.trim() || !EMAIL_PATTERN.test(formData.email.trim())) {
+      errs.email = 'Please enter a valid email address (e.g., name@example.com)';
     }
-
-    const phoneError = validateInstitutionPhone(formData.phone);
-    if (phoneError) errs.phone = phoneError;
-
-    const applicantPhoneError = validateBDMobileNumber(formData.applicantPhone);
-    if (applicantPhoneError) errs.applicantPhone = applicantPhoneError;
-
+    if (!formData.phone.trim()) errs.phone = 'Mobile number is required';
+    else {
+      const phoneErr = validateBDMobileNumber(formData.phone);
+      if (phoneErr) errs.phone = phoneErr;
+    }
+    if (formData.password.length < 8) errs.password = 'Password must be at least 8 characters';
+    if (formData.confirm !== formData.password) errs.confirm = 'Passwords do not match';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setRateLimitMessage(null);
-    setNotAuthorized(false);
-    if (!consent) return;
-    if (!validate()) return;
-
+    setFormError(null);
+    if (!consent || !validate()) return;
     setSubmitting(true);
+    const email = formData.email.trim().toLowerCase();
+    const slug = formData.slug.trim();
     try {
-      await institutionApplicationApi.submit({
+      await institutionApplicationApi.signup({
         institutionName: formData.institutionName.trim(),
-        slug: formData.slug.trim(),
-        address: formData.address.trim() || undefined,
-        phone: formData.phone.trim() || undefined,
-        applicantFirstName: formData.applicantFirstName.trim(),
-        applicantLastName: formData.applicantLastName.trim(),
-        applicantEmail: formData.applicantEmail.trim().toLowerCase(),
-        applicantPhone: formData.applicantPhone.trim() || undefined,
-        message: formData.message.trim() || undefined,
+        slug,
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email,
+        phone: formData.phone.trim(),
+        password: formData.password,
+        wantTrial,
       });
-      setSubmitted(true);
     } catch (err: any) {
-      const code = err.response?.data?.errors?.code;
-      if (code === 'EMAIL_NOT_AUTHORIZED' || err.response?.status === 401) {
-        // B042: shown on the form itself (EN + BN), never a redirect.
-        setNotAuthorized(true);
-      } else if (err.response?.status === 429) {
-        // The rate limiter's own message is already a friendly, specific
-        // sentence (see backend/src/app.ts applicationLimiter) — keep it
-        // visible inline rather than letting it disappear as a passing toast.
-        setRateLimitMessage(err.response?.data?.message || 'Too many applications submitted. Please try again later.');
-      } else {
-        toast.error(err.response?.data?.message || 'Failed to submit application');
+      const res = err.response;
+      const fieldMsg = Array.isArray(res?.data?.errors) ? res.data.errors[0]?.message : null;
+      setFormError(fieldMsg || res?.data?.message || t('Could not create your account. Please try again.'));
+      setSubmitting(false);
+      return;
+    }
+    try {
+      const result = await authApi.login({ identifier: email, password: formData.password, institutionCode: slug });
+      if ('requires2FA' in result) {
+        navigate('/login');
+        return;
       }
+      setAuth(result.user, result.accessToken, result.refreshToken);
+      toast.success(wantTrial ? t('Your school is ready. Your 30-day free trial has started.') : t('Your school is ready.'));
+      navigate('/dashboard');
+    } catch {
+      // The account exists; only the automatic sign-in failed.
+      toast.success(t('Your school is ready. Please sign in.'));
+      navigate('/login');
     } finally {
       setSubmitting(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-surface-900 flex items-center justify-center p-4 transition-colors duration-300">
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary-500/20 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-500/20 blur-[120px]" />
+  const field = (
+    key: keyof typeof formData,
+    label: string,
+    opts: { type?: string; placeholder?: string; icon?: React.ReactNode; mono?: boolean; autoComplete?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'] } = {},
+  ) => (
+    <div>
+      <label htmlFor={`su-${key}`} className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+        {label} *
+      </label>
+      <div className="relative">
+        {opts.icon}
+        <input
+          id={`su-${key}`}
+          type={opts.type ?? 'text'}
+          value={formData[key]}
+          autoComplete={opts.autoComplete}
+          inputMode={opts.inputMode}
+          onChange={(e) => set(key, key === 'slug' ? e.target.value.replace(/\D/g, '') : e.target.value)}
+          placeholder={opts.placeholder}
+          aria-invalid={!!errors[key]}
+          className={`input-field ${opts.icon ? 'pl-10' : ''} ${opts.mono ? 'font-mono' : ''} ${errors[key] ? 'border-red-500' : ''}`}
+        />
       </div>
+      {errors[key] && <span className="text-xs text-red-600 mt-1 block">{t(errors[key])}</span>}
+    </div>
+  );
+  const icon = (I: React.ElementType) => <I className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />;
 
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-surface-900 flex items-center justify-center p-4">
       <LanguageToggle />
-
-      <div className="relative z-10 w-full max-w-lg animate-in fade-in slide-in-from-bottom-4 duration-300">
+      <div className="relative z-10 w-full max-w-lg">
         <div className="text-center mb-8">
-          <LogoMark className="w-14 h-14 mx-auto mb-4 shadow-lg" />
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-2">
-            {t('Register Your Institution')}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm font-medium">
-            {t('Apply to join PeopleNIT SMS. Our team will review your application.')}
-          </p>
+          <LogoMark className="w-14 h-14 mx-auto mb-4" />
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-2">{t('Create your school account')}</h1>
+          <p className="text-slate-600 dark:text-slate-400 text-sm">{t('Ready in a minute. No approval needed.')}</p>
         </div>
 
-        <div className="glass-card p-6 sm:p-8 relative overflow-hidden animate-fadeIn">
-          {submitted ? (
-            <div className="text-center py-6 space-y-4">
-              <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto" />
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t('Application Submitted!')}</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
-                {t('Thank you. Our Super Admin will review your application and contact')}{' '}
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{formData.applicantEmail}</span>{' '}
-                {t("with a link to set your password once it's approved.")}
-              </p>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline mt-2"
-              >
-                <ArrowLeft className="w-4 h-4" /> {t('Back to Login')}
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {notAuthorized && (
-                <div
-                  role="alert"
-                  data-testid="apply-not-authorized"
-                  className="flex items-start gap-2.5 rounded-xl border border-red-300/60 bg-red-50 dark:bg-red-500/10 dark:border-red-500/30 p-3.5 text-red-800 dark:text-red-300"
-                >
-                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-                  <p className="text-xs font-medium leading-relaxed">
-                    {t('This email is not yet approved to apply. Contact PeopleNIT to request access:')}{' '}
-                    <a href="mailto:sales@peopleit.io" className="underline font-semibold">sales@peopleit.io</a>
-                  </p>
-                </div>
-              )}
-              {rateLimitMessage && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/30 p-3.5 text-amber-800 dark:text-amber-300"
-                >
-                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-                  <p className="text-xs font-medium leading-relaxed">{rateLimitMessage}</p>
-                </div>
-              )}
-
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                {t('Institution Details')}
-              </h3>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Institution Name')} *</label>
-                <div className="relative">
-                  <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={formData.institutionName}
-                    onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
-                    placeholder={t('e.g. Government Science College')}
-                    className={`input-field pl-10 ${errors.institutionName ? 'border-red-500' : ''}`}
-                  />
-                </div>
-                {errors.institutionName && <span className="text-xs text-red-500 mt-1 block">{t(errors.institutionName)}</span>}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Institution Code / EIIN')} *</label>
-                <input
-                  type="text"
-                  value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value.replace(/\D/g, '') })}
-                  placeholder="e.g. 102030"
-                  className={`input-field font-mono ${errors.slug ? 'border-red-500' : ''}`}
-                />
-                {errors.slug && <span className="text-xs text-red-500 mt-1 block">{t(errors.slug)}</span>}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Address')}</label>
-                <div className="relative">
-                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder={t('City, District')}
-                    className="input-field pl-10"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Institution Phone')}</label>
-                <div className="relative">
-                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="e.g., +880-2-1234567 or 02-1234567"
-                    className={`input-field pl-10 ${errors.phone ? 'border-red-500' : ''}`}
-                  />
-                </div>
-                {errors.phone ? (
-                  <span className="text-xs text-red-500 mt-1 block">{t(errors.phone)}</span>
-                ) : (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                    {t('Landline or mobile with area code (7+ digits)')}
-                  </p>
-                )}
-              </div>
-
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider pt-2">
-                {t('Your Contact Details')}
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('First Name')} *</label>
-                  <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="text"
-                      value={formData.applicantFirstName}
-                      onChange={(e) => setFormData({ ...formData, applicantFirstName: e.target.value })}
-                      placeholder={t('First Name')}
-                      className={`input-field pl-10 ${errors.applicantFirstName ? 'border-red-500' : ''}`}
-                    />
-                  </div>
-                  {errors.applicantFirstName && <span className="text-xs text-red-500 mt-1 block">{t(errors.applicantFirstName)}</span>}
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Last Name')} *</label>
-                  <input
-                    type="text"
-                    value={formData.applicantLastName}
-                    onChange={(e) => setFormData({ ...formData, applicantLastName: e.target.value })}
-                    placeholder={t('Last Name')}
-                    className={`input-field ${errors.applicantLastName ? 'border-red-500' : ''}`}
-                  />
-                  {errors.applicantLastName && <span className="text-xs text-red-500 mt-1 block">{t(errors.applicantLastName)}</span>}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Email Address')} *</label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="email"
-                    value={formData.applicantEmail}
-                    onChange={(e) => setFormData({ ...formData, applicantEmail: e.target.value })}
-                    placeholder="you@school.edu.bd"
-                    className={`input-field pl-10 ${errors.applicantEmail ? 'border-red-500' : ''}`}
-                  />
-                </div>
-                {errors.applicantEmail && <span className="text-xs text-red-500 mt-1 block">{t(errors.applicantEmail)}</span>}
-                <p className="text-[11px] text-slate-500 mt-1">
-                  {t("We'll contact you here with your login credentials once your application is approved.")}
+        <div className="glass-card p-6 sm:p-8">
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {formError && (
+              <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-300/60 bg-red-50 dark:bg-red-500/10 dark:border-red-500/30 p-3.5 text-red-800 dark:text-red-300">
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                <p className="text-xs font-medium leading-relaxed">
+                  {t(formError)}{' '}
+                  {/already has an account/.test(formError) && (
+                    <Link to="/login" className="underline font-semibold">
+                      {t('Sign in')}
+                    </Link>
+                  )}
                 </p>
               </div>
+            )}
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Your Mobile Number')} *</label>
-                <div className="relative">
-                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={formData.applicantPhone}
-                    onChange={(e) => setFormData({ ...formData, applicantPhone: e.target.value })}
-                    placeholder="01700000000 or +8801700000000"
-                    className={`input-field pl-10 ${errors.applicantPhone ? 'border-red-500' : ''}`}
-                  />
-                </div>
-                {errors.applicantPhone ? (
-                  <span className="text-xs text-red-500 mt-1 block">{t(errors.applicantPhone)}</span>
-                ) : (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                    {t('Bangladesh mobile number (e.g., 01700000000 or +8801700000000)')}
-                  </p>
-                )}
-              </div>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t('Your school')}</h2>
+            {field('institutionName', t('Institution Name'), { icon: icon(Building2), placeholder: t('e.g. Government Science College') })}
+            {field('slug', t('Institution Code / EIIN'), { mono: true, inputMode: 'numeric', placeholder: 'e.g. 102030' })}
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Message (optional)')}</label>
-                <div className="relative">
-                  <MessageSquare className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
-                  <textarea
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder={t("Anything else you'd like us to know?")}
-                    rows={3}
-                    className="input-field pl-10 resize-none"
-                  />
-                </div>
-              </div>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white pt-2">{t('You (the school admin)')}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {field('firstName', t('First Name'), { icon: icon(User), autoComplete: 'given-name' })}
+              {field('lastName', t('Last Name'), { autoComplete: 'family-name' })}
+            </div>
+            {field('email', t('Email Address'), { type: 'email', icon: icon(Mail), placeholder: 'you@school.edu.bd', autoComplete: 'email' })}
+            {field('phone', t('Your Mobile Number'), { icon: icon(Phone), inputMode: 'tel', placeholder: '01700000000', autoComplete: 'tel' })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {field('password', t('Password'), { type: 'password', icon: icon(Lock), autoComplete: 'new-password' })}
+              {field('confirm', t('Confirm password'), { type: 'password', autoComplete: 'new-password' })}
+            </div>
 
-              <ConsentCheckbox checked={consent} onChange={setConsent} />
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 cursor-pointer">
+              <input type="checkbox" className="mt-0.5 h-4 w-4" checked={wantTrial} onChange={(e) => setWantTrial(e.target.checked)} />
+              <span className="text-sm">
+                <span className="block font-semibold text-slate-900 dark:text-white">{t('Start my 30-day free trial of the paid plan')}</span>
+                <span className="block text-xs text-slate-600 dark:text-slate-400">
+                  {t('Every feature for 30 days. Pay by bKash, Nagad or bank after that, or stay on the Free plan (up to 50 students).')}
+                </span>
+              </span>
+            </label>
 
-              <button
-                type="submit"
-                disabled={submitting || !consent}
-                className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {submitting ? t('Submitting…') : t('Submit Application')}
-              </button>
+            <ConsentCheckbox checked={consent} onChange={setConsent} />
 
-              <p className="text-center">
-                <Link to="/login" className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
-                  {t('Already have an account? Sign in')}
-                </Link>
-              </p>
-            </form>
-          )}
+            <button type="submit" disabled={submitting || !consent} className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+              {submitting ? t('Creating your account…') : t('Create account')}
+            </button>
+
+            <p className="text-center">
+              <Link to="/login" className="text-xs font-medium text-slate-700 dark:text-slate-300 underline">
+                {t('Already have an account? Sign in')}
+              </Link>
+            </p>
+          </form>
         </div>
         <LegalFooterLinks className="mt-5" />
       </div>

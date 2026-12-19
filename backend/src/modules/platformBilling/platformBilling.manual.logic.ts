@@ -3,8 +3,8 @@
 // in tests/p1b-manual-pay.test.ts.
 // =============================================================================
 
-export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET';
-export const MANUAL_PROVIDERS: readonly ManualProvider[] = ['BKASH', 'NAGAD', 'ROCKET'];
+export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET' | 'BANK';
+export const MANUAL_PROVIDERS: readonly ManualProvider[] = ['BKASH', 'NAGAD', 'ROCKET', 'BANK'];
 export type ReceiverType = 'PERSONAL' | 'MERCHANT' | 'AGENT';
 export const RECEIVER_TYPES: readonly ReceiverType[] = ['PERSONAL', 'MERCHANT', 'AGENT'];
 
@@ -13,18 +13,21 @@ export const RECEIVER_TYPES: readonly ReceiverType[] = ['PERSONAL', 'MERCHANT', 
  *  - bKash: 10 letters/digits (e.g. 9GH4K2L1MZ)
  *  - Nagad: 8–10 letters/digits (e.g. 71FTXH2K)
  *  - Rocket: 8–12 digits
+ *  - Bank transfer: the bank's reference, 4–30 letters/digits
  * Deliberately a little lenient — the super-admin still checks the statement.
  */
 const TRX_RE: Record<ManualProvider, RegExp> = {
   BKASH: /^[A-Z0-9]{10}$/,
   NAGAD: /^[A-Z0-9]{8,10}$/,
   ROCKET: /^[0-9]{8,12}$/,
+  BANK: /^[A-Z0-9]{4,30}$/,
 };
 
 export const TRX_HINT: Record<ManualProvider, string> = {
   BKASH: '10 letters/digits, e.g. 9GH4K2L1MZ',
   NAGAD: '8–10 letters/digits, e.g. 71FTXH2K',
   ROCKET: '8–12 digits',
+  BANK: 'the bank reference, 4–30 letters/digits',
 };
 
 /** Upper-cases and strips spaces/dashes the way people copy a TrxID. */
@@ -38,11 +41,12 @@ export function isValidTrxId(provider: ManualProvider, raw: string): boolean {
   return TRX_RE[provider].test(v) && /\d/.test(v);
 }
 
-export const PROVIDER_LABEL: Record<ManualProvider, string> = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket' };
+export const PROVIDER_LABEL: Record<ManualProvider, string> = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket', BANK: 'Bank transfer' };
 
 /** PlatformPayment.method used when a submission is approved. */
-export function platformMethodFor(provider: ManualProvider): 'BKASH_PERSONAL' | 'NAGAD_PERSONAL' | 'OTHER' {
+export function platformMethodFor(provider: ManualProvider): 'BKASH_PERSONAL' | 'NAGAD_PERSONAL' | 'BANK_TRANSFER' | 'OTHER' {
   if (provider === 'BKASH') return 'BKASH_PERSONAL';
+  if (provider === 'BANK') return 'BANK_TRANSFER';
   if (provider === 'NAGAD') return 'NAGAD_PERSONAL';
   return 'OTHER';
 }
@@ -107,6 +111,7 @@ export interface ManualSettingsShape {
   bkashNumber: string | null;
   nagadNumber: string | null;
   rocketNumber: string | null;
+  bankAccountNumber?: string | null;
 }
 
 /** Providers a school can pay with right now (enabled + a number set). */
@@ -116,7 +121,14 @@ export function availableProviders(s: ManualSettingsShape | null): ManualProvide
   if (s.bkashNumber) out.push('BKASH');
   if (s.nagadNumber) out.push('NAGAD');
   if (s.rocketNumber) out.push('ROCKET');
+  if (s.bankAccountNumber) out.push('BANK');
   return out;
+}
+
+/** Bank transfers name the sender (person, firm or account) instead of a mobile number. */
+export function bankSenderProblem(raw: string): string | null {
+  const v = raw.trim();
+  return v.length >= 2 && v.length <= 80 ? null : "Enter the sender's name or account (2–80 characters)";
 }
 
 export const DEFAULT_INSTRUCTIONS_EN = [

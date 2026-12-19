@@ -1,6 +1,7 @@
 import { logger } from '../../utils/logger';
 import { dhakaDayKey, dhakaParts, periodOf } from './platformBilling.logic';
 import { generateForAll, markOverdue } from './platformBilling.service';
+import { downgradeUnpaidSchools } from './selfServe.service';
 import { runDailyReminders } from './platformBilling.reminders';
 import { withAdvisoryLock } from '../../utils/advisoryLock'; // P6 (C2)
 
@@ -29,10 +30,11 @@ let lastReminderDay: string | null = null;
 export async function runBillingCycle(now: Date = new Date()) {
   const generated = await generateForAll(periodOf(now), { now });
   const overdue = await markOverdue(now);
+  const movedToFree = await downgradeUnpaidSchools(now);
   if (generated.created > 0 || overdue > 0) {
     logger.info('Platform billing daily cycle', { period: generated.period, created: generated.created, markedOverdue: overdue });
   }
-  return { generated, overdue };
+  return { generated, overdue, movedToFree };
 }
 
 export function platformBillingTick(now: Date = new Date()): Promise<void>[] {

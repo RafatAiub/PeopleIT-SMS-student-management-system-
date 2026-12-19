@@ -38,7 +38,8 @@ const dhakaLocal = (minutesAgo = 60) => new Date(Date.now() - minutesAgo * 60_00
 
 let seq = 0;
 /** A fresh valid bKash TrxID per call (10 chars, has digits). */
-const bkashTrx = () => `T${Date.now().toString(36).toUpperCase()}${(++seq).toString(36).toUpperCase()}`.padEnd(10, '7').slice(0, 10);
+// Always has digits (a base-36 timestamp can have none, which the server rightly refuses).
+const bkashTrx = () => `T${String(Date.now() % 1e8).padStart(8, "0")}${++seq % 10}`;
 
 describe('P1b pure rules', () => {
   it('validates TrxID formats per provider', () => {

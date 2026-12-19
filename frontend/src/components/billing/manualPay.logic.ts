@@ -9,10 +9,14 @@ const TRX_RE: Record<ManualProvider, RegExp> = {
   BKASH: /^[A-Z0-9]{10}$/,
   NAGAD: /^[A-Z0-9]{8,10}$/,
   ROCKET: /^[0-9]{8,12}$/,
+  BANK: /^[A-Z0-9]{4,30}$/,
 };
 
 export const normalizeTrx = (v: string) => v.replace(/[\s-]+/g, '').toUpperCase();
 export const trxLooksValid = (p: ManualProvider, v: string) => TRX_RE[p].test(normalizeTrx(v)) && /\d/.test(normalizeTrx(v));
+/** How a provider is named in lists. */
+export const providerLabel = (p: ManualProvider) => ({ BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket', BANK: 'Bank transfer' })[p];
+
 export const BD_MOBILE = /^(?:\+?88)?01[3-9]\d{8}$/;
 
 /** Now as a datetime-local value in Asia/Dhaka (UTC+6). */

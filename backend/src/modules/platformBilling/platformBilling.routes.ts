@@ -85,7 +85,10 @@ tenantPlatformBillingRouter.get(
   ...tenant,
   h(async (req, res) => {
     const final = await getFinalAccess(req.tenantId!);
-    successResponse(res, await service.getMyBillingStatus(req.tenantId!, req.user!.role, final));
+    const status = await service.getMyBillingStatus(req.tenantId!, req.user!.role, final);
+    // Plan and bill amounts are for the school admin only (review M-1).
+    const plan = status.isAdmin ? await planUpgrade.planStatus(req.tenantId!) : undefined;
+    successResponse(res, { ...status, plan });
   }),
 );
 
@@ -137,6 +140,18 @@ tenantPlatformBillingRouter.post(
   h(async (req, res) =>
     successResponse(res, await planUpgrade.requestUpgrade(req.tenantId!, req.user!.sub, req.body.note), 'Upgrade request sent', 201),
   ),
+);
+
+// 2026-12-20: self-serve — the school starts its 30-day trial, or goes back to paid.
+tenantPlatformBillingRouter.post(
+  '/trial',
+  ...schoolAdmin,
+  h(async (req, res) => successResponse(res, await planUpgrade.startTrial(req.tenantId!, req.user!.sub), 'Your 30-day free trial has started')),
+);
+tenantPlatformBillingRouter.post(
+  '/upgrade-now',
+  ...schoolAdmin,
+  h(async (req, res) => successResponse(res, await planUpgrade.upgradeNow(req.tenantId!, req.user!.sub), 'You are on the paid plan')),
 );
 
 // ── Super-admin ─────────────────────────────────────────────────────────────

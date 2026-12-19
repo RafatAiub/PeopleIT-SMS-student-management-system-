@@ -20,7 +20,8 @@ jest.setTimeout(180000);
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 const realFetch = global.fetch;
 let seq = 0;
-const bkashTrx = () => `B${Date.now().toString(36).toUpperCase()}${(++seq).toString(36).toUpperCase()}`.padEnd(10, '7').slice(0, 10);
+// Always has digits (a base-36 timestamp can have none, which the server rightly refuses).
+const bkashTrx = () => `B${String(Date.now() % 1e8).padStart(8, "0")}${++seq % 10}`;
 const hourAgo = () => new Date(Date.now() - 3600_000).toISOString();
 
 describe('P1b fee TrxID — pure helpers', () => {

@@ -5900,6 +5900,7 @@ enum ManualPayProvider {
   BKASH
   NAGAD
   ROCKET
+  BANK // 2026-12-20: bank transfer (platform bills only; parent fees refuse it)
 }
 
 enum ManualPayKind {
@@ -5923,6 +5924,11 @@ model PlatformManualPaySettings {
   nagadType      String?
   rocketNumber   String?
   rocketType     String?
+  // 2026-12-20: bank transfer details shown to schools (BANK offered when the account number is set).
+  bankName          String?
+  bankAccountName   String?
+  bankAccountNumber String?
+  bankBranch        String?
   instructionsEn String?  @db.Text
   instructionsBn String?  @db.Text
   updatedById    String?

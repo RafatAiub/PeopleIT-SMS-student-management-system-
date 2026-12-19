@@ -4,7 +4,6 @@ import toast from 'react-hot-toast';
 import { Copy } from 'lucide-react';
 import { Alert, Button, Input, Modal, Select, Textarea } from '../../../components/ui';
 import { formatCurrency, useT } from '../../../i18n';
-import type { ManualProvider } from '../../../api/platformBilling.api';
 import { BD_MOBILE, dhakaNow, manualApiError, normalizeTrx, trxLooksValid } from '../../../components/billing/manualPay.logic';
 import type { InvoiceListItem } from '../types';
 import {
@@ -14,6 +13,7 @@ import {
   feeManualPayApi,
   receivingNumbers,
   type FeeManualSettings,
+  type ManualProvider,
 } from './feeManualPay.api';
 
 const TRX_HINT: Record<ManualProvider, string> = { BKASH: '10 letters/digits', NAGAD: '8–10 letters/digits', ROCKET: '8–12 digits' };
