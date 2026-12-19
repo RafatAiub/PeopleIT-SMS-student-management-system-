@@ -104,6 +104,7 @@ export const bnPricing: Record<string, string> = {
   'Password must be at least 8 characters': 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে',
   'Passwords do not match': 'পাসওয়ার্ড মেলেনি',
   // 2026-12-20 self-serve trial, banner and review wording
+  'Your plan is managed by PeopleNIT. Please call or WhatsApp us.': 'আপনার প্ল্যান PeopleNIT পরিচালনা করে। আমাদের কল বা হোয়াটসঅ্যাপ করুন।',
   'Your 30-day free trial has started': 'আপনার ৩০ দিনের ফ্রি ট্রায়াল শুরু হয়েছে',
   'You are on the paid plan': 'আপনি এখন পেইড প্ল্যানে আছেন',
   'Something went wrong. Please call or WhatsApp us.': 'কিছু একটা সমস্যা হয়েছে। আমাদের কল বা হোয়াটসঅ্যাপ করুন।',

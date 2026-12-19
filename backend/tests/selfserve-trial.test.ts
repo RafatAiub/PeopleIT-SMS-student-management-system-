@@ -99,4 +99,34 @@ describe('self-serve trial', () => {
     expect(p.billingStartMonth).toBe(periodOf(new Date()));
     expect(p.serviceStartDate!.toISOString()).toBe(asDbDate(new Date()).toISOString());
   });
+
+  // Review I-1: only Free schools may switch themselves; negotiated profiles are never overwritten.
+  it('upgrade-now refuses a school with a negotiated (FLAT) profile', async () => {
+    await prisma.institutionBillingProfile.update({ where: { institutionId: fx.institutionId }, data: { pricingModel: 'FLAT', flatAmount: 5000, isActive: false } });
+    const free = await prisma.plan.findUniqueOrThrow({ where: { slug: 'free' } });
+    await prisma.subscription.update({ where: { institutionId: fx.institutionId }, data: { planId: free.id } });
+    const r = await request(app).post('/api/v1/billing/platform/upgrade-now').set(admin()).send({});
+    expect(r.status).toBe(409);
+    const p = await prisma.institutionBillingProfile.findUniqueOrThrow({ where: { institutionId: fx.institutionId } });
+    expect(p.pricingModel).toBe('FLAT');
+    expect(await planSlug()).toBe('free');
+  });
+
+  it('a school on another plan (legacy) cannot start a trial or upgrade itself', async () => {
+    await prisma.institutionBillingProfile.deleteMany({ where: { institutionId: fx.institutionId } });
+    const legacy = await prisma.plan.findUniqueOrThrow({ where: { slug: 'legacy' } });
+    await prisma.subscription.update({ where: { institutionId: fx.institutionId }, data: { planId: legacy.id, status: 'EXPIRED' } });
+    expect((await request(app).post('/api/v1/billing/platform/trial').set(admin()).send({})).status).toBe(409);
+    expect((await request(app).post('/api/v1/billing/platform/upgrade-now').set(admin()).send({})).status).toBe(409);
+    expect(await planSlug()).toBe('legacy');
+    expect(await prisma.institutionBillingProfile.count({ where: { institutionId: fx.institutionId } })).toBe(0);
+  });
+
+  // Review M-1: bill amounts are for admins only.
+  it('status hides plan and bill facts from non-admins', async () => {
+    const teacher = fx.usersByRole[UserRole.TEACHER];
+    const s = await request(app).get('/api/v1/billing/platform/status').set(auth(teacher.token));
+    if (s.status === 200) expect(s.body.data.plan).toBeUndefined();
+    else expect(s.status).toBe(403);
+  });
 });

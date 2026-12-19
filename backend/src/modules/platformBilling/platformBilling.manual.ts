@@ -332,7 +332,7 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
   });
   notifySuperAdminsOfSubmission(row).catch((e) => logger.error('P1b: super-admin notice failed', { id: row.id, error: (e as Error).message }));
   // Self-serve: paying a bill puts a school that dropped to Free back on the paid plan at once (checked later).
-  if (row.kind === 'INVOICE') await restoreAfterPayment(institutionId);
+  if (row.kind === 'INVOICE' && row.invoiceId) await restoreAfterPayment(institutionId, row.invoiceId);
   return view(row);
 }
 

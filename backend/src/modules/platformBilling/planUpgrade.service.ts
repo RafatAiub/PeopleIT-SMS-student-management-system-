@@ -143,11 +143,20 @@ async function setPlan(tx: Tx, institutionId: string, slug: string) {
   await tx.institution.update({ where: { id: institutionId }, data: { trialEndsAt: null } });
 }
 
+const MANAGED_PLAN_MESSAGE = 'Your plan is managed by PeopleNIT. Please call or WhatsApp us.';
+
+/** Self-serve trial and upgrade are only for schools on the Free plan (review I-1). */
+async function assertSelfServeAllowed(db: Tx | typeof prisma, institutionId: string) {
+  const sub = await db.subscription.findUnique({ where: { institutionId }, select: { plan: { select: { slug: true } } } });
+  if (sub && sub.plan.slug !== FREE_PLAN_SLUG) throw new ConflictError(MANAGED_PLAN_MESSAGE);
+}
+
 /** A school admin starts the 30-day free trial of the paid plan. Once per school. */
 export async function startTrial(institutionId: string, userId: string, now: Date = new Date()) {
   const end = trialEndDate(now);
   try {
     await prisma.$transaction(async (tx) => {
+      await assertSelfServeAllowed(tx, institutionId);
       if (await tx.institutionBillingProfile.findUnique({ where: { institutionId }, select: { id: true } })) {
         throw new ConflictError('Your free trial was already used');
       }
@@ -169,8 +178,11 @@ export async function startTrial(institutionId: string, userId: string, now: Dat
 
 /** Back on the paid plan, billed from today. A school that never had a trial gets the trial. */
 export async function upgradeNow(institutionId: string, userId: string, now: Date = new Date()) {
-  const profile = await prisma.institutionBillingProfile.findUnique({ where: { institutionId }, select: { id: true } });
+  const profile = await prisma.institutionBillingProfile.findUnique({ where: { institutionId }, select: { id: true, pricingModel: true } });
   if (!profile) return startTrial(institutionId, userId, now);
+  await assertSelfServeAllowed(prisma, institutionId);
+  // A negotiated price (flat or per-student) is never overwritten by self-serve (review I-1).
+  if (profile.pricingModel !== 'SLAB') throw new ConflictError(MANAGED_PLAN_MESSAGE);
   const unpaid = await prisma.platformInvoice.count({ where: { institutionId, status: { in: UNPAID_STATUSES } } });
   if (unpaid > 0) throw new ConflictError('Please pay your unpaid bill first');
   await prisma.$transaction(async (tx) => {

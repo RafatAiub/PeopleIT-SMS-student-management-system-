@@ -3,7 +3,7 @@
 import request from 'supertest';
 import { UserRole, type PlatformInvoiceStatus } from '@prisma/client';
 import app from '../src/app';
-import { downgradeUnpaidSchools } from '../src/modules/platformBilling/selfServe.service';
+import { downgradeUnpaidSchools, SELF_SERVE_DOWNGRADE_MARK } from '../src/modules/platformBilling/selfServe.service';
 import { prisma, createTestInstitution, cleanupInstitution, disconnectFixtures, InstitutionFixture } from './helpers/fixtures';
 
 jest.setTimeout(180000);
@@ -24,7 +24,7 @@ async function planSlug() {
 }
 
 /** Resets the school: `plan`, a billing profile, and no invoices or submissions. */
-async function reset(plan: 'free' | 'standard', profile: { pricingModel?: 'SLAB' | 'FLAT'; isActive?: boolean } = {}) {
+async function reset(plan: 'free' | 'standard', profile: { pricingModel?: 'SLAB' | 'FLAT'; isActive?: boolean; updatedById?: string | null } = {}) {
   await prisma.manualPaymentSubmission.deleteMany({ where: { institutionId: fx.institutionId } });
   await prisma.platformPayment.deleteMany({ where: { institutionId: fx.institutionId } });
   await prisma.platformInvoice.deleteMany({ where: { institutionId: fx.institutionId } });
@@ -46,13 +46,15 @@ async function reset(plan: 'free' | 'standard', profile: { pricingModel?: 'SLAB'
     dueDay: 10,
     accessOverride: null,
     autoRestrictAfterDays: null,
+    updatedById: profile.updatedById ?? null,
   };
   await prisma.institutionBillingProfile.upsert({ where: { institutionId: fx.institutionId }, create: { institutionId: fx.institutionId, ...data }, update: data });
 }
 
-async function invoice(period: string, status: PlatformInvoiceStatus, dueDate: Date, total = 600) {
+async function invoice(period: string, status: PlatformInvoiceStatus, dueDate: Date, total = 600, extra: { statusReason?: string } = {}) {
   return prisma.platformInvoice.create({
     data: {
+      ...extra,
       institutionId: fx.institutionId, invoiceNumber: `SSD-${fx.slug}-${period}`, period,
       periodStart: new Date(`${period}-01`), periodEnd: new Date(`${period}-28`), issueDate: new Date(dueDate.getTime() - 9 * DAY),
       dueDate, pricingModel: 'SLAB', rate: 30, lines: [], subtotal: total, discount: 0, total,
@@ -138,13 +140,79 @@ describe('drop to Free when unpaid', () => {
 
 describe('back to paid on a TrxID', () => {
   it("TrxID on a free school's unpaid bill → standard at once", async () => {
-    await reset('free', { isActive: false });
+    await reset('free', { isActive: false, updatedById: SELF_SERVE_DOWNGRADE_MARK });
     const inv = await invoice('2026-02', 'OVERDUE', new Date(Date.now() - 3 * DAY));
     expect((await request(app).get(LOCKED).set(admin())).status).toBe(402);
     expect((await submitFor(inv.id, 600)).status).toBe(201);
     expect(await planSlug()).toBe('standard');
     expect((await prisma.institutionBillingProfile.findUniqueOrThrow({ where: { institutionId: fx.institutionId } })).isActive).toBe(true);
     expect((await request(app).get(LOCKED).set(admin())).status).toBe(200);
+  });
+});
+
+// Review fixes (C-1, I-2, I-3).
+describe('pay-on-trust limits', () => {
+  it('C-1: the trial bill is cancelled only once per school', async () => {
+    await reset('standard');
+    await invoice('2025-12', 'CANCELLED', new Date(Date.now() - 60 * DAY), 600, { statusReason: 'Trial ended without payment' });
+    const inv = await invoice('2026-01', 'OVERDUE', new Date(Date.now() - 3 * DAY));
+    await downgradeUnpaidSchools(new Date());
+    expect(await planSlug()).toBe('free');
+    expect((await prisma.platformInvoice.findUniqueOrThrow({ where: { id: inv.id } })).status).toBe('OVERDUE');
+    expect((await request(app).post('/api/v1/billing/platform/upgrade-now').set(admin()).send({})).status).toBe(409);
+  });
+
+  it('I-3: a bill with a TrxID waiting is never cancelled', async () => {
+    await reset('standard');
+    const waiting = await invoice('2026-01', 'DUE', new Date(Date.now() + 2 * DAY));
+    expect((await submitFor(waiting.id, 600)).status).toBe(201);
+    await prisma.platformInvoice.update({ where: { id: waiting.id }, data: { status: 'OVERDUE', dueDate: new Date(Date.now() - 5 * DAY) } });
+    const other = await invoice('2026-02', 'OVERDUE', new Date(Date.now() - 3 * DAY));
+    await downgradeUnpaidSchools(new Date());
+    expect(await planSlug()).toBe('free');
+    expect((await prisma.platformInvoice.findUniqueOrThrow({ where: { id: waiting.id } })).status).toBe('OVERDUE');
+    expect((await prisma.platformInvoice.findUniqueOrThrow({ where: { id: other.id } })).status).toBe('CANCELLED');
+  });
+
+  it('I-2: a TrxID for far less than the bill does not protect it', async () => {
+    await reset('standard');
+    const inv = await invoice('2026-01', 'DUE', new Date(Date.now() + 2 * DAY));
+    expect((await submitFor(inv.id, 1)).status).toBe(201);
+    await prisma.platformInvoice.update({ where: { id: inv.id }, data: { status: 'OVERDUE', dueDate: new Date(Date.now() - 3 * DAY) } });
+    await downgradeUnpaidSchools(new Date());
+    expect(await planSlug()).toBe('free');
+  });
+
+  it('I-2: a TrxID for far less than the bill does not switch the school back on', async () => {
+    await reset('free', { isActive: false, updatedById: SELF_SERVE_DOWNGRADE_MARK });
+    const inv = await invoice('2026-02', 'OVERDUE', new Date(Date.now() - 3 * DAY));
+    expect((await submitFor(inv.id, 1)).status).toBe(201);
+    expect(await planSlug()).toBe('free');
+  });
+
+  it('I-2: after 3 "Not received" on one bill, a new TrxID no longer switches it back on', async () => {
+    await reset('standard');
+    await invoice('2025-12', 'PAID', new Date(Date.now() - 40 * DAY)); // paid before, so the bill stays owed
+    const inv = await invoice('2026-01', 'OVERDUE', new Date(Date.now() - 3 * DAY));
+    const reject = async () => {
+      const sub = await prisma.manualPaymentSubmission.findFirstOrThrow({ where: { institutionId: fx.institutionId, status: 'PENDING' } });
+      expect((await request(app).post(`/api/v1/billing/platform-admin/manual-payments/${sub.id}/reject`).set(sa()).send({ reason: 'Money not received' })).status).toBe(200);
+    };
+    for (let i = 0; i < 3; i++) {
+      expect((await submitFor(inv.id, 600)).status).toBe(201);
+      expect(await planSlug()).toBe('standard');
+      await reject();
+      expect(await planSlug()).toBe('free');
+    }
+    expect((await submitFor(inv.id, 600)).status).toBe(201);
+    expect(await planSlug()).toBe('free');
+  });
+
+  it('I-3: a school PeopleNIT paused by hand is not switched back on by a TrxID', async () => {
+    await reset('free', { isActive: false, updatedById: fx.usersByRole[UserRole.SUPER_ADMIN].userId });
+    const inv = await invoice('2026-02', 'OVERDUE', new Date(Date.now() - 3 * DAY));
+    expect((await submitFor(inv.id, 600)).status).toBe(201);
+    expect(await planSlug()).toBe('free');
   });
 });
 

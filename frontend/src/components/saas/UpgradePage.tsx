@@ -39,8 +39,8 @@ export const UpgradePage: React.FC<Props> = ({ flag, label }) => {
   const [sent, setSent] = useState(false);
   const { data: status } = usePlatformBillingStatus();
   const plan = status?.plan;
-  // Self-serve covers Free schools; a paid school missing a feature still asks PeopleNIT.
-  const selfServe = !!plan && plan.slug !== 'standard';
+  // Self-serve covers Free schools only; any other plan still asks PeopleNIT.
+  const selfServe = plan?.slug === 'free';
 
   const students = ent?.limits?.students?.used ?? 0;
   const price = pricing ? priceForStudents(pricing.slabs, Math.max(students, 1)) : null;

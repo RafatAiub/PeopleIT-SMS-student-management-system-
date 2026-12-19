@@ -14,7 +14,8 @@ import { ENTITLEMENTS_KEY } from './saas.api';
  *   - never had a trial      → "Start 30-day free trial"
  *   - on Free, owes a bill   → "Pay ৳X" (paying by TrxID switches it back on)
  *   - on Free, nothing owed  → "Upgrade now"
- * Renders nothing for a school already on the paid plan, or for non-admins.
+ * Renders nothing unless the school is on the Free plan and the user is an admin
+ * (other plans are managed by PeopleNIT; the server refuses them too).
  */
 export const PlanActions: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
   const t = useT();
@@ -37,7 +38,7 @@ export const PlanActions: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
     },
   });
 
-  if (!status?.isAdmin || !plan || plan.slug === 'standard') return null;
+  if (!status?.isAdmin || !plan || plan.slug !== 'free') return null;
   if (plan.unpaidInvoiceId) {
     return (
       <Link to={`/billing?invoice=${plan.unpaidInvoiceId}`} className="btn-brand">

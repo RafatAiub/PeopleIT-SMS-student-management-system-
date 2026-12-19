@@ -86,7 +86,9 @@ tenantPlatformBillingRouter.get(
   h(async (req, res) => {
     const final = await getFinalAccess(req.tenantId!);
     const status = await service.getMyBillingStatus(req.tenantId!, req.user!.role, final);
-    successResponse(res, { ...status, plan: await planUpgrade.planStatus(req.tenantId!) });
+    // Plan and bill amounts are for the school admin only (review M-1).
+    const plan = status.isAdmin ? await planUpgrade.planStatus(req.tenantId!) : undefined;
+    successResponse(res, { ...status, plan });
   }),
 );
 

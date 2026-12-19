@@ -123,7 +123,7 @@ const PlatformBillingPage: React.FC = () => {
         </Alert>
       )}
 
-      {status?.isAdmin && plan && plan.slug !== 'standard' && (
+      {status?.isAdmin && plan?.slug === 'free' && (
         <Card className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t('You are on the Free plan')}</h2>

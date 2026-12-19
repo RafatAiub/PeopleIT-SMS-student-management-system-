@@ -5,44 +5,66 @@
 // =============================================================================
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
-import { UNPAID_STATUSES } from './platformBilling.logic';
+import { duePaisa, toPaisa, UNPAID_STATUSES } from './platformBilling.logic';
 import { invalidatePlatformAccess } from './platformBilling.access';
 import { writeAudit } from './platformBilling.shared';
 import { FREE_PLAN_SLUG, STANDARD_PLAN_SLUG } from './priceList.service';
 
 const TRIAL_BILL_REASON = 'Trial ended without payment';
+/** Stamped on the billing profile (updatedById) by an automatic drop to Free; a super-admin edit replaces it. */
+export const SELF_SERVE_DOWNGRADE_MARK = 'system:self-serve-downgrade';
 
 async function planId(slug: string): Promise<string> {
   return (await prisma.plan.findUniqueOrThrow({ where: { slug }, select: { id: true } })).id;
 }
 
-/** Overdue bills of this school that have no payment waiting to be checked. */
+/** After this many "Not received" on one bill, a new TrxID no longer switches the school back on. */
+export const MAX_REJECTS_BEFORE_NO_RESTORE = 3;
+
+/** Paisa still owed on each bill, and paisa of TrxIDs waiting to be checked for it. */
+async function pendingCover(institutionId: string, invoiceIds: string[]): Promise<Map<string, number>> {
+  const pending = await prisma.manualPaymentSubmission.findMany({
+    where: { institutionId, status: 'PENDING', invoiceId: { in: invoiceIds } },
+    select: { invoiceId: true, amount: true },
+  });
+  const cover = new Map<string, number>();
+  for (const p of pending) if (p.invoiceId) cover.set(p.invoiceId, (cover.get(p.invoiceId) ?? 0) + toPaisa(p.amount));
+  return cover;
+}
+
+/**
+ * Overdue bills of this school not covered by payments waiting to be checked.
+ * A waiting TrxID protects a bill only when it covers what is still owed (review I-2).
+ */
 async function unprotectedOverdue(institutionId: string, now: Date) {
   const overdue = await prisma.platformInvoice.findMany({
     where: { institutionId, status: 'OVERDUE', dueDate: { lt: now } },
-    select: { id: true },
+    select: { id: true, total: true, paidAmount: true, waivedAmount: true, status: true },
   });
   if (overdue.length === 0) return [];
-  const pending = await prisma.manualPaymentSubmission.findMany({
-    where: { institutionId, status: 'PENDING', invoiceId: { in: overdue.map((i) => i.id) } },
-    select: { invoiceId: true },
-  });
-  const protectedIds = new Set(pending.map((p) => p.invoiceId));
-  return overdue.filter((i) => !protectedIds.has(i.id));
+  const cover = await pendingCover(institutionId, overdue.map((i) => i.id));
+  return overdue.filter((i) => (cover.get(i.id) ?? 0) < duePaisa(i));
 }
 
 /** Puts one school on the Free plan and pauses its billing. */
 export async function downgradeSchool(institutionId: string, reason: string, actorUserId: string | null, now: Date = new Date()): Promise<void> {
   const freeId = await planId(FREE_PLAN_SLUG);
-  const everPaid = await prisma.platformInvoice.count({ where: { institutionId, status: { in: ['PAID', 'PARTIAL'] } } });
+  const [everPaid, trialAlreadyCancelled, waiting] = await Promise.all([
+    prisma.platformInvoice.count({ where: { institutionId, status: { in: ['PAID', 'PARTIAL'] } } }),
+    prisma.platformInvoice.count({ where: { institutionId, statusReason: TRIAL_BILL_REASON } }),
+    prisma.manualPaymentSubmission.findMany({ where: { institutionId, status: 'PENDING', invoiceId: { not: null } }, select: { invoiceId: true } }),
+  ]);
+  const waitingIds = waiting.map((w) => w.invoiceId!);
   let cancelled = 0;
   await prisma.$transaction(async (tx) => {
     await tx.subscription.update({ where: { institutionId }, data: { planId: freeId, status: 'ACTIVE' } });
-    await tx.institutionBillingProfile.update({ where: { institutionId }, data: { isActive: false } });
-    if (everPaid === 0) {
-      // The only bill was the trial bill: the school never agreed to pay, so it owes nothing.
+    // The mark tells restoreAfterPayment this was an automatic drop, not a super-admin pause.
+    await tx.institutionBillingProfile.update({ where: { institutionId }, data: { isActive: false, updatedById: SELF_SERVE_DOWNGRADE_MARK } });
+    if (everPaid === 0 && trialAlreadyCancelled === 0) {
+      // The trial bill: the school never agreed to pay, so it owes nothing. Only once per
+      // school (review C-1), and never a bill with a payment waiting to be checked (review I-3).
       const r = await tx.platformInvoice.updateMany({
-        where: { institutionId, status: { in: UNPAID_STATUSES } },
+        where: { institutionId, status: { in: UNPAID_STATUSES }, id: { notIn: waitingIds } },
         data: { status: 'CANCELLED', statusReason: TRIAL_BILL_REASON, cancelledAt: now },
       });
       cancelled = r.count;
@@ -102,13 +124,24 @@ export async function downgradeIfStillUnpaid(institutionId: string, invoiceId: s
   return true;
 }
 
-/** A free school that sent a TrxID for its unpaid bill is back on the paid plan at once. */
-export async function restoreAfterPayment(institutionId: string): Promise<boolean> {
-  const [profile, sub] = await Promise.all([
-    prisma.institutionBillingProfile.findUnique({ where: { institutionId }, select: { isActive: true, pricingModel: true } }),
+/**
+ * A school the system dropped to Free that sent TrxIDs covering an unpaid bill is
+ * back on the paid plan at once. Not after a super-admin pause, not for a part
+ * payment, and not after repeated "Not received" on that bill (review I-2, I-3).
+ */
+export async function restoreAfterPayment(institutionId: string, invoiceId: string): Promise<boolean> {
+  const [profile, sub, inv, rejects] = await Promise.all([
+    prisma.institutionBillingProfile.findUnique({ where: { institutionId }, select: { isActive: true, pricingModel: true, updatedById: true } }),
     prisma.subscription.findUnique({ where: { institutionId }, select: { plan: { select: { slug: true } } } }),
+    prisma.platformInvoice.findFirst({
+      where: { id: invoiceId, institutionId, status: { in: UNPAID_STATUSES } },
+      select: { id: true, total: true, paidAmount: true, waivedAmount: true, status: true },
+    }),
+    prisma.manualPaymentSubmission.count({ where: { institutionId, invoiceId, status: 'REJECTED' } }),
   ]);
   if (!profile || profile.isActive || profile.pricingModel !== 'SLAB' || sub?.plan.slug !== FREE_PLAN_SLUG) return false;
+  if (profile.updatedById !== SELF_SERVE_DOWNGRADE_MARK || !inv || rejects >= MAX_REJECTS_BEFORE_NO_RESTORE) return false;
+  if (((await pendingCover(institutionId, [inv.id])).get(inv.id) ?? 0) < duePaisa(inv)) return false;
   const standardId = await planId(STANDARD_PLAN_SLUG);
   await prisma.$transaction([
     prisma.subscription.update({ where: { institutionId }, data: { planId: standardId, status: 'ACTIVE' } }),
