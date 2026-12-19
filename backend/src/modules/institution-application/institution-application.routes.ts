@@ -3,7 +3,7 @@ import { authenticate } from '../../middleware/auth.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { UserRole } from '@prisma/client';
-import { SubmitApplicationDto, RejectApplicationDto, SignupDto } from './institution-application.dto';
+import { SubmitApplicationDto, RejectApplicationDto, SignupDto, VerifySignupDto, ResendSignupDto } from './institution-application.dto';
 import * as applicationController from './institution-application.controller';
 import { requireTurnstile } from './turnstile'; // P7
 
@@ -21,6 +21,9 @@ router.post(
 
 // 2026-12-20: self-serve sign-up from the website (no approval). Same bot protection.
 router.post('/signup', requireTurnstile, validate({ body: SignupDto }), applicationController.signup);
+// Step 2 (code from the email) and "send a new code". Own IP limit in rateLimits.ts.
+router.post('/signup/verify', validate({ body: VerifySignupDto }), applicationController.verifySignupCode);
+router.post('/signup/resend', validate({ body: ResendSignupDto }), applicationController.resendSignup);
 
 // Review queue — Super Admin only
 router.get('/', authenticate, requireRole(UserRole.SUPER_ADMIN), applicationController.listApplications);

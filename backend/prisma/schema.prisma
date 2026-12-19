@@ -6350,3 +6350,25 @@ model PlanUpgradeRequest {
   @@index([institutionId])
   @@index([status])
 }
+
+/// 2026-12-20: a self-serve sign-up waiting for its emailed 6-digit code.
+/// Platform-level (no institution exists yet). Nothing is reserved until the
+/// code is confirmed; the school + admin are created from this row then.
+model PendingSignup {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  slug            String?
+  institutionName String
+  firstName       String
+  lastName        String
+  phone           String
+  passwordHash    String
+  wantTrial       Boolean  @default(false)
+  codeHash        String
+  attempts        Int      @default(0)
+  expiresAt       DateTime
+  lastSentAt      DateTime
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+}

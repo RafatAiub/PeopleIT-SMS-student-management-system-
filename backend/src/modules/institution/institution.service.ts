@@ -274,6 +274,8 @@ export async function provisionInstitutionAndAdmin(data: {
   slug: string;
   adminEmail: string;
   adminPassword: string;
+  /** 2026-12-20: already-hashed password (self-serve sign-up keeps only the hash); wins over adminPassword. */
+  adminPasswordHash?: string;
   adminFirstName: string;
   adminLastName: string;
   /** B121: details from the public application, copied onto the profile. */
@@ -309,7 +311,7 @@ export async function provisionInstitutionAndAdmin(data: {
 
   // 3. Create institution and default branch + admin user in transaction
   const rounds = 12;
-  const passwordHash = await bcrypt.hash(data.adminPassword, rounds);
+  const passwordHash = data.adminPasswordHash ?? (await bcrypt.hash(data.adminPassword, rounds));
 
   const TRIAL_DAYS = 14;
 

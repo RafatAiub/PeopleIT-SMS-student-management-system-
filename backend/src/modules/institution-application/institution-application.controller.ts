@@ -3,12 +3,30 @@ import { BadRequestError } from '../../utils/AppError';
 import { Request, Response, NextFunction } from 'express';
 import * as applicationService from './institution-application.service';
 import { successResponse } from '../../utils/response';
-import { selfSignup } from './signup.service';
+import { resendSignupCode, startSignup, verifySignup } from './signup.service';
 
-/** 2026-12-20: public self-serve sign-up — the school exists (Free plan) when this returns. */
+/** 2026-12-20: self-serve sign-up step 1 — emails a 6-digit code; nothing is created yet. */
 export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    successResponse(res, await selfSignup(req.body), 'Your school account is ready', 201);
+    successResponse(res, await startSignup(req.body), 'We sent a 6-digit code to your email', 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Step 2 — the right code creates the school (Free plan, or the 30-day trial). */
+export async function verifySignupCode(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    successResponse(res, await verifySignup(req.body), 'Your school account is ready', 201);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function resendSignup(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await resendSignupCode(req.body);
+    successResponse(res, result, result.message, 200);
   } catch (error) {
     next(error);
   }

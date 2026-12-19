@@ -389,6 +389,21 @@ export function applyRateLimits(app: Express): void {
       devMax: 1000,
       key: ipKey,
       message: 'Too many sign-ups from this IP, please try again later',
+      // Only the form itself; the code steps below have their own limit.
+      skip: (req) => req.path !== '/' && req.path !== '',
+    }),
+  );
+  // 2026-12-20: entering the emailed code and asking for a new one. Each code
+  // also allows only 5 tries and resend is once a minute (signup.service.ts).
+  app.use(
+    ['/api/v1/institution-applications/signup/verify', '/api/v1/institution-applications/signup/resend'],
+    makeLimiter({
+      name: 'inst-signup-code',
+      windowMs: 15 * MIN,
+      max: 30,
+      devMax: 1000,
+      key: ipKey,
+      message: 'Too many tries from this IP, please try again later',
     }),
   );
   app.use(
