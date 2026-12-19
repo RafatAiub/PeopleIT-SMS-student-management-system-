@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { slabFor, slabRangeLabel, type PriceSlab } from './priceList.logic';
 
 // =============================================================================
 // P1 platform billing: pure logic (no I/O). Unit tested in
@@ -167,7 +168,7 @@ export function formatTaka(p: number): string {
 
 // ── Pricing ─────────────────────────────────────────────────────────────────
 
-export type PricingModel = 'FLAT' | 'PER_STUDENT';
+export type PricingModel = 'FLAT' | 'PER_STUDENT' | 'SLAB';
 export type DiscountType = 'PERCENT' | 'FIXED';
 export type FirstMonthMode = 'PRORATE' | 'FREE' | 'FULL';
 
@@ -212,15 +213,21 @@ function line(code: LineCode, description: string, quantity: number, unitPaisa: 
 
 /**
  * Prices one month for one school.
- *   base   = FLAT amount, or rate × active students (PER_STUDENT)
- *   min    = PER_STUDENT only: never below the minimum charge
+ *   base   = FLAT amount, or rate × active students (PER_STUDENT, SLAB)
+ *   min    = PER_STUDENT: never below the minimum charge; SLAB: rate and
+ *            minimum come from the price list slab for the student count
  *   disc   = % of the gross, or a fixed amount (never below zero)
  *   first  = month 0: PRORATE (remaining days of the start month, from
  *            serviceStartDate), FREE, or FULL
  *   free   = the first `freeMonths` billed months (month 0 included) are free
  * Throws when `period` is before the billing start month.
  */
-export function computeInvoiceAmounts(profile: PricingProfile, period: string, studentCount: number): ComputedInvoice {
+export function computeInvoiceAmounts(
+  profile: PricingProfile,
+  period: string,
+  studentCount: number,
+  slabs?: PriceSlab[],
+): ComputedInvoice {
   const monthIndex = monthsBetween(profile.billingStartMonth, period);
   if (monthIndex < 0) throw new Error(`Period ${period} is before the billing start month ${profile.billingStartMonth}`);
 
@@ -233,12 +240,24 @@ export function computeInvoiceAmounts(profile: PricingProfile, period: string, s
     grossPaisa = ratePaisa;
     lines.push(line('BASE', `Monthly service fee (flat), ${periodLabel(period)}`, 1, ratePaisa, ratePaisa));
   } else {
-    ratePaisa = Math.max(0, toPaisa(profile.perStudentRate));
     const count = Math.max(0, Math.trunc(studentCount));
+    let minimum: number;
+    let baseLabel: string;
+    if (profile.pricingModel === 'SLAB') {
+      if (!slabs || slabs.length === 0) throw new Error('A SLAB billing profile needs the price list');
+      const slab = slabFor(slabs, count);
+      ratePaisa = Math.max(0, toPaisa(slab.rate));
+      // A school with no active students owes nothing, even in a slab with a minimum.
+      minimum = count === 0 ? 0 : Math.max(0, toPaisa(slab.minimum));
+      baseLabel = `Active students on the 1st × ৳${formatTaka(ratePaisa)} (${slabRangeLabel(slabs, slab)} students plan), ${periodLabel(period)}`;
+    } else {
+      ratePaisa = Math.max(0, toPaisa(profile.perStudentRate));
+      minimum = Math.max(0, toPaisa(profile.minimumCharge));
+      baseLabel = `Active students on the 1st × rate, ${periodLabel(period)}`;
+    }
     const base = count * ratePaisa;
     grossPaisa = base;
-    lines.push(line('BASE', `Active students on the 1st × rate, ${periodLabel(period)}`, count, ratePaisa, base));
-    const minimum = Math.max(0, toPaisa(profile.minimumCharge));
+    lines.push(line('BASE', baseLabel, count, ratePaisa, base));
     if (minimum > base) {
       lines.push(line('MINIMUM', 'Minimum monthly charge adjustment', 1, minimum - base, minimum - base));
       grossPaisa = minimum;

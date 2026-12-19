@@ -37,6 +37,7 @@ import { recordSessionMeta } from './sessions.service';
 import type { SessionContext } from './sessions.logic';
 import { assertPortalLoginAllowed } from '../fee-dues/restriction.middleware'; // P4
 import { currentTransportMode } from '../email/transport';
+import { isFeatureEnabled } from '../saas/entitlements.service';
 
 // =============================================================================
 // Auth Service — Login, Refresh, Logout
@@ -219,6 +220,8 @@ export async function login(dto: LoginDtoType, ctx?: SessionContext): Promise<Lo
   await assertEmailVerifiedIfRequired(user);
   // P4: school may pause student/guardian portal sign-in for unpaid fees (403 FEE_RESTRICTED). Staff never.
   await assertPortalLoginAllowed(user);
+  // Free plan (2026-12-19): no student/parent portal. Staff are never blocked.
+  await assertPortalIncludedInPlan(user);
 
   // Successful login — clear any accrued failed-attempt state.
   if (user.failedLoginAttempts > 0 || user.lockedUntil) {
@@ -654,6 +657,8 @@ export async function refreshToken(dto: RefreshDtoType, ctx?: SessionContext): P
   }
   // P4: an open student/guardian session ends at the next refresh once sign-in is blocked for fees.
   await assertPortalLoginAllowed(stored.user);
+  // Pricing 2026-12-19: and once the school is on a plan without student/parent sign-in.
+  await assertPortalIncludedInPlan(stored.user);
 
   // Rotate refresh token (revoke old, issue new)
   const newRefreshToken = generateRefreshToken();
@@ -720,3 +725,25 @@ export async function logout(refreshTokenValue: string): Promise<void> {
   }
   // Silently succeed even if token not found (idempotent)
 }
+
+/**
+ * Free-plan schools have no student/parent portal (feature `parent_portal`).
+ * Runs after the password check, so it reveals nothing to a stranger. A broken
+ * entitlement lookup lets the user in, like requireFeature does.
+ */
+async function assertPortalIncludedInPlan(user: { role: string; institutionId: string | null }): Promise<void> {
+  if ((user.role !== 'STUDENT' && user.role !== 'GUARDIAN') || !user.institutionId) return;
+  let enabled = true;
+  try {
+    enabled = (await isFeatureEnabled(user.institutionId, 'parent_portal')).enabled;
+  } catch (e) {
+    logger.error('Portal plan check failed — allowing sign-in', { error: (e as Error).message });
+  }
+  if (!enabled) {
+    throw new AuthRequirementError(
+      'PLAN_FEATURE_LOCKED',
+      'Your school is on the free plan, which does not include student and parent sign-in. Please contact your school.',
+    );
+  }
+}
+

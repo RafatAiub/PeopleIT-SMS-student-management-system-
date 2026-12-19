@@ -9,6 +9,7 @@ import SubscriptionsTab from './billing/SubscriptionsTab';
 import PlatformInvoicesTab from './billing/PlatformInvoicesTab';
 import CollectionsTab from './billing/CollectionsTab';
 import ManualVerificationsTab from './billing/ManualVerificationsTab';
+import PriceListTab from './billing/PriceListTab';
 import { useManualPendingCount } from '@/hooks/usePlatformBilling';
 import { useT } from '@/i18n';
 
@@ -51,6 +52,7 @@ const TABS = [
   { id: 'invoices', label: 'Invoices' },
   { id: 'collections', label: 'Collections' },
   { id: 'verifications', label: 'Pending verifications' }, // P1b
+  { id: 'price-list', label: 'Price list' }, // pricing 2026-12-19
   { id: 'plans', label: 'Plans' },
   { id: 'subscriptions', label: 'Subscriptions' },
   { id: 'analytics', label: 'Analytics' },
@@ -117,6 +119,9 @@ const SubscriptionBillingPortal: React.FC = () => {
       </TabPanel>
       <TabPanel id="verifications" value={tab} idPrefix="billing">
         <ManualVerificationsTab />
+      </TabPanel>
+      <TabPanel id="price-list" value={tab} idPrefix="billing">
+        <PriceListTab />
       </TabPanel>
       <TabPanel id="plans" value={tab} idPrefix="billing">
         <PlansTab plans={plans} loading={plansLoading} onRefresh={fetchPlans} />

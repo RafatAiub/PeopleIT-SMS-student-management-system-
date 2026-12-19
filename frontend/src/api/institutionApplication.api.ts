@@ -1,5 +1,8 @@
 import apiClient from './client';
 
+/** 2026-12-19: the plan a school starts on when approved. */
+export type PlanChoice = 'FREE' | 'PAID_TRIAL' | 'PAID';
+
 export interface InstitutionApplication {
   id: string;
   institutionName: string;
@@ -53,8 +56,8 @@ export const institutionApplicationApi = {
     return data.data;
   },
 
-  approve: async (id: string): Promise<ApproveApplicationResult> => {
-    const { data } = await apiClient.post<any>(`/institution-applications/${id}/approve`);
+  approve: async (id: string, planChoice?: PlanChoice): Promise<ApproveApplicationResult> => {
+    const { data } = await apiClient.post<any>(`/institution-applications/${id}/approve`, planChoice ? { planChoice } : {});
     return data.data;
   },
 

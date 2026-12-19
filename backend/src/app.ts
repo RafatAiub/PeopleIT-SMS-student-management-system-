@@ -43,7 +43,7 @@ import notificationsRouter from './modules/notifications/notifications.routes';
 import idCardRouter from './modules/idcards/idcard.routes';
 import idCardPublicRouter from './modules/idcards/idcard.public.routes';
 import { tenantBillingRouter, superAdminBillingRouter, gatewayBillingRouter } from './modules/billing/billing.routes';
-import { tenantPlatformBillingRouter, adminPlatformBillingRouter, platformGatewayRouter } from './modules/platformBilling/platformBilling.routes';
+import { tenantPlatformBillingRouter, adminPlatformBillingRouter, platformGatewayRouter, publicPricingRouter } from './modules/platformBilling/platformBilling.routes';
 import { feeGatewayRouter } from './modules/fees/online/feeGateway.routes';
 import { campaignsRouter, messageGroupsRouter } from './modules/campaigns/campaigns.routes';
 import { enquiriesRouter, admissionsPublicRouter } from './modules/enquiries/enquiries.routes';
@@ -236,6 +236,7 @@ app.use('/api/v1/billing/gateway', gatewayBillingRouter);
 // /api/v1/billing so RESTRICTED/DISABLED schools can always reach them.
 app.use('/api/v1/billing/platform-gateway', platformGatewayRouter);
 app.use('/api/v1/billing/platform-admin', adminPlatformBillingRouter);
+app.use('/api/v1/public/pricing', publicPricingRouter);
 app.use('/api/v1/billing/platform', tenantPlatformBillingRouter);
 app.use('/api/v1/billing/super-admin', superAdminBillingRouter);
 app.use('/api/v1/billing', tenantBillingRouter);

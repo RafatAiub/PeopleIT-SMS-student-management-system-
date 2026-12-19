@@ -35,6 +35,7 @@ import {
   AiUsageQueryDto,
 } from './ai.dto';
 import * as c from './ai.controller';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // =============================================================================
 // AI routes — mounted at /api/v1/ai (already in app.ts; no new mount needed).
@@ -57,7 +58,7 @@ const admissionLimiter = rateLimit({
 router.post('/admission-assistant', admissionLimiter, validate({ body: AdmissionAssistantDto }), c.admissionAssistant);
 
 // ── Everything below requires a logged-in tenant user ───────────────────────
-router.use(authenticate, setTenant, auditLog);
+router.use(authenticate, setTenant, requireFeature('ai'), auditLog);
 
 const SA = UserRole.SUPER_ADMIN;
 const A = UserRole.ADMIN;

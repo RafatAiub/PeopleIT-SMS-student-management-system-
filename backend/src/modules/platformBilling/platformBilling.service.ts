@@ -28,6 +28,7 @@ import {
 } from './platformBilling.logic';
 import { computePlatformAccessState, invalidatePlatformAccess } from './platformBilling.access';
 import { actorName, isUniqueViolation, writeAudit } from './platformBilling.shared';
+import { getSlabs } from './priceList.service';
 import type {
   EditInvoiceLinesDtoType,
   ListInvoicesQueryDtoType,
@@ -109,7 +110,7 @@ export async function getProfile(institutionId: string, now: Date = new Date()) 
   let preview: ReturnType<typeof computeInvoiceAmounts> | null = null;
   const period = periodOf(now);
   if (profile && monthsBetween(profile.billingStartMonth, period) >= 0) {
-    preview = computeInvoiceAmounts(profile, period, activeStudents);
+    preview = computeInvoiceAmounts(profile, period, activeStudents, profile.pricingModel === 'SLAB' ? await getSlabs() : undefined);
   }
 
   return {
@@ -302,7 +303,7 @@ export async function generateInvoice(
   if (existing) return { institutionId, status: 'existing', invoiceId: existing.id, invoiceNumber: existing.invoiceNumber };
 
   const studentCount = await countActiveStudents(institutionId);
-  const computed = computeInvoiceAmounts(profile, period, studentCount);
+  const computed = computeInvoiceAmounts(profile, period, studentCount, profile.pricingModel === 'SLAB' ? await getSlabs() : undefined);
   const { start, end } = periodBounds(period);
   const dueDate = effectiveDueDate(period, profile.dueDay, now);
   const zero = computed.totalPaisa === 0;
@@ -325,7 +326,7 @@ export async function generateInvoice(
           periodEnd: end,
           issueDate: now,
           dueDate,
-          studentCount: profile.pricingModel === 'PER_STUDENT' ? studentCount : null,
+          studentCount: profile.pricingModel === 'FLAT' ? null : studentCount,
           pricingModel: profile.pricingModel,
           rate: toDec(computed.ratePaisa),
           lines: computed.lines as unknown as Prisma.InputJsonValue,

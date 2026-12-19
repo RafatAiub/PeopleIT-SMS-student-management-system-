@@ -8,6 +8,7 @@ import {
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
   Settings, CloudDownload, HandHeart, Star, BookMarked, BookOpenCheck, Handshake, Sun,
+  Lock,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -21,6 +22,8 @@ import { filterNavEntries } from '@/lib/modules';
 import { applyNavPermissions, type MyPermissions } from '@/lib/permissions';
 import { useMyPermissions } from '@/hooks/usePermissions';
 import { useManualPendingCount } from '@/hooks/usePlatformBilling';
+import { useEntitlements } from '@/components/saas/saas.api';
+import { planFeatureForPath } from '@/components/saas/PlanRouteGate';
 
 type Role = User['role'];
 
@@ -501,11 +504,23 @@ export const ROLE_LABEL: Record<Role, string> = {
   MANAGEMENT: 'Management',
 };
 
+/** Small lock after a menu label whose page needs the paid plan. */
+const PlanLock: React.FC<{ title: string }> = ({ title }) => (
+  <Lock className="ml-auto h-3.5 w-3.5 shrink-0" style={{ color: 'var(--fg-sidebar-muted)' }} aria-label={title} />
+);
+
 export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) => {
   const { sidebarCollapsed, toggleSidebar, setMobileMenuOpen } = useUiStore();
   const { user, supportSession } = useAuthStore();
   const { logout } = useAuth();
   const t = useT();
+  // 2026-12-19 free plan: locked pages stay in the menu with a lock and open the upgrade page.
+  const { data: ent, isEnabled: planHas } = useEntitlements();
+  const isPlanLocked = (to: string) => {
+    if (!ent || user?.role === 'SUPER_ADMIN') return false;
+    const hit = planFeatureForPath(to);
+    return !!hit && !planHas(hit.flag);
+  };
   const navigate = useNavigate();
   const location = useLocation();
   const [navFilter, setNavFilter] = React.useState('');
@@ -655,6 +670,7 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
                     {isLinkActive(entry.to, isActive) && activeBar}
                     <span className="shrink-0">{entry.icon}</span>
                     {showLabels && <span className="truncate">{t(entry.label)}</span>}
+                    {showLabels && isPlanLocked(entry.to) && <PlanLock title={t('Upgrade to unlock')} />}
                   </>
                 )}
               </NavLink>
@@ -726,6 +742,7 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
                             }
                           >
                             <span className="truncate">{t(label)}</span>
+                            {isPlanLocked(child.to) && <PlanLock title={t('Upgrade to unlock')} />}
                             {child.to === PENDING_VERIFICATIONS_LINK && pendingCount > 0 && (
                               <span
                                 className="ml-auto min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold leading-5 text-center bg-brand-500 text-white"

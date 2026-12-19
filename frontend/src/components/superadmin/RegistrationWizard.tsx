@@ -6,6 +6,9 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Input, Checkbox } from '../ui/Input';
 import { cn } from '../../lib/cn';
+import { PlanChoicePicker } from './PlanChoicePicker';
+import { useT } from '@/i18n';
+import type { PlanChoice } from '@/api/institutionApplication.api';
 
 interface RegistrationWizardProps {
   isOpen: boolean;
@@ -50,8 +53,11 @@ const StepIndicator: React.FC<{ step: number }> = ({ step }) => (
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const RegistrationWizard: React.FC<RegistrationWizardProps> = ({ isOpen, onClose, onSuccess }) => {
+  const t = useT();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [sendInvitation, setSendInvitation] = useState<boolean>(true);
+  // Pricing 2026-12-19: same plan choice as approving an application.
+  const [planChoice, setPlanChoice] = useState<PlanChoice>('PAID_TRIAL');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [createdSummary, setCreatedSummary] = useState<CreatedSummary | null>(null);
@@ -157,6 +163,7 @@ export const RegistrationWizard: React.FC<RegistrationWizardProps> = ({ isOpen, 
         adminEmail: formData.adminEmail.trim().toLowerCase(),
         adminPassword: passwordToUse,
         sendInvitation,
+        planChoice,
       });
 
       setCreatedSummary({
@@ -341,6 +348,11 @@ export const RegistrationWizard: React.FC<RegistrationWizardProps> = ({ isOpen, 
       ) : step === 3 ? (
         <div className="space-y-4 animate-fadeIn">
           <h4 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wide">Step 3: Review &amp; confirm</h4>
+
+          <div>
+            <p className="mb-2 text-sm font-medium text-slate-900 dark:text-white">{t('Choose a plan')}</p>
+            <PlanChoicePicker value={planChoice} onChange={setPlanChoice} name="wizardPlanChoice" />
+          </div>
 
           <div className="p-5 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-white/5 space-y-4">
             <div>

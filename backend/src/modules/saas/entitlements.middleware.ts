@@ -65,3 +65,17 @@ export function checkLimit(resource: string, increment: number | ((req: Request)
     next(blocked ?? undefined);
   };
 }
+
+/**
+ * Service-level limit check for writes whose size is only known after parsing
+ * (CSV import) or that change a counted status (re-activation). Throws the
+ * same 402 PlanRestrictionError as checkLimit. Unlike checkLimit it does not
+ * fail open: these paths can add hundreds of rows at once.
+ */
+export async function assertWithinLimit(institutionId: string, resource: string, increment: number): Promise<void> {
+  if (increment <= 0) return;
+  const result = await evaluateResourceLimit(institutionId, resource, increment);
+  if (!result.allowed && result.limit !== null) {
+    throw new PlanRestrictionError(limitExceededMessage(result.label, result.limit));
+  }
+}

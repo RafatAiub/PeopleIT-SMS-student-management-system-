@@ -15,6 +15,7 @@ import {
 import { DataTable, type Column, type RowAction } from '../../components/DataTable/DataTable';
 import { BillingProfileModal } from '../superadmin/billing/PlatformBillingModals';
 import { PendingVerificationsCard } from '../superadmin/billing/ManualVerificationsTab';
+import { PlatformMoneySummary } from './PlatformMoneySummary';
 import { formatDate, useT } from '../../i18n';
 
 interface Institution {
@@ -288,6 +289,8 @@ export const SuperAdminDashboard: React.FC = () => {
           </>
         }
       />
+
+      <PlatformMoneySummary />
 
       {metrics.systemAlerts && metrics.systemAlerts.length > 0 && (
         <div className="p-4 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl flex items-center gap-3">

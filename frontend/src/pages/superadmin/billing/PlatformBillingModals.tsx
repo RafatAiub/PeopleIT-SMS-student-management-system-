@@ -12,6 +12,7 @@ import {
 import { Button, Checkbox, Input, Modal, Select, Skeleton, Textarea } from '@/components/ui';
 import { formatCurrency, useT } from '@/i18n';
 import { currentPeriod, lineTotals, previewMonthly } from '@/pages/billing/platform/platformBilling.logic';
+import { usePublicPricing } from '@/api/pricing.api';
 
 // =============================================================================
 // P1 super-admin modals: billing profile, manual payment, edit invoice lines,
@@ -102,7 +103,8 @@ export const BillingProfileModal: React.FC<{ institutionId: string; institutionN
   }, [data]);
 
   const set = <K extends keyof ProfileInput>(k: K, v: ProfileInput[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const preview = useMemo(() => previewMonthly(form, data?.activeStudents ?? 0), [form, data?.activeStudents]);
+  const { data: priceList } = usePublicPricing();
+  const preview = useMemo(() => previewMonthly(form, data?.activeStudents ?? 0, priceList?.slabs), [form, data?.activeStudents, priceList?.slabs]);
 
   const save = async () => {
     setSaving(true);
@@ -156,11 +158,14 @@ export const BillingProfileModal: React.FC<{ institutionId: string; institutionN
               value={form.pricingModel}
               onChange={(e) => set('pricingModel', e.target.value as ProfileInput['pricingModel'])}
               options={[
+                { value: 'SLAB', label: t('Per student, from the price list') },
                 { value: 'PER_STUDENT', label: t('Per active student') },
                 { value: 'FLAT', label: t('Flat monthly amount') },
               ]}
             />
-            {form.pricingModel === 'FLAT'
+            {form.pricingModel === 'SLAB'
+              ? <p className="self-end pb-2 text-sm text-slate-500 dark:text-slate-400">{t('Rate and minimum come from Billing → Price list. {n} active students today.', { n: data?.activeStudents ?? 0 })}</p>
+              : form.pricingModel === 'FLAT'
               ? numberInput(t('Monthly amount (৳)'), 'flatAmount')
               : numberInput(t('Rate per student (৳)'), 'perStudentRate', { helper: t('{n} active students today', { n: data?.activeStudents ?? 0 }) })}
             {form.pricingModel === 'PER_STUDENT' && numberInput(t('Minimum monthly charge (৳)'), 'minimumCharge')}

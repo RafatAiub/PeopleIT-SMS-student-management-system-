@@ -10,6 +10,7 @@ import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
 import { successResponse, paginatedResponse } from '../../utils/response';
 import * as service from './fee-setup.service';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // Fees > Assign Fees Classes and Fees > Fees Transactions Logs. Kept out of
 // fee.routes.ts (approval-gated billing logic): these endpoints never create
@@ -17,7 +18,7 @@ import * as service from './fee-setup.service';
 // transaction log is read-only.
 const router = Router();
 
-router.use(authenticate, setTenant, requireTenant, auditLog, rights('fees'));
+router.use(authenticate, setTenant, requireFeature('fees'), requireTenant, auditLog, rights('fees'));
 
 const ADMIN = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 const FINANCE_READ = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT);

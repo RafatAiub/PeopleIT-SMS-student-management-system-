@@ -23,6 +23,7 @@ import {
 } from './campaigns.dto';
 import * as controller from './campaigns.controller';
 import { startCampaignScheduler } from './campaigns.scheduler';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // =============================================================================
 // Bulk messaging campaigns — mounted at /api/v1/campaigns
@@ -36,7 +37,7 @@ import { startCampaignScheduler } from './campaigns.scheduler';
 const SENDERS = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER);
 
 export const campaignsRouter = Router();
-campaignsRouter.use(authenticate, setTenant, auditLog);
+campaignsRouter.use(authenticate, setTenant, requireFeature('campaigns'), auditLog);
 
 campaignsRouter.get('/config', SENDERS, controller.getConfig);
 campaignsRouter.post('/preview', SENDERS, validate({ body: PreviewAudienceDto }), controller.preview);

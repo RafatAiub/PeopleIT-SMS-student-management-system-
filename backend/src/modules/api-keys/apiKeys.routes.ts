@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireFeature } from '../saas/entitlements.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
@@ -27,7 +28,7 @@ import * as controller from './apiKeys.controller';
 
 export const apiKeysRouter = Router();
 
-apiKeysRouter.use(authenticate, setTenant, requireTenant, auditLog, requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
+apiKeysRouter.use(authenticate, setTenant, requireTenant, requireFeature('api_access'), auditLog, requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
 
 apiKeysRouter.get('/scopes', controller.listScopes);
 apiKeysRouter.get('/', validate({ query: ListApiKeysQueryDto }), controller.list);
@@ -44,7 +45,7 @@ apiKeysRouter.delete('/:id', validate({ params: ApiKeyIdParamDto }), controller.
 
 export const publicApiRouter = Router();
 
-publicApiRouter.use(apiKeyAuth, apiKeyRateLimit);
+publicApiRouter.use(apiKeyAuth, requireFeature('api_access'), apiKeyRateLimit);
 
 publicApiRouter.get('/students', requireApiScope('students:read'), validate({ query: PublicStudentsQueryDto }), controller.publicStudents);
 publicApiRouter.get(

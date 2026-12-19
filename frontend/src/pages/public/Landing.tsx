@@ -10,6 +10,7 @@ import { FinanceSection, SchoolShowcase } from './landing/Showcase';
 import { ClosingCta, Faq, ParentsAndMadrasa } from './landing/Sections';
 import { AiSection, AllModules, PlatformShowcase } from './landing/Platform';
 import { GetStarted } from './landing/Steps';
+import { Pricing } from './landing/Pricing';
 
 /**
  * Public front page (logged-out visitors at "/").
@@ -26,6 +27,7 @@ const NAV = [
   { href: '#ai', label: 'AI' },
   { href: '#crm', label: 'Admissions' },
   { href: '#madrasa', label: 'Madrasa' },
+  { href: '#pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
 ];
 // Which header link lights up while each section is on screen.
@@ -36,6 +38,7 @@ const SECTION_NAV: Record<string, string> = {
   platform: '#crm',
   madrasa: '#madrasa',
   modules: '#features',
+  pricing: '#pricing',
   faq: '#faq',
 };
 
@@ -243,6 +246,7 @@ export default function Landing() {
           <ParentsAndMadrasa />
           <GetStarted />
           <AllModules />
+          <Pricing />
           <Faq />
           <ClosingCta />
         </main>

@@ -19,12 +19,13 @@ import {
   ExamResultQueryDto,
 } from './exams.dto';
 import * as examsController from './exams.controller';
+import { requireFeature } from '../saas/entitlements.middleware';
 
 // Exam module (Exam > Create Exam / Exam Timetable / Exam Result). Grade
 // bands live in the grading module; marks entry and report cards in results.
 const router = Router();
 
-router.use(authenticate, setTenant, requireTenant, auditLog, rights('exams', { rules: [{ method: 'PATCH', path: /\/publish$/, action: 'approve' }] }));
+router.use(authenticate, setTenant, requireFeature('exams'), requireTenant, auditLog, rights('exams', { rules: [{ method: 'PATCH', path: /\/publish$/, action: 'approve' }] }));
 
 // Admin manages exams, timetables and grades; teachers can read them and
 // view class results (they already enter marks via /results).

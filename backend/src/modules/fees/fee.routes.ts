@@ -27,6 +27,7 @@ import { receiptPdf } from '../print-templates/printTemplate.controller'; // P3
 import { ensureOverdueFresh } from './overdue/overdue.service'; // B120
 
 const ALL_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.GUARDIAN, UserRole.STUDENT];
+import { requireFeature } from '../saas/entitlements.middleware';
 const STAFF_FEE_ROLES = [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT];
 
 const router = Router();
@@ -35,6 +36,7 @@ const router = Router();
 router.use(
   authenticate,
   setTenant,
+  requireFeature('fees'), // free plan: fees locked (2026-12-19)
   auditLog,
   // T6 role grid (fees). Taking a payment is the "approve" (collect) right.
   rights('fees', {

@@ -137,7 +137,9 @@ export function computeEffectiveSubscriptionState(
     return {
       effectiveStatus: 'ACTIVE',
       daysRemaining,
-      bannerLevel: daysRemaining <= 5 ? 'renewal-due' : 'none',
+      // No period end = an open-ended plan (2026-12-19 Free / Standard, billed
+      // monthly by platform billing), so there is nothing to renew.
+      bannerLevel: sub.currentPeriodEnd && daysRemaining <= 5 ? 'renewal-due' : 'none',
       effectiveGraceEndsAt: null,
       isPaywalled: false,
       requiresHardSuspend: false,

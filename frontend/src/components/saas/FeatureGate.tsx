@@ -4,6 +4,7 @@ import { Skeleton, UpgradePrompt } from '@/components/ui';
 import { useAuthStore } from '@/store/authStore';
 import { useT } from '@/i18n';
 import { useEntitlements } from './saas.api';
+import { UpgradePage } from './UpgradePage';
 
 interface FeatureGateProps {
   /** Feature key, e.g. "library", "ai", "online_payments". */
@@ -34,17 +35,13 @@ export const FeatureGate: React.FC<FeatureGateProps> = ({ flag, children, fallba
   if (fallback !== undefined) return <>{fallback}</>;
 
   const label = data.features[flag]?.label ?? flag;
+  if (description === undefined) return <UpgradePage flag={flag} label={label} />;
   // /billing is ADMIN-only; other roles are told to ask their admin.
   const canUpgrade = role === 'ADMIN';
   return (
     <UpgradePrompt
       feature={t(label)}
-      description={
-        description ??
-        (canUpgrade
-          ? t('Upgrade to unlock this module for your institution.')
-          : t('Ask your institution administrator to upgrade the plan.'))
-      }
+      description={description}
       onUpgrade={canUpgrade ? () => navigate('/billing') : undefined}
     />
   );

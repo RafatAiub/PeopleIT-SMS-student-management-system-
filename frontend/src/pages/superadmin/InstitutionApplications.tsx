@@ -11,9 +11,11 @@ import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { DescriptionList } from '@/components/ui/Display';
 import { formatDate, useT } from '@/i18n';
+import { PlanChoicePicker } from '@/components/superadmin/PlanChoicePicker';
 import {
   institutionApplicationApi,
   type ApproveApplicationResult,
+  type PlanChoice,
   type InstitutionApplication,
 } from '@/api/institutionApplication.api';
 
@@ -64,10 +66,19 @@ export const InstitutionApplications: React.FC = () => {
     toast.success('Application link copied to clipboard!');
   };
 
-  const handleApprove = async (application: InstitutionApplication) => {
+  // 2026-12-19: Approve first asks which plan the school starts on.
+  const [planTarget, setPlanTarget] = useState<InstitutionApplication | null>(null);
+  const [planChoice, setPlanChoice] = useState<PlanChoice>('PAID_TRIAL');
+  const handleApprove = (application: InstitutionApplication) => {
+    setPlanChoice('PAID_TRIAL');
+    setPlanTarget(application);
+  };
+
+  const confirmApprove = async (application: InstitutionApplication) => {
+    setPlanTarget(null);
     setApprovingId(application.id);
     try {
-      const result = await institutionApplicationApi.approve(application.id);
+      const result = await institutionApplicationApi.approve(application.id, planChoice);
       setApprovalResult(result);
       toast.success('Institution approved and Admin account created!');
       setDetailTarget(null);
@@ -287,6 +298,23 @@ export const InstitutionApplications: React.FC = () => {
       </Modal>
 
       {/* B043: approval result — a set-password link, never a password. */}
+      <Modal
+        isOpen={!!planTarget}
+        onClose={() => setPlanTarget(null)}
+        title={t('Choose a plan')}
+        description={planTarget ? planTarget.institutionName : undefined}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPlanTarget(null)}>{t('Cancel')}</Button>
+            <Button onClick={() => planTarget && confirmApprove(planTarget)}>
+              <CheckCircle2 className="w-4 h-4" /> {t('Approve')}
+            </Button>
+          </>
+        }
+      >
+        <PlanChoicePicker value={planChoice} onChange={setPlanChoice} />
+      </Modal>
+
       <Modal isOpen={!!approvalResult} onClose={() => setApprovalResult(null)} title={t('Institution approved')} size="lg">
         {approvalResult && (
           <>

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireFeature } from '../saas/entitlements.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
@@ -37,6 +38,7 @@ crmRouter.use(
   authenticate,
   setTenant,
   requireTenant,
+  requireFeature('admissions_crm'),
   auditLog,
   // T6 role grid (admissions & CRM).
   rights('admissions', {

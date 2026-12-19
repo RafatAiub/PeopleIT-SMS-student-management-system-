@@ -14,6 +14,8 @@ import * as service from './platformBilling.service';
 import * as payments from './platformBilling.payments';
 import * as collections from './platformBilling.collections';
 import * as manual from './platformBilling.manual';
+import * as priceList from './priceList.service';
+import * as planUpgrade from './planUpgrade.service';
 import { runDailyReminders } from './platformBilling.reminders';
 import { renderPlatformInvoicePdf, renderPlatformReceiptPdf } from './platformBilling.pdf';
 import {
@@ -32,6 +34,10 @@ import {
   ReasonDto,
   SetOverrideDto,
   UpsertBillingProfileDto,
+  UpdatePriceListDto,
+  UpgradeRequestDto,
+  UpgradeRequestListDto,
+  UpgradeInstitutionDto,
   type CollectionsQueryDtoType,
   type ListInvoicesQueryDtoType,
   type ManualPayListQueryDtoType,
@@ -123,10 +129,54 @@ tenantPlatformBillingRouter.post(
   h(async (req, res) => successResponse(res, await manual.submit(req.tenantId!, req.user!.sub, req.body), 'Payment submitted for verification', 201)),
 );
 
+// 2026-12-19: a free-plan school asks PeopleNIT to upgrade it.
+tenantPlatformBillingRouter.post(
+  '/upgrade-requests',
+  ...schoolAdmin,
+  validate({ body: UpgradeRequestDto }),
+  h(async (req, res) =>
+    successResponse(res, await planUpgrade.requestUpgrade(req.tenantId!, req.user!.sub, req.body.note), 'Upgrade request sent', 201),
+  ),
+);
+
 // ── Super-admin ─────────────────────────────────────────────────────────────
 
 export const adminPlatformBillingRouter = Router();
 adminPlatformBillingRouter.use(authenticate, requireRole(UserRole.SUPER_ADMIN));
+
+adminPlatformBillingRouter.get('/summary', h(async (_req, res) => successResponse(res, await planUpgrade.getMoneySummary())));
+adminPlatformBillingRouter.get(
+  '/upgrade-requests',
+  validate({ query: UpgradeRequestListDto }),
+  h(async (req, res) => successResponse(res, await planUpgrade.listUpgradeRequests((req.query.status as 'OPEN' | 'DONE' | 'DISMISSED') ?? 'OPEN'))),
+);
+adminPlatformBillingRouter.post(
+  '/institutions/:institutionId/upgrade',
+  validate({ body: UpgradeInstitutionDto }),
+  h(async (req, res) =>
+    successResponse(
+      res,
+      await planUpgrade.upgradeInstitution(req.params.institutionId, req.user!.sub, req.body.firstMonthFree),
+      'School upgraded to the paid plan',
+    ),
+  ),
+);
+adminPlatformBillingRouter.get('/price-list', h(async (_req, res) => successResponse(res, await priceList.getPriceList())));
+adminPlatformBillingRouter.put(
+  '/price-list',
+  validate({ body: UpdatePriceListDto }),
+  h(async (req, res) =>
+    successResponse(
+      res,
+      await priceList.updatePriceList(req.body, { userId: req.user!.sub, institutionId: req.user!.institutionId ?? null }),
+      'Price list saved',
+    ),
+  ),
+);
+
+/** GET /api/v1/public/pricing — no sign-in; the front page and upgrade page read it. */
+export const publicPricingRouter = Router();
+publicPricingRouter.get('/', h(async (_req, res) => successResponse(res, await priceList.getPriceList())));
 
 adminPlatformBillingRouter.get('/dashboard', h(async (_req, res) => successResponse(res, await service.getDashboard())));
 

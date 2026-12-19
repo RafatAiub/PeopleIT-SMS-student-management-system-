@@ -79,6 +79,13 @@ test('money helpers are paisa-safe', () => {
   eq(lineTotals([{ quantity: 120, unitPrice: 30 }, { quantity: 1, unitPrice: -100.5 }]), { subtotal: 3600, discount: 100.5, total: 3499.5 });
   eq(previewMonthly({ pricingModel: 'PER_STUDENT', flatAmount: null, perStudentRate: 30, minimumCharge: 500, discountType: null, discountValue: null }, 10), 500);
   eq(previewMonthly({ pricingModel: 'FLAT', flatAmount: 3000, perStudentRate: null, minimumCharge: 0, discountType: 'PERCENT', discountValue: 10 }, 0), 2700);
+  // Pricing 2026-12-19: SLAB reads the price list (150 → ৳3,000 minimum; 420 → ৳6,300; 10% off → ৳5,670).
+  const SLABS = [{ minStudents: 0, rate: 30, minimum: 0 }, { minStudents: 100, rate: 20, minimum: 3000 }, { minStudents: 300, rate: 15, minimum: 6000 }, { minStudents: 500, rate: 10, minimum: 7500 }];
+  const slab = { pricingModel: 'SLAB', flatAmount: null, perStudentRate: null, minimumCharge: 0, discountType: null, discountValue: null };
+  eq(previewMonthly(slab, 150, SLABS), 3000);
+  eq(previewMonthly(slab, 420, SLABS), 6300);
+  eq(previewMonthly({ ...slab, discountType: 'PERCENT', discountValue: 10 }, 420, SLABS), 5670);
+  eq(previewMonthly(slab, 0, SLABS), 0);
 });
 
 test('labels', () => {

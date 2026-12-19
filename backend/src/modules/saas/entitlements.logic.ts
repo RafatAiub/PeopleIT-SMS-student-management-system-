@@ -53,6 +53,11 @@ export const FEATURE_CATALOG = {
   appointments: 'Parent–teacher appointments',
   mailbox: 'Shared school mailbox',
   data_tools: 'List tools: filters, saved views, bulk edit & import',
+  // Pricing and plans (2026-12-19): the free plan switches these core parts off.
+  fees: 'Fees & billing',
+  exams: 'Exams & results',
+  website: 'School website',
+  parent_portal: 'Student & parent portal',
 } as const;
 
 export const LIMIT_CATALOG = {
