@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Building2, User, Mail, Phone, Lock, AlertTriangle } from 'lucide-react';
+import { Building2, User, Mail, Phone, Lock, AlertTriangle, MailCheck } from 'lucide-react';
+import { secondsUntilResend, validateOptionalEIIN, validateSignupCode } from './signup.logic';
 import toast from 'react-hot-toast';
 import { institutionApplicationApi } from '../../api/institutionApplication.api';
 import { authApi } from '../../api/auth.api';
@@ -50,13 +51,6 @@ const validateInstitutionName = (name: string): string | null => {
   return null;
 };
 
-const validateEIIN = (eiin: string): string | null => {
-  const trimmed = eiin.trim();
-  if (!trimmed || !/^\d+$/.test(trimmed)) return 'Institution Code / EIIN must be numeric';
-  if (trimmed.length < 4 || trimmed.length > 10) return 'Institution Code / EIIN must be 4-10 digits';
-  return null;
-};
-
 const validateName = (name: string, fieldName: string): string | null => {
   const trimmed = name.trim();
   if (!trimmed) return `${fieldName} is required`;
@@ -67,9 +61,11 @@ const validateName = (name: string, fieldName: string): string | null => {
   return null;
 };
 
-// 2026-12-20: self-serve sign-up. The school is created on the Free plan at
-// once (no approval); "Start my 30-day free trial" also turns on the paid plan.
-// The admin is then signed in with the same email + password + school code.
+// 2026-12-20: self-serve sign-up in two steps. (1) The form; we email a
+// 6-digit code. (2) The right code creates the school on the Free plan (no
+// approval); "Start my 30-day free trial" also turns on the paid plan. The
+// admin is then signed in. EIIN is optional: without one the server makes a
+// school code, which we show once.
 const ApplyInstitution = () => {
   const t = useT();
   const navigate = useNavigate();
@@ -91,12 +87,37 @@ const ApplyInstitution = () => {
     confirm: '',
   });
   const set = (k: keyof typeof formData, v: string) => setFormData((f) => ({ ...f, [k]: v }));
+  const [step, setStep] = useState<'form' | 'code'>('form');
+  const [code, setCode] = useState('');
+  const [signupToken, setSignupToken] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (step !== 'code') return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [step]);
+  const waitSeconds = secondsUntilResend(sentAt, now);
+  // The server says "That code is not right. 3 tries left." — translate the number-bearing form.
+  const codeErrorText = (msg: string) => {
+    const m = /^That code is not right\. (\d+) tr(?:y|ies) left\.$/.exec(msg);
+    if (!m) return t(msg);
+    const key = 'That code is not right. {n} tries left.';
+    const bn = t(key);
+    return bn === key ? msg : bn.replace('{n}', m[1]);
+  };
+  const apiMessage = (err: any, fallback: string) => {
+    const res = err?.response;
+    const fieldMsg = Array.isArray(res?.data?.errors) ? res.data.errors[0]?.message : null;
+    return fieldMsg || res?.data?.message || fallback;
+  };
 
   const validate = () => {
     const errs: Record<string, string> = {};
     const nameErr = validateInstitutionName(formData.institutionName);
     if (nameErr) errs.institutionName = nameErr;
-    const eiinErr = validateEIIN(formData.slug);
+    const eiinErr = validateOptionalEIIN(formData.slug);
     if (eiinErr) errs.slug = eiinErr;
     const first = validateName(formData.firstName, 'First name');
     if (first) errs.firstName = first;
@@ -121,52 +142,101 @@ const ApplyInstitution = () => {
     setFormError(null);
     if (!consent || !validate()) return;
     setSubmitting(true);
-    const email = formData.email.trim().toLowerCase();
-    const slug = formData.slug.trim();
     try {
-      await institutionApplicationApi.signup({
+      const started = await institutionApplicationApi.signup({
         institutionName: formData.institutionName.trim(),
-        slug,
+        slug: formData.slug.trim(),
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
-        email,
+        email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
         password: formData.password,
         wantTrial,
       });
+      setSignupToken(started.signupToken);
+      setCode('');
+      setCodeError(null);
+      setSentAt(Date.now());
+      setNow(Date.now());
+      setStep('code');
     } catch (err: any) {
-      const res = err.response;
-      const fieldMsg = Array.isArray(res?.data?.errors) ? res.data.errors[0]?.message : null;
-      setFormError(fieldMsg || res?.data?.message || t('Could not create your account. Please try again.'));
+      setFormError(apiMessage(err, t('Could not create your account. Please try again.')));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const bad = validateSignupCode(code);
+    if (bad) {
+      setCodeError(bad);
+      return;
+    }
+    setCodeError(null);
+    setSubmitting(true);
+    const email = formData.email.trim().toLowerCase();
+    let done: Awaited<ReturnType<typeof institutionApplicationApi.verifySignup>>;
+    try {
+      done = await institutionApplicationApi.verifySignup(email, code.trim(), signupToken);
+    } catch (err: any) {
+      setCodeError(apiMessage(err, t('Could not check the code. Please try again.')));
       setSubmitting(false);
       return;
     }
+    const ready = done.trialEndsAt ? t('Your school is ready. Your 30-day free trial has started.') : t('Your school is ready.');
+    if (done.generatedCode) {
+      toast.success(`${ready} ${t('Your school code is {code}. Keep it for sign-in.').replace('{code}', done.slug)}`, { duration: 10000 });
+    } else {
+      toast.success(ready);
+    }
     try {
-      const result = await authApi.login({ identifier: email, password: formData.password, institutionCode: slug });
+      const result = await authApi.login({ identifier: email, password: formData.password, institutionCode: done.slug });
       if ('requires2FA' in result) {
         navigate('/login');
         return;
       }
       setAuth(result.user, result.accessToken, result.refreshToken);
-      toast.success(wantTrial ? t('Your school is ready. Your 30-day free trial has started.') : t('Your school is ready.'));
       navigate('/dashboard');
     } catch {
       // The account exists; only the automatic sign-in failed.
-      toast.success(t('Your school is ready. Please sign in.'));
+      toast(t('Please sign in.'));
       navigate('/login');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleResend = async () => {
+    setCodeError(null);
+    try {
+      await institutionApplicationApi.resendSignupCode(formData.email.trim().toLowerCase(), signupToken);
+      setSentAt(Date.now());
+      setNow(Date.now());
+      setCode('');
+      toast.success(t('A new code is on its way.'));
+    } catch (err: any) {
+      setCodeError(apiMessage(err, t('Could not send a new code. Please try again.')));
+    }
+  };
+
   const field = (
     key: keyof typeof formData,
     label: string,
-    opts: { type?: string; placeholder?: string; icon?: React.ReactNode; mono?: boolean; autoComplete?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'] } = {},
+    opts: {
+      type?: string;
+      placeholder?: string;
+      icon?: React.ReactNode;
+      mono?: boolean;
+      autoComplete?: string;
+      inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+      optional?: boolean;
+      hint?: string;
+    } = {},
   ) => (
     <div>
       <label htmlFor={`su-${key}`} className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-        {label} *
+        {label} {opts.optional ? <span className="font-medium text-slate-500">({t('optional')})</span> : '*'}
       </label>
       <div className="relative">
         {opts.icon}
@@ -182,7 +252,11 @@ const ApplyInstitution = () => {
           className={`input-field ${opts.icon ? 'pl-10' : ''} ${opts.mono ? 'font-mono' : ''} ${errors[key] ? 'border-red-500' : ''}`}
         />
       </div>
-      {errors[key] && <span className="text-xs text-red-600 mt-1 block">{t(errors[key])}</span>}
+      {errors[key] ? (
+        <span className="text-xs text-red-600 mt-1 block">{t(errors[key])}</span>
+      ) : (
+        opts.hint && <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 block">{opts.hint}</span>
+      )}
     </div>
   );
   const icon = (I: React.ElementType) => <I className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />;
@@ -198,6 +272,57 @@ const ApplyInstitution = () => {
         </div>
 
         <div className="glass-card p-6 sm:p-8">
+          {step === 'code' ? (
+            <form onSubmit={handleVerify} className="space-y-4" noValidate>
+              <div className="flex items-start gap-3">
+                <MailCheck className="w-5 h-5 mt-0.5 shrink-0 text-slate-700 dark:text-slate-300" aria-hidden="true" />
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t('Check your email')}</h2>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    {t('We sent a 6-digit code to {email}. It works for 10 minutes.').replace('{email}', formData.email.trim().toLowerCase())}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="su-code" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  {t('6-digit code')}
+                </label>
+                <input
+                  id="su-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  maxLength={6}
+                  aria-invalid={!!codeError}
+                  aria-describedby={codeError ? 'su-code-error' : undefined}
+                  placeholder="123456"
+                  className={`input-field font-mono text-lg tracking-[0.3em] text-center ${codeError ? 'border-red-500' : ''}`}
+                />
+                {codeError && (
+                  <span id="su-code-error" role="alert" className="text-xs text-red-600 mt-1 block">
+                    {codeErrorText(codeError)}
+                  </span>
+                )}
+              </div>
+
+              <button type="submit" disabled={submitting || code.length !== 6} className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                {submitting ? t('Creating your account…') : t('Confirm and create account')}
+              </button>
+
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <button type="button" onClick={handleResend} disabled={waitSeconds > 0} className="font-medium text-slate-700 dark:text-slate-300 underline disabled:no-underline disabled:text-slate-400 disabled:cursor-not-allowed">
+                  {waitSeconds > 0 ? t('Send a new code in {s}s').replace('{s}', String(waitSeconds)) : t('Send a new code')}
+                </button>
+                <button type="button" onClick={() => setStep('form')} className="font-medium text-slate-700 dark:text-slate-300 underline">
+                  {t('Use a different email')}
+                </button>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('Not in your inbox? Check the spam folder.')}</p>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {formError && (
               <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-300/60 bg-red-50 dark:bg-red-500/10 dark:border-red-500/30 p-3.5 text-red-800 dark:text-red-300">
@@ -215,7 +340,13 @@ const ApplyInstitution = () => {
 
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t('Your school')}</h2>
             {field('institutionName', t('Institution Name'), { icon: icon(Building2), placeholder: t('e.g. Government Science College') })}
-            {field('slug', t('Institution Code / EIIN'), { mono: true, inputMode: 'numeric', placeholder: 'e.g. 102030' })}
+            {field('slug', t('Institution Code / EIIN'), {
+              mono: true,
+              inputMode: 'numeric',
+              placeholder: 'e.g. 102030',
+              optional: true,
+              hint: t('No EIIN, e.g. a coaching centre? Leave it blank and we will give you a code.'),
+            })}
 
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white pt-2">{t('You (the school admin)')}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -242,7 +373,7 @@ const ApplyInstitution = () => {
             <ConsentCheckbox checked={consent} onChange={setConsent} />
 
             <button type="submit" disabled={submitting || !consent} className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
-              {submitting ? t('Creating your account…') : t('Create account')}
+              {submitting ? t('Sending your code…') : t('Create account')}
             </button>
 
             <p className="text-center">
@@ -251,6 +382,7 @@ const ApplyInstitution = () => {
               </Link>
             </p>
           </form>
+          )}
         </div>
         <LegalFooterLinks className="mt-5" />
       </div>

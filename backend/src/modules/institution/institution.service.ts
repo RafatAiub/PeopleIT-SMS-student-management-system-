@@ -272,8 +272,12 @@ export async function updateWebsiteConfig(
 export async function provisionInstitutionAndAdmin(data: {
   name: string;
   slug: string;
+  /** 2026-12-20: explicit EIIN (null = none, e.g. a generated school code). Omitted → derived from slug as before. */
+  eiin?: string | null;
   adminEmail: string;
   adminPassword: string;
+  /** 2026-12-20: already-hashed password (self-serve sign-up keeps only the hash); wins over adminPassword. */
+  adminPasswordHash?: string;
   adminFirstName: string;
   adminLastName: string;
   /** B121: details from the public application, copied onto the profile. */
@@ -309,7 +313,7 @@ export async function provisionInstitutionAndAdmin(data: {
 
   // 3. Create institution and default branch + admin user in transaction
   const rounds = 12;
-  const passwordHash = await bcrypt.hash(data.adminPassword, rounds);
+  const passwordHash = data.adminPasswordHash ?? (await bcrypt.hash(data.adminPassword, rounds));
 
   const TRIAL_DAYS = 14;
 
@@ -325,7 +329,7 @@ export async function provisionInstitutionAndAdmin(data: {
         address: data.address?.trim() || null,
         phone: data.phone?.trim() || null,
         // The code is the EIIN when it looks like one (4–8 digits).
-        eiin: /^\d{4,8}$/.test(data.slug) ? data.slug : null,
+        eiin: data.eiin !== undefined ? data.eiin : /^\d{4,8}$/.test(data.slug) ? data.slug : null,
       },
     });
 

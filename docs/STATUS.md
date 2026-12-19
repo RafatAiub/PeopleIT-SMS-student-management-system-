@@ -10,7 +10,7 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 |---|---|---|
 | Urgent fixes: email dedupe, honest SMS, payment race, subscription block | P0 | [features/P0-fixes.md](features/P0-fixes.md) |
 | Pricing and plans: free plan, per-student price list, upgrade page, money summary | Sell | [features/pricing-plans.md](features/pricing-plans.md) |
-| Self-serve sign-up, 30-day trial, pay by TrxID/bank, auto-drop to Free | Sell | [features/pricing-plans.md](features/pricing-plans.md) |
+| Self-serve sign-up (email code, EIIN optional), 30-day trial, pay by TrxID/bank, auto-drop to Free | Sell | [features/pricing-plans.md](features/pricing-plans.md) |
 | Platform billing (PeopleNIT bills schools) | P1 | [features/P1-platform-billing.md](features/P1-platform-billing.md) |
 | Student fee profile, monthly invoices, fee settings (P2b) | P2 | [features/P2-student-fees.md](features/P2-student-fees.md) |
 | Invoice/receipt print designer, Bangla PDFs | P3 | [features/P3-print-designer.md](features/P3-print-designer.md) |

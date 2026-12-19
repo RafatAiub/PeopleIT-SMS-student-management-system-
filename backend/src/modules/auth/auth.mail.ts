@@ -4,6 +4,7 @@ import { sendDirectMail } from '../../utils/mailer';
 import {
   accountApprovedEmail,
   passwordResetEmail,
+  signupCodeEmail,
   twoFactorCodeEmail,
   verificationEmail,
   type MailLang,
@@ -80,6 +81,13 @@ export async function sendTwoFactorCodeEmail(opts: {
   const lang = await resolveLang(opts.institutionId);
   const mail = twoFactorCodeEmail({ ...opts, lang });
   await sendDirectMail({ to: opts.to, subject: mail.subject, text: mail.text, html: mail.html, template: 'auth.two-factor-code', institutionId: opts.institutionId });
+}
+
+// ── Self-serve sign-up code (2026-12-20) ─────────────────────────────────────
+
+export async function sendSignupCodeEmail(opts: { to: string; firstName: string; code: string; expiresInMinutes: number }): Promise<void> {
+  const mail = signupCodeEmail(opts);
+  await sendDirectMail({ to: opts.to, subject: mail.subject, text: mail.text, html: mail.html, template: 'auth.signup-code' });
 }
 
 // ── Account approved (self-registered users) ─────────────────────────────────

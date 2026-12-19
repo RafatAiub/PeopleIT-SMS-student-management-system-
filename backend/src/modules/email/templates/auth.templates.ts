@@ -193,6 +193,33 @@ export function twoFactorCodeEmail(opts: {
   };
 }
 
+/**
+ * 2026-12-20: the 6-digit code a new school types to confirm its email at
+ * sign-up. No institution (and so no language setting) exists yet, so the
+ * mail carries both English and Bangla.
+ */
+export function signupCodeEmail(opts: { to: string; firstName: string; code: string; expiresInMinutes: number }): EmailContent {
+  const subject = `${opts.code} is your ${PLATFORM_BRAND.name} sign-up code`;
+  const bodyHtml =
+    paragraph(`Hi ${opts.firstName}, enter this code to confirm your email and create your account.`) +
+    paragraph(`${opts.firstName}, ইমেইল নিশ্চিত করে অ্যাকাউন্ট তৈরি করতে এই কোডটি লিখুন।`) +
+    codeBlockHtml(opts.code) +
+    paragraph(`It expires in ${opts.expiresInMinutes} minutes. If you did not sign up, you can ignore this email.`) +
+    paragraph(`কোডটি ${opts.expiresInMinutes} মিনিট পর মেয়াদোত্তীর্ণ হবে। আপনি সাইন আপ না করে থাকলে এই ইমেইলটি উপেক্ষা করুন।`);
+  return {
+    subject,
+    html: buildEmailLayout({ preheader: 'Your sign-up code.', heading: 'Confirm your email', bodyHtml }),
+    text: [
+      `Hi ${opts.firstName},`,
+      '',
+      `Your ${PLATFORM_BRAND.name} sign-up code is: ${opts.code}`,
+      `আপনার সাইন-আপ কোড: ${opts.code}`,
+      '',
+      `It expires in ${opts.expiresInMinutes} minutes. If you did not sign up, you can ignore this email.`,
+    ].join('\n'),
+  };
+}
+
 export function accountApprovedEmail(opts: {
   to: string;
   firstName: string;
