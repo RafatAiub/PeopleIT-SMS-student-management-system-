@@ -12,6 +12,7 @@ import { BulkImportRowDto } from './student.dto';
 import type { ListTools } from '../data-tools/dataTools.where';
 import { resolveStudentCustomFields } from '../custom-fields/customFields.service';
 import { prepareValues, recordPropertyChanges, type PropertyActor } from '../custom-fields/properties.service';
+import { assertWithinLimit } from '../saas/entitlements.middleware';
 import type {
   CreateStudentDtoType,
   UpdateStudentDtoType,
@@ -267,6 +268,10 @@ export async function updateStudent(
     recordId: id,
   });
   const { customFields: _submittedCustomFields, ...rest } = data;
+  // Pricing 2026-12-19: making a non-active student ACTIVE counts against the cap.
+  if (data.status === 'ACTIVE' && existing.status !== 'ACTIVE') {
+    await assertWithinLimit(institutionId, 'students', 1);
+  }
 
   const updated = await studentRepository.update(institutionId, id, {
     ...rest,
@@ -452,6 +457,8 @@ export async function bulkImportStudents(
   actorUserId: string,
 ): Promise<BulkImportResult> {
   const { errors, validRows } = await validateBulkImportRows(institutionId, rawRows);
+  // Pricing 2026-12-19: the plan's student cap covers imports too (all or nothing).
+  await assertWithinLimit(institutionId, 'students', validRows.length);
 
   // Chunked transaction writes — never one giant $transaction with
   // thousands of ops (connection pool / lock time risk per the
@@ -883,6 +890,7 @@ export async function approveStudentApplication(institutionId: string, id: strin
   if (student.userId) {
     throw new ConflictError(`Student with ID '${id}' already has a linked login`);
   }
+  await assertWithinLimit(institutionId, 'students', 1);
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {

@@ -5,6 +5,8 @@ import app from '../src/app';
 import { DEFAULT_SLABS } from '../src/modules/platformBilling/priceList.logic';
 import * as service from '../src/modules/platformBilling/platformBilling.service';
 import { periodOf } from '../src/modules/platformBilling/platformBilling.logic';
+import { updatePriceList } from '../src/modules/platformBilling/priceList.service';
+import { logger } from '../src/utils/logger';
 import { prisma, createTestInstitution, cleanupInstitution, disconnectFixtures, InstitutionFixture } from './helpers/fixtures';
 
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
@@ -62,11 +64,26 @@ describe('super-admin price list', () => {
     ['unsorted', [{ minStudents: 0, rate: 30, minimum: 0 }, { minStudents: 300, rate: 15, minimum: 0 }, { minStudents: 100, rate: 20, minimum: 0 }]],
     ['duplicate start', [{ minStudents: 0, rate: 30, minimum: 0 }, { minStudents: 0, rate: 20, minimum: 0 }]],
     ['first row not 0', [{ minStudents: 10, rate: 30, minimum: 0 }]],
+    // review fix: a ৳0 rate, and a table where a bigger school pays less
+    ['zero rate', [{ minStudents: 0, rate: 0, minimum: 0 }]],
+    ['bill drops at a band edge', [{ minStudents: 0, rate: 30, minimum: 0 }, { minStudents: 100, rate: 20, minimum: 0 }]],
   ])('rejects a %s table and keeps the old one', async (_label, slabs) => {
     const r = await request(app).put('/api/v1/billing/platform-admin/price-list').set(sa()).send({ slabs });
     expect(r.status).toBe(400);
     const pub = await request(app).get('/api/v1/public/pricing');
     expect(pub.body.data.slabs).toEqual(DEFAULT_SLABS);
+  });
+
+  it('a super-admin with no school still leaves a record of the old and new prices', async () => {
+    const spy = jest.spyOn(logger, 'info') as unknown as jest.SpyInstance<unknown, unknown[]>;
+    const slabs = [{ minStudents: 0, rate: 29, minimum: 0 }, ...DEFAULT_SLABS.slice(1)];
+    await updatePriceList({ slabs }, { userId: fx.usersByRole[UserRole.SUPER_ADMIN].userId, institutionId: null });
+    const call = spy.mock.calls.find((c) => c[0] === 'Platform price list updated');
+    spy.mockRestore();
+    expect(call).toBeDefined();
+    const meta = call![1] as unknown as { from: { slabs: unknown[] }; to: { slabs: Array<{ rate: number }> } };
+    expect(meta.from.slabs).toEqual(DEFAULT_SLABS);
+    expect(meta.to.slabs[0].rate).toBe(29);
   });
 
   it('a school admin cannot edit prices', async () => {
@@ -101,5 +118,6 @@ describe('SLAB billing profile', () => {
       where: { institutionId_period: { institutionId: fx.institutionId, period } },
     });
     expect(Number(inv.total)).toBe(3000);
+    expect(inv.studentCount).toBe(120); // review fix: shown on the invoice
   });
 });

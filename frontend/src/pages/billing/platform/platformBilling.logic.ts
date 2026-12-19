@@ -4,6 +4,7 @@
 // =============================================================================
 
 import type { AccessLevel, InvoiceStatus, PlatformStatus } from '@/api/platformBilling.api';
+import { priceForStudents, type PriceSlab } from '@/lib/pricing';
 
 export type BannerKind = 'none' | 'due' | 'overdue' | 'restricted';
 
@@ -111,8 +112,18 @@ export function lineTotals(lines: Array<{ quantity: number; unitPrice: number }>
 }
 
 /** Preview of a profile's monthly amount (mirrors the server; the server is authoritative). */
-export function previewMonthly(p: { pricingModel: string; flatAmount: number | null; perStudentRate: number | null; minimumCharge: number; discountType: string | null; discountValue: number | null }, students: number): number {
-  let gross = p.pricingModel === 'FLAT' ? Math.round((p.flatAmount ?? 0) * 100) : students * Math.round((p.perStudentRate ?? 0) * 100);
+export function previewMonthly(
+  p: { pricingModel: string; flatAmount: number | null; perStudentRate: number | null; minimumCharge: number; discountType: string | null; discountValue: number | null },
+  students: number,
+  slabs?: PriceSlab[],
+): number {
+  // SLAB (pricing 2026-12-19): rate and minimum come from the platform price list.
+  let gross =
+    p.pricingModel === 'SLAB'
+      ? Math.round(priceForStudents(slabs ?? [], students).total * 100)
+      : p.pricingModel === 'FLAT'
+        ? Math.round((p.flatAmount ?? 0) * 100)
+        : students * Math.round((p.perStudentRate ?? 0) * 100);
   if (p.pricingModel === 'PER_STUDENT') gross = Math.max(gross, Math.round(p.minimumCharge * 100));
   let disc = 0;
   if (p.discountType === 'PERCENT' && p.discountValue) disc = Math.round((gross * Math.min(100, p.discountValue)) / 100);

@@ -657,6 +657,8 @@ export async function refreshToken(dto: RefreshDtoType, ctx?: SessionContext): P
   }
   // P4: an open student/guardian session ends at the next refresh once sign-in is blocked for fees.
   await assertPortalLoginAllowed(stored.user);
+  // Pricing 2026-12-19: and once the school is on a plan without student/parent sign-in.
+  await assertPortalIncludedInPlan(stored.user);
 
   // Rotate refresh token (revoke old, issue new)
   const newRefreshToken = generateRefreshToken();

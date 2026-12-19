@@ -326,7 +326,7 @@ export async function generateInvoice(
           periodEnd: end,
           issueDate: now,
           dueDate,
-          studentCount: profile.pricingModel === 'PER_STUDENT' ? studentCount : null,
+          studentCount: profile.pricingModel === 'FLAT' ? null : studentCount,
           pricingModel: profile.pricingModel,
           rate: toDec(computed.ratePaisa),
           lines: computed.lines as unknown as Prisma.InputJsonValue,

@@ -11,18 +11,13 @@ import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { DescriptionList } from '@/components/ui/Display';
 import { formatDate, useT } from '@/i18n';
+import { PlanChoicePicker } from '@/components/superadmin/PlanChoicePicker';
 import {
   institutionApplicationApi,
   type ApproveApplicationResult,
   type PlanChoice,
   type InstitutionApplication,
 } from '@/api/institutionApplication.api';
-
-const PLAN_OPTIONS: Array<{ value: PlanChoice; label: string; help: string }> = [
-  { value: 'PAID_TRIAL', label: 'Paid, first month free', help: 'All features. Billing starts next month from the price list.' },
-  { value: 'PAID', label: 'Paid from today', help: 'All features. This month is billed for the days left.' },
-  { value: 'FREE', label: 'Free plan', help: 'Up to 50 students. Records, classes, attendance and notices only.' },
-];
 
 const STATUS_TABS = [
   { id: 'PENDING', label: 'Pending' },
@@ -317,30 +312,7 @@ export const InstitutionApplications: React.FC = () => {
           </>
         }
       >
-        <fieldset className="space-y-2">
-          <legend className="sr-only">{t('Choose a plan')}</legend>
-          {PLAN_OPTIONS.map((o) => (
-            <label
-              key={o.value}
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
-                planChoice === o.value ? 'border-slate-900 dark:border-white bg-[#f3f3f3] dark:bg-white/5' : 'border-slate-200 dark:border-white/10'
-              }`}
-            >
-              <input
-                type="radio"
-                name="planChoice"
-                value={o.value}
-                checked={planChoice === o.value}
-                onChange={() => setPlanChoice(o.value)}
-                className="mt-1 accent-[#0a0a0a]"
-              />
-              <span>
-                <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">{t(o.label)}</span>
-                <span className="block text-sm text-slate-500 dark:text-slate-400">{t(o.help)}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <PlanChoicePicker value={planChoice} onChange={setPlanChoice} />
       </Modal>
 
       <Modal isOpen={!!approvalResult} onClose={() => setApprovalResult(null)} title={t('Institution approved')} size="lg">

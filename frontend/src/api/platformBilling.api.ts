@@ -10,7 +10,7 @@ import apiClient from './client';
 export type AccessLevel = 'ACTIVE' | 'RESTRICTED' | 'DISABLED';
 export type AccessReason = 'SUBSCRIPTION' | 'PLATFORM_BILLING' | 'SUSPENDED';
 export type InvoiceStatus = 'DUE' | 'PARTIAL' | 'PAID' | 'OVERDUE' | 'WAIVED' | 'CANCELLED';
-export type PricingModel = 'FLAT' | 'PER_STUDENT';
+export type PricingModel = 'FLAT' | 'PER_STUDENT' | 'SLAB';
 export type OnlineGateway = 'BKASH' | 'SSLCOMMERZ';
 export type ManualMethod = 'CASH' | 'BANK_TRANSFER' | 'BKASH_PERSONAL' | 'NAGAD_PERSONAL' | 'OTHER';
 export type PaymentMethod = OnlineGateway | ManualMethod;

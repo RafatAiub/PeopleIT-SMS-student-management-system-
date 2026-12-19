@@ -16,7 +16,9 @@ const PREVIEW_COUNTS = [50, 150, 400, 800];
 interface Row { minStudents: string; rate: string; minimum: string }
 
 const toRow = (s: PriceSlab): Row => ({ minStudents: String(s.minStudents), rate: String(s.rate), minimum: String(s.minimum) });
-const toSlab = (r: Row): PriceSlab => ({ minStudents: Number(r.minStudents), rate: Number(r.rate), minimum: Number(r.minimum) });
+// An emptied cell is "missing" (NaN → null in JSON), never ৳0: the server refuses it with a message.
+const cell = (v: string) => (v.trim() === '' ? NaN : Number(v));
+const toSlab = (r: Row): PriceSlab => ({ minStudents: cell(r.minStudents), rate: cell(r.rate), minimum: cell(r.minimum) });
 
 const PriceListTab: React.FC = () => {
   const t = useT();

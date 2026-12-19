@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { reportsController } from './reports.controller';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireFeature } from '../saas/entitlements.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
 import { validate } from '../../middleware/validate.middleware';
@@ -44,6 +45,8 @@ router.use(
     ],
   }),
 );
+// Pricing 2026-12-19: analytics dashboards are a paid feature (free plan off).
+router.use('/analytics', requireFeature('analytics'));
 
 router.get(
   '/dashboard',

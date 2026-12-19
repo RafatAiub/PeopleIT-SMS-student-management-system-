@@ -3,6 +3,7 @@ import { UserRole } from '@prisma/client';
 import { rateLimit } from 'express-rate-limit';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireFeature } from '../saas/entitlements.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -29,7 +30,7 @@ import * as controller from './enquiries.controller';
 const MANAGERS = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 
 export const enquiriesRouter = Router();
-enquiriesRouter.use(authenticate, setTenant, auditLog, rights('admissions', { rules: [{ method: 'POST', path: /\/convert$/, action: 'approve' }] }));
+enquiriesRouter.use(authenticate, setTenant, requireFeature('admissions_crm'), auditLog, rights('admissions', { rules: [{ method: 'POST', path: /\/convert$/, action: 'approve' }] }));
 
 // Literal paths first so they never match '/:id'.
 enquiriesRouter.get('/board', MANAGERS, validate({ query: BoardQueryDto }), controller.board);

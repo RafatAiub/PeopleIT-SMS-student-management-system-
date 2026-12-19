@@ -18,6 +18,16 @@ export const PLAN_ROUTE_FEATURES: Array<{ prefix: string; flag: string; label: s
   { prefix: '/sms', flag: 'sms', label: 'SMS messaging' },
   { prefix: '/ai-insights', flag: 'ai', label: 'AI assistant' },
   { prefix: '/ai', flag: 'ai', label: 'AI assistant' },
+  // Must match the server's requireFeature locks (review fix).
+  { prefix: '/library', flag: 'library', label: 'Library' },
+  { prefix: '/transport', flag: 'transport', label: 'Transport' },
+  { prefix: '/hr', flag: 'hr', label: 'HR & payroll' },
+  { prefix: '/inventory', flag: 'inventory', label: 'Inventory' },
+  { prefix: '/admissions/enquiries', flag: 'admissions_crm', label: 'Admissions CRM' },
+  { prefix: '/admissions/tasks', flag: 'admissions_crm', label: 'Admissions CRM' },
+  { prefix: '/analytics', flag: 'analytics', label: 'Analytics' },
+  { prefix: '/qr', flag: 'qr_attendance', label: 'QR attendance' },
+  { prefix: '/developer', flag: 'api_access', label: 'API access' },
 ];
 
 export function planFeatureForPath(pathname: string): { flag: string; label: string } | null {

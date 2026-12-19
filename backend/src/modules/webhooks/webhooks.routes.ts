@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireFeature } from '../saas/entitlements.middleware';
 import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
@@ -31,7 +32,7 @@ import * as controller from './webhooks.controller';
 
 const router = Router();
 
-router.use(authenticate, setTenant, requireTenant, auditLog, requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
+router.use(authenticate, setTenant, requireTenant, requireFeature('api_access'), auditLog, requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
 
 router.get('/meta', controller.meta);
 router.get('/', validate({ query: ListWebhooksQueryDto }), controller.list);

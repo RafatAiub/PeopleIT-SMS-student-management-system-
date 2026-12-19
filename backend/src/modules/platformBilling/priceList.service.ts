@@ -74,6 +74,8 @@ export async function updatePriceList(
     },
   });
   const after = await getPriceList();
+  // Always kept, even when the super-admin has no school (AuditLog needs one).
+  logger.info('Platform price list updated', { by: actor.userId, from: before, to: after });
   if (actor.institutionId) {
     await writeAudit(prisma, {
       institutionId: actor.institutionId,

@@ -51,6 +51,19 @@ export function validateSlabs(input: unknown): PriceSlab[] {
       throw new Error(`Row ${i + 1} must start at more students than row ${i}`);
     }
   }
+  for (let i = 0; i < out.length; i++) {
+    if (out[i].rate <= 0) throw new Error(`Row ${i + 1}: Rate must be more than 0`);
+  }
+  // A bigger school never pays less: the first bill of each band must be at
+  // least the last bill of the band before it (raise this row's minimum).
+  for (let i = 1; i < out.length; i++) {
+    const n = out[i].minStudents;
+    const lastBefore = Math.max((n - 1) * out[i - 1].rate, out[i - 1].minimum);
+    const firstHere = Math.max(n * out[i].rate, out[i].minimum);
+    if (firstHere < lastBefore) {
+      throw new Error(`Row ${i + 1}: ${n} students would pay less than ${n - 1}. Set this row's minimum to at least ${Math.ceil(lastBefore)}`);
+    }
+  }
   return out;
 }
 

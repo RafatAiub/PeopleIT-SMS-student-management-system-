@@ -67,4 +67,8 @@ export const bnPricing: Record<string, string> = {
   'First month free': 'প্রথম মাস ফ্রি',
   'Requested by {name}': '{name} অনুরোধ করেছেন',
   'School upgraded to the paid plan': 'স্কুলটি পেইড প্ল্যানে আপগ্রেড হয়েছে',
+  // Review fix: more locked parts
+  'API access': 'এপিআই অ্যাক্সেস',
+  'Per student, from the price list': 'প্রতি শিক্ষার্থী, মূল্য তালিকা অনুযায়ী',
+  'Rate and minimum come from Billing → Price list. {n} active students today.': 'রেট ও সর্বনিম্ন বিল আসে বিলিং → মূল্য তালিকা থেকে। আজ {n} জন সক্রিয় শিক্ষার্থী।',
 };
