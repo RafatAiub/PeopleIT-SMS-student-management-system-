@@ -104,11 +104,15 @@ export const SignupDto = z.object({
 
 export type SignupDtoType = z.infer<typeof SignupDto>;
 
+// The random token step 1 gave this browser (see signup.service.ts, review I1).
+const signupToken = z.string().trim().min(20, 'Please fill in the form again').max(200);
+
 export const VerifySignupDto = z.object({
   email: SubmitApplicationDto.shape.applicantEmail,
   code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from the email'),
+  signupToken,
 });
 export type VerifySignupDtoType = z.infer<typeof VerifySignupDto>;
 
-export const ResendSignupDto = z.object({ email: SubmitApplicationDto.shape.applicantEmail });
+export const ResendSignupDto = z.object({ email: SubmitApplicationDto.shape.applicantEmail, signupToken });
 export type ResendSignupDtoType = z.infer<typeof ResendSignupDto>;

@@ -89,6 +89,7 @@ const ApplyInstitution = () => {
   const set = (k: keyof typeof formData, v: string) => setFormData((f) => ({ ...f, [k]: v }));
   const [step, setStep] = useState<'form' | 'code'>('form');
   const [code, setCode] = useState('');
+  const [signupToken, setSignupToken] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
   const [sentAt, setSentAt] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -142,7 +143,7 @@ const ApplyInstitution = () => {
     if (!consent || !validate()) return;
     setSubmitting(true);
     try {
-      await institutionApplicationApi.signup({
+      const started = await institutionApplicationApi.signup({
         institutionName: formData.institutionName.trim(),
         slug: formData.slug.trim(),
         firstName: formData.firstName.trim(),
@@ -152,6 +153,7 @@ const ApplyInstitution = () => {
         password: formData.password,
         wantTrial,
       });
+      setSignupToken(started.signupToken);
       setCode('');
       setCodeError(null);
       setSentAt(Date.now());
@@ -176,7 +178,7 @@ const ApplyInstitution = () => {
     const email = formData.email.trim().toLowerCase();
     let done: Awaited<ReturnType<typeof institutionApplicationApi.verifySignup>>;
     try {
-      done = await institutionApplicationApi.verifySignup(email, code.trim());
+      done = await institutionApplicationApi.verifySignup(email, code.trim(), signupToken);
     } catch (err: any) {
       setCodeError(apiMessage(err, t('Could not check the code. Please try again.')));
       setSubmitting(false);
@@ -208,7 +210,7 @@ const ApplyInstitution = () => {
   const handleResend = async () => {
     setCodeError(null);
     try {
-      await institutionApplicationApi.resendSignupCode(formData.email.trim().toLowerCase());
+      await institutionApplicationApi.resendSignupCode(formData.email.trim().toLowerCase(), signupToken);
       setSentAt(Date.now());
       setNow(Date.now());
       setCode('');

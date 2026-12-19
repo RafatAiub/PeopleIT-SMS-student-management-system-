@@ -272,6 +272,8 @@ export async function updateWebsiteConfig(
 export async function provisionInstitutionAndAdmin(data: {
   name: string;
   slug: string;
+  /** 2026-12-20: explicit EIIN (null = none, e.g. a generated school code). Omitted → derived from slug as before. */
+  eiin?: string | null;
   adminEmail: string;
   adminPassword: string;
   /** 2026-12-20: already-hashed password (self-serve sign-up keeps only the hash); wins over adminPassword. */
@@ -327,7 +329,7 @@ export async function provisionInstitutionAndAdmin(data: {
         address: data.address?.trim() || null,
         phone: data.phone?.trim() || null,
         // The code is the EIIN when it looks like one (4–8 digits).
-        eiin: /^\d{4,8}$/.test(data.slug) ? data.slug : null,
+        eiin: data.eiin !== undefined ? data.eiin : /^\d{4,8}$/.test(data.slug) ? data.slug : null,
       },
     });
 

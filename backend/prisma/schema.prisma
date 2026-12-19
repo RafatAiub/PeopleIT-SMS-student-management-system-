@@ -6365,7 +6365,12 @@ model PendingSignup {
   passwordHash    String
   wantTrial       Boolean  @default(false)
   codeHash        String
+  /// SHA-256 of the random token only the browser that sent the form holds.
+  tokenHash       String
   attempts        Int      @default(0)
+  /// Wrong + right guesses over the row's whole life (not reset by a new code).
+  totalAttempts   Int      @default(0)
+  codesSent       Int      @default(1)
   expiresAt       DateTime
   lastSentAt      DateTime
   createdAt       DateTime @default(now())

@@ -59,20 +59,24 @@ export interface SignupPayload {
 }
 
 export const institutionApplicationApi = {
-  /** Step 1: emails a 6-digit code. Nothing is created yet. */
-  signup: async (payload: SignupPayload): Promise<{ email: string; expiresInMinutes: number }> => {
+  /** Step 1: emails a 6-digit code. Nothing is created yet. Keep `signupToken` for steps 2 and resend. */
+  signup: async (payload: SignupPayload): Promise<{ email: string; expiresInMinutes: number; signupToken: string }> => {
     const { data } = await apiClient.post<any>('/institution-applications/signup', payload);
     return data.data;
   },
 
   /** Step 2: the right code creates the school. `generatedCode` → no EIIN was given; show `slug`. */
-  verifySignup: async (email: string, code: string): Promise<{ slug: string; email: string; trialEndsAt: string | null; generatedCode: boolean }> => {
-    const { data } = await apiClient.post<any>('/institution-applications/signup/verify', { email, code });
+  verifySignup: async (
+    email: string,
+    code: string,
+    signupToken: string,
+  ): Promise<{ slug: string; email: string; trialEndsAt: string | null; generatedCode: boolean }> => {
+    const { data } = await apiClient.post<any>('/institution-applications/signup/verify', { email, code, signupToken });
     return data.data;
   },
 
-  resendSignupCode: async (email: string): Promise<void> => {
-    await apiClient.post<any>('/institution-applications/signup/resend', { email });
+  resendSignupCode: async (email: string, signupToken: string): Promise<void> => {
+    await apiClient.post<any>('/institution-applications/signup/resend', { email, signupToken });
   },
 
   submit: async (payload: SubmitApplicationPayload): Promise<InstitutionApplication> => {
