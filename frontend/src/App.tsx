@@ -21,6 +21,7 @@ import apiClient from './api/client';
 import { ModuleGate } from './components/common/ModuleGate';
 import { useMyPermissions } from './hooks/usePermissions';
 import { canOpen } from './lib/permissions';
+import { PlanRouteGate } from '@/components/saas/PlanRouteGate';
 
 // Helper wrapper for React.lazy to auto-recover when deployment chunk filenames change
 const lazyWithRetry = (importFn: () => Promise<any>) =>
@@ -490,7 +491,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
           tabIndex={-1}
           className="w-full max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 focus:outline-none"
         >
-          <ErrorBoundary>{children}</ErrorBoundary>
+          <ErrorBoundary><PlanRouteGate>{children}</PlanRouteGate></ErrorBoundary>
         </motion.main>
       </div>
     </div>

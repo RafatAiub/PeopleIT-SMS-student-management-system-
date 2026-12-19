@@ -21,6 +21,7 @@ import { bnBdFields } from './bn.bdFields'; // Track D
 import { bnRecordPages } from './bn.recordPages'; // Track E record pages
 import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 import { bnLanding } from './bn.landing'; // public front page
+import { bnPricing } from './bn.pricing'; // 2026-12-19 pricing and plans
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -29,6 +30,7 @@ export const bn: Record<string, string> = {
   ...bnManualPay, // P1b
   ...bnFeeManualPay, // P1b parent → school TrxIDs
   ...bnToday, // principal Today screen
+  ...bnPricing, // pricing and plans
   ...bnHifz, // T15 Hifz + Madrasa mode
   ...bnFiles, // T16 file uploads
   ...bnProperties, // T17 Settings → Properties

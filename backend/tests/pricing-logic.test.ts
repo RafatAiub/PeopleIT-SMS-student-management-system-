@@ -2,6 +2,7 @@
 
 import { DEFAULT_SLABS, priceForStudents, slabFor, validateSlabs } from '../src/modules/platformBilling/priceList.logic';
 import { computeInvoiceAmounts, type PricingProfile } from '../src/modules/platformBilling/platformBilling.logic';
+import { computeEffectiveSubscriptionState } from '../src/modules/billing/subscriptionLifecycle';
 
 describe('priceForStudents (owner price list 2026-12-19)', () => {
   const cases: Array<[number, number]> = [
@@ -95,5 +96,16 @@ describe('computeInvoiceAmounts with SLAB pricing', () => {
 
   it('throws when a SLAB profile has no price list', () => {
     expect(() => computeInvoiceAmounts(profile, '2027-02', 120)).toThrow();
+  });
+});
+
+describe('free / standard plan subscriptions have no renewal date', () => {
+  it('an ACTIVE subscription without a period end shows no "renews in 0 days" banner', () => {
+    const r = computeEffectiveSubscriptionState(
+      { status: 'ACTIVE', trialEndsAt: null, currentPeriodEnd: null, graceEndsAt: null },
+      new Date('2027-01-15T06:00:00Z'),
+    );
+    expect(r.effectiveStatus).toBe('ACTIVE');
+    expect(r.bannerLevel).toBe('none');
   });
 });
