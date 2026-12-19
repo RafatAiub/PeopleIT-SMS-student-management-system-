@@ -71,4 +71,13 @@ export const bnPricing: Record<string, string> = {
   'API access': 'এপিআই অ্যাক্সেস',
   'Per student, from the price list': 'প্রতি শিক্ষার্থী, মূল্য তালিকা অনুযায়ী',
   'Rate and minimum come from Billing → Price list. {n} active students today.': 'রেট ও সর্বনিম্ন বিল আসে বিলিং → মূল্য তালিকা থেকে। আজ {n} জন সক্রিয় শিক্ষার্থী।',
+  // Bank transfer (2026-12-20)
+  'Bank transfer': 'ব্যাংক ট্রান্সফার',
+  'PeopleNIT bank account': 'PeopleNIT ব্যাংক অ্যাকাউন্ট',
+  'Sender name or account': 'প্রেরকের নাম বা অ্যাকাউন্ট',
+  "Enter the sender's name or account": 'প্রেরকের নাম বা অ্যাকাউন্ট লিখুন',
+  'Bank reference': 'ব্যাংক রেফারেন্স',
+  'Enter the bank reference (4–30 letters or digits)': 'ব্যাংক রেফারেন্স লিখুন (৪–৩০টি অক্ষর বা সংখ্যা)',
+  'Bank transfer (optional)': 'ব্যাংক ট্রান্সফার (ঐচ্ছিক)',
+  'Account name': 'অ্যাকাউন্টের নাম',
 };

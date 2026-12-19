@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Copy, Smartphone } from 'lucide-react';
+import { Copy, Landmark, Smartphone } from 'lucide-react';
 import { platformBillingApi, type ManualProvider } from '@/api/platformBilling.api';
 import { Alert, Badge, Button, Input, Skeleton, Textarea } from '@/components/ui';
-import { BD_MOBILE, dhakaNow, MANUAL_PAY_KEY, manualApiError as apiError, manualStatusVariant, normalizeTrx, trxLooksValid } from './manualPay.logic';
+import { BD_MOBILE, dhakaNow, MANUAL_PAY_KEY, manualApiError as apiError, manualStatusVariant, normalizeTrx, providerLabel, trxLooksValid } from './manualPay.logic';
 import { formatCurrency, formatDate, useLocaleStore, useT } from '@/i18n';
 
 // =============================================================================
@@ -49,6 +49,7 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
   const chosen = useMemo(() => options?.providers.find((p) => p.provider === provider), [options, provider]);
   const amountNum = Number(amount);
   const partial = target.kind === 'INVOICE' && amountNum > 0 && amountNum < target.amount;
+  const isBank = provider === 'BANK';
 
   if (isLoading) return <Skeleton className="h-40 rounded-xl" />;
   if (!options?.enabled) {
@@ -65,8 +66,10 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
   const validate = () => {
     const e: Record<string, string> = {};
     if (!provider) e.provider = t('Choose bKash or Nagad');
-    if (!BD_MOBILE.test(sender.replace(/[\s-]/g, ''))) e.sender = t('Enter the number you paid from (01XXXXXXXXX)');
-    if (provider && !trxLooksValid(provider, trx)) e.trx = t('This does not look like a TrxID ({hint})', { hint: chosen?.trxHint ?? '' });
+    if (isBank) {
+      if (sender.trim().length < 2 || sender.trim().length > 80) e.sender = t("Enter the sender's name or account");
+    } else if (!BD_MOBILE.test(sender.replace(/[\s-]/g, ''))) e.sender = t('Enter the number you paid from (01XXXXXXXXX)');
+    if (provider && !trxLooksValid(provider, trx)) e.trx = isBank ? t('Enter the bank reference (4–30 letters or digits)') : t('This does not look like a TrxID ({hint})', { hint: chosen?.trxHint ?? '' });
     if (!(amountNum > 0)) e.amount = t('Enter the amount you sent');
     else if (target.kind === 'SMS_PACK' && amountNum !== target.amount) e.amount = t('Send exactly {amount} for this pack', { amount: formatCurrency(target.amount) });
     else if (amountNum > target.amount) e.amount = t('Amount is more than the due of {amount}', { amount: formatCurrency(target.amount) });
@@ -130,11 +133,22 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
       {chosen && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-800 text-sm">
           <div className="p-3 flex items-center gap-3">
-            <Smartphone className="w-5 h-5 text-primary-700 dark:text-primary-300 shrink-0" aria-hidden="true" />
+            {isBank ? (
+              <Landmark className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+            ) : (
+              <Smartphone className="w-5 h-5 text-primary-700 dark:text-primary-300 shrink-0" aria-hidden="true" />
+            )}
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t('PeopleNIT {provider} number ({type})', { provider: chosen.label, type: t(TYPE_LABEL[chosen.type ?? 'PERSONAL'] ?? 'Personal') })}
-              </p>
+              {isBank ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t('PeopleNIT bank account')}: {[chosen.bankName, chosen.branch].filter(Boolean).join(', ')}
+                  {chosen.accountName ? ` · ${chosen.accountName}` : ''}
+                </p>
+              ) : (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t('PeopleNIT {provider} number ({type})', { provider: chosen.label, type: t(TYPE_LABEL[chosen.type ?? 'PERSONAL'] ?? 'Personal') })}
+                </p>
+              )}
               <p className="font-mono text-lg font-bold text-slate-900 dark:text-white break-all">{chosen.number}</p>
             </div>
             <Button variant="ghost" size="sm" aria-label={t('Copy number')} onClick={() => copy(chosen.number ?? '')}>
@@ -181,9 +195,13 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
       <form onSubmit={submit} noValidate className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
         <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('After paying, tell us the TrxID')}</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Input label={t('Paid from (your number)')} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={sender} onChange={(e) => setSender(e.target.value)} error={errors.sender} required />
+          {isBank ? (
+            <Input label={t('Sender name or account')} value={sender} maxLength={80} onChange={(e) => setSender(e.target.value)} error={errors.sender} required />
+          ) : (
+            <Input label={t('Paid from (your number)')} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={sender} onChange={(e) => setSender(e.target.value)} error={errors.sender} required />
+          )}
           <Input
-            label={t('TrxID')}
+            label={isBank ? t('Bank reference') : t('TrxID')}
             autoCapitalize="characters"
             spellCheck={false}
             placeholder={chosen?.trxHint}
@@ -240,7 +258,7 @@ export const ManualSubmissionsList: React.FC<{ kind?: 'INVOICE' | 'SMS_PACK'; ti
           <li key={r.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-sm">
             <div className="flex-1 min-w-0">
               <span className="font-semibold text-slate-900 dark:text-white">
-                {r.provider === 'BKASH' ? 'bKash' : r.provider === 'NAGAD' ? 'Nagad' : 'Rocket'} · <span className="font-mono">{r.trxId}</span>
+                {t(providerLabel(r.provider))} · <span className="font-mono">{r.trxId}</span>
               </span>
               <span className="block text-xs text-slate-500 dark:text-slate-400">
                 {r.kind === 'INVOICE' ? r.invoiceNumber : t('SMS pack ({n} SMS)', { n: r.packUnits ?? 0 })} · {formatDate(r.paidAt, true)}

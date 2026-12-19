@@ -25,7 +25,8 @@ import type {
 
 type Requester = { sub: string; role: string };
 
-const PROVIDER_LABEL = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket' } as const;
+// BANK is platform-bills only (SubmitFeePaymentSchema refuses it); the label keeps the type complete.
+const PROVIDER_LABEL = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket', BANK: 'Bank transfer' } as const;
 
 export function normalizeBdMobile(raw: string): string {
   const digits = raw.replace(/\D/g, '');

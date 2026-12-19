@@ -20,6 +20,7 @@ import { actorName, isUniqueViolation, writeAudit } from './platformBilling.shar
 import {
   amountProblem,
   availableProviders,
+  bankSenderProblem,
   DEFAULT_INSTRUCTIONS_BN,
   DEFAULT_INSTRUCTIONS_EN,
   isValidTrxId,
@@ -63,6 +64,7 @@ async function loadSettings() {
 function numberFor(s: NonNullable<Awaited<ReturnType<typeof loadSettings>>>, p: ManualProvider) {
   if (p === 'BKASH') return { number: s.bkashNumber, type: s.bkashType };
   if (p === 'NAGAD') return { number: s.nagadNumber, type: s.nagadType };
+  if (p === 'BANK') return { number: s.bankAccountNumber, type: s.bankName };
   return { number: s.rocketNumber, type: s.rocketType };
 }
 
@@ -77,6 +79,10 @@ export async function getAdminSettings() {
     nagadType: s?.nagadType ?? 'PERSONAL',
     rocketNumber: s?.rocketNumber ?? null,
     rocketType: s?.rocketType ?? 'PERSONAL',
+    bankName: s?.bankName ?? null,
+    bankAccountName: s?.bankAccountName ?? null,
+    bankAccountNumber: s?.bankAccountNumber ?? null,
+    bankBranch: s?.bankBranch ?? null,
     instructionsEn: s?.instructionsEn ?? null,
     instructionsBn: s?.instructionsBn ?? null,
     defaultInstructionsEn: DEFAULT_INSTRUCTIONS_EN,
@@ -95,6 +101,10 @@ export async function updateSettings(actorUserId: string, dto: ManualPaySettings
     nagadType: dto.nagadType ?? 'PERSONAL',
     rocketNumber: dto.rocketNumber ? dto.rocketNumber.replace(/[\s-]/g, '') : null,
     rocketType: dto.rocketType ?? 'PERSONAL',
+    bankName: dto.bankName || null,
+    bankAccountName: dto.bankAccountName || null,
+    bankAccountNumber: dto.bankAccountNumber || null,
+    bankBranch: dto.bankBranch || null,
     instructionsEn: dto.instructionsEn || null,
     instructionsBn: dto.instructionsBn || null,
     updatedById: actorUserId,
@@ -123,7 +133,13 @@ export async function getSchoolOptions() {
   return {
     enabled: providers.length > 0,
     providers: s
-      ? providers.map((p) => ({ provider: p, label: PROVIDER_LABEL[p], ...numberFor(s, p), trxHint: TRX_HINT[p] }))
+      ? providers.map((p) => ({
+          provider: p,
+          label: PROVIDER_LABEL[p],
+          ...numberFor(s, p),
+          trxHint: TRX_HINT[p],
+          ...(p === 'BANK' ? { bankName: s.bankName, accountName: s.bankAccountName, branch: s.bankBranch } : {}),
+        }))
       : [],
     instructionsEn: s?.instructionsEn || DEFAULT_INSTRUCTIONS_EN,
     instructionsBn: s?.instructionsBn || DEFAULT_INSTRUCTIONS_BN,
@@ -232,7 +248,14 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
   }
   const trxId = normalizeTrxId(dto.trxId);
   if (!isValidTrxId(provider, trxId)) throw new BadRequestError(`This does not look like a ${PROVIDER_LABEL[provider]} TrxID (${TRX_HINT[provider]})`);
-  const sender = normalizeBdMobile(dto.senderNumber);
+  let sender: string | null;
+  if (provider === 'BANK') {
+    const problem = bankSenderProblem(dto.senderNumber);
+    if (problem) throw new BadRequestError(problem);
+    sender = dto.senderNumber.trim();
+  } else {
+    sender = normalizeBdMobile(dto.senderNumber);
+  }
   if (!sender) throw new BadRequestError('Enter a valid Bangladeshi mobile number (01XXXXXXXXX)');
   const paidAt = parseDhakaDateTime(dto.paidAt);
   if (!paidAt) throw new BadRequestError('Enter when you paid (date and time)');

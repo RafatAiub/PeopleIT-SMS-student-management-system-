@@ -245,13 +245,23 @@ export interface InvoiceListQuery {
 }
 
 // ── P1b manual bKash / Nagad payments ──
-export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET';
+export type ManualProvider = 'BKASH' | 'NAGAD' | 'ROCKET' | 'BANK';
 export type ReceiverType = 'PERSONAL' | 'MERCHANT' | 'AGENT';
 export type ManualPayStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface ManualPayOptions {
   enabled: boolean;
-  providers: Array<{ provider: ManualProvider; label: string; number: string | null; type: ReceiverType | null; trxHint: string }>;
+  providers: Array<{
+    provider: ManualProvider;
+    label: string;
+    number: string | null;
+    type: ReceiverType | string | null;
+    trxHint: string;
+    /** BANK only. */
+    bankName?: string | null;
+    accountName?: string | null;
+    branch?: string | null;
+  }>;
   instructionsEn: string;
   instructionsBn: string;
 }
@@ -264,6 +274,10 @@ export interface ManualPaySettings {
   nagadType: ReceiverType;
   rocketNumber: string | null;
   rocketType: ReceiverType;
+  bankName: string | null;
+  bankAccountName: string | null;
+  bankAccountNumber: string | null;
+  bankBranch: string | null;
   instructionsEn: string | null;
   instructionsBn: string | null;
   defaultInstructionsEn: string;

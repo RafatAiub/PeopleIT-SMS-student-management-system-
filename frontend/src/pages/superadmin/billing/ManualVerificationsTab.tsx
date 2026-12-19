@@ -23,7 +23,7 @@ import { MANUAL_PENDING_KEY, useManualPendingCount } from '@/hooks/usePlatformBi
 
 const LIST_KEY = 'platform-manual-list';
 
-const PROVIDER: Record<string, string> = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket' };
+const PROVIDER: Record<string, string> = { BKASH: 'bKash', NAGAD: 'Nagad', ROCKET: 'Rocket', BANK: 'Bank transfer' };
 const TYPES: ReceiverType[] = ['PERSONAL', 'MERCHANT', 'AGENT'];
 const TYPE_LABEL: Record<ReceiverType, string> = { PERSONAL: 'Personal', MERCHANT: 'Merchant', AGENT: 'Agent' };
 
@@ -336,6 +336,10 @@ const SettingsModal: React.FC<{ initial: ManualPaySettings; onClose: () => void 
         bkashNumber: form.bkashNumber || null,
         nagadNumber: form.nagadNumber || null,
         rocketNumber: form.rocketNumber || null,
+        bankName: form.bankName || null,
+        bankAccountName: form.bankAccountName || null,
+        bankAccountNumber: form.bankAccountNumber || null,
+        bankBranch: form.bankBranch || null,
         instructionsEn: form.instructionsEn || null,
         instructionsBn: form.instructionsBn || null,
       });
@@ -380,6 +384,15 @@ const SettingsModal: React.FC<{ initial: ManualPaySettings; onClose: () => void 
         {numberRow(t('bKash number'), 'bkashNumber', 'bkashType')}
         {numberRow(t('Nagad number'), 'nagadNumber', 'nagadType')}
         {numberRow(t('Rocket number (optional)'), 'rocketNumber', 'rocketType')}
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold text-slate-900 dark:text-white">{t('Bank transfer (optional)')}</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input label={t('Bank name')} value={form.bankName ?? ''} onChange={(e) => set('bankName', e.target.value)} />
+            <Input label={t('Branch')} value={form.bankBranch ?? ''} onChange={(e) => set('bankBranch', e.target.value)} />
+            <Input label={t('Account name')} value={form.bankAccountName ?? ''} onChange={(e) => set('bankAccountName', e.target.value)} />
+            <Input label={t('Account number')} inputMode="numeric" value={form.bankAccountNumber ?? ''} onChange={(e) => set('bankAccountNumber', e.target.value)} />
+          </div>
+        </fieldset>
         <Textarea
           label={t('Instructions (English)')}
           rows={5}

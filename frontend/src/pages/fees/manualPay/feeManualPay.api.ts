@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '../../../api/client';
-import type { ManualPayStatus, ManualProvider } from '../../../api/platformBilling.api';
+import type { ManualPayStatus, ManualProvider as PlatformProvider } from '../../../api/platformBilling.api';
+
+/** Parent fee TrxIDs: mobile wallets only (bank transfer is for PeopleNIT's own bills). */
+export type ManualProvider = Exclude<PlatformProvider, 'BANK'>;
 
 // P1b: parent pays the SCHOOL's bKash / Nagad / Rocket number and submits the
 // TrxID; a fee collector approves or rejects it. Backend: /fees/manual/*.
