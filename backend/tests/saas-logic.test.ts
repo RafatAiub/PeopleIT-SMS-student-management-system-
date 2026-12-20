@@ -254,7 +254,7 @@ describe('computeChecklist', () => {
     expect(c.completed).toBe(0);
     expect(c.total).toBe(ONBOARDING_STEP_KEYS.length);
     expect(c.percent).toBe(0);
-    expect(c.nextStep?.key).toBe('profile');
+    expect(c.nextStep?.key).toBe('classes'); // Day 1: classes → sections → students first
     expect(c.allDone).toBe(false);
   });
 

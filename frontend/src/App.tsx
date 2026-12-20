@@ -140,6 +140,7 @@ const InventoryHub = lazyWithRetry(() => import('./pages/inventory/InventoryHub'
 const AnalyticsHub = lazyWithRetry(() => import('./pages/analytics/AnalyticsHub'));
 const ScheduledReports = lazyWithRetry(() => import('./pages/analytics/ScheduledReports'));
 const SetupWizard = lazyWithRetry(() => import('./pages/onboarding/SetupWizard'));
+const QuickStart = lazyWithRetry(() => import('./pages/onboarding/QuickStart'));
 const DeveloperSettings = lazyWithRetry(() => import('./pages/developer/DeveloperSettings'));
 const DataExport = lazyWithRetry(() => import('./pages/data-export/DataExport'));
 const UsageReport = lazyWithRetry(() => import('./pages/usage/UsageReport'));
@@ -818,6 +819,15 @@ const App = () => {
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
             <DashboardLayout>
               <SetupWizard />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* Day 1: type → ready template → first student → attendance / fee */}
+        <Route path="/onboarding/quick-start" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
+            <DashboardLayout>
+              <QuickStart />
             </DashboardLayout>
           </ProtectedRoute>
         } />

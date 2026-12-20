@@ -1019,13 +1019,14 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 ### First-time setup wizard (onboarding checklist)
 
-- **App URL:** /onboarding/setup
-- **API:** `/api/v1/saas/onboarding`
-- **Backend:** [backend/src/modules/saas/](../backend/src/modules/saas): [saas.routes.ts](../backend/src/modules/saas/saas.routes.ts)
-- **Frontend:** [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx), [components/saas/saas.api.ts](../frontend/src/components/saas/saas.api.ts)
-- **DB models:** `OnboardingProgress`
-- **Tests:** [saas-logic.test.ts](../backend/tests/saas-logic.test.ts)
-- **Note:** Backend lives in modules/saas, not an onboarding module; checklist items deep-link to /settings?tab=...
+- **App URL:** /onboarding/setup, /onboarding/quick-start (Day 1 quick start)
+- **API:** `/api/v1/saas/onboarding`, `/api/v1/saas/quick-start` (GET templates + counts, POST `{ template, tuitionAmount? }`)
+- **Backend:** [backend/src/modules/saas/](../backend/src/modules/saas): [saas.routes.ts](../backend/src/modules/saas/saas.routes.ts), [onboarding.logic.ts](../backend/src/modules/saas/onboarding.logic.ts) (step order), [quickStart.templates.ts](../backend/src/modules/saas/quickStart.templates.ts) (school / madrasa / coaching templates + planner), [quickStart.service.ts](../backend/src/modules/saas/quickStart.service.ts)
+- **Frontend:** [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx), "Your first day" card in [pages/dashboards/SchoolAdminDashboard.tsx](../frontend/src/pages/dashboards/SchoolAdminDashboard.tsx), [pages/onboarding/QuickStart.tsx](../frontend/src/pages/onboarding/QuickStart.tsx), [pages/onboarding/quickStart.logic.ts](../frontend/src/pages/onboarding/quickStart.logic.ts), [components/saas/saas.api.ts](../frontend/src/components/saas/saas.api.ts), Bangla in [i18n/bn.quickstart.ts](../frontend/src/i18n/bn.quickstart.ts)
+- **DB models:** `OnboardingProgress`; quick start writes `Class`, `Section`, `Subject`, `SubjectOffering`, `FeeCategory`, `AcademicYear`, `Institution.institutionType`
+- **Tests:** [saas-logic.test.ts](../backend/tests/saas-logic.test.ts), [dayone-quickstart-logic.test.ts](../backend/tests/dayone-quickstart-logic.test.ts), [dayone-quickstart-api.test.ts](../backend/tests/dayone-quickstart-api.test.ts), [quickstart-logic.test.ts](../frontend/src/pages/onboarding/__tests__/quickstart-logic.test.ts) (self-running)
+- **Doc:** [features/day-one.md](features/day-one.md)
+- **Note:** Backend lives in modules/saas, not an onboarding module; checklist items deep-link to /settings?tab=... Template keys live in both quickStart.templates.ts (backend) and quickStart.logic.ts (frontend); change both. The quick-start POST is idempotent (per-school advisory lock, skips existing names case-insensitively).
 
 ## Communication & website
 

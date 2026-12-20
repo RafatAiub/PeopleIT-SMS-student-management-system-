@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, Globe2, MoonStar, PartyPopper, RotateCcw, SkipForward } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, Globe2, MoonStar, PartyPopper, Rocket, RotateCcw, SkipForward } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Badge, Button, Card, ErrorState, PageHeader, Skeleton, SkeletonText } from '@/components/ui';
 import { formatNumber, useT } from '@/i18n';
@@ -11,6 +11,7 @@ import { useModules, useUpdateModules } from '@/hooks/useModules';
 import { apiErrorMessage, useOnboarding, useUpdateOnboarding, type OnboardingItem } from '@/components/saas/saas.api';
 import { InstitutionDefaultsCard } from '../settings/tabs/InstitutionDefaultsCard';
 import { StarterDataCard } from './StarterDataCard';
+import { KIND_OPTIONS, turnsOnMadrasa, type InstitutionKind } from './quickStart.logic';
 
 // =============================================================================
 // Setup wizard (SUPER_ADMIN, ADMIN) — /onboarding/setup
@@ -31,25 +32,24 @@ const StepIcon: React.FC<{ state: 'done' | 'skipped' | 'todo'; active: boolean }
   return <Circle className={cn('w-5 h-5 shrink-0', active ? 'text-primary-600' : 'text-slate-300 dark:text-slate-600')} aria-hidden />;
 };
 
-type InstitutionKind = 'school' | 'madrasa' | 'both';
-
-/** T15: "School / Madrasa / Both" — Madrasa or Both turns on Madrasa mode. Skippable via Next. */
+/**
+ * T15: "School / Madrasa / Both", Day 1 adds "Coaching centre". Madrasa or Both
+ * turns on Madrasa mode. Skippable via Next. The ready template (classes,
+ * subjects, fee heads) lives in the quick start, linked below.
+ */
 const InstitutionKindStep: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const t = useT();
+  const navigate = useNavigate();
   const role = useAuthStore((s) => s.user?.role);
   const modules = useModules();
   const update = useUpdateModules();
   const [kind, setKind] = useState<InstitutionKind | null>(null);
   const list = modules.data?.modules ?? [];
   const state = madrasaState(list, role === 'SUPER_ADMIN');
-  const options: { value: InstitutionKind; label: string; hint: string }[] = [
-    { value: 'school', label: t('School'), hint: t('General school features only') },
-    { value: 'madrasa', label: t('Madrasa'), hint: t('Turns on Madrasa mode (Hifz, character, donations)') },
-    { value: 'both', label: t('Both'), hint: t('A school with a madrasa wing: Madrasa mode on') },
-  ];
+  const options = KIND_OPTIONS.map((o) => ({ value: o.value, label: t(o.label), hint: t(o.hint) }));
   const save = () => {
     if (!kind) return;
-    if (kind === 'school' || state.kind === 'unavailable') {
+    if (!turnsOnMadrasa(kind) || state.kind === 'unavailable') {
       onDone();
       toast.success(t('Saved'));
       return;
@@ -70,7 +70,7 @@ const InstitutionKindStep: React.FC<{ onDone: () => void }> = ({ onDone }) => {
         <Badge variant="neutral">{t('Optional')}</Badge>
       </div>
       <p className="text-sm text-slate-600 dark:text-slate-300">{t('You can change this any time in Settings → Modules.')}</p>
-      <div role="radiogroup" aria-label={t('What kind of institution is this?')} className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div role="radiogroup" aria-label={t('What kind of institution is this?')} className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {options.map((o) => (
           <button
             key={o.value}
@@ -90,8 +90,11 @@ const InstitutionKindStep: React.FC<{ onDone: () => void }> = ({ onDone }) => {
           </button>
         ))}
       </div>
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap gap-2">
         <Button disabled={!kind || modules.isLoading} isLoading={update.isPending} onClick={save}>{t('Save')}</Button>
+        <Button variant="outline" rightIcon={<Rocket className="w-4 h-4" />} onClick={() => navigate('/onboarding/quick-start')}>
+          {t('Use a ready template')}
+        </Button>
       </div>
     </Card>
   );
@@ -176,9 +179,14 @@ const SetupWizard: React.FC = () => {
         })}
         breadcrumbs={[{ label: t('Dashboard'), to: '/' }, { label: t('Setup wizard') }]}
         actions={
-          <Button variant="outline" size="sm" leftIcon={<RotateCcw className="w-4 h-4" />} onClick={() => refetch()}>
-            {t('Refresh progress')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" leftIcon={<Rocket className="w-4 h-4" />} onClick={() => navigate('/onboarding/quick-start')}>
+              {t('Quick start')}
+            </Button>
+            <Button variant="outline" size="sm" leftIcon={<RotateCcw className="w-4 h-4" />} onClick={() => refetch()}>
+              {t('Refresh progress')}
+            </Button>
+          </div>
         }
       />
 
@@ -276,6 +284,19 @@ const SetupWizard: React.FC = () => {
             </Card>
           )}
           {/* B044: starter classes are opt-in, never created by viewing a page. */}
+          {current.kind === 'item' && current.item.key === 'classes' && !current.item.done && (
+            <Card className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('Use a ready template')}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  {t('Classes, sections, subjects, fee heads and the session for a school, madrasa or coaching centre in one step.')}
+                </p>
+              </div>
+              <Button rightIcon={<Rocket className="w-4 h-4" />} onClick={() => navigate('/onboarding/quick-start')}>
+                {t('Open quick start')}
+              </Button>
+            </Card>
+          )}
           {current.kind === 'item' && current.item.key === 'classes' && !current.item.done && <StarterDataCard />}
 
           {current.kind === 'finish' && (

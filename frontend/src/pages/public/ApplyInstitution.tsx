@@ -200,7 +200,8 @@ const ApplyInstitution = () => {
         return;
       }
       setAuth(result.user, result.accessToken, result.refreshToken);
-      navigate('/dashboard');
+      // Day 1: a brand-new school starts on the quick start (type → template → first student).
+      navigate('/onboarding/quick-start');
     } catch {
       // The account exists; only the automatic sign-in failed.
       toast(t('Please sign in.'));
