@@ -431,7 +431,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `smsCredits`
 - **Tests:** [p5-sms-credits.test.ts](../backend/tests/p5-sms-credits.test.ts), [p5-sms-providers.test.ts](../backend/tests/p5-sms-providers.test.ts), [p0-sms.test.ts](../backend/tests/p0-sms.test.ts), [sms-logic.test.ts](../frontend/src/pages/sms/__tests__/sms-logic.test.ts)
 - **Feature doc:** [docs/features/P5-sms-credits.md](features/P5-sms-credits.md)
-- **Note:** Every SMS sent by any module debits this wallet; the admin router is SUPER_ADMIN only, and the gateway and dlr routers are public callbacks.
+- **Note:** Every SMS sent by any module debits this wallet; the admin router is SUPER_ADMIN only, and the gateway and dlr routers are public callbacks. On-demand batches (parent loop): [smsCapacity.ts](../backend/src/modules/sms-credits/smsCapacity.ts) (plan + credits check), [schoolSmsBatch.ts](../backend/src/modules/sms-credits/schoolSmsBatch.ts) + [schoolSmsBatch.logic.ts](../backend/src/modules/sms-credits/schoolSmsBatch.logic.ts) (honest counts, never re-texts; test [mobilenav-sms-batch.test.ts](../backend/tests/mobilenav-sms-batch.test.ts)).
 
 ### Print designs (invoice and receipt templates, PDF, bulk print, export)
 
@@ -495,7 +495,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `Exam`, `AcademicYear`, `Class`, `Semester`
 - **Permission key:** `exams`
 - **Tests:** [exams.dto.test.ts](../backend/tests/exams.dto.test.ts), [grading-promotion-exams-logic.test.ts](../backend/tests/grading-promotion-exams-logic.test.ts)
-- **Note:** PATCH /:id/publish maps to exams 'approve' right (Publish); writes also require ADMIN role.
+- **Note:** PATCH /:id/publish maps to exams 'approve' right (Publish); writes also require ADMIN role. Parent loop: GET/POST /:id/notify-results (same 'approve' right) preview and send "results are out" to families after publishing; prompt in [components/parentLoop/ParentLoopPrompts.tsx](../frontend/src/components/parentLoop/ParentLoopPrompts.tsx); tests [mobilenav-parent-loop.test.ts](../backend/tests/mobilenav-parent-loop.test.ts); doc [mobile-nav-parent-loop.md](features/mobile-nav-parent-loop.md).
 
 ### Exam timetable (exam routine)
 
@@ -630,7 +630,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `Attendance`, `Student`, `Section`, `Teacher`, `TimetableSlot`
 - **Permission key:** `attendance`
 - **Tests:** [attendance-sheet.test.ts](../backend/tests/attendance-sheet.test.ts), [attendance-qr-payroll-logic.test.ts](../backend/tests/attendance-qr-payroll-logic.test.ts), [reports-attendance-rate.test.ts](../backend/tests/reports-attendance-rate.test.ts)
-- **Note:** attendance.alerts sends absence notifications to guardians; POST /assign-teacher needs attendance 'edit'. Staff attendance is a separate module.
+- **Note:** attendance.alerts sends absence notifications to guardians; POST /assign-teacher needs attendance 'edit'. Staff attendance is a separate module. Parent loop: the register saves with `absenceSms:false` (in-app only), then GET/POST /absence-alerts preview and send the absence SMS on confirm ([components/parentLoop/](../frontend/src/components/parentLoop)); tests [mobilenav-parent-loop.test.ts](../backend/tests/mobilenav-parent-loop.test.ts); doc [mobile-nav-parent-loop.md](features/mobile-nav-parent-loop.md).
 
 ### Subject-wise (period) attendance
 
@@ -1508,8 +1508,8 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 ### App-wide: sidebar / navigation
 
-- **Frontend:** [components/Layout/Sidebar.tsx](../frontend/src/components/Layout/Sidebar.tsx), [components/Layout/Header.tsx](../frontend/src/components/Layout/Header.tsx), [components/Layout/CommandPalette.tsx](../frontend/src/components/Layout/CommandPalette.tsx)
-- **Note:** Menu items carry roles[] and optional module key; a new page needs a Sidebar entry plus an App.tsx route.
+- **Frontend:** [components/Layout/Sidebar.tsx](../frontend/src/components/Layout/Sidebar.tsx), [components/Layout/Header.tsx](../frontend/src/components/Layout/Header.tsx), [components/Layout/CommandPalette.tsx](../frontend/src/components/Layout/CommandPalette.tsx), phone bottom bar [components/Layout/MobileBottomNav.tsx](../frontend/src/components/Layout/MobileBottomNav.tsx) + [mobileNav.logic.ts](../frontend/src/components/Layout/mobileNav.logic.ts) (test [mobile-nav-logic.test.ts](../frontend/src/components/Layout/__tests__/mobile-nav-logic.test.ts))
+- **Note:** Menu items carry roles[] and optional module key; a new page needs a Sidebar entry plus an App.tsx route. The phone bottom bar picks its tabs from getNavTargets(), so it hides whatever the sidebar hides; role tab lists are ROLE_TABS in mobileNav.logic.ts.
 
 ### App-wide: Bangla/English text
 

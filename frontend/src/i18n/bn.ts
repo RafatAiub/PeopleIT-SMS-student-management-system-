@@ -23,6 +23,7 @@ import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 import { bnLanding } from './bn.landing'; // public front page
 import { bnPricing } from './bn.pricing'; // 2026-12-19 pricing and plans
 import { bnQuickstart } from './bn.quickstart'; // Day 1 quick start
+import { bnMobileNav } from './bn.mobilenav'; // phone bottom bar + parent loop
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -44,6 +45,7 @@ export const bn: Record<string, string> = {
   ...bnRecordPages, // Track E record pages
   ...bnLanding, // public front page
   ...bnQuickstart, // Day 1 quick start
+  ...bnMobileNav, // phone bottom bar + parent loop (gap review C-mobile, D)
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

@@ -77,7 +77,11 @@ export function useOfflineAttendanceQueue(options: { onReplayed?: (summary: Repl
   const queue = useCallback(
     async (payload: BulkAttendancePayload, scope: { scopeKey: string; label: string }) => {
       if (!userId) throw new Error('Sign in to save attendance');
-      await updateQueue((q) => enqueue(q, payload, { userId, institutionId, ...scope }, new Date(), newId));
+      // Parent loop: nobody is there to answer "send SMS?" when a queued
+      // register syncs later, so the replay keeps the automatic absence SMS.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { absenceSms: _askLater, ...stored } = payload;
+      await updateQueue((q) => enqueue(q, stored, { userId, institutionId, ...scope }, new Date(), newId));
     },
     [userId, institutionId],
   );

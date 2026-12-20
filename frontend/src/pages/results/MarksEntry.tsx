@@ -47,7 +47,7 @@ const MarksEntry = () => {
 
       {/* Floating Save Action Bar when there are unsaved changes */}
       {unsavedChanges && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 animate-bounce">
+        <div className="fixed bottom-[calc(2rem+var(--mobile-nav-offset,0px))] left-1/2 -translate-x-1/2 z-50 animate-bounce">
           <div className="glass-card px-6 py-4 rounded-full shadow-sm border border-blue-500/40 flex items-center gap-6">
             <div className="flex items-center gap-3">
               <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" />

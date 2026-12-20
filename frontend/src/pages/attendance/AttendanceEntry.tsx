@@ -13,6 +13,8 @@ import { useClassSectionMeta } from '../../utils/classSections';
 import { useOfflineAttendanceQueue } from '../../pwa/useOfflineAttendanceQueue';
 import { OfflineBanner } from '../../components/saas/OfflineBanner';
 import { todayStr, ymd, parseYmd } from './dates';
+import { AbsentSmsPrompt } from '../../components/parentLoop/ParentLoopPrompts';
+import type { RegisterRef } from '../../components/parentLoop/parentLoop.api';
 
 
 interface ChildSummary {
@@ -326,6 +328,10 @@ const AttendanceEntry = () => {
     setNotes((prev) => ({ ...prev, [studentId]: note }));
   };
 
+  // Parent loop prompt after a save with absentees.
+  const [smsPrompt, setSmsPrompt] = useState<RegisterRef | null>(null);
+  const [absentCount, setAbsentCount] = useState(0);
+
   // Offline-capable submit: queues the register in IndexedDB when offline and
   // replays it on reconnect. Server rejections are re-thrown to the catch blocks below.
   const offline = useOfflineAttendanceQueue({ onReplayed: () => fetchAttendanceSheet() });
@@ -390,8 +396,10 @@ const AttendanceEntry = () => {
         status: attendance[student.id] || 'PRESENT',
         notes: notes[student.id]?.trim() ? notes[student.id].trim() : null,
       }));
+      // Parent loop: save with the in-app absence alert only, then ask
+      // before spending SMS credits ("N absent today — send SMS?").
       const r = await offline.submit(
-        { date: new Date(selectedDate).toISOString(), records },
+        { date: new Date(selectedDate).toISOString(), records, absenceSms: false },
         { scopeKey: `${selectedClass}-${selectedSection}`, label: `${selectedClass}-${selectedSection}` },
       );
       if (r.queued) {
@@ -399,6 +407,11 @@ const AttendanceEntry = () => {
         return;
       }
       toast.success(`Attendance register submitted successfully for ${selectedClass}-${selectedSection}`);
+      const absent = records.filter((x) => x.status === 'ABSENT').length;
+      if (absent > 0) {
+        setAbsentCount(absent);
+        setSmsPrompt({ className: selectedClass, sectionName: selectedSection, date: selectedDate });
+      }
       fetchAttendanceSheet();
     } catch (error: any) {
       const message = error.response?.data?.message || 'Failed to submit attendance';
@@ -619,6 +632,8 @@ const AttendanceEntry = () => {
           />
         </>
       )}
+
+      <AbsentSmsPrompt register={smsPrompt} absent={absentCount} onClose={() => setSmsPrompt(null)} />
 
       {isAdmin && (
         <AssignTeacherModal

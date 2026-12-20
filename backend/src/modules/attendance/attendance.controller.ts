@@ -6,7 +6,9 @@ import {
   AttendanceSheetQueryDto,
   WeeklyAttendanceSheetQueryDto,
   type AttendanceSummaryQueryDtoType,
+  type AbsenceAlertDtoType,
 } from './attendance.dto';
+import { absenceAlertPreview, sendSectionAbsenceSms } from './attendance.alerts';
 
 export async function submitAttendance(
   req: Request,
@@ -157,6 +159,32 @@ export async function getChildAttendanceHistory(
       req.user!.sub,
     );
     successResponse(res, result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ── Parent loop (gap review D) ──────────────────────────────────────────────
+
+export async function getAbsenceAlertPreview(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await absenceAlertPreview(req.tenantId!, req.query as unknown as AbsenceAlertDtoType, {
+      userId: req.user!.sub,
+      role: req.user!.role,
+    });
+    successResponse(res, result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function sendAbsenceSms(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await sendSectionAbsenceSms(req.tenantId!, req.body as AbsenceAlertDtoType, {
+      userId: req.user!.sub,
+      role: req.user!.role,
+    });
+    successResponse(res, result, result.absent ? 'Absence SMS queued' : 'Nobody is marked absent');
   } catch (error) {
     next(error);
   }
