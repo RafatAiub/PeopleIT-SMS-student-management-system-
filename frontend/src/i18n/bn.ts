@@ -22,6 +22,7 @@ import { bnRecordPages } from './bn.recordPages'; // Track E record pages
 import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 import { bnLanding } from './bn.landing'; // public front page
 import { bnPricing } from './bn.pricing'; // 2026-12-19 pricing and plans
+import { bnQuickstart } from './bn.quickstart'; // Day 1 quick start
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -42,6 +43,7 @@ export const bn: Record<string, string> = {
   ...bnUatFix, // Track F UAT bug fixes
   ...bnRecordPages, // Track E record pages
   ...bnLanding, // public front page
+  ...bnQuickstart, // Day 1 quick start
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

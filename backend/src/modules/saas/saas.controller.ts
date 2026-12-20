@@ -4,6 +4,7 @@ import { ValidationError } from '../../utils/AppError';
 import * as entitlementsService from './entitlements.service';
 import * as onboardingService from './onboarding.service';
 import * as starterData from './starterData.service';
+import * as quickStart from './quickStart.service';
 
 function tenantOf(req: Request): string {
   if (!req.tenantId) {
@@ -45,6 +46,24 @@ export async function getOnboarding(req: Request, res: Response, next: NextFunct
 export async function updateOnboarding(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     successResponse(res, await onboardingService.updateOnboarding(tenantOf(req), req.body), 'Onboarding updated');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Day 1: GET /saas/quick-start — templates, counts and the suggested template. */
+export async function getQuickStart(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    successResponse(res, await quickStart.getQuickStart(tenantOf(req)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Day 1: POST /saas/quick-start — apply a ready template; adds only what is missing. */
+export async function applyQuickStart(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    successResponse(res, await quickStart.applyQuickStart(tenantOf(req), req.body), 'Template applied');
   } catch (error) {
     next(error);
   }

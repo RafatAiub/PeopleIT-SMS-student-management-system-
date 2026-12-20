@@ -1,10 +1,14 @@
 // =============================================================================
 // Onboarding checklist — pure computation from real counts (no DB).
-// Unit-tested in tests/saas-logic.test.ts.
+// Unit-tested in tests/saas-logic.test.ts and tests/dayone-quickstart-logic.test.ts.
 //
 // A step is `done` when the underlying data exists. An admin may also mark a
 // step as skipped (e.g. a coaching centre with no grading scale); skipped
 // keys are persisted in OnboardingProgress.completedSteps.
+//
+// Day 1 (2026-12-20): the order puts the first student early — classes,
+// sections, students — then the rest. The quick-start template fills classes,
+// sections, session, subjects and fee heads, so those tick themselves.
 // =============================================================================
 
 export interface OnboardingFacts {
@@ -35,28 +39,6 @@ export interface OnboardingStepDef {
 
 export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   {
-    key: 'profile',
-    title: 'Complete institution profile',
-    description: 'Add your school’s name, phone, email and address.',
-    href: '/settings?tab=profile',
-    isDone: (f) => f.profileComplete,
-  },
-  {
-    key: 'logo',
-    title: 'Upload your logo',
-    description: 'Shown on the sidebar, ID cards, receipts and report cards.',
-    href: '/settings?tab=profile',
-    isDone: (f) => f.hasLogo,
-  },
-  {
-    key: 'academic_year',
-    title: 'Create an academic year',
-    description: 'Session years anchor admissions, results and promotion.',
-    href: '/academics/session-years',
-    isDone: (f) => f.academicYears > 0,
-    count: (f) => f.academicYears,
-  },
-  {
     key: 'classes',
     title: 'Add classes',
     description: 'Set up the classes your institution teaches.',
@@ -73,12 +55,36 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
     count: (f) => f.sections,
   },
   {
+    key: 'students',
+    title: 'Add students',
+    description: 'Add one student, or import your list from Excel.',
+    href: '/students/admission',
+    isDone: (f) => f.students > 0,
+    count: (f) => f.students,
+  },
+  {
+    key: 'academic_year',
+    title: 'Create an academic year',
+    description: 'Session years anchor admissions, results and promotion.',
+    href: '/academics/session-years',
+    isDone: (f) => f.academicYears > 0,
+    count: (f) => f.academicYears,
+  },
+  {
     key: 'subjects',
     title: 'Add subjects',
     description: 'Subjects drive timetables, exams and marksheets.',
     href: '/academics/subjects',
     isDone: (f) => f.subjects > 0,
     count: (f) => f.subjects,
+  },
+  {
+    key: 'fee_heads',
+    title: 'Set up fee heads',
+    description: 'Tuition, admission, exam and other fee categories.',
+    href: '/fees',
+    isDone: (f) => f.feeHeads > 0,
+    count: (f) => f.feeHeads,
   },
   {
     key: 'teacher',
@@ -89,20 +95,18 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
     count: (f) => f.teachers,
   },
   {
-    key: 'students',
-    title: 'Admit students',
-    description: 'Add students one by one or import a spreadsheet.',
-    href: '/students/admission',
-    isDone: (f) => f.students > 0,
-    count: (f) => f.students,
+    key: 'profile',
+    title: 'Complete institution profile',
+    description: 'Add your school’s name, phone, email and address.',
+    href: '/settings?tab=profile',
+    isDone: (f) => f.profileComplete,
   },
   {
-    key: 'fee_heads',
-    title: 'Set up fee heads',
-    description: 'Tuition, admission, exam and other fee categories.',
-    href: '/fees',
-    isDone: (f) => f.feeHeads > 0,
-    count: (f) => f.feeHeads,
+    key: 'logo',
+    title: 'Upload your logo',
+    description: 'Shown on the sidebar, ID cards, receipts and report cards.',
+    href: '/settings?tab=profile',
+    isDone: (f) => f.hasLogo,
   },
   {
     key: 'grading_scale',
