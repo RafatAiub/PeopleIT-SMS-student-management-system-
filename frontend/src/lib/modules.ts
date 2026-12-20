@@ -83,6 +83,15 @@ export const MODULE_REGISTRY = [
     description: 'Filter lists by any field or custom property, save views as tabs, edit or delete many records at once and import spreadsheets.',
     descriptionBn: 'যেকোনো ফিল্ড বা কাস্টম প্রপার্টি দিয়ে তালিকা ফিল্টার, ভিউ ট্যাব হিসেবে সংরক্ষণ, একসঙ্গে অনেক রেকর্ড সম্পাদনা বা মুছে ফেলা এবং স্প্রেডশিট ইমপোর্ট।',
   },
+  {
+    key: 'admit_cards',
+    group: 'optional',
+    defaultEnabled: true,
+    label: 'Admit cards & seat plans',
+    labelBn: 'প্রবেশপত্র ও আসন বিন্যাস',
+    description: 'Print admit cards with the exam routine, set up exam rooms and generate room-wise seat plans and door sheets.',
+    descriptionBn: 'পরীক্ষার রুটিনসহ প্রবেশপত্র প্রিন্ট, পরীক্ষার কক্ষ তৈরি এবং কক্ষভিত্তিক আসন বিন্যাস ও দরজার তালিকা তৈরি।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

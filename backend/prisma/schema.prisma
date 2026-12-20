@@ -72,6 +72,8 @@ model Institution {
   leaveTypes              LeaveType[]
   leaveRequests           LeaveRequest[]
   examTimetables          ExamTimetable[]
+  examRooms               ExamRoom[] // admit cards + seat plans
+  seatPlans               SeatPlan[]
   holidays                Holiday[]
   holidayCalendars        HolidayCalendar[]
   events                  Event[]
@@ -1004,6 +1006,7 @@ model Student {
   libraryIssues        LibraryIssue[]
   transportAssignments TransportAssignment[]
   idCards              IdCard[]
+  seatAssignments      SeatAssignment[] // admit cards + seat plans
 
   // ── Admissions/profile extras (Wave C) ─────────────────────────────
   applicationStatus        String?
@@ -1376,6 +1379,7 @@ model Exam {
   results        ExamResult[]
   classes        ExamClass[]
   timetable      ExamTimetable[]
+  seatPlan       SeatPlan? // admit cards + seat plans
 
 
   // T17 property engine: custom property values { key: value }
@@ -6376,4 +6380,63 @@ model PendingSignup {
   createdAt       DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ── 2026-12-21 admit cards + seat plans (gap review F) ──────────────────────
+/// An exam hall: rows x benches per row x seats per bench.
+model ExamRoom {
+  id            String           @id @default(cuid())
+  institutionId String
+  institution   Institution      @relation(fields: [institutionId], references: [id])
+  name          String
+  building      String?
+  rows          Int
+  benchesPerRow Int
+  seatsPerBench Int
+  isActive      Boolean          @default(true)
+  sortOrder     Int              @default(0)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  assignments   SeatAssignment[]
+
+  @@unique([institutionId, name])
+  @@index([institutionId])
+}
+
+/// One saved seat plan per exam (regenerating replaces its seats).
+model SeatPlan {
+  id                String           @id @default(cuid())
+  institutionId     String
+  institution       Institution      @relation(fields: [institutionId], references: [id])
+  examId            String           @unique
+  exam              Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
+  mixClasses        Boolean          @default(false)
+  generatedByUserId String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  seats             SeatAssignment[]
+
+  @@index([institutionId])
+}
+
+model SeatAssignment {
+  id            String   @id @default(cuid())
+  institutionId String
+  seatPlanId    String
+  seatPlan      SeatPlan @relation(fields: [seatPlanId], references: [id], onDelete: Cascade)
+  roomId        String
+  room          ExamRoom @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  row           Int
+  bench         Int
+  seat          Int
+  /// 1-based seat number within the room (row-major).
+  seatNo        Int
+
+  @@unique([seatPlanId, studentId])
+  @@unique([seatPlanId, roomId, seatNo])
+  @@index([institutionId])
+  @@index([roomId])
+  @@index([studentId])
 }

@@ -84,6 +84,8 @@ const ManageExam = lazyWithRetry(() => import('./pages/exams/ManageExam'));
 const ExamTimetable = lazyWithRetry(() => import('./pages/exams/ExamTimetable'));
 const MyExamRoutine = lazyWithRetry(() => import('./pages/exams/MyExamRoutine'));
 const ExamResult = lazyWithRetry(() => import('./pages/exams/ExamResult'));
+const AdmitCards = lazyWithRetry(() => import('./pages/exams/AdmitCards')); // gap review F
+const SeatPlan = lazyWithRetry(() => import('./pages/exams/SeatPlan'));
 const TimetableGrid = lazyWithRetry(() => import('./pages/timetables/TimetableGrid'));
 const Lacture = lazyWithRetry(() => import('./pages/lacture/Lacture'));
 const MyLectureMaterials = lazyWithRetry(() => import('./pages/lacture/MyLectureMaterials'));
@@ -1260,6 +1262,22 @@ const App = () => {
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER']}>
             <DashboardLayout>
               <ExamResult />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* Admit cards + seat plans — role sets mirror backend admitCard.routes.ts */}
+        <Route path="/exams/admit-cards" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER']}>
+            <DashboardLayout>
+              <AdmitCards />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/exams/seat-plan" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER']}>
+            <DashboardLayout>
+              <SeatPlan />
             </DashboardLayout>
           </ProtectedRoute>
         } />
