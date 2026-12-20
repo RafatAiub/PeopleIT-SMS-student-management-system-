@@ -65,6 +65,14 @@ export const FEATURES = [
     actionLabels: { approve: { en: 'Publish', bn: 'প্রকাশ' } },
   },
   {
+    key: 'admitCards',
+    label: 'Admit cards & seat plans',
+    labelBn: 'প্রবেশপত্র ও আসন বিন্যাস',
+    actions: ['view', 'create', 'edit', 'delete', 'export'],
+    actionLabels: { export: { en: 'Print admit cards & seat plans', bn: 'প্রবেশপত্র ও আসন বিন্যাস প্রিন্ট' } },
+    module: 'admit_cards',
+  },
+  {
     key: 'fees',
     label: 'Fees, invoices & payments',
     labelBn: 'ফি, ইনভয়েস ও পেমেন্ট',
@@ -232,6 +240,7 @@ export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
     guardians: ['view'],
     attendance: ['view', 'create'],
     exams: ['view', 'create', 'edit', 'delete'],
+    admitCards: ['view', 'export'],
     notices: ['view', 'create'],
     events: ['view'],
     website: ['view', 'create', 'edit'],

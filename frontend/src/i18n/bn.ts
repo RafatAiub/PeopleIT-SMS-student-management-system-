@@ -23,10 +23,14 @@ import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 import { bnLanding } from './bn.landing'; // public front page
 import { bnPricing } from './bn.pricing'; // 2026-12-19 pricing and plans
 import { bnCoaching } from './bn.coaching'; // coaching mode (gap review B)
+import { bnQuickstart } from './bn.quickstart'; // Day 1 quick start
+import { bnMobileNav } from './bn.mobilenav'; // phone bottom bar + parent loop
+import { bnAdmitCard } from './bn.admitcard'; // gap review F admit cards + seat plans
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
   ...bnBdFields, // Track D (first, so every other dictionary wins on a shared key)
+  ...bnAdmitCard, // admit cards + seat plans
   ...bnAppointments,
   ...bnManualPay, // P1b
   ...bnFeeManualPay, // P1b parent → school TrxIDs
@@ -44,6 +48,8 @@ export const bn: Record<string, string> = {
   ...bnUatFix, // Track F UAT bug fixes
   ...bnRecordPages, // Track E record pages
   ...bnLanding, // public front page
+  ...bnQuickstart, // Day 1 quick start
+  ...bnMobileNav, // phone bottom bar + parent loop (gap review C-mobile, D)
   // Shell
   'Dashboard': 'ড্যাশবোর্ড',
   'Search': 'অনুসন্ধান',

@@ -217,6 +217,8 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/results/transcript', label: 'Transcript & Progress', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
       // Admins manage the timetable; teachers, students and guardians read it.
       { to: '/exams/timetable', label: 'Exam Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
+      { to: '/exams/admit-cards', label: 'Admit cards', module: 'admit_cards', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/exams/seat-plan', label: 'Seat plan', module: 'admit_cards', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
       { to: '/exams', label: 'Create Exam', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // Grade bands: the default grading scale drives every grade in the app.
       { to: '/grading', label: 'Exam Grade', roles: ['SUPER_ADMIN', 'ADMIN'] },

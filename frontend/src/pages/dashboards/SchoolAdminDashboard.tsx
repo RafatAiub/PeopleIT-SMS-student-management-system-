@@ -6,8 +6,11 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Users, BookOpen, Building2, UserCheck, CircleDollarSign, Megaphone, ClipboardList,
-  Trophy, ClipboardCheck, UserPlus, FileEdit, CalendarClock, ClipboardCheck as AttendanceIcon,
+  Trophy, ClipboardCheck, UserPlus, FileEdit, CalendarClock, ClipboardCheck as AttendanceIcon, Rocket, CheckCircle2, Circle, Lock,
 } from 'lucide-react';
+import { QUICK_START_KEY, isBrandNew, nextSteps, showFirstDayCard, type QuickStartCounts } from '../onboarding/quickStart.logic';
+import { useEntitlements } from '../../components/saas/saas.api';
+import { PlanActions } from '../../components/saas/PlanActions';
 import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts';
 import apiClient from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
@@ -114,6 +117,16 @@ export const SchoolAdminDashboard: React.FC = () => {
 
   const overview = overviewQuery.data;
 
+  // Day 1: after the first student, keep guiding to attendance and one fee.
+  const hasStudentsAndClasses = !!overview && overview.counts.totalStudents > 0 && overview.counts.totalClasses > 0;
+  const quickStartQuery = useQuery({
+    queryKey: QUICK_START_KEY,
+    queryFn: async () => (await apiClient.get<{ data: { counts: QuickStartCounts } }>('/saas/quick-start')).data.data,
+    enabled: isAdmin && hasStudentsAndClasses,
+  });
+  const entitlements = useEntitlements();
+  const firstDayCounts = quickStartQuery.data?.counts;
+
   if (overviewQuery.isLoading) return <DashboardSkeleton />;
   if (overviewQuery.isError) {
     return <ErrorState onRetry={() => overviewQuery.refetch()} message={t("Could not load your institution's overview.")} />;
@@ -136,7 +149,21 @@ export const SchoolAdminDashboard: React.FC = () => {
       <OnboardingChecklist />
 
       {/* 2026-12-20: a new school sees one clear next step instead of zero tiles. */}
-      {isAdmin && noStudents && (
+      {/* Day 1: no classes and no students yet → the quick start does both in minutes. */}
+      {isAdmin && overview && isBrandNew({ classes: overview.counts.totalClasses, students: overview.counts.totalStudents }) && (
+        <div className="glass-card p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <span className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+            <Rocket className="w-5 h-5" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t('Set up your school in a few minutes')}</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{t('Pick School, Madrasa or Coaching centre. We add ready classes, subjects and fee heads, then you add your first student.')}</p>
+          </div>
+          <button type="button" onClick={() => navigate('/onboarding/quick-start')} className="btn-brand">{t('Start quick setup')}</button>
+        </div>
+      )}
+
+      {isAdmin && noStudents && (overview?.counts.totalClasses ?? 0) > 0 && (
         <div className="glass-card p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <span className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
             <UserPlus className="w-5 h-5" />
@@ -149,6 +176,42 @@ export const SchoolAdminDashboard: React.FC = () => {
             <button type="button" onClick={() => navigate('/students/bulk-data')} className="btn-secondary">{t('Import from Excel')}</button>
             <button type="button" onClick={() => navigate('/students/admission')} className="btn-primary">{t('Add student')}</button>
           </div>
+        </div>
+      )}
+
+      {/* Day 1: student → attendance → fee, until attendance is taken and one fee collected. */}
+      {isAdmin && firstDayCounts && showFirstDayCard(firstDayCounts) && (
+        <div className="glass-card p-6">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t('Your first day')}</h3>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{t('Each step ticks itself once you have done it.')}</p>
+          <ul className="mt-3 divide-y divide-slate-100 dark:divide-white/6">
+            {nextSteps(firstDayCounts, entitlements.isEnabled('fees')).map((s) => (
+              <li key={s.key} className="flex flex-col sm:flex-row sm:items-center gap-3 py-3">
+                <span className="flex items-start gap-3 flex-1 min-w-0">
+                  {s.done ? (
+                    <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden />
+                  ) : s.locked ? (
+                    <Lock className="w-5 h-5 mt-0.5 shrink-0 text-slate-400" aria-hidden />
+                  ) : (
+                    <Circle className="w-5 h-5 mt-0.5 shrink-0 text-slate-300 dark:text-slate-600" aria-hidden />
+                  )}
+                  <span>
+                    <span className={`block text-sm font-medium ${s.done ? 'text-slate-500 dark:text-slate-400 line-through' : 'text-slate-900 dark:text-white'}`}>{t(s.title)}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">
+                      {s.locked ? t('Fees are part of the paid plan. Try everything free for 30 days, no card needed.') : t(s.description)}
+                    </span>
+                  </span>
+                </span>
+                {s.locked && !s.done ? (
+                  <PlanActions />
+                ) : (
+                  !s.done && (
+                    <button type="button" onClick={() => navigate(s.href)} className="btn-secondary">{t('Open')}</button>
+                  )
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

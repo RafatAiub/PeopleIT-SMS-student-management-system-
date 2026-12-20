@@ -20,6 +20,8 @@ export interface AttendanceRecordPayload {
 export interface BulkAttendancePayload {
   date: string; // ISO string
   records: AttendanceRecordPayload[];
+  /** Parent loop: false = in-app absence alert only (the page then asks about SMS). Dropped when queued offline. */
+  absenceSms?: boolean;
 }
 
 export interface QueueMeta {

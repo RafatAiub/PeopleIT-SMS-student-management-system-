@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ONBOARDING_STEP_KEYS } from './onboarding.logic';
+import { QUICK_START_TEMPLATE_KEYS } from './quickStart.templates';
 
 const stepKey = z.string().refine((k) => ONBOARDING_STEP_KEYS.includes(k), 'Unknown onboarding step');
 
@@ -31,3 +32,11 @@ export const StarterDataDto = z.object({
 });
 
 export type StarterDataDtoType = z.infer<typeof StarterDataDto>;
+
+// Day 1: ready template by institution type. Idempotent; amounts default to 0.
+export const QuickStartDto = z.object({
+  template: z.enum(QUICK_START_TEMPLATE_KEYS),
+  tuitionAmount: z.coerce.number().min(0).max(10_000_000).optional(),
+});
+
+export type QuickStartDtoType = z.infer<typeof QuickStartDto>;

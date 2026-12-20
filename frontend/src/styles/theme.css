@@ -244,3 +244,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Phone bottom bar (gap review C-mobile): height of the docked bar below md,
+   used to lift fixed bottom bars (e.g. the attendance save bar) above it. */
+.has-mobile-nav {
+  --mobile-nav-offset: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .has-mobile-nav { --mobile-nav-offset: 0px; }
+}
+@media print {
+  .has-mobile-nav { --mobile-nav-offset: 0px; }
+}

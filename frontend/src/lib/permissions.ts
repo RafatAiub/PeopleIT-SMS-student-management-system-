@@ -58,6 +58,14 @@ export const FEATURES = [
     actionLabels: { approve: { en: 'Publish', bn: 'প্রকাশ' } },
   },
   {
+    key: 'admitCards',
+    label: 'Admit cards & seat plans',
+    labelBn: 'প্রবেশপত্র ও আসন বিন্যাস',
+    actions: ['view', 'create', 'edit', 'delete', 'export'],
+    actionLabels: { export: { en: 'Print admit cards & seat plans', bn: 'প্রবেশপত্র ও আসন বিন্যাস প্রিন্ট' } },
+    module: 'admit_cards',
+  },
+  {
     key: 'fees',
     label: 'Fees, invoices & payments',
     labelBn: 'ফি, ইনভয়েস ও পেমেন্ট',
@@ -258,6 +266,8 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/billing', ['billing', 'view']],
   ['/subject-attendance', ['attendance', 'view']],
   ['/attendance', ['attendance', 'view']],
+  ['/exams/admit-cards', ['admitCards', 'view']],
+  ['/exams/seat-plan', ['admitCards', 'view']],
   ['/exams', ['exams', 'view']],
   ['/results', ['exams', 'view']],
   ['/notices', ['notices', 'view']],

@@ -33,6 +33,7 @@ const INSTITUTION_TYPES = [
   { value: 'KINDERGARTEN', label: 'Kindergarten' },
   { value: 'ENGLISH_MEDIUM', label: 'English Medium' },
   { value: 'TECHNICAL', label: 'Technical' },
+  { value: 'COACHING', label: 'Coaching centre' },
   { value: 'OTHER', label: 'Other' },
 ];
 const EDUCATION_BOARDS = [

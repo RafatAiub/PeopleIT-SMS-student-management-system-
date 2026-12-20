@@ -7,7 +7,7 @@ import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
 import { UserRole } from '@prisma/client';
-import { BulkSubmitAttendanceDto, AttendanceQueryDto, AttendanceSummaryQueryDto } from './attendance.dto';
+import { BulkSubmitAttendanceDto, AttendanceQueryDto, AttendanceSummaryQueryDto, AbsenceAlertDto } from './attendance.dto';
 import * as attendanceController from './attendance.controller';
 
 const router = Router();
@@ -33,6 +33,21 @@ router.get(
   '/sheet',
   requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER),
   attendanceController.getAttendanceSheet,
+);
+
+// 1a. Parent loop: "N absent — send SMS to their parents?" (teachers: own
+// sections only, enforced in the service). Same right as saving the register.
+router.get(
+  '/absence-alerts',
+  requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER),
+  validate({ query: AbsenceAlertDto }),
+  attendanceController.getAbsenceAlertPreview,
+);
+router.post(
+  '/absence-alerts',
+  requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.TEACHER),
+  validate({ body: AbsenceAlertDto }),
+  attendanceController.sendAbsenceSms,
 );
 
 // 1b. Monthly summary per class/section (TEACHER scoped to own sections in the service)

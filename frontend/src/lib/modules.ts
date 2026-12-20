@@ -92,6 +92,15 @@ export const MODULE_REGISTRY = [
     description: 'Batches with days, time and seat limits; one student in many courses; one-time or instalment course fees billed as normal invoices; enrol leads from enquiries; monthly tutor pay per batch.',
     descriptionBn: 'দিন, সময় ও আসনসীমাসহ ব্যাচ; এক শিক্ষার্থী একাধিক কোর্সে; এককালীন বা কিস্তিতে কোর্স ফি সাধারণ ইনভয়েসে; এনকোয়ারি থেকে সরাসরি ভর্তি; ব্যাচভিত্তিক মাসিক শিক্ষক সম্মানী।',
   },
+  {
+    key: 'admit_cards',
+    group: 'optional',
+    defaultEnabled: true,
+    label: 'Admit cards & seat plans',
+    labelBn: 'প্রবেশপত্র ও আসন বিন্যাস',
+    description: 'Print admit cards with the exam routine, set up exam rooms and generate room-wise seat plans and door sheets.',
+    descriptionBn: 'পরীক্ষার রুটিনসহ প্রবেশপত্র প্রিন্ট, পরীক্ষার কক্ষ তৈরি এবং কক্ষভিত্তিক আসন বিন্যাস ও দরজার তালিকা তৈরি।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

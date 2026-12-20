@@ -47,6 +47,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Session years (academic years) and year events | /academics/session-years | [modules/session-years](../backend/src/modules/session-years) | [pages/academics/SessionYears.tsx](../frontend/src/pages/academics/SessionYears.tsx) |
 | Create and publish exams | /exams | [modules/exams](../backend/src/modules/exams) | [pages/exams/ManageExam.tsx](../frontend/src/pages/exams/ManageExam.tsx) |
 | Exam timetable (exam routine) | /exams/timetable | [modules/exams](../backend/src/modules/exams) | [pages/exams/ExamTimetable.tsx](../frontend/src/pages/exams/ExamTimetable.tsx) |
+| Admit cards and seat plans (exam rooms, seat assignment, door sheets) | /exams/admit-cards, /exams/seat-plan | [modules/admit-cards](../backend/src/modules/admit-cards) | [pages/exams/AdmitCards.tsx](../frontend/src/pages/exams/AdmitCards.tsx) |
 | Exam result overview (class results by exam) | /exams/result | [modules/exams](../backend/src/modules/exams) | [pages/exams/ExamResult.tsx](../frontend/src/pages/exams/ExamResult.tsx) |
 | Grading scales (grade bands / GPA) | /grading | [modules/grading](../backend/src/modules/grading) | [pages/grading/GradingScales.tsx](../frontend/src/pages/grading/GradingScales.tsx) |
 | Marks entry, result sheet and student marksheet | /results | [modules/results](../backend/src/modules/results) | [pages/results/MarksEntry.tsx](../frontend/src/pages/results/MarksEntry.tsx) |
@@ -432,7 +433,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `smsCredits`
 - **Tests:** [p5-sms-credits.test.ts](../backend/tests/p5-sms-credits.test.ts), [p5-sms-providers.test.ts](../backend/tests/p5-sms-providers.test.ts), [p0-sms.test.ts](../backend/tests/p0-sms.test.ts), [sms-logic.test.ts](../frontend/src/pages/sms/__tests__/sms-logic.test.ts)
 - **Feature doc:** [docs/features/P5-sms-credits.md](features/P5-sms-credits.md)
-- **Note:** Every SMS sent by any module debits this wallet; the admin router is SUPER_ADMIN only, and the gateway and dlr routers are public callbacks.
+- **Note:** Every SMS sent by any module debits this wallet; the admin router is SUPER_ADMIN only, and the gateway and dlr routers are public callbacks. On-demand batches (parent loop): [smsCapacity.ts](../backend/src/modules/sms-credits/smsCapacity.ts) (plan + credits check), [schoolSmsBatch.ts](../backend/src/modules/sms-credits/schoolSmsBatch.ts) + [schoolSmsBatch.logic.ts](../backend/src/modules/sms-credits/schoolSmsBatch.logic.ts) (honest counts, never re-texts; test [mobilenav-sms-batch.test.ts](../backend/tests/mobilenav-sms-batch.test.ts)).
 
 ### Print designs (invoice and receipt templates, PDF, bulk print, export)
 
@@ -496,7 +497,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `Exam`, `AcademicYear`, `Class`, `Semester`
 - **Permission key:** `exams`
 - **Tests:** [exams.dto.test.ts](../backend/tests/exams.dto.test.ts), [grading-promotion-exams-logic.test.ts](../backend/tests/grading-promotion-exams-logic.test.ts)
-- **Note:** PATCH /:id/publish maps to exams 'approve' right (Publish); writes also require ADMIN role.
+- **Note:** PATCH /:id/publish maps to exams 'approve' right (Publish); writes also require ADMIN role. Parent loop: GET/POST /:id/notify-results (same 'approve' right) preview and send "results are out" to families after publishing; prompt in [components/parentLoop/ParentLoopPrompts.tsx](../frontend/src/components/parentLoop/ParentLoopPrompts.tsx); tests [mobilenav-parent-loop.test.ts](../backend/tests/mobilenav-parent-loop.test.ts); doc [mobile-nav-parent-loop.md](features/mobile-nav-parent-loop.md).
 
 ### Exam timetable (exam routine)
 
@@ -508,6 +509,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `exams`
 - **Tests:** [exams.dto.test.ts](../backend/tests/exams.dto.test.ts)
 - **Note:** Separate from the class timetable (timetables module); static /timetable routes must stay before /:id.
+
+### Admit cards and seat plans (exam rooms, seat assignment, door sheets)
+
+- **App URL:** /exams/admit-cards, /exams/seat-plan
+- **API:** `/api/v1/admit-cards`
+- **Backend:** [backend/src/modules/admit-cards/](../backend/src/modules/admit-cards): [admitCard.routes.ts](../backend/src/modules/admit-cards/admitCard.routes.ts), [admitCard.controller.ts](../backend/src/modules/admit-cards/admitCard.controller.ts), [admitCard.service.ts](../backend/src/modules/admit-cards/admitCard.service.ts), [admitCard.dto.ts](../backend/src/modules/admit-cards/admitCard.dto.ts), [admitCard.pdf.ts](../backend/src/modules/admit-cards/admitCard.pdf.ts), [admitCard.labels.ts](../backend/src/modules/admit-cards/admitCard.labels.ts) (English/Bangla card labels), [seatPlan.logic.ts](../backend/src/modules/admit-cards/seatPlan.logic.ts) (pure seat assignment)
+- **Frontend:** [pages/exams/AdmitCards.tsx](../frontend/src/pages/exams/AdmitCards.tsx), [pages/exams/SeatPlan.tsx](../frontend/src/pages/exams/SeatPlan.tsx), [pages/exams/admitCards.api.ts](../frontend/src/pages/exams/admitCards.api.ts), [i18n/bn.admitcard.ts](../frontend/src/i18n/bn.admitcard.ts)
+- **DB models:** `ExamRoom`, `SeatPlan`, `SeatAssignment` (new); reads `Exam`, `ExamTimetable`, `Student`, `FeeDuesSettings`
+- **Permission key:** `admitCards` (module `admit_cards`, plan feature `exams`)
+- **Tests:** [admitcard-logic.test.ts](../backend/tests/admitcard-logic.test.ts), [admitcard-api.test.ts](../backend/tests/admitcard-api.test.ts)
+- **Note:** Doc [F-admit-cards-seat-plans.md](features/F-admit-cards-seat-plans.md). The routine on the card comes from the exam timetable; unpaid-fee blocking reuses fee-dues `checkFeature(..., 'ADMIT_CARD')`.
 
 ### Exam result overview (class results by exam)
 
@@ -631,7 +643,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **DB models:** `Attendance`, `Student`, `Section`, `Teacher`, `TimetableSlot`
 - **Permission key:** `attendance`
 - **Tests:** [attendance-sheet.test.ts](../backend/tests/attendance-sheet.test.ts), [attendance-qr-payroll-logic.test.ts](../backend/tests/attendance-qr-payroll-logic.test.ts), [reports-attendance-rate.test.ts](../backend/tests/reports-attendance-rate.test.ts)
-- **Note:** attendance.alerts sends absence notifications to guardians; POST /assign-teacher needs attendance 'edit'. Staff attendance is a separate module.
+- **Note:** attendance.alerts sends absence notifications to guardians; POST /assign-teacher needs attendance 'edit'. Staff attendance is a separate module. Parent loop: the register saves with `absenceSms:false` (in-app only), then GET/POST /absence-alerts preview and send the absence SMS on confirm ([components/parentLoop/](../frontend/src/components/parentLoop)); tests [mobilenav-parent-loop.test.ts](../backend/tests/mobilenav-parent-loop.test.ts); doc [mobile-nav-parent-loop.md](features/mobile-nav-parent-loop.md).
 
 ### Subject-wise (period) attendance
 
@@ -1033,13 +1045,14 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 ### First-time setup wizard (onboarding checklist)
 
-- **App URL:** /onboarding/setup
-- **API:** `/api/v1/saas/onboarding`
-- **Backend:** [backend/src/modules/saas/](../backend/src/modules/saas): [saas.routes.ts](../backend/src/modules/saas/saas.routes.ts)
-- **Frontend:** [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx), [components/saas/saas.api.ts](../frontend/src/components/saas/saas.api.ts)
-- **DB models:** `OnboardingProgress`
-- **Tests:** [saas-logic.test.ts](../backend/tests/saas-logic.test.ts)
-- **Note:** Backend lives in modules/saas, not an onboarding module; checklist items deep-link to /settings?tab=...
+- **App URL:** /onboarding/setup, /onboarding/quick-start (Day 1 quick start)
+- **API:** `/api/v1/saas/onboarding`, `/api/v1/saas/quick-start` (GET templates + counts, POST `{ template, tuitionAmount? }`)
+- **Backend:** [backend/src/modules/saas/](../backend/src/modules/saas): [saas.routes.ts](../backend/src/modules/saas/saas.routes.ts), [onboarding.logic.ts](../backend/src/modules/saas/onboarding.logic.ts) (step order), [quickStart.templates.ts](../backend/src/modules/saas/quickStart.templates.ts) (school / madrasa / coaching templates + planner), [quickStart.service.ts](../backend/src/modules/saas/quickStart.service.ts)
+- **Frontend:** [pages/onboarding/SetupWizard.tsx](../frontend/src/pages/onboarding/SetupWizard.tsx), "Your first day" card in [pages/dashboards/SchoolAdminDashboard.tsx](../frontend/src/pages/dashboards/SchoolAdminDashboard.tsx), [pages/onboarding/QuickStart.tsx](../frontend/src/pages/onboarding/QuickStart.tsx), [pages/onboarding/quickStart.logic.ts](../frontend/src/pages/onboarding/quickStart.logic.ts), [components/saas/saas.api.ts](../frontend/src/components/saas/saas.api.ts), Bangla in [i18n/bn.quickstart.ts](../frontend/src/i18n/bn.quickstart.ts)
+- **DB models:** `OnboardingProgress`; quick start writes `Class`, `Section`, `Subject`, `SubjectOffering`, `FeeCategory`, `AcademicYear`, `Institution.institutionType`
+- **Tests:** [saas-logic.test.ts](../backend/tests/saas-logic.test.ts), [dayone-quickstart-logic.test.ts](../backend/tests/dayone-quickstart-logic.test.ts), [dayone-quickstart-api.test.ts](../backend/tests/dayone-quickstart-api.test.ts), [quickstart-logic.test.ts](../frontend/src/pages/onboarding/__tests__/quickstart-logic.test.ts) (self-running)
+- **Doc:** [features/day-one.md](features/day-one.md)
+- **Note:** Backend lives in modules/saas, not an onboarding module; checklist items deep-link to /settings?tab=... Template keys live in both quickStart.templates.ts (backend) and quickStart.logic.ts (frontend); change both. The quick-start POST is idempotent (per-school advisory lock, skips existing names case-insensitively).
 
 ## Communication & website
 
@@ -1521,8 +1534,8 @@ Keep this file current: when a feature is added or moved, update its block here,
 
 ### App-wide: sidebar / navigation
 
-- **Frontend:** [components/Layout/Sidebar.tsx](../frontend/src/components/Layout/Sidebar.tsx), [components/Layout/Header.tsx](../frontend/src/components/Layout/Header.tsx), [components/Layout/CommandPalette.tsx](../frontend/src/components/Layout/CommandPalette.tsx)
-- **Note:** Menu items carry roles[] and optional module key; a new page needs a Sidebar entry plus an App.tsx route.
+- **Frontend:** [components/Layout/Sidebar.tsx](../frontend/src/components/Layout/Sidebar.tsx), [components/Layout/Header.tsx](../frontend/src/components/Layout/Header.tsx), [components/Layout/CommandPalette.tsx](../frontend/src/components/Layout/CommandPalette.tsx), phone bottom bar [components/Layout/MobileBottomNav.tsx](../frontend/src/components/Layout/MobileBottomNav.tsx) + [mobileNav.logic.ts](../frontend/src/components/Layout/mobileNav.logic.ts) (test [mobile-nav-logic.test.ts](../frontend/src/components/Layout/__tests__/mobile-nav-logic.test.ts))
+- **Note:** Menu items carry roles[] and optional module key; a new page needs a Sidebar entry plus an App.tsx route. The phone bottom bar picks its tabs from getNavTargets(), so it hides whatever the sidebar hides; role tab lists are ROLE_TABS in mobileNav.logic.ts.
 
 ### App-wide: Bangla/English text
 

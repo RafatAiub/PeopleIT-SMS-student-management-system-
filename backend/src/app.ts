@@ -72,6 +72,7 @@ import { characterRouter } from './modules/character/character.routes';
 import { hifzRouter } from './modules/hifz/hifz.routes';
 import { coachingRouter } from './modules/coaching/coaching.routes';
 import { appointmentsRouter } from './modules/appointments/appointments.routes'; // T9
+import { admitCardsRouter } from './modules/admit-cards/admitCard.routes'; // gap review F
 import { familiesRouter, familyGatewayRouter } from './modules/families/families.routes';
 import { crmRouter } from './modules/crm/crm.routes';
 import { trashRouter } from './modules/trash/trash.routes';
@@ -224,6 +225,8 @@ app.use('/api/v1/staff-attendance', staffAttendanceRouter);
 app.use('/api/v1/fee-setup', feeSetupRouter);
 app.use('/api/v1/system', systemRouter);
 app.use('/api/v1/exams', examsRouter);
+// Admit cards + seat plans — gated by requireFeature('exams') + requireModule('admit_cards').
+app.use('/api/v1/admit-cards', admitCardsRouter);
 app.use('/api/v1/notifications', notificationsRouter);
 // Public verification route mounted BEFORE the authenticated id-cards router
 // so an unauthenticated QR-code scan of /verify/:token never hits the

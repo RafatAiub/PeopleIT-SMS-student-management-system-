@@ -25,7 +25,7 @@ import { createTestInstitution, cleanupInstitution, disconnectFixtures, prisma, 
 
 describe('module registry (pure)', () => {
   it('has the brief’s keys and defaults: Islamic off, optional on', () => {
-    expect(MODULE_KEYS).toEqual(['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools']);
+    expect(MODULE_KEYS).toEqual(['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'admit_cards']);
     for (const m of MODULE_REGISTRY) {
       expect(m.defaultEnabled).toBe(m.group === 'optional');
       expect(m.labelBn.length).toBeGreaterThan(0);
