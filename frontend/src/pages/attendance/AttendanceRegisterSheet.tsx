@@ -513,7 +513,8 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
             className="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed disabled:hover:bg-slate-300 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs transition-all whitespace-nowrap"
           >
             <CheckCheck className="w-4 h-4" />
-            <span className="hidden sm:inline">Mark All Present</span>
+            {/* Quick path: visible on phones too — tap this, then only the absentees. */}
+            <span>{translate('Mark all present')}</span>
           </button>
 
           <button
@@ -664,7 +665,11 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
 
       {/* ── STICKY FLOATING MOBILE BOTTOM ACTION BAR ──────────────────── */}
       {students.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-t border-slate-200 dark:border-white/10 shadow-sm no-print md:sticky md:bottom-6 md:rounded-2xl md:border md:m-0">
+        <div className="fixed bottom-[var(--mobile-nav-offset,0px)] left-0 right-0 z-40 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-t border-slate-200 dark:border-white/10 shadow-sm no-print md:sticky md:bottom-6 md:rounded-2xl md:border md:m-0">
+          {/* Phones: one line so the teacher knows untouched students count as Present. */}
+          <p className="sm:hidden mb-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+            {translate('{a} absent · {u} unmarked, saved as Present', { a: absentCount, u: unmarkedCount })}
+          </p>
           <div className="flex items-center justify-between gap-3 max-w-7xl mx-auto">
             <div className="hidden sm:flex items-center gap-3 text-xs font-mono">
               <span className="text-emerald-600 font-bold">{presentCount} Present</span>

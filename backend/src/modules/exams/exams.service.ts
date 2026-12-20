@@ -1,4 +1,8 @@
 import * as examsRepository from './exams.repository';
+import { previewSchoolSmsBatch, sendSchoolSmsBatch, type SchoolSmsBatchResult, type SchoolSmsTarget } from '../sms-credits/schoolSmsBatch';
+import { prisma } from '../../config/prisma';
+import { notifyResultsPublished } from '../results/results.service';
+import { assertCanSendSchoolSms, getSmsCapacity } from '../sms-credits/smsCapacity';
 import { NotFoundError, BadRequestError } from '../../utils/AppError';
 import { logger } from '../../utils/logger';
 import { gradeForPercentage } from '../../utils/grading';
@@ -225,4 +229,84 @@ export async function getClassResults(institutionId: string, query: ExamResultQu
       rank: rankByStudent.get(s.id) ?? null,
     };
   });
+}
+
+// ── Parent loop (gap review D): "Results published — notify parents?" ──────
+
+/**
+ * Students with marks in this exam (tenant-scoped) as notification targets.
+ * In-app + email go to the student and every guardian with a login; the SMS
+ * goes to the guardians (else the student's own account, like absence SMS).
+ */
+async function examFamilyTargets(institutionId: string, examId: string, examName: string) {
+  const rows = await prisma.examResult.findMany({
+    where: { institutionId, examId },
+    distinct: ['studentId'],
+    select: { studentId: true },
+  });
+  const students = await prisma.student.findMany({
+    where: { institutionId, id: { in: rows.map((r) => r.studentId) } },
+    select: { id: true, firstName: true, lastName: true, userId: true, guardians: { select: { guardian: { select: { userId: true } } } } },
+  });
+  const studentIds: string[] = [];
+  const everyone = new Set<string>();
+  const smsTargets: SchoolSmsTarget[] = [];
+  for (const s of students) {
+    const guardianIds = s.guardians.map((g) => g.guardian.userId).filter((id): id is string => Boolean(id));
+    const all = [s.userId, ...guardianIds].filter((id): id is string => Boolean(id));
+    if (all.length === 0) continue;
+    studentIds.push(s.id);
+    all.forEach((id) => everyone.add(id));
+    smsTargets.push({
+      contextId: `${examId}:${s.id}:published`,
+      recipientUserIds: guardianIds.length ? guardianIds : s.userId ? [s.userId] : [],
+      vars: { examName, studentName: `${s.firstName} ${s.lastName}`.trim() },
+      data: { link: '/results' },
+    });
+  }
+  const smsRecipients = [...new Set(smsTargets.flatMap((t) => t.recipientUserIds))];
+  return { studentIds, recipients: everyone.size, smsTargets, smsRecipients };
+}
+
+export async function previewResultsNotice(institutionId: string, examId: string) {
+  const exam = await getExamOrThrow(institutionId, examId);
+  const { studentIds, recipients, smsTargets, smsRecipients } = await examFamilyTargets(institutionId, examId, exam.name);
+  const sms = await getSmsCapacity(institutionId);
+  const [withPhone, smsPlan] = await Promise.all([
+    smsRecipients.length
+      ? prisma.user.count({ where: { institutionId, id: { in: smsRecipients }, phone: { not: null } } })
+      : Promise.resolve(0),
+    previewSchoolSmsBatch(institutionId, 'RESULTS_PUBLISHED', smsTargets, sms),
+  ]);
+  return {
+    examName: exam.name,
+    isPublished: exam.isPublished,
+    students: studentIds.length,
+    recipients,
+    withPhone,
+    smsPlan,
+    sms,
+  };
+}
+
+/**
+ * Notify every student with marks in a PUBLISHED exam, plus their guardians:
+ * in-app + email (free), SMS only when asked (school credits, plan-locked).
+ * Own dedupe context (`…:published`) so it still goes out when marks entry
+ * already notified; pressing it twice is a no-op per recipient/channel.
+ * The SMS half reports honest counts (queued / already sent / no phone /
+ * opted out / blocked for credits).
+ */
+export async function notifyResultsToFamilies(institutionId: string, examId: string, opts: { sms?: boolean }) {
+  const exam = await getExamOrThrow(institutionId, examId);
+  if (!exam.isPublished) throw new BadRequestError('Publish the exam before notifying parents');
+  const cap = opts.sms ? await assertCanSendSchoolSms(institutionId) : null;
+  const { studentIds, smsTargets } = await examFamilyTargets(institutionId, examId, exam.name);
+  const r = await notifyResultsPublished(institutionId, examId, exam.name, studentIds, {
+    channels: ['IN_APP', 'EMAIL'],
+    contextSuffix: ':published',
+  });
+  const sms: SchoolSmsBatchResult | null = cap ? await sendSchoolSmsBatch(institutionId, 'RESULTS_PUBLISHED', smsTargets, cap) : null;
+  logger.info('Results-published notice sent on request', { institutionId, examId, ...r, sms });
+  return { ...r, sms };
 }

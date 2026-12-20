@@ -21,6 +21,11 @@ export const CreateExamDto = z.object({
 
 export const UpdateExamDto = CreateExamDto;
 
+/** Parent loop: notify families of a published exam; SMS is opt-in (costs credits). */
+export const NotifyResultsDto = z.object({
+  sms: z.boolean().optional(),
+});
+
 export const PublishExamDto = z.object({
   isPublished: z.boolean(),
 });

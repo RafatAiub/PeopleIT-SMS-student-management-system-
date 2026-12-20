@@ -504,6 +504,10 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
       '{{institutionName}}',
     ].join('\n'),
   },
+  // Parent loop: only sent when staff tick "Also send SMS" after publishing.
+  'RESULTS_PUBLISHED:SMS': {
+    body: '{{examName}} results for {{studentName}} are out. Log in to see them. - {{institutionName}}',
+  },
 
   // ── PAYSLIP_ISSUED ───────────────────────────────────────────────────────
   // Subject is deliberately figure-free (rule: no salary amounts in the

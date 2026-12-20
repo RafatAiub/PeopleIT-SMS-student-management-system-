@@ -11,6 +11,7 @@ import {
   CreateExamDto,
   UpdateExamDto,
   PublishExamDto,
+  NotifyResultsDto,
   ExamListQueryDto,
   IdParamDto,
   CreateTimetableDto,
@@ -25,7 +26,14 @@ import { requireFeature } from '../saas/entitlements.middleware';
 // bands live in the grading module; marks entry and report cards in results.
 const router = Router();
 
-router.use(authenticate, setTenant, requireFeature('exams'), requireTenant, auditLog, rights('exams', { rules: [{ method: 'PATCH', path: /\/publish$/, action: 'approve' }] }));
+router.use(authenticate, setTenant, requireFeature('exams'), requireTenant, auditLog, rights('exams', {
+  rules: [
+    { method: 'PATCH', path: /\/publish$/, action: 'approve' },
+    // Parent loop: telling families is part of publishing.
+    { method: 'GET', path: /\/notify-results$/, action: 'approve' },
+    { method: 'POST', path: /\/notify-results$/, action: 'approve' },
+  ],
+}));
 
 // Admin manages exams, timetables and grades; teachers can read them and
 // view class results (they already enter marks via /results).
@@ -58,6 +66,13 @@ router.patch(
   WRITE_ROLES,
   validate({ params: IdParamDto, body: PublishExamDto }),
   examsController.setExamPublished,
+);
+router.get('/:id/notify-results', WRITE_ROLES, validate({ params: IdParamDto }), examsController.previewResultsNotice);
+router.post(
+  '/:id/notify-results',
+  WRITE_ROLES,
+  validate({ params: IdParamDto, body: NotifyResultsDto }),
+  examsController.notifyResults,
 );
 router.delete('/:id', WRITE_ROLES, validate({ params: IdParamDto }), examsController.deleteExam);
 

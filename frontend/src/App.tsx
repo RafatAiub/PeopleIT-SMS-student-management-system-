@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from './store/authStore';
 import { Sidebar } from './components/Layout/Sidebar';
+import { MobileBottomNav } from './components/Layout/MobileBottomNav';
 import { Header } from './components/Layout/Header';
 import toast, { Toaster } from 'react-hot-toast';
 import { translate } from './i18n';
@@ -473,7 +474,11 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         )}
       </AnimatePresence>
 
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
+      {/* Phone bottom bar (gap review C-mobile): the scroll area ends above
+          it, so sticky footers and the last row never hide behind it.
+          --mobile-nav-offset lifts fixed bottom bars (attendance save bar). */}
+      <div className="flex flex-col flex-1 min-w-0 has-mobile-nav">
+      <div className="relative flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         <SupportBanner />
         <SubscriptionBanner />
         <SubscriptionInactiveNotice />
@@ -493,6 +498,8 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         >
           <ErrorBoundary><PlanRouteGate>{children}</PlanRouteGate></ErrorBoundary>
         </motion.main>
+      </div>
+      <MobileBottomNav />
       </div>
     </div>
   );

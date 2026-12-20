@@ -9,7 +9,7 @@ import { renderReportCardPdf } from './reportCard.pdf';
 import { reportCardCharacter } from '../character/character.service';
 import { getDefaultBands } from '../grading/grading.resolver';
 import { gradeFor, gradePointFor, type GradeBandInput } from '../grading/grading.core';
-import { UserRole, StudentGroup } from '@prisma/client';
+import { UserRole, StudentGroup, type NotificationChannel } from '@prisma/client';
 import type {
   CreateExamDtoType,
   UpdateExamDtoType,
@@ -124,7 +124,11 @@ export async function submitExamResults(
   const bands = await getDefaultBands(institutionId);
   const result = await resultsRepository.upsertBulkResults(institutionId, examId, results, bands);
   logger.info('Exam results submitted', { institutionId, examId, count: results.length });
-  notifyResultsPublished(institutionId, examId, exam.name, studentIds);
+  // Parent loop (gap review D): an exam made via Exam > Create Exam stays
+  // unpublished while marks go in, so parents are told only when it is
+  // published (the "notify parents?" prompt). Legacy exams are published from
+  // creation and keep notifying on marks entry.
+  if (exam.isPublished) void notifyResultsPublished(institutionId, examId, exam.name, studentIds);
   return result;
 }
 
@@ -136,9 +140,15 @@ export async function submitExamResults(
  * scenario the daily-budget policy is designed for, and notify() already
  * respects each recipient's NotificationPreference.
  */
-function notifyResultsPublished(institutionId: string, examId: string, examName: string, studentIds: string[]): void {
-  prisma.student
-    .findMany({
+export async function notifyResultsPublished(
+  institutionId: string,
+  examId: string,
+  examName: string,
+  studentIds: string[],
+  opts: { channels?: NotificationChannel[]; contextSuffix?: string } = {},
+): Promise<{ students: number; recipients: number }> {
+  try {
+    const students = await prisma.student.findMany({
       where: { id: { in: studentIds }, institutionId },
       select: {
         id: true,
@@ -147,29 +157,34 @@ function notifyResultsPublished(institutionId: string, examId: string, examName:
         lastName: true,
         guardians: { select: { guardian: { select: { userId: true } } } },
       },
-    })
-    .then((students) => {
-      for (const student of students) {
-        const guardianUserIds = student.guardians.map((g) => g.guardian.userId).filter((id): id is string => Boolean(id));
-        const recipientUserIds = [...new Set([student.userId, ...guardianUserIds].filter((id): id is string => Boolean(id)))];
-        if (recipientUserIds.length === 0) continue;
-        notifySafe({
-          institutionId,
-          type: 'RESULTS_PUBLISHED',
-          recipientUserIds,
-          contextId: `${examId}:${student.id}`,
-          data: { link: '/results' },
-          vars: { examName, studentName: `${student.firstName} ${student.lastName}` },
-        });
-      }
-    })
-    .catch((error) => {
-      logger.error('Failed to dispatch results-published notifications', {
-        institutionId,
-        examName,
-        error: error instanceof Error ? error.message : String(error),
-      });
     });
+    const everyone = new Set<string>();
+    let reached = 0;
+    for (const student of students) {
+      const guardianUserIds = student.guardians.map((g) => g.guardian.userId).filter((id): id is string => Boolean(id));
+      const recipientUserIds = [...new Set([student.userId, ...guardianUserIds].filter((id): id is string => Boolean(id)))];
+      if (recipientUserIds.length === 0) continue;
+      reached++;
+      recipientUserIds.forEach((id) => everyone.add(id));
+      notifySafe({
+        institutionId,
+        type: 'RESULTS_PUBLISHED',
+        recipientUserIds,
+        contextId: `${examId}:${student.id}${opts.contextSuffix ?? ''}`,
+        ...(opts.channels ? { channels: opts.channels } : {}),
+        data: { link: '/results' },
+        vars: { examName, studentName: `${student.firstName} ${student.lastName}` },
+      });
+    }
+    return { students: reached, recipients: everyone.size };
+  } catch (error) {
+    logger.error('Failed to dispatch results-published notifications', {
+      institutionId,
+      examName,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return { students: 0, recipients: 0 };
+  }
 }
 
 export async function listResults(

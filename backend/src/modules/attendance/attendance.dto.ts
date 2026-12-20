@@ -12,7 +12,19 @@ export const BulkSubmitAttendanceDto = z.object({
       notes: z.string().optional().nullable(),
     })
   ),
+  // Parent loop: false = in-app absence alert only; the register page then
+  // asks before texting parents. Omitted = old behaviour (in-app + SMS), so
+  // offline replays and older clients are unchanged.
+  absenceSms: z.boolean().optional(),
 });
+
+/** Parent loop: one register (class + section + day). */
+export const AbsenceAlertDto = z.object({
+  className: z.string().min(1),
+  sectionName: z.string().min(1),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, 'date must be YYYY-MM-DD'),
+});
+export type AbsenceAlertDtoType = z.infer<typeof AbsenceAlertDto>;
 
 export const AttendanceQueryDto = z.object({
   page: z.string().optional().transform((val) => (val ? parseInt(val, 10) : 1)),

@@ -76,3 +76,14 @@ export const deleteTimetableEntry = handle(async (req, res) => {
 export const getClassResults = handle(async (req, res) => {
   successResponse(res, await examsService.getClassResults(req.tenantId!, req.query as any));
 });
+
+// ── Parent loop: "Results published — notify parents?" ───────────────────
+
+export const previewResultsNotice = handle(async (req, res) => {
+  successResponse(res, await examsService.previewResultsNotice(req.tenantId!, req.params.id));
+});
+
+export const notifyResults = handle(async (req, res) => {
+  const r = await examsService.notifyResultsToFamilies(req.tenantId!, req.params.id, { sms: req.body?.sms === true });
+  successResponse(res, r, 'Parents notified');
+});

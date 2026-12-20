@@ -80,7 +80,7 @@ export async function submitBulkAttendance(
 
   if (institutionId) {
     const toAlert = newlyAbsentStudentIds(records, previousStatusById);
-    void sendAbsenceAlerts(institutionId, normalizedDate, toAlert);
+    void sendAbsenceAlerts(institutionId, normalizedDate, toAlert, data.absenceSms === false ? ['IN_APP'] : ['IN_APP', 'SMS']);
   }
 
   return result;

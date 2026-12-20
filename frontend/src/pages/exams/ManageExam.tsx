@@ -16,6 +16,7 @@ import {
   fetchSemesters,
   fetchSessionYears,
 } from '../../api/exams.api';
+import { ResultsNoticePrompt } from '../../components/parentLoop/ParentLoopPrompts';
 
 const emptyForm = { name: '', academicYearId: '', semesterId: '', classIds: [] as string[], description: '' };
 
@@ -34,6 +35,8 @@ const ManageExam = () => {
   const [examToDelete, setExamToDelete] = useState<Exam | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  // Parent loop: after publishing, ask "notify parents?".
+  const [noticeExam, setNoticeExam] = useState<{ id: string; name: string } | null>(null);
 
   const currentYearId = useMemo(
     () => (sessionYears.find((y) => y.isCurrent) ?? sessionYears[0])?.id ?? '',
@@ -120,6 +123,7 @@ const ManageExam = () => {
       await examsApi.setPublished(exam.id, !exam.isPublished);
       setExams((prev) => prev.map((x) => (x.id === exam.id ? { ...x, isPublished: !exam.isPublished } : x)));
       toast.success(exam.isPublished ? 'Exam unpublished' : 'Exam published');
+      if (!exam.isPublished) setNoticeExam({ id: exam.id, name: exam.name });
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to update publish status');
     } finally {
@@ -334,6 +338,8 @@ const ManageExam = () => {
         onConfirm={handleConfirmDelete}
         onCancel={() => setExamToDelete(null)}
       />
+
+      <ResultsNoticePrompt exam={noticeExam} onClose={() => setNoticeExam(null)} />
     </div>
   );
 };
