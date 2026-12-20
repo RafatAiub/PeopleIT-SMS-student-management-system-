@@ -22,10 +22,12 @@ import { bnRecordPages } from './bn.recordPages'; // Track E record pages
 import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 import { bnLanding } from './bn.landing'; // public front page
 import { bnPricing } from './bn.pricing'; // 2026-12-19 pricing and plans
+import { bnAdmitCard } from './bn.admitcard'; // gap review F admit cards + seat plans
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
   ...bnBdFields, // Track D (first, so every other dictionary wins on a shared key)
+  ...bnAdmitCard, // admit cards + seat plans
   ...bnAppointments,
   ...bnManualPay, // P1b
   ...bnFeeManualPay, // P1b parent → school TrxIDs

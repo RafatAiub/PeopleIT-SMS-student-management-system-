@@ -30,6 +30,7 @@ import { smsCreditsRouter } from '../src/modules/sms-credits/smsCredits.routes';
 import { tenantPlatformBillingRouter } from '../src/modules/platformBilling/platformBilling.routes';
 import { tenantBillingRouter } from '../src/modules/billing/billing.routes';
 import { propertiesRouter } from '../src/modules/custom-fields/properties.routes';
+import { admitCardsRouter } from '../src/modules/admit-cards/admitCard.routes';
 import {
   FEATURES,
   RIGHT_ACTIONS,
@@ -85,6 +86,7 @@ const ROUTERS: [string, Router][] = [
   ['platform-billing', tenantPlatformBillingRouter],
   ['billing', tenantBillingRouter],
   ['properties', propertiesRouter],
+  ['admit-cards', admitCardsRouter],
 ];
 
 describe('T6 permission catalogue', () => {

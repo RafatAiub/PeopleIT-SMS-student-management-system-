@@ -66,7 +66,7 @@ test('catalogue mirrors the backend feature order', () => {
   eq(
     FEATURES.map((f) => f.key),
     [
-      'students', 'guardians', 'staff', 'attendance', 'exams', 'fees', 'feeAdjustments', 'feeDues', 'printDesigns',
+      'students', 'guardians', 'staff', 'attendance', 'exams', 'admitCards', 'fees', 'feeAdjustments', 'feeDues', 'printDesigns',
       'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports', 'properties',
     ],
   );
