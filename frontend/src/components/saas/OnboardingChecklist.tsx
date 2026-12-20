@@ -46,7 +46,24 @@ export const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ classN
     );
   }
 
-  if (data.dismissed || data.allDone) return null;
+  if (data.allDone) return null;
+  // 2026-12-20: hiding the card leaves a slim line, so setup is never lost.
+  if (data.dismissed) {
+    return (
+      <Link
+        to="/onboarding/setup"
+        className={cn('flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/10 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5', className)}
+      >
+        <span className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+          <Rocket className="w-4 h-4" aria-hidden />
+          {t('Setup: {done} of {total} steps done', { done: formatNumber(data.completed), total: formatNumber(data.total) })}
+        </span>
+        <span className="flex items-center gap-1 font-medium text-slate-900 dark:text-white">
+          {t('Continue setup')} <ChevronRight className="w-4 h-4" aria-hidden />
+        </span>
+      </Link>
+    );
+  }
 
   const pending = data.items.filter((i) => !i.done && !i.skipped);
   const shown = pending.slice(0, maxItems);
@@ -72,7 +89,7 @@ export const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ classN
             size="icon-sm"
             aria-label={t('Hide setup checklist')}
             title={t('Hide setup checklist')}
-            onClick={() => run({ dismissed: true }, 'Checklist hidden. Reopen it from Settings → Plan & usage.')}
+            onClick={() => run({ dismissed: true }, 'Checklist made smaller. Tap it any time to continue setup.')}
             disabled={update.isPending}
           >
             <X className="w-4 h-4" />

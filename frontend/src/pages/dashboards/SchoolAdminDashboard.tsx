@@ -14,7 +14,7 @@ import { useAuthStore } from '../../store/authStore';
 import { DashboardSkeleton } from '../../components/common/DashboardSkeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader, StatCard, ErrorState } from '../../components/ui';
-import { formatCurrency, formatDate } from '../../i18n';
+import { formatCurrency, formatDate, useT } from '../../i18n';
 import { OnboardingChecklist } from '../../components/saas';
 
 interface AdminOverview {
@@ -78,6 +78,7 @@ const QuickAction: React.FC<{ icon: React.ReactNode; label: string; to: string }
 };
 
 export const SchoolAdminDashboard: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'ADMIN';
@@ -115,11 +116,13 @@ export const SchoolAdminDashboard: React.FC = () => {
 
   if (overviewQuery.isLoading) return <DashboardSkeleton />;
   if (overviewQuery.isError) {
-    return <ErrorState onRetry={() => overviewQuery.refetch()} message="Could not load your institution's overview." />;
+    return <ErrorState onRetry={() => overviewQuery.refetch()} message={t("Could not load your institution's overview.")} />;
   }
 
   const genderTotal = overview ? overview.genderBreakdown.male + overview.genderBreakdown.female + overview.genderBreakdown.other : 0;
   const feesTotal = overview ? overview.fees.collected + overview.fees.upcomingDues + overview.fees.overdue : 0;
+
+  const noStudents = !!overview && overview.counts.totalStudents === 0;
 
   const pendingRegistrationsCount = pendingRegistrationsQuery.data?.total ?? pendingRegistrationsQuery.data?.data?.length ?? null;
   const pendingLeaveCount = pendingLeaveQuery.data?.meta?.total ?? pendingLeaveQuery.data?.data?.length ?? null;
@@ -127,29 +130,47 @@ export const SchoolAdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${user?.firstName ?? ''}`} description="Here's an overview of your institution's performance, staff activity, and academic operations." />
+      <PageHeader title={t('Dashboard')} description={t('Students, fees, attendance and notices at a glance.')} />
 
       {/* Setup checklist — renders nothing once dismissed or complete */}
       <OnboardingChecklist />
 
+      {/* 2026-12-20: a new school sees one clear next step instead of zero tiles. */}
+      {isAdmin && noStudents && (
+        <div className="glass-card p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <span className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+            <UserPlus className="w-5 h-5" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t('Add your first student')}</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{t('Add one student now, or bring in your whole list from Excel.')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => navigate('/students/bulk-data')} className="btn-secondary">{t('Import from Excel')}</button>
+            <button type="button" onClick={() => navigate('/students/admission')} className="btn-primary">{t('Add student')}</button>
+          </div>
+        </div>
+      )}
+
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <StatCard label="Total Students" value={overview?.counts.totalStudents ?? 0} icon={<Users />} tone="primary" hint="All active students" />
-        <StatCard label="Session Students" value={overview?.counts.sessionStudents ?? 0} icon={<UserCheck />} tone="info" hint="Current session" />
-        <StatCard label="Total Teachers" value={overview?.counts.totalTeachers ?? 0} icon={<BookOpen />} tone="success" hint="Active staff" />
-        <StatCard label="Total Classes" value={overview?.counts.totalClasses ?? 0} icon={<Building2 />} tone="accent" hint="Across all branches" />
-        <StatCard label="Total Streams" value={overview?.counts.totalStreams ?? 0} icon={<ClipboardList />} tone="neutral" hint="Configured streams" />
+      {!noStudents && (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label={t('Total Students')} value={overview?.counts.totalStudents ?? 0} icon={<Users />} tone="primary" hint={t('All active students')} />
+        <StatCard label={t('Session Students')} value={overview?.counts.sessionStudents ?? 0} icon={<UserCheck />} tone="info" hint={t('Current session')} />
+        <StatCard label={t('Total Teachers')} value={overview?.counts.totalTeachers ?? 0} icon={<BookOpen />} tone="success" hint={t('Active staff')} />
+        <StatCard label={t('Total Classes')} value={overview?.counts.totalClasses ?? 0} icon={<Building2 />} tone="accent" hint={t('Across all branches')} />
       </div>
+      )}
 
       {/* Quick actions */}
       {isAdmin && (
         <div className="glass-card p-6">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Quick Actions</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">{t('Quick Actions')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <QuickAction icon={<UserPlus className="w-4.5 h-4.5" />} label="Add student" to="/students/admission" />
-            <QuickAction icon={<CircleDollarSign className="w-4.5 h-4.5" />} label="Create invoice" to="/fees" />
-            <QuickAction icon={<AttendanceIcon className="w-4.5 h-4.5" />} label="Take attendance" to="/attendance" />
-            <QuickAction icon={<Megaphone className="w-4.5 h-4.5" />} label="Post notice" to="/notices" />
+            <QuickAction icon={<UserPlus className="w-4.5 h-4.5" />} label={t('Add student')} to="/students/admission" />
+            <QuickAction icon={<CircleDollarSign className="w-4.5 h-4.5" />} label={t('Create invoice')} to="/fees" />
+            <QuickAction icon={<AttendanceIcon className="w-4.5 h-4.5" />} label={t('Take attendance')} to="/attendance" />
+            <QuickAction icon={<Megaphone className="w-4.5 h-4.5" />} label={t('Post notice')} to="/notices" />
           </div>
         </div>
       )}
@@ -158,28 +179,28 @@ export const SchoolAdminDashboard: React.FC = () => {
       {isAdmin && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            label="Pending online registrations"
+            label={t('Pending online registrations')}
             value={pendingRegistrationsCount ?? '—'}
             icon={<FileEdit />}
             tone="warning"
             to="/students/online-registrations"
-            hint="Awaiting review"
+            hint={t('Awaiting review')}
           />
           <StatCard
-            label="Pending leave requests"
+            label={t('Pending leave requests')}
             value={pendingLeaveCount ?? '—'}
             icon={<CalendarClock />}
             tone="warning"
             to="/leave/requests"
-            hint="Staff leave awaiting action"
+            hint={t('Staff leave awaiting action')}
           />
           <StatCard
-            label="Pending user registrations"
+            label={t('Pending user registrations')}
             value={pendingUserRegistrationsCount ?? '—'}
             icon={<UserPlus />}
             tone="warning"
             to="/users"
-            hint="Self-registered accounts"
+            hint={t('Self-registered accounts')}
           />
         </div>
       )}
@@ -187,7 +208,7 @@ export const SchoolAdminDashboard: React.FC = () => {
       {/* Fees / Attendance / Gender */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="glass-card p-6">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Fees Collection</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">{t('Fees Collection')}</h3>
           {overview && feesTotal > 0 ? (
             <div className="flex items-center gap-4">
               <div style={{ width: 128, height: 128 }} className="flex-shrink-0">
@@ -211,45 +232,45 @@ export const SchoolAdminDashboard: React.FC = () => {
               </div>
               <div className="flex-1 space-y-2.5 min-w-0">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#2B5C74' }} />Collected</span>
+                  <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#2B5C74' }} />{t('Collected')}</span>
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(overview.fees.collected)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#F59E0B' }} />Upcoming Dues</span>
+                  <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#F59E0B' }} />{t('Upcoming Dues')}</span>
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(overview.fees.upcomingDues)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#EF4444' }} />Overdue Amount</span>
+                  <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#EF4444' }} />{t('Overdue Amount')}</span>
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(overview.fees.overdue)}</span>
                 </div>
               </div>
             </div>
           ) : (
-            <EmptyState title="No fee activity yet" description="Invoices will appear here once fees are generated." icon={<CircleDollarSign className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+            <EmptyState title={t('No fee activity yet')} description={t('Invoices will appear here once fees are generated.')} icon={<CircleDollarSign className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
           )}
         </div>
 
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Today's Attendance</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t("Today's Attendance")}</h3>
             {overview && overview.attendanceToday.totalMarked > 0 && (
-              <span className="text-xs font-bold text-accent-600 dark:text-accent-400">{overview.attendanceToday.percentPresent}% Present</span>
+              <span className="text-xs font-bold text-accent-600 dark:text-accent-400">{t('{n}% present', { n: String(overview.attendanceToday.percentPresent) })}</span>
             )}
           </div>
           {overview && overview.attendanceToday.totalMarked > 0 ? (
             <div className="space-y-3">
-              <AttendanceBar label="Present" count={overview.attendanceToday.present} total={overview.attendanceToday.totalMarked} color="bg-accent-500" />
-              <AttendanceBar label="Absent" count={overview.attendanceToday.absent} total={overview.attendanceToday.totalMarked} color="bg-red-500" />
-              <AttendanceBar label="Late" count={overview.attendanceToday.late} total={overview.attendanceToday.totalMarked} color="bg-amber-500" />
-              <AttendanceBar label="Half Day" count={overview.attendanceToday.halfDay} total={overview.attendanceToday.totalMarked} color="bg-slate-400" />
+              <AttendanceBar label={t('Present')} count={overview.attendanceToday.present} total={overview.attendanceToday.totalMarked} color="bg-accent-500" />
+              <AttendanceBar label={t('Absent')} count={overview.attendanceToday.absent} total={overview.attendanceToday.totalMarked} color="bg-red-500" />
+              <AttendanceBar label={t('Late')} count={overview.attendanceToday.late} total={overview.attendanceToday.totalMarked} color="bg-amber-500" />
+              <AttendanceBar label={t('Half Day')} count={overview.attendanceToday.halfDay} total={overview.attendanceToday.totalMarked} color="bg-slate-400" />
             </div>
           ) : (
-            <EmptyState title="No Data Found" description="Attendance hasn't been marked for today yet." icon={<ClipboardCheck className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+            <EmptyState title={t('Not taken yet')} description={t("Attendance hasn't been marked for today yet.")} icon={<ClipboardCheck className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
           )}
         </div>
 
         <div className="glass-card p-6">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Total Students</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">{t('Total Students')}</h3>
           {overview && genderTotal > 0 ? (
             <div className="flex flex-col items-center gap-4">
               <div className="relative" style={{ width: 140, height: 140 }}>
@@ -272,16 +293,16 @@ export const SchoolAdminDashboard: React.FC = () => {
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-2xl font-black text-slate-900 dark:text-white">{genderTotal}</span>
-                  <span className="text-[11px] text-slate-400">Total Students</span>
+                  <span className="text-[11px] text-slate-400">{t('Total Students')}</span>
                 </div>
               </div>
               <div className="w-full space-y-2">
-                <GenderBar label="Boys" count={overview.genderBreakdown.male} total={genderTotal} color="bg-primary-500" />
-                <GenderBar label="Girls" count={overview.genderBreakdown.female} total={genderTotal} color="bg-accent-500" />
+                <GenderBar label={t('Boys')} count={overview.genderBreakdown.male} total={genderTotal} color="bg-primary-500" />
+                <GenderBar label={t('Girls')} count={overview.genderBreakdown.female} total={genderTotal} color="bg-accent-500" />
               </div>
             </div>
           ) : (
-            <EmptyState title="No students yet" description="Student demographics will appear once students are enrolled." icon={<Users className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+            <EmptyState title={t('No students yet')} description={t('Student demographics will appear once students are enrolled.')} icon={<Users className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
           )}
         </div>
       </div>
@@ -289,7 +310,7 @@ export const SchoolAdminDashboard: React.FC = () => {
       {/* Top performers + Approved leaves */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="glass-card p-6">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Recent Assessment Performance</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">{t('Recent Assessment Performance')}</h3>
           {overview && overview.topPerformers.length > 0 ? (
             <div className="space-y-4">
               {overview.topPerformers.map((p) => (
@@ -305,22 +326,22 @@ export const SchoolAdminDashboard: React.FC = () => {
                   </div>
                 </div>
               ))}
-              <p className="text-[11px] text-slate-400 pt-1">*Based on the most recent exam's results</p>
+              <p className="text-[11px] text-slate-400 pt-1">{t("Based on the most recent exam's results")}</p>
             </div>
           ) : (
-            <EmptyState title="No results yet" description="Top performers will appear here once exam results are recorded." icon={<Trophy className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+            <EmptyState title={t('No results yet')} description={t('Top performers will appear here once exam results are recorded.')} icon={<Trophy className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
           )}
         </div>
 
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Approved Leaves</h3>
-            <button onClick={() => navigate('/hr')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">Manage HR</button>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('Approved Leaves')}</h3>
+            <button onClick={() => navigate('/hr')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">{t('Manage HR')}</button>
           </div>
           {!isAdmin ? (
-            <EmptyState title="Not available" description="Leave data is only shown to administrators." icon={<ClipboardList className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+            <EmptyState title={t('Not available')} description={t('Leave data is only shown to administrators.')} icon={<ClipboardList className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
           ) : approvedLeaveQuery.isLoading ? (
-            <div className="text-sm text-slate-400">Loading…</div>
+            <div className="text-sm text-slate-400">{t('Loading…')}</div>
           ) : approvedLeaveQuery.isError ? (
             <ErrorState compact onRetry={() => approvedLeaveQuery.refetch()} />
           ) : (approvedLeaveQuery.data || []).length > 0 ? (
@@ -335,12 +356,12 @@ export const SchoolAdminDashboard: React.FC = () => {
                       {formatDate(lv.startDate)} – {formatDate(lv.endDate)}
                     </p>
                   </div>
-                  <span className="badge-success text-[10px] flex-shrink-0">Approved</span>
+                  <span className="badge-success text-[10px] flex-shrink-0">{t('Approved')}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <EmptyState title="No approved leaves" description="Approved leave requests will show up here." icon={<ClipboardList className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+            <EmptyState title={t('No approved leaves')} description={t('Approved leave requests will show up here.')} icon={<ClipboardList className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
           )}
         </div>
       </div>
@@ -357,8 +378,8 @@ export const SchoolAdminDashboard: React.FC = () => {
       {/* Notices */}
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Noticeboard</h3>
-          <button onClick={() => navigate('/notices')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View All Notices</button>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('Noticeboard')}</h3>
+          <button onClick={() => navigate('/notices')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">{t('View All Notices')}</button>
         </div>
         {overview && overview.recentNotices.length > 0 ? (
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
@@ -374,7 +395,7 @@ export const SchoolAdminDashboard: React.FC = () => {
             ))}
           </div>
         ) : (
-          <EmptyState title="No notices yet" description="Published notices will show up here." icon={<Megaphone className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+          <EmptyState title={t('No notices yet')} description={t('Published notices will show up here.')} icon={<Megaphone className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
         )}
       </div>
     </div>

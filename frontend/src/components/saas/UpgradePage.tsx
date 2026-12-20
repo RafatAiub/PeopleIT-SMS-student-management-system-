@@ -85,6 +85,18 @@ export const UpgradePage: React.FC<Props> = ({ flag, label }) => {
           </div>
         )}
 
+        {/* 2026-12-20: Free vs Paid at a glance, so the school knows what it keeps. */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 text-sm">
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
+            <p className="font-semibold text-slate-900 dark:text-white">{t('Free plan')}</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">{t('Up to 50 students. Student records, classes, attendance and notices.')}</p>
+          </div>
+          <div className="rounded-xl border border-slate-900 dark:border-white/40 p-4">
+            <p className="font-semibold text-slate-900 dark:text-white">{t('Paid plan')}</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">{t('Everything in Free, plus fees and receipts, exams and result cards, SMS, website, parent portal and AI.')}</p>
+          </div>
+        </div>
+
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {isAdmin && selfServe ? (
             <PlanActions />

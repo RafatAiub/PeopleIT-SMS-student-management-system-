@@ -8,7 +8,7 @@ import {
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
   Settings, CloudDownload, HandHeart, Star, BookMarked, BookOpenCheck, Handshake, Sun,
-  Lock,
+  Lock, Sparkles,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -101,120 +101,11 @@ const SUPER_ADMIN_NAV_ENTRIES: NavEntry[] = [
   },
 ];
 
+// 2026-12-20 gap review: grouped by daily job, most-used first. Every page is
+// still reachable; duplicates (ID cards ×3, timetable ×2, website ×3) removed.
 const NAV_ENTRIES: NavEntry[] = [
   { kind: 'link', to: '/', icon: <LayoutDashboard className="w-4.5 h-4.5" />, label: 'Dashboard' },
   { kind: 'link', to: '/today', icon: <Sun className="w-4.5 h-4.5" />, label: 'Today', roles: ['ADMIN'] },
-  {
-    kind: 'category',
-    label: 'Academics',
-    icon: <BookOpen className="w-4.5 h-4.5" />,
-    children: [
-      // Academics setup lookups — Super Admin/Admin only, ordering and labels match the eSchool reference sidebar.
-      { to: '/academics/mediums', label: 'Medium', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/sections', label: 'Section', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/streams', label: 'Stream', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/shifts', label: 'Shifts', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/subjects', label: 'Subject', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/semesters', label: 'Semester', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/classes', label: 'Class', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/assign-class-teacher', label: 'Assign Class Teacher', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/academics/assign-student-class', label: 'Assign New Student Class', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/promotion', label: 'Promote Student', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/timetables', label: 'Timetable' },
-      // Lecture Materials: Admin Full, Teacher R/W (own uploads), Student/Guardian Read-only (own class/section)
-      { to: '/lectures', label: 'Lecture Materials', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
-    ],
-  },
-  {
-    kind: 'category',
-    label: 'Students',
-    icon: <GraduationCap className="w-4.5 h-4.5" />,
-    children: [
-      { to: '/students/categories', label: 'Students Category', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/admissions/enquiries', label: 'Admission Enquiries', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      // T4: follow-up tasks from the admissions CRM (any staff member can own one).
-      { to: '/admissions/tasks', label: 'My Admission Tasks', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'MANAGEMENT', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER'] },
-      { to: '/students/admission', label: 'Students Admission', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/students/online-registrations', label: 'Online Registrations', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/students/assign-roll-no', label: 'Assign Roll No.', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      // Student Profiles: Admin Full, Teacher R/W, Accountant/Librarian Read, Student Own Only.
-      // (STUDENT role sees "My Profile" via getPageLabel's isStudentProfile special-case.)
-      { to: '/students', label: 'Student Details', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'STUDENT'] },
-      // T3: one page per household — siblings, guardians, combined fees, notes.
-      { to: '/families', label: 'Families', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
-      { to: '/id-cards/generate', label: 'Generate Id Card', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/students/generate-result', label: 'Generate Result', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      { to: '/students/reset-password', label: 'Students Reset Password', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/students/bulk-data', label: 'Add Bulk Data', roles: ['SUPER_ADMIN', 'ADMIN'] },
-    ],
-  },
-  {
-    kind: 'category',
-    label: 'Teacher',
-    icon: <Presentation className="w-4.5 h-4.5" />,
-    children: [
-      { to: '/teacher/add', label: 'Add New Teacher', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/teacher/details', label: 'Teacher Details', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/id-cards/generate', label: 'Generate Id Card', roles: ['SUPER_ADMIN', 'ADMIN'] },
-    ],
-  },
-  { kind: 'link', to: '/parents', icon: <UsersRound className="w-4.5 h-4.5" />, label: 'Parents', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  // T3: guardian portal — all my children, fees, "Pay all".
-  { kind: 'link', to: '/family/mine', icon: <UsersRound className="w-4.5 h-4.5" />, label: 'My family', roles: ['GUARDIAN'] },
-  {
-    kind: 'category',
-    label: 'Staff Management',
-    icon: <UserCog className="w-4.5 h-4.5" />,
-    children: [
-      { to: '/staff/roles', label: 'Staff designations', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      // T6: who can do what (role grids, custom roles) and branch limits.
-      { to: '/settings?tab=permissions', label: 'Roles & permissions', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/staff', label: 'Staff', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/id-cards/generate', label: 'Generate Id Card', roles: ['SUPER_ADMIN', 'ADMIN'] },
-    ],
-  },
-  {
-    kind: 'category',
-    label: 'Management',
-    icon: <Briefcase className="w-4.5 h-4.5" />,
-    children: [
-      // HR & Payroll: Admin Full, Accountant Read
-      { to: '/hr', label: 'HR & Payroll', roles: ['ADMIN', 'ACCOUNTANT'] },
-      { to: '/ai-insights', label: 'AI Insights', roles: ['ADMIN', 'TEACHER'] },
-      { to: '/ai', label: 'AI Assistant', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT'] },
-      { to: '/ai/review', label: 'AI Review Queue', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      { to: '/ai/knowledge', label: 'Knowledge Base', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/ai/settings', label: 'AI Settings', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/ai/usage', label: 'AI Usage', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/developer', label: 'API & Webhooks', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/data-export', label: 'Data Export', roles: ['SUPER_ADMIN', 'ADMIN'] },
-    ],
-  },
-  {
-    kind: 'category',
-    label: 'Leave',
-    icon: <CalendarClock className="w-4.5 h-4.5" />,
-    children: [
-      // Leave Settings (leave types): Admin only
-      { to: '/leave/settings', label: 'Leave Settings', roles: ['ADMIN'] },
-      // Leave Report: monthly usage-vs-allowance view for one staff member, Admin only
-      { to: '/leave/report', label: 'Leave Report', roles: ['ADMIN'] },
-      // Leave Request: Admin reviews/acts on all staff requests, everyone else self-service (apply/track/cancel own)
-      { to: '/leave/requests', label: 'Leave Request', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT'] },
-      // Student Leave: Admin reviews/acts on student requests, Student self-service (apply/track/cancel own) — Guardian excluded
-      { to: '/leave/student', label: 'Student Leave', roles: ['ADMIN', 'STUDENT'] },
-    ],
-  },
-  {
-    kind: 'category',
-    label: 'Timetable',
-    icon: <CalendarClock className="w-4.5 h-4.5" />,
-    children: [
-      { to: '/timetable/create', label: 'Create Timetable', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/timetable/class', label: 'Class Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      { to: '/timetable/teacher', label: 'Teacher Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-    ],
-  },
   {
     kind: 'category',
     label: 'Attendance',
@@ -233,39 +124,49 @@ const NAV_ENTRIES: NavEntry[] = [
   },
   {
     kind: 'category',
-    label: 'Exam',
-    icon: <FileSignature className="w-4.5 h-4.5" />,
+    label: 'Students',
+    icon: <GraduationCap className="w-4.5 h-4.5" />,
     children: [
-      { to: '/exams', label: 'Create Exam', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      // Admins manage the timetable; teachers, students and guardians read it.
-      { to: '/exams/timetable', label: 'Exam Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
-      // Exam Marks & Grades: Admin Full, Teacher R/W, Student/Guardian Own Only (published exams)
-      { to: '/results', label: 'Exam Marks', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
-      { to: '/exams/result', label: 'Exam Result', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      { to: '/results/merit-list', label: 'Merit List', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      { to: '/results/class-performance', label: 'Class Performance', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      { to: '/results/transcript', label: 'Transcript & Progress', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
-      // Grade bands: the default grading scale drives every grade in the app.
-      { to: '/grading', label: 'Exam Grade', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // Student Profiles: Admin Full, Teacher R/W, Accountant/Librarian Read, Student Own Only.
+      // (STUDENT role sees "My Profile" via getPageLabel's isStudentProfile special-case.)
+      { to: '/students', label: 'Student Details', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'STUDENT'] },
+      { to: '/students/admission', label: 'Students Admission', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/students/bulk-data', label: 'Import students', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/admissions/enquiries', label: 'Admission Enquiries', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // T4: follow-up tasks from the admissions CRM (any staff member can own one).
+      { to: '/admissions/tasks', label: 'My Admission Tasks', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'MANAGEMENT', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER'] },
+      { to: '/students/online-registrations', label: 'Online Registrations', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // T3: one page per household — siblings, guardians, combined fees, notes.
+      { to: '/families', label: 'Families', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
+      { to: '/students/assign-roll-no', label: 'Assign Roll No.', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/academics/assign-student-class', label: 'Assign New Student Class', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/promotion', label: 'Promote Student', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // Student Leave: Admin reviews/acts on student requests, Student self-service (apply/track/cancel own) — Guardian excluded
+      { to: '/leave/student', label: 'Student Leave', roles: ['ADMIN', 'STUDENT'] },
+      { to: '/students/categories', label: 'Students Category', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/students/reset-password', label: 'Students Reset Password', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
   },
+  { kind: 'link', to: '/parents', icon: <UsersRound className="w-4.5 h-4.5" />, label: 'Parents', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  // T3: guardian portal — all my children, fees, "Pay all".
+  { kind: 'link', to: '/family/mine', icon: <UsersRound className="w-4.5 h-4.5" />, label: 'My family', roles: ['GUARDIAN'] },
   {
     kind: 'category',
     label: 'Fees',
     icon: <Receipt className="w-4.5 h-4.5" />,
     children: [
-      // Fees Type = the fee-category tab of the Fees & Billing page (same data, no duplicate screen)
-      { to: '/fees/types', label: 'Fees Type', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/fees/assign-classes', label: 'Assign Fees Classes', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/fees/collect', label: 'Collect fee', roles: ['ADMIN', 'ACCOUNTANT'] }, // P2 counter
       // Invoices & Payments: Admin Full, Accountant R/W, Student/Guardian Pay Own Only
       // B018: the page lists unpaid invoices too, so not "Fees Paid".
       { to: '/fees', label: 'Invoices & payments', roles: ['ADMIN', 'ACCOUNTANT'] },
       { to: '/fees', label: 'My Fees', roles: ['STUDENT', 'GUARDIAN'] },
-      { to: '/fees/collect', label: 'Collect fee', roles: ['ADMIN', 'ACCOUNTANT'] }, // P2 counter
-      { to: '/fees/transactions', label: 'Fees Transactions Logs', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
       // P4: paid/unpaid grid, defaulters + reminders, restricted students; fee reports with export
       { to: '/fees/dues', label: 'Dues', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
       { to: '/fees/reports', label: 'Fee Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT'] },
+      { to: '/fees/transactions', label: 'Fees Transactions Logs', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
+      // Fees Type = the fee-category tab of the Fees & Billing page (same data, no duplicate screen)
+      { to: '/fees/types', label: 'Fees Type', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/fees/assign-classes', label: 'Assign Fees Classes', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
   },
   {
@@ -292,6 +193,50 @@ const NAV_ENTRIES: NavEntry[] = [
     ],
   },
   {
+    kind: 'category',
+    label: 'Exam',
+    icon: <FileSignature className="w-4.5 h-4.5" />,
+    children: [
+      // Exam Marks & Grades: Admin Full, Teacher R/W, Student/Guardian Own Only (published exams)
+      { to: '/results', label: 'Exam Marks', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
+      { to: '/exams/result', label: 'Exam Result', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/students/generate-result', label: 'Generate Result', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/results/merit-list', label: 'Merit List', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/results/class-performance', label: 'Class Performance', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/results/transcript', label: 'Transcript & Progress', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
+      // Admins manage the timetable; teachers, students and guardians read it.
+      { to: '/exams/timetable', label: 'Exam Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
+      { to: '/exams', label: 'Create Exam', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // Grade bands: the default grading scale drives every grade in the app.
+      { to: '/grading', label: 'Exam Grade', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    ],
+  },
+  {
+    kind: 'category',
+    label: 'Academics',
+    icon: <BookOpen className="w-4.5 h-4.5" />,
+    children: [
+      // Set-up order: class first, then its sections, subjects and the year.
+      { to: '/academics/classes', label: 'Class', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/sections', label: 'Section', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/subjects', label: 'Subject', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/session-years', label: 'Session Year', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/assign-class-teacher', label: 'Assign Class Teacher', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/timetable/class', label: 'Class Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/timetable/teacher', label: 'Teacher Timetable', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/timetable/create', label: 'Create Timetable', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // Everyone else reads the class routine here.
+      { to: '/timetables', label: 'Timetable', roles: ['ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT', 'STUDENT', 'GUARDIAN'] },
+      // Lecture Materials: Admin Full, Teacher R/W (own uploads), Student/Guardian Read-only (own class/section)
+      { to: '/lectures', label: 'Lecture Materials', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN'] },
+      // Rarely needed in Bangladesh schools — kept last.
+      { to: '/academics/mediums', label: 'Medium', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/streams', label: 'Stream', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/shifts', label: 'Shifts', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/academics/semesters', label: 'Semester', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    ],
+  },
+  {
     // T2: whole category hidden while the school has Character switched off.
     kind: 'category',
     label: 'Character',
@@ -315,15 +260,49 @@ const NAV_ENTRIES: NavEntry[] = [
     ],
   },
   {
-    // T9: hidden while the school has Appointments switched off.
     kind: 'category',
-    label: 'Meetings',
-    module: 'appointments',
-    icon: <Handshake className="w-4.5 h-4.5" />,
+    label: 'Staff & HR',
+    icon: <UserCog className="w-4.5 h-4.5" />,
     children: [
-      { to: '/appointments', label: 'Parent–teacher meetings', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER', 'GUARDIAN', 'STUDENT'] },
-      { to: '/appointments?tab=availability', label: 'My availability', roles: ['TEACHER'] },
-      { to: '/appointments?tab=ptm', label: 'PTM days', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT'] },
+      { to: '/staff', label: 'Staff', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/teacher/details', label: 'Teacher Details', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/teacher/add', label: 'Add New Teacher', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // HR & Payroll: Admin Full, Accountant Read
+      { to: '/hr', label: 'HR & Payroll', roles: ['ADMIN', 'ACCOUNTANT'] },
+      // Leave Request: Admin reviews/acts on all staff requests, everyone else self-service (apply/track/cancel own)
+      { to: '/leave/requests', label: 'Leave Request', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT'] },
+      // Leave Report: monthly usage-vs-allowance view for one staff member, Admin only
+      { to: '/leave/report', label: 'Leave Report', roles: ['ADMIN'] },
+      // Leave Settings (leave types): Admin only
+      { to: '/leave/settings', label: 'Leave Settings', roles: ['ADMIN'] },
+      { to: '/staff/roles', label: 'Staff designations', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    ],
+  },
+  {
+    kind: 'category',
+    label: 'Communication',
+    icon: <MessageSquare className="w-4.5 h-4.5" />,
+    children: [
+      // Announcement = Notices: Admin Full, Teacher R/W, everyone else Read (Super Admin excluded)
+      { to: '/notices', label: 'Announcement', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
+      // Messages: Admin Full, everyone else Own conversations only (Super Admin excluded)
+      { to: '/messages', label: 'Messages', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
+      // Bulk SMS/email/in-app campaigns + message groups (teachers: own sections only, enforced by API)
+      { to: '/communication/campaigns', label: 'Campaigns', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/custom-notifications', label: 'Custom Notifications', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // P5: prepaid SMS wallet, packs, SMS log, sender ID
+      { to: '/sms', label: 'SMS Credits', roles: ['ADMIN'] },
+      // T9: hidden while the school has Appointments switched off.
+      { to: '/appointments', label: 'Parent–teacher meetings', module: 'appointments', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'TEACHER', 'GUARDIAN', 'STUDENT'] },
+      { to: '/appointments?tab=availability', label: 'My availability', module: 'appointments', roles: ['TEACHER'] },
+      { to: '/appointments?tab=ptm', label: 'PTM days', module: 'appointments', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT'] },
+      // Events: Admin creates/edits/deletes, everyone else sees the events addressed to their role
+      { to: '/events', label: 'Events' },
+      // Holiday List: Admin manages (create/edit/delete, weekly off days, govt sync), everyone else views read-only
+      { to: '/holidays', label: 'Holiday List' },
+      // AI school assistant for guardians (answers from records; open questions go to staff review)
+      { to: '/ai/assistant', label: 'School Assistant', roles: ['GUARDIAN'] },
+      { to: '/support', label: 'Support', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN', 'MANAGEMENT'] },
     ],
   },
   {
@@ -335,57 +314,35 @@ const NAV_ENTRIES: NavEntry[] = [
       // Analytics hub: tabs filtered by role; teachers limited to their own sections by the API
       { to: '/analytics', label: 'Analytics', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT', 'TEACHER'] },
       { to: '/analytics/schedules', label: 'Scheduled Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
+      { to: '/data-export', label: 'Data Export', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/usage', label: 'Usage & Costs', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
   },
-  { kind: 'link', to: '/custom-notifications', icon: <BellRing className="w-4.5 h-4.5" />, label: 'Custom Notifications', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  // Announcement = Notices: Admin Full, Teacher R/W, everyone else Read (Super Admin excluded)
-  { kind: 'link', to: '/notices', icon: <Megaphone className="w-4.5 h-4.5" />, label: 'Announcement', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
-  // Sliders, Gallery and Web Settings open the matching Website Builder tab —
-  // the public school website is built there from page blocks.
-  { kind: 'link', to: '/website-builder?tab=pages', icon: <GalleryHorizontal className="w-4.5 h-4.5" />, label: 'Sliders', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  // Holiday List: Admin manages (create/edit/delete, weekly off days, govt sync), everyone else views read-only
-  { kind: 'link', to: '/holidays', icon: <CalendarHeart className="w-4.5 h-4.5" />, label: 'Holiday List' },
-  // Events: Admin creates/edits/deletes, everyone else sees the events addressed to their role
-  { kind: 'link', to: '/events', icon: <PartyPopper className="w-4.5 h-4.5" />, label: 'Events' },
-  { kind: 'link', to: '/academics/session-years', icon: <CalendarRange className="w-4.5 h-4.5" />, label: 'Session Year', roles: ['SUPER_ADMIN', 'ADMIN'] },
   {
     kind: 'category',
-    label: 'Gallery',
-    icon: <Images className="w-4.5 h-4.5" />,
+    label: 'AI',
+    icon: <Sparkles className="w-4.5 h-4.5" />,
     children: [
-      { to: '/website-builder?tab=content', label: 'Photos', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/website-builder?tab=media', label: 'Videos', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/ai', label: 'AI Assistant', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT'] },
+      { to: '/ai-insights', label: 'AI Insights', roles: ['ADMIN', 'TEACHER'] },
+      { to: '/ai/review', label: 'AI Review Queue', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/ai/knowledge', label: 'Knowledge Base', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/ai/settings', label: 'AI Settings', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/ai/usage', label: 'AI Usage', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
   },
   {
+    // One home for the public website: the builder holds sliders, pages, FAQ and settings.
     kind: 'category',
-    label: 'Web Settings',
+    label: 'Website',
     icon: <Globe className="w-4.5 h-4.5" />,
     children: [
-      { to: '/website-builder?tab=profile', label: 'Content Settings', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/website-builder?tab=pages', label: 'Educational Program', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/website-builder?tab=pages&focus=faq', label: "FAQ's", roles: ['SUPER_ADMIN', 'ADMIN'] },
-      // Contact form submissions from the public website
-      { to: '/website-builder?tab=forms', label: 'Contact Us', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // Admins: full builder. Teachers: school news (blog drafts only).
       { to: '/website-builder', label: 'Website Builder', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-    ],
-  },
-  {
-    kind: 'category',
-    label: 'Communication',
-    icon: <MessageSquare className="w-4.5 h-4.5" />,
-    children: [
-      // Messages: Admin Full, everyone else Own conversations only (Super Admin excluded)
-      { to: '/messages', label: 'Messages', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
-      // Bulk SMS/email/in-app campaigns + message groups (teachers: own sections only, enforced by API)
-      { to: '/communication/campaigns', label: 'Campaigns', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
-      // P5: prepaid SMS wallet, packs, SMS log, sender ID
-      { to: '/sms', label: 'SMS Credits', roles: ['ADMIN'] },
-      { to: '/support', label: 'Support', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN', 'MANAGEMENT'] },
-      // AI school assistant for guardians (answers from records; open questions go to staff review)
-      { to: '/ai/assistant', label: 'School Assistant', roles: ['GUARDIAN'] },
+      { to: '/website-builder?tab=content', label: 'Photos', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/website-builder?tab=media', label: 'Videos', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // Contact form submissions from the public website
+      { to: '/website-builder?tab=forms', label: 'Contact Us', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
   },
   {
@@ -418,20 +375,23 @@ const NAV_ENTRIES: NavEntry[] = [
     label: 'Administration',
     icon: <ShieldCheck className="w-4.5 h-4.5" />,
     children: [
+      { to: '/onboarding/setup', label: 'Setup Wizard', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // Platform subscription billing (SSLCommerz) — Admin only, distinct from the school's own student fees.
+      { to: '/billing', label: 'Billing', roles: ['ADMIN'] }, // B055: same as the page title
       // User Accounts: backend (user.routes.ts) only permits SUPER_ADMIN/ADMIN.
       { to: '/users', label: 'Users', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      // T6: who can do what (role grids, custom roles) and branch limits.
+      { to: '/settings?tab=permissions', label: 'Roles & permissions', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // T17: custom properties of every object (was Custom Fields).
       { to: '/settings/properties', label: 'Properties', roles: ['SUPER_ADMIN', 'ADMIN'] },
       // T5: deleted records for 30 days — restore or delete permanently.
       { to: '/settings/trash', label: 'Trash', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      { to: '/onboarding/setup', label: 'Setup Wizard', roles: ['SUPER_ADMIN', 'ADMIN'] },
-      // Platform subscription billing (SSLCommerz) — Admin only, distinct from the school's own student fees.
-      { to: '/billing', label: 'Billing', roles: ['ADMIN'] }, // B055: same as the page title
+      { to: '/developer', label: 'API & Webhooks', roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { to: '/system-update', label: 'System Update', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],
   },
   // Branches & Classes, profile, security: Super Admin/Admin Full, everyone else Read
   { kind: 'link', to: '/settings', icon: <Settings className="w-4.5 h-4.5" />, label: 'System Settings', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
-  { kind: 'link', to: '/system-update', icon: <CloudDownload className="w-4.5 h-4.5" />, label: 'System Update', roles: ['SUPER_ADMIN', 'ADMIN'] },
 ];
 
 // Not a sidebar entry (reached via role-based redirect, not a direct nav

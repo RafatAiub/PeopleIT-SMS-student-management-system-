@@ -253,8 +253,13 @@ const StudentListStaff = () => {
           <div className="flex items-center gap-3">
             <ManagePropertiesLink object="STUDENT" />
             {canAdmit && (
+              <Button variant="outline" onClick={() => navigate('/students/bulk-data')}>
+                {translate('Import from Excel')}
+              </Button>
+            )}
+            {canAdmit && (
               <Button variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => navigate('/students/admission')}>
-                Add Student
+                {translate('Add Student')}
               </Button>
             )}
           </div>

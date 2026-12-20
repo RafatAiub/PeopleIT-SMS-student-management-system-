@@ -179,6 +179,8 @@ export const bn: Record<string, string> = {
   'Generate ID Cards': 'আইডি কার্ড তৈরি',
   'My ID Card': 'আমার আইডি কার্ড',
   'Administration': 'প্রশাসন',
+  'Staff & HR': 'স্টাফ ও এইচআর',
+  'AI': 'এআই',
   'Users': 'ব্যবহারকারী',
   'Overview': 'সারসংক্ষেপ',
   'Platform Control': 'প্ল্যাটফর্ম নিয়ন্ত্রণ',

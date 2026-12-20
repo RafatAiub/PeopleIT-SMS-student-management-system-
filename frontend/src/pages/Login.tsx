@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { useAuth } from '../hooks/useAuth';
@@ -14,20 +14,13 @@ import {
   KeyRound,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import apiClient from '../api/client';
 import { LegalFooterLinks } from './legal/LegalLinks';
 import { REMEMBER_ME_KEY } from '../store/authStore';
 import { Modal } from '../components/ui/Modal';
 import { Button } from '../components/ui/Button';
 import { AuthShell, ButtonSpinner } from '../components/auth/AuthShell';
-import { InstitutionCombobox, type InstitutionOption } from '../components/auth/InstitutionCombobox';
 import { authApi, isTwoFactorChallenge, type TwoFactorChallenge } from '../api/auth.api';
 import { describeIdentifier, isValidIdentifier } from '../utils/identifier';
-
-// Remembers the last institution/portal actually chosen on this browser, so a
-// returning user sees their own last selection preselected instead of the
-// login form silently defaulting to an arbitrary, hardcoded school.
-const LAST_PORTAL_STORAGE_KEY = 'sms_last_portal';
 
 function formatMmSs(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -39,11 +32,8 @@ const Login = () => {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [institutionCode, setInstitutionCode] = useState('');
-  const [isSuperAdmin, setIsSuperAdmin] = useState(
-    () => localStorage.getItem(LAST_PORTAL_STORAGE_KEY) === 'global-admin'
-  );
+  const isSuperAdmin = false;
   const [showPassword, setShowPassword] = useState(false);
-  const [institutions, setInstitutions] = useState<any[]>([]);
   const [identifierTouched, setIdentifierTouched] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [rememberMe, setRememberMe] = useState(
@@ -79,32 +69,10 @@ const Login = () => {
   const identifierInvalid =
     identifierTouched && identifier.trim() !== '' && !isValidIdentifier(identifier);
 
-  // Institution / Portal picker options — "Detect from my account" (auto,
-  // sends no institutionCode) plus every institution plus Global Admin.
-  const institutionOptions = useMemo<InstitutionOption[]>(() => {
-    const detectLabel = institutions.length === 0 ? 'Loading institutions…' : 'Detect from my account';
-    return [
-      { value: '', label: detectLabel },
-      ...institutions.map((inst) => ({ value: inst.slug, label: `${inst.name} (${inst.slug})` })),
-      { value: 'global-admin', label: 'Global Admin' },
-    ];
-  }, [institutions]);
-
-  const handleInstitutionChange = (val: string) => {
-    if (val === 'global-admin') {
-      setIsSuperAdmin(true);
-      setInstitutionCode('');
-      localStorage.setItem(LAST_PORTAL_STORAGE_KEY, 'global-admin');
-    } else {
-      setIsSuperAdmin(false);
-      setInstitutionCode(val);
-      if (val) {
-        localStorage.setItem(LAST_PORTAL_STORAGE_KEY, val);
-      } else {
-        localStorage.removeItem(LAST_PORTAL_STORAGE_KEY);
-      }
-    }
-  };
+  // 2026-12-20: the login page no longer lists every school on the platform
+  // (privacy). Email/phone are globally unique, so no school code is needed;
+  // an optional code box stays behind a link for the rare multi-school case.
+  const [showCode, setShowCode] = useState(false);
 
   useEffect(() => {
     identifierRef.current?.focus();
@@ -115,43 +83,6 @@ const Login = () => {
   useEffect(() => {
     if (challenge) codeRef.current?.focus();
   }, [challenge]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchInstitutions = async (attempt = 0) => {
-      try {
-        const response = await apiClient.get('/institution/public/list', {
-          headers: { 'Cache-Control': 'no-cache' },
-        });
-        if (!cancelled) {
-          const list = response.data.data || [];
-          setInstitutions(list);
-
-          // Preselect the last portal this browser actually used — but only
-          // if it still exists in the freshly fetched list. Never fall back
-          // to picking the first/any institution automatically.
-          const remembered = localStorage.getItem(LAST_PORTAL_STORAGE_KEY);
-          if (remembered && remembered !== 'global-admin' && list.some((inst: any) => inst.slug === remembered)) {
-            setInstitutionCode(remembered);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load institutions list', err);
-        // Transient failures (cold-starting backend, flaky connection, etc.)
-        // used to leave the dropdown stuck on the single fallback entry until
-        // the user manually reloaded — retry a couple of times instead.
-        if (!cancelled && attempt < 2) {
-          setTimeout(() => fetchInstitutions(attempt + 1), 1000 * (attempt + 1));
-        }
-      }
-    };
-    fetchInstitutions();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Surface an account-lockout countdown pulled from the 423 response
   // (see backend/src/modules/auth/auth.service.ts) instead of just a toast,
@@ -436,25 +367,6 @@ const Login = () => {
 
               <form onSubmit={handleLogin} className="space-y-5" noValidate>
 
-                {/* Institution Select Dropdown — optional now that email and
-                    phone are globally unique. Left on auto-detect, no code is
-                    sent and the identifier alone resolves the account. */}
-                <div className="space-y-1.5 animate-fadeIn" style={{ animationDelay: '50ms' }}>
-                  <label htmlFor="institution-select" className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    Institution / Portal <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
-                  </label>
-                  <InstitutionCombobox
-                    id="institution-select"
-                    value={isSuperAdmin ? 'global-admin' : institutionCode}
-                    onChange={handleInstitutionChange}
-                    options={institutionOptions}
-                    placeholder={institutions.length === 0 ? 'Loading institutions…' : 'Detect from my account'}
-                  />
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-1">
-                    Type to search. On auto-detect, your email or phone alone finds your account.
-                  </p>
-                </div>
-
                 {/* Email or phone */}
                 <div className="space-y-1.5 animate-fadeIn" style={{ animationDelay: '100ms' }}>
                   <label htmlFor="login-identifier" className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -543,6 +455,33 @@ const Login = () => {
                     Keep me signed in on this device
                   </label>
                 </div>
+
+                {/* Optional school code — only for someone whose email or phone
+                    is used at more than one school. */}
+                {showCode ? (
+                  <div className="space-y-1.5">
+                    <label htmlFor="login-school-code" className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      School code <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
+                    </label>
+                    <input
+                      id="login-school-code"
+                      type="text"
+                      autoComplete="organization"
+                      value={institutionCode}
+                      onChange={(e) => setInstitutionCode(e.target.value)}
+                      className="input-field py-3 text-sm font-medium"
+                      placeholder="EIIN or school code"
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowCode(true)}
+                    className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:underline"
+                  >
+                    Signing in to a specific school? Add the school code
+                  </button>
+                )}
 
                 {/* Sign In Button */}
                 <button

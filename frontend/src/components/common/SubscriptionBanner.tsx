@@ -4,8 +4,10 @@ import { AlertTriangle, Clock } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useMySubscription } from '@/hooks/useBilling';
 import { usePlatformBillingStatus } from '@/hooks/usePlatformBilling';
+import { useT } from '@/i18n';
 
 export const SubscriptionBanner: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const { data: subscription } = useMySubscription();
   // P1: a school on monthly platform billing gets PlatformBillingBanner instead.
@@ -18,14 +20,15 @@ export const SubscriptionBanner: React.FC = () => {
   const isGrace = subscription.bannerLevel === 'grace';
   const days = subscription.daysRemaining;
 
+  const n = String(days);
   const message = (() => {
     switch (subscription.bannerLevel) {
       case 'trial-ending':
-        return `Your free trial ends in ${days} day${days === 1 ? '' : 's'}. Choose a plan to keep access.`;
+        return t('Your free trial ends in {n} days. After that you stay on the Free plan; pay to keep fees, exams and SMS.', { n });
       case 'renewal-due':
-        return `Your subscription renews in ${days} day${days === 1 ? '' : 's'}. Renew now to avoid interruption.`;
+        return t('Your subscription renews in {n} days. Renew now to avoid interruption.', { n });
       case 'grace':
-        return `Your subscription has expired. ${days} day${days === 1 ? '' : 's'} left before your account is suspended.`;
+        return t('Your subscription has expired. {n} days left before your account is suspended.', { n });
       default:
         return null;
     }
@@ -55,7 +58,7 @@ export const SubscriptionBanner: React.FC = () => {
         to="/billing"
         className="flex-shrink-0 inline-flex items-center bg-white text-slate-900 hover:bg-slate-100 px-3 py-1.5 rounded-lg font-semibold transition-colors text-xs min-h-[36px]"
       >
-        {isGrace ? 'Renew now' : 'View billing'}
+        {isGrace ? t('Renew now') : t('View billing')}
       </Link>
     </div>
   );
