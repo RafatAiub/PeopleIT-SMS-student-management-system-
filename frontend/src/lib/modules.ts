@@ -83,6 +83,15 @@ export const MODULE_REGISTRY = [
     description: 'Filter lists by any field or custom property, save views as tabs, edit or delete many records at once and import spreadsheets.',
     descriptionBn: 'যেকোনো ফিল্ড বা কাস্টম প্রপার্টি দিয়ে তালিকা ফিল্টার, ভিউ ট্যাব হিসেবে সংরক্ষণ, একসঙ্গে অনেক রেকর্ড সম্পাদনা বা মুছে ফেলা এবং স্প্রেডশিট ইমপোর্ট।',
   },
+  {
+    key: 'coaching',
+    group: 'optional',
+    defaultEnabled: false,
+    label: 'Coaching mode: batches, course fees & tutor pay',
+    labelBn: 'কোচিং মোড: ব্যাচ, কোর্স ফি ও শিক্ষক সম্মানী',
+    description: 'Batches with days, time and seat limits; one student in many courses; one-time or instalment course fees billed as normal invoices; enrol leads from enquiries; monthly tutor pay per batch.',
+    descriptionBn: 'দিন, সময় ও আসনসীমাসহ ব্যাচ; এক শিক্ষার্থী একাধিক কোর্সে; এককালীন বা কিস্তিতে কোর্স ফি সাধারণ ইনভয়েসে; এনকোয়ারি থেকে সরাসরি ভর্তি; ব্যাচভিত্তিক মাসিক শিক্ষক সম্মানী।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

@@ -6377,3 +6377,92 @@ model PendingSignup {
 
   @@index([createdAt])
 }
+
+// =============================================================================
+// Coaching mode (2026-12-21, gap review item B). Module switch `coaching`
+// (default OFF), T6 rights key `coaching`. See docs/features/coaching-mode.md.
+// Batches (course + teacher + timing + seats + fee plan), enrolments (one
+// student in many batches) and the link from each enrolment to the ordinary
+// fee Invoice rows it produced (no second billing path). Deliberately no
+// back-relations on Institution / Student / User / Invoice so this section
+// merges cleanly with other tracks; every id is tenant-checked in the service.
+// =============================================================================
+
+model CoachingBatch {
+  id            String    @id @default(cuid())
+  institutionId String
+  name          String
+  /// Course or subject name shown to staff and on invoices.
+  course        String
+  /// Optional link to the Subject catalogue.
+  subjectId     String?
+  /// User.id of the tutor (TEACHER or other staff).
+  teacherId     String?
+  /// Weekdays the batch meets: SAT SUN MON TUE WED THU FRI.
+  days          String[]  @default([])
+  /// "HH:MM" 24-hour.
+  startTime     String?
+  endTime       String?
+  startDate     DateTime?
+  endDate       DateTime?
+  /// null = no limit.
+  seatLimit     Int?
+  /// Total course fee in taka.
+  feeAmount     Decimal   @default(0) @db.Decimal(12, 2)
+  /// ONE_TIME | INSTALMENTS
+  feeType       String    @default("ONE_TIME")
+  /// INSTALMENTS: [{ label, amount, dueDate: "YYYY-MM-DD" }]; amounts add up to feeAmount.
+  instalments   Json?
+  /// Fee head used on the invoices; null ⇒ the school's "Course fee" head (created on first use).
+  feeCategoryId String?
+  /// NONE | PER_STUDENT (rate × active students per month) | FIXED (rate per month)
+  tutorPayType  String    @default("NONE")
+  tutorPayRate  Decimal   @default(0) @db.Decimal(12, 2)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  enrolments CoachingEnrolment[]
+
+  @@index([institutionId])
+  @@index([institutionId, teacherId])
+}
+
+model CoachingEnrolment {
+  id            String        @id @default(cuid())
+  institutionId String
+  batchId       String
+  batch         CoachingBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  studentId     String
+  /// ACTIVE | DROPPED. A dropped student re-enrolled reuses this row.
+  status        String        @default("ACTIVE")
+  enrolledAt    DateTime      @default(now())
+  droppedAt     DateTime?
+  /// Set when the enrolment came from an admission enquiry (CRM).
+  enquiryId     String?
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  invoices CoachingEnrolmentInvoice[]
+
+  @@unique([batchId, studentId])
+  @@index([institutionId, studentId])
+  @@index([institutionId, status])
+}
+
+/// One row per instalment (seq 1..N; ONE_TIME = seq 1) → the fee Invoice it created.
+model CoachingEnrolmentInvoice {
+  id            String            @id @default(cuid())
+  institutionId String
+  enrolmentId   String
+  enrolment     CoachingEnrolment @relation(fields: [enrolmentId], references: [id], onDelete: Cascade)
+  seq           Int
+  invoiceId     String            @unique
+  amount        Decimal           @db.Decimal(12, 2)
+  dueDate       DateTime
+  createdAt     DateTime          @default(now())
+
+  @@unique([enrolmentId, seq])
+  @@index([institutionId])
+}

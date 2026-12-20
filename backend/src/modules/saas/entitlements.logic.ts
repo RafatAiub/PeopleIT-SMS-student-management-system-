@@ -53,6 +53,7 @@ export const FEATURE_CATALOG = {
   appointments: 'Parent–teacher appointments',
   mailbox: 'Shared school mailbox',
   data_tools: 'List tools: filters, saved views, bulk edit & import',
+  coaching: 'Coaching mode (batches, course fees, tutor pay)',
   // Pricing and plans (2026-12-19): the free plan switches these core parts off.
   fees: 'Fees & billing',
   exams: 'Exams & results',

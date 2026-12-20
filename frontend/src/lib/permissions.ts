@@ -123,6 +123,14 @@ export const FEATURES = [
     module: 'islamic.hifz',
   },
   {
+    key: 'coaching',
+    label: 'Coaching batches & tutor pay',
+    labelBn: 'কোচিং ব্যাচ ও শিক্ষক সম্মানী',
+    actions: ['view', 'create', 'edit', 'delete', 'export'],
+    actionLabels: { export: { en: 'Tutor pay report & export', bn: 'শিক্ষক সম্মানী রিপোর্ট ও এক্সপোর্ট' } },
+    module: 'coaching',
+  },
+  {
     key: 'families',
     label: 'Families',
     labelBn: 'পরিবার',
@@ -259,6 +267,7 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/donations', ['donations', 'view']],
   ['/hifz/mine', null],
   ['/hifz', ['hifz', 'view']],
+  ['/coaching', ['coaching', 'view']],
   ['/reports', ['reports', 'view']],
   ['/analytics', ['reports', 'view']],
   ['/hr', ['staff', 'view']],

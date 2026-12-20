@@ -9,6 +9,8 @@ import { useEnquiryAssignees, useUpdateEnquiry, useDeleteEnquiry, useConvertEnqu
 import { useDuplicateCheck, useLogActivity, useMerge, useMoveStage, useStages, useTimeline } from './crm.api';
 import { ACTIVITY_LABELS, stageLabel } from './crm.logic';
 import ConvertEnquiryModal from './ConvertEnquiryModal';
+import apiClient from '@/api/client';
+import { EnquiryEnrolSection } from '../coaching/EnquiryEnrolSection';
 import { PropertyValuesView } from '@/components/properties/PropertyValuesView';
 import { ActivityTimeline } from '@/components/properties/ActivityTimeline';
 import TaskList, { AddTaskForm } from './TaskList';
@@ -254,6 +256,12 @@ export default function EnquiryDetailDrawer({ isOpen, onClose, enquiry, onEdit, 
                   </Button>
                 )}
               </section>
+
+              {/* Coaching mode: enrol this lead straight into a batch (hidden while the module is off). */}
+              <EnquiryEnrolSection
+                enquiryId={current.id}
+                onDone={() => apiClient.get(`/enquiries/${current.id}`).then((r) => r.data?.data && setCurrent(r.data.data)).catch(() => undefined)}
+              />
 
               {/* T17 custom properties (edited inline, recorded in the property history). */}
               {enquiry && <PropertyValuesView entity="ENQUIRY" recordId={enquiry.id} values={enquiry.customFields ?? undefined} editable />}

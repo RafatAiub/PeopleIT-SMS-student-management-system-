@@ -22,6 +22,7 @@ import { bnRecordPages } from './bn.recordPages'; // Track E record pages
 import { bnUiPass } from './bn.uiPass'; // Track L UI/UX pass
 import { bnLanding } from './bn.landing'; // public front page
 import { bnPricing } from './bn.pricing'; // 2026-12-19 pricing and plans
+import { bnCoaching } from './bn.coaching'; // coaching mode (gap review B)
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -32,6 +33,7 @@ export const bn: Record<string, string> = {
   ...bnToday, // principal Today screen
   ...bnPricing, // pricing and plans
   ...bnHifz, // T15 Hifz + Madrasa mode
+  ...bnCoaching, // coaching mode
   ...bnFiles, // T16 file uploads
   ...bnProperties, // T17 Settings → Properties
   ...bnPropertyFields, // T17 property forms + timeline
