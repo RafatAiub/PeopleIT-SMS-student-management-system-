@@ -75,7 +75,10 @@ const ApplyInstitution = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
-  const [wantTrial, setWantTrial] = useState(params.get('plan') !== 'free');
+  // 2026-12-20 owner: Free link → no trial offer at all; no plan chosen → Free
+  // unless they tick the trial box; trial link → box ticked.
+  const freeOnly = params.get('plan') === 'free';
+  const [wantTrial, setWantTrial] = useState(params.get('plan') === 'trial');
   const [formData, setFormData] = useState({
     institutionName: '',
     slug: '',
@@ -360,15 +363,24 @@ const ApplyInstitution = () => {
               {field('confirm', t('Confirm password'), { type: 'password', autoComplete: 'new-password' })}
             </div>
 
-            <label className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 cursor-pointer">
-              <input type="checkbox" className="mt-0.5 h-4 w-4" checked={wantTrial} onChange={(e) => setWantTrial(e.target.checked)} />
-              <span className="text-sm">
-                <span className="block font-semibold text-slate-900 dark:text-white">{t('Start my 30-day free trial of the paid plan')}</span>
+            {freeOnly ? (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 text-sm">
+                <span className="block font-semibold text-slate-900 dark:text-white">{t('Free plan · up to {n} students', { n: '50' })}</span>
                 <span className="block text-xs text-slate-600 dark:text-slate-400">
-                  {t('Every feature for 30 days. Pay by bKash, Nagad or bank after that, or stay on the Free plan (up to 50 students).')}
+                  {t('Student records, classes, attendance and notices. No time limit.')}
                 </span>
-              </span>
-            </label>
+              </div>
+            ) : (
+              <label className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 cursor-pointer">
+                <input type="checkbox" className="mt-0.5 h-4 w-4" checked={wantTrial} onChange={(e) => setWantTrial(e.target.checked)} />
+                <span className="text-sm">
+                  <span className="block font-semibold text-slate-900 dark:text-white">{t('Start my 30-day free trial of the paid plan')}</span>
+                  <span className="block text-xs text-slate-600 dark:text-slate-400">
+                    {t('Every feature for 30 days. Pay by bKash, Nagad or bank after that, or stay on the Free plan (up to 50 students).')}
+                  </span>
+                </span>
+              </label>
+            )}
 
             <ConsentCheckbox checked={consent} onChange={setConsent} />
 
