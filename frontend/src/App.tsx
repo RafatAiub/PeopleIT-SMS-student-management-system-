@@ -67,6 +67,8 @@ const FeesTransactionLogs = lazyWithRetry(() => import('./pages/fees/FeesTransac
 const DuesPage = lazyWithRetry(() => import('./pages/fees/dues/DuesPage'));
 const FeeReportsPage = lazyWithRetry(() => import('./pages/fees/dues/FeeReportsPage'));
 const FeeRestrictedNotice = lazyWithRetry(() => import('./pages/fees/dues/FeeRestrictedNotice'));
+// Web push opt-in card (lazy: keeps it off the first-load bundle).
+const PushOptInCard = lazyWithRetry(() => import('./components/push/PushOptInCard'));
 const CollectFeePage = lazyWithRetry(() => import('./pages/fees/collect/CollectFeePage')); // P2
 const CustomNotifications = lazyWithRetry(() => import('./pages/communication/CustomNotifications'));
 const SystemUpdate = lazyWithRetry(() => import('./pages/settings/SystemUpdate'));
@@ -167,6 +169,8 @@ const Landing = lazyWithRetry(() => import('./pages/public/Landing'));
 const TermsPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 const RefundPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
+// Play Store requires a public account-deletion page.
+const DeleteAccountPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.DeleteAccountPage })));
 const Register = lazyWithRetry(() => import('./pages/Register'));
 const VerifyEmail = lazyWithRetry(() => import('./pages/VerifyEmail'));
 // Distinct from the students/ResetPassword page above, which is an admin tool
@@ -493,6 +497,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <PlatformBillingBanner />
         <React.Suspense fallback={null}><FeeRestrictedNotice /></React.Suspense>
         <Header />
+        <React.Suspense fallback={null}><PushOptInCard /></React.Suspense>
 
         {/* Main Content */}
         <motion.main
@@ -623,6 +628,7 @@ const App = () => {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refund" element={<RefundPage />} />
+        <Route path="/delete-account" element={<DeleteAccountPage />} />
         {/* Self-service signup and the landing pages for the links sent by
             the confirmation / password-reset emails. All unauthenticated. */}
         <Route path="/register" element={<Register />} />

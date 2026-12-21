@@ -40,6 +40,7 @@ import feeSetupRouter from './modules/fee-setup/fee-setup.routes';
 import systemRouter from './modules/system/system.routes';
 import examsRouter from './modules/exams/exams.routes';
 import notificationsRouter from './modules/notifications/notifications.routes';
+import pushRouter from './modules/push/push.routes';
 import idCardRouter from './modules/idcards/idcard.routes';
 import idCardPublicRouter from './modules/idcards/idcard.public.routes';
 import { tenantBillingRouter, superAdminBillingRouter, gatewayBillingRouter } from './modules/billing/billing.routes';
@@ -231,6 +232,8 @@ app.use('/api/v1/exams', examsRouter);
 app.use('/api/v1/admit-cards', admitCardPublicRouter);
 app.use('/api/v1/admit-cards', admitCardsRouter);
 app.use('/api/v1/notifications', notificationsRouter);
+// Web push subscriptions (module push_notifications); see modules/push.
+app.use('/api/v1/push', pushRouter);
 // Public verification route mounted BEFORE the authenticated id-cards router
 // so an unauthenticated QR-code scan of /verify/:token never hits the
 // authenticate/setTenant middleware chain the main router applies below.

@@ -39,13 +39,16 @@ export async function renderTemplate(
   channel: string,
   vars: TemplateVars,
 ): Promise<RenderedMessage> {
+  // Push reuses the in-app wording (title + short body), including a
+  // school's own in-app override, so there is no separate PUSH template.
+  const lookup = channel === 'PUSH' ? 'IN_APP' : channel;
   const override = await notificationRepository.findTemplate(
     institutionId,
     type,
-    channel as NotificationChannel,
+    lookup as NotificationChannel,
   );
 
-  const template = override ?? DEFAULT_TEMPLATES[defaultTemplateKey(type, channel)];
+  const template = override ?? DEFAULT_TEMPLATES[defaultTemplateKey(type, lookup)];
 
   if (!template) {
     throw new BadRequestError(`No notification template registered for ${type}/${channel}`);

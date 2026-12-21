@@ -11,5 +11,5 @@ export const LEGAL_LAST_UPDATED = '2026-11-30';
 
 export type LegalSection = { h: string; p?: string[]; ul?: string[] };
 export type LegalDoc = { title: string; intro: string; sections: LegalSection[] };
-export type LegalDocs = { terms: LegalDoc; privacy: LegalDoc; refund: LegalDoc };
+export type LegalDocs = { terms: LegalDoc; privacy: LegalDoc; refund: LegalDoc; deletion: LegalDoc };
 export type LegalKind = keyof LegalDocs;

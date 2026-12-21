@@ -135,12 +135,13 @@ export function useDeleteExam() {
 // file's own NOTIFICATION_TYPES list predates the leave/event/lead types and
 // is out of this task's scope to correct.
 
-export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'SMS';
+export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'SMS' | 'PUSH';
 
-export const NOTIFICATION_CHANNELS: NotificationChannel[] = ['IN_APP', 'EMAIL', 'SMS'];
+export const NOTIFICATION_CHANNELS: NotificationChannel[] = ['IN_APP', 'PUSH', 'EMAIL', 'SMS'];
 
 export const NOTIFICATION_CHANNEL_LABELS: Record<NotificationChannel, string> = {
   IN_APP: 'In-app',
+  PUSH: 'Push',
   EMAIL: 'Email',
   SMS: 'SMS',
 };
