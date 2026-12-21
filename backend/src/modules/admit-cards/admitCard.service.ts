@@ -7,6 +7,9 @@ import { checkFeature, type FeatureCheck, type StudentRestriction } from '../fee
 import { renderAdmitCardsPdf, renderSeatPlanPdf, type AdmitCardData, type SeatPlanPdfRoom } from './admitCard.pdf';
 import { assignSeats, roomCapacity, rollRanges, seatLabel, compareRoll, positionOfSeatNo, type SeatStudent } from './seatPlan.logic';
 import { localDigits, type CardLang } from './admitCard.labels';
+import { admitVerifyUrl, parseAdmitToken, signAdmitToken, verifyAdmitToken } from './admitCard.token';
+import { getQrSecret } from '../qr-checkin/qr.token';
+import { WITH_TRASHED } from '../../config/softDelete';
 import type { AdmitCardPdfQuery, GeneratePlanInput, MoveSeatInput, RoomInput } from './admitCard.dto';
 
 // =============================================================================
@@ -180,13 +183,71 @@ async function photoBuffer(url: string | null): Promise<Buffer | null> {
   return resolveLogoBuffer(url);
 }
 
-/** Plain-text QR: student ID, exam and roll (no link, nothing secret). */
-async function admitQr(studentCode: string, examName: string, roll: string | null): Promise<Buffer | null> {
+/**
+ * QR = verify link (2026-12-21): `${FRONTEND_URL}/verify/admit/<token>`, the
+ * token signed for this school (admitCard.token.ts). Low error correction and
+ * a 240 px render keep the modules as large as possible at the printed size.
+ */
+async function admitQr(institutionId: string, studentId: string, examId: string): Promise<Buffer | null> {
   try {
-    return await QRCode.toBuffer(`ADMIT|${studentCode}|${examName}|${roll ?? ''}`, { type: 'png', margin: 0, width: 120, errorCorrectionLevel: 'M' });
+    const url = admitVerifyUrl(signAdmitToken(institutionId, studentId, examId, getQrSecret()));
+    return await QRCode.toBuffer(url, { type: 'png', margin: 0, width: 240, errorCorrectionLevel: 'L' });
   } catch {
     return null;
   }
+}
+
+export type AdmitVerifyStatus = 'VALID' | 'EXAM_DELETED' | 'STUDENT_INACTIVE';
+export interface AdmitVerifyInfo {
+  status: AdmitVerifyStatus;
+  institution: { name: string; logoUrl: string | null };
+  student: { name: string; photoUrl: string | null; className: string | null; sectionName: string | null; roll: string | null };
+  exam: { name: string; startDate: Date; endDate: Date } | null;
+}
+
+/**
+ * Public check behind the admit card QR. The student is looked up by id
+ * (trashed rows included), then the signature is checked with THAT student's
+ * institutionId; the exam is read only inside the same institution. Returns
+ * only what an invigilator needs — no phone, guardian, fees or ids.
+ */
+export async function verifyAdmitCard(token: string): Promise<AdmitVerifyInfo> {
+  const notFound = () => new NotFoundError('This admit card could not be verified');
+  const parsed = parseAdmitToken(token);
+  if (!parsed) throw notFound();
+  const student = await prisma.student.findUnique({
+    where: { id: parsed.studentId, ...WITH_TRASHED },
+    select: {
+      institutionId: true,
+      firstName: true,
+      lastName: true,
+      rollNumber: true,
+      avatarUrl: true,
+      status: true,
+      deletedAt: true,
+      class: { select: { name: true } },
+      section: { select: { name: true } },
+      institution: { select: { name: true, logoUrl: true } },
+    },
+  });
+  if (!student || !verifyAdmitToken(token, student.institutionId, getQrSecret())) throw notFound();
+  const exam = await prisma.exam.findFirst({
+    where: { id: parsed.examId, institutionId: student.institutionId },
+    select: { name: true, startDate: true, endDate: true },
+  });
+  const inactive = student.deletedAt !== null || student.status !== 'ACTIVE';
+  return {
+    status: !exam ? 'EXAM_DELETED' : inactive ? 'STUDENT_INACTIVE' : 'VALID',
+    institution: { name: student.institution.name, logoUrl: student.institution.logoUrl },
+    student: {
+      name: fullName(student),
+      photoUrl: student.avatarUrl,
+      className: student.class?.name ?? null,
+      sectionName: student.section?.name ?? null,
+      roll: student.rollNumber,
+    },
+    exam: exam ? { name: exam.name, startDate: exam.startDate, endDate: exam.endDate } : null,
+  };
 }
 
 export interface AdmitCardPdfResult {
@@ -228,7 +289,7 @@ export async function admitCardsPdf(institutionId: string, examId: string, q: Ad
       sectionName: s.section?.name ?? null,
       photo: await photoBuffer(s.avatarUrl),
       seat: seats.get(s.id) ?? null,
-      qr: await admitQr(s.studentId, exam.name, s.rollNumber),
+      qr: await admitQr(institutionId, s.id, exam.id),
       routine: timetable
         .filter((t) => t.classId === s.classId)
         .map((t) => ({ date: t.date, startTime: t.startTime, endTime: t.endTime, subject: subjectName(t.subject, q.lang) })),

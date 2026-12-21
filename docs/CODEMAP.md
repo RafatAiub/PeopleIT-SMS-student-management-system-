@@ -47,7 +47,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | Session years (academic years) and year events | /academics/session-years | [modules/session-years](../backend/src/modules/session-years) | [pages/academics/SessionYears.tsx](../frontend/src/pages/academics/SessionYears.tsx) |
 | Create and publish exams | /exams | [modules/exams](../backend/src/modules/exams) | [pages/exams/ManageExam.tsx](../frontend/src/pages/exams/ManageExam.tsx) |
 | Exam timetable (exam routine) | /exams/timetable | [modules/exams](../backend/src/modules/exams) | [pages/exams/ExamTimetable.tsx](../frontend/src/pages/exams/ExamTimetable.tsx) |
-| Admit cards and seat plans (exam rooms, seat assignment, door sheets) | /exams/admit-cards, /exams/seat-plan | [modules/admit-cards](../backend/src/modules/admit-cards) | [pages/exams/AdmitCards.tsx](../frontend/src/pages/exams/AdmitCards.tsx) |
+| Admit cards and seat plans (exam rooms, seat assignment, door sheets, QR verify) | /exams/admit-cards, /exams/seat-plan, /verify/admit/:token | [modules/admit-cards](../backend/src/modules/admit-cards) | [pages/exams/AdmitCards.tsx](../frontend/src/pages/exams/AdmitCards.tsx) |
 | Exam result overview (class results by exam) | /exams/result | [modules/exams](../backend/src/modules/exams) | [pages/exams/ExamResult.tsx](../frontend/src/pages/exams/ExamResult.tsx) |
 | Grading scales (grade bands / GPA) | /grading | [modules/grading](../backend/src/modules/grading) | [pages/grading/GradingScales.tsx](../frontend/src/pages/grading/GradingScales.tsx) |
 | Marks entry, result sheet and student marksheet | /results | [modules/results](../backend/src/modules/results) | [pages/results/MarksEntry.tsx](../frontend/src/pages/results/MarksEntry.tsx) |
@@ -510,15 +510,15 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Tests:** [exams.dto.test.ts](../backend/tests/exams.dto.test.ts)
 - **Note:** Separate from the class timetable (timetables module); static /timetable routes must stay before /:id.
 
-### Admit cards and seat plans (exam rooms, seat assignment, door sheets)
+### Admit cards and seat plans (exam rooms, seat assignment, door sheets, QR verify)
 
-- **App URL:** /exams/admit-cards, /exams/seat-plan
-- **API:** `/api/v1/admit-cards`
-- **Backend:** [backend/src/modules/admit-cards/](../backend/src/modules/admit-cards): [admitCard.routes.ts](../backend/src/modules/admit-cards/admitCard.routes.ts), [admitCard.controller.ts](../backend/src/modules/admit-cards/admitCard.controller.ts), [admitCard.service.ts](../backend/src/modules/admit-cards/admitCard.service.ts), [admitCard.dto.ts](../backend/src/modules/admit-cards/admitCard.dto.ts), [admitCard.pdf.ts](../backend/src/modules/admit-cards/admitCard.pdf.ts), [admitCard.labels.ts](../backend/src/modules/admit-cards/admitCard.labels.ts) (English/Bangla card labels), [seatPlan.logic.ts](../backend/src/modules/admit-cards/seatPlan.logic.ts) (pure seat assignment)
-- **Frontend:** [pages/exams/AdmitCards.tsx](../frontend/src/pages/exams/AdmitCards.tsx), [pages/exams/SeatPlan.tsx](../frontend/src/pages/exams/SeatPlan.tsx), [pages/exams/admitCards.api.ts](../frontend/src/pages/exams/admitCards.api.ts), [i18n/bn.admitcard.ts](../frontend/src/i18n/bn.admitcard.ts)
+- **App URL:** /exams/admit-cards, /exams/seat-plan, /verify/admit/:token (public)
+- **API:** `/api/v1/admit-cards` (public: `GET /api/v1/admit-cards/verify/:token`)
+- **Backend:** [backend/src/modules/admit-cards/](../backend/src/modules/admit-cards): [admitCard.routes.ts](../backend/src/modules/admit-cards/admitCard.routes.ts), [admitCard.public.routes.ts](../backend/src/modules/admit-cards/admitCard.public.routes.ts), [admitCard.token.ts](../backend/src/modules/admit-cards/admitCard.token.ts), [admitCard.controller.ts](../backend/src/modules/admit-cards/admitCard.controller.ts), [admitCard.service.ts](../backend/src/modules/admit-cards/admitCard.service.ts), [admitCard.dto.ts](../backend/src/modules/admit-cards/admitCard.dto.ts), [admitCard.pdf.ts](../backend/src/modules/admit-cards/admitCard.pdf.ts), [admitCard.labels.ts](../backend/src/modules/admit-cards/admitCard.labels.ts) (English/Bangla card labels), [seatPlan.logic.ts](../backend/src/modules/admit-cards/seatPlan.logic.ts) (pure seat assignment)
+- **Frontend:** [pages/exams/AdmitCards.tsx](../frontend/src/pages/exams/AdmitCards.tsx), [pages/exams/SeatPlan.tsx](../frontend/src/pages/exams/SeatPlan.tsx), [pages/exams/admitCards.api.ts](../frontend/src/pages/exams/admitCards.api.ts), [pages/exams/VerifyAdmitCard.tsx](../frontend/src/pages/exams/VerifyAdmitCard.tsx), [i18n/bn.admitcard.ts](../frontend/src/i18n/bn.admitcard.ts)
 - **DB models:** `ExamRoom`, `SeatPlan`, `SeatAssignment` (new); reads `Exam`, `ExamTimetable`, `Student`, `FeeDuesSettings`
 - **Permission key:** `admitCards` (module `admit_cards`, plan feature `exams`)
-- **Tests:** [admitcard-logic.test.ts](../backend/tests/admitcard-logic.test.ts), [admitcard-api.test.ts](../backend/tests/admitcard-api.test.ts)
+- **Tests:** [admitcard-logic.test.ts](../backend/tests/admitcard-logic.test.ts), [admitcard-api.test.ts](../backend/tests/admitcard-api.test.ts), [admitcard-verify.test.ts](../backend/tests/admitcard-verify.test.ts)
 - **Note:** Doc [F-admit-cards-seat-plans.md](features/F-admit-cards-seat-plans.md). The routine on the card comes from the exam timetable; unpaid-fee blocking reuses fee-dues `checkFeature(..., 'ADMIT_CARD')`.
 
 ### Exam result overview (class results by exam)

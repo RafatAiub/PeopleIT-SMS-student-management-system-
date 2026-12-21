@@ -34,7 +34,7 @@ export interface AdmitCardData {
   photo: Buffer | null;
   seat: string | null;
   routine: RoutineRow[];
-  /** QR (PNG) with the student ID, exam and roll, for a quick check at the door. */
+  /** QR (PNG) holding the signed verify link (FRONTEND_URL/verify/admit/<token>). */
   qr?: Buffer | null;
 }
 
@@ -180,7 +180,9 @@ function drawCard(doc: PDFKit.PDFDocument, input: AdmitCardsInput, logo: Buffer 
 
   // Signatures, with the QR between them.
   const sigY = y + h - pad - (compact ? 10 : 12);
-  const qrSize = compact ? 26 : 34;
+  // The verify link makes a ~41x41 QR; 48 pt (17 mm) keeps each square ~0.4 mm
+  // so cheap phones scan it from an inkjet print (26 pt was ~0.22 mm).
+  const qrSize = compact ? 48 : 60;
   tryImage(doc, card.qr ?? null, x + w / 2 - qrSize / 2, sigY + (compact ? 8 : 10) - qrSize, qrSize, qrSize);
   const sigW = iw * 0.38;
   doc.moveTo(ix, sigY).lineTo(ix + sigW, sigY).lineWidth(0.6).strokeColor(INK).stroke();

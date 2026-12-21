@@ -6,7 +6,7 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
-Nothing yet.
+- **Admit card QR is now a verify link (`feat/admit-qr`, 2026-12-21).** Scanning the QR on a printed admit card opens `/verify/admit/<token>` (no login) showing the school, the student's name, photo, class, roll, the exam and dates, with "Valid admit card" or "Not valid" (exam removed / student inactive). The token is signed per school (HMAC with `QR_SECRET`), so a copied or edited QR fails and a card from one school never checks out at another. No schema change. Docs: [F-admit-cards-seat-plans.md](docs/features/F-admit-cards-seat-plans.md).
 
 ## Released to production 2026-12-21, third deploy (main `51d21b0`)
 

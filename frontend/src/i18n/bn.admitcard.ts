@@ -116,4 +116,17 @@ export const bnAdmitCard: Record<string, string> = {
   'Could not change the seat': 'আসন বদলানো যায়নি',
   'Rooms with no students yet': 'যে কক্ষে এখনো কেউ নেই',
   'Move to {room}': '{room}-এ সরান',
+
+  // Public verify page behind the admit card QR (/verify/admit/:token)
+  'Checking admit card...': 'প্রবেশপত্র যাচাই হচ্ছে...',
+  'This admit card could not be verified': 'এই প্রবেশপত্র যাচাই করা যায়নি',
+  'The QR code may be damaged, copied or changed. Ask the student to see the exam office.':
+    'QR কোডটি নষ্ট, নকল বা বদলানো হতে পারে। শিক্ষার্থীকে পরীক্ষা অফিসে যোগাযোগ করতে বলুন।',
+  'Not valid': 'বৈধ নয়',
+  'Valid admit card': 'বৈধ প্রবেশপত্র',
+  'Exam dates': 'পরীক্ষার তারিখ',
+  'This exam has been removed by the school.': 'প্রতিষ্ঠান এই পরীক্ষাটি মুছে ফেলেছে।',
+  'This student is no longer active at the school.': 'এই শিক্ষার্থী এখন আর প্রতিষ্ঠানে সক্রিয় নন।',
+  'Check that the photo matches the student in front of you.': 'ছবির সাথে সামনের শিক্ষার্থীর মিল আছে কিনা দেখে নিন।',
+  'Go to PeopleNIT SMS login': 'PeopleNIT SMS-এ লগইন করুন',
 };

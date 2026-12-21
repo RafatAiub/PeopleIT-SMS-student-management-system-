@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ADMIT_TOKEN_RE } from './admitCard.token';
 
 const id = z.string().min(1, 'Invalid ID');
 const optId = z
@@ -63,3 +64,6 @@ export const SeatPlanPdfQueryDto = z.object({
   type: z.enum(['list', 'door']).default('list'),
   roomId: optId,
 });
+
+// Public verify link (admit card QR): shape only; the service checks the signature.
+export const VerifyTokenParamDto = z.object({ token: z.string().regex(ADMIT_TOKEN_RE, 'Invalid admit card link') });

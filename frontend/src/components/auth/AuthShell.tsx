@@ -59,7 +59,7 @@ export function AuthShell({ children, liveMessage }: AuthShellProps) {
 }
 
 /** EN / বাংলা toggle, available before signing in on every auth screen. */
-function LanguageSwitcher() {
+export function LanguageSwitcher() {
   const { lang, setLang } = useLocaleStore();
   const next = lang === 'en' ? 'bn' : 'en';
   return (
