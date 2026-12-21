@@ -81,6 +81,13 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 3. Later: online fee payment into each school's own merchant account.
 4. Rest of launch hardening: error monitoring, tested backups, lawyer review of legal pages. (Security part of P6 done 2026-11-30.)
 
+## Owner decisions made 2026-12-21
+
+- **Coaching:** no SMS follow-up for leads who haven't enrolled (revisit when a centre asks). Tutor pay stays a monthly report with CSV, not posted into payroll.
+- **Results:** families are notified when results are published, not during marks entry.
+- **Admit cards:** the QR becomes a verify link like ID cards (being built on `feat/admit-qr`).
+- **Custom domain:** the app runs on `school.takesolutiontoday.com` and `peoplenit-sms-live.vercel.app`. Owner to add the vercel.app address to `ALLOWED_ORIGINS` on Render if it should still allow sign-in.
+
 ## Waiting on owner decisions
 
 - **Before next production deploy (P6):** distinct `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET`, `ENCRYPTION_KEY` (keep the current one if 2FA is in use), `QR_SECRET`, `EMAIL_WEBHOOK_TOKEN` if Brevo is on; the server will not start without them. Render test service: run a Blueprint sync so `ENCRYPTION_KEY` is generated.
