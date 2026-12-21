@@ -3,6 +3,13 @@ import { useAuthStore } from '@/store/authStore';
 import { authApi, isTwoFactorChallenge, type LoginResponse } from '@/api/auth.api';
 import toast from 'react-hot-toast';
 import { translate } from '@/i18n';
+import { disablePushOnThisDevice } from '@/pwa/usePush';
+
+/** Stop push on this device before the session ends; never holds sign-out up for more than 2 s. */
+async function logoutWithPushCleanup(): Promise<unknown> {
+  await Promise.race([disablePushOnThisDevice().catch(() => undefined), new Promise((r) => setTimeout(r, 2000))]);
+  return authApi.logout();
+}
 
 export function useAuth() {
   const { user, isAuthenticated, setAuth, clearAuth } = useAuthStore();
@@ -42,7 +49,7 @@ export function useAuth() {
   });
 
   const logoutMutation = useMutation({
-    mutationFn: authApi.logout,
+    mutationFn: logoutWithPushCleanup,
     onSuccess: () => {
       clearAuth();
       toast.success('Logged out successfully.');

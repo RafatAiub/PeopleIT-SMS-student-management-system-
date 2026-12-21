@@ -11,6 +11,7 @@ import {
   type NotificationChannel,
   type NotificationPreferenceRow,
 } from '../settings.queries';
+import PushDeviceToggle from '@/components/push/PushDeviceToggle';
 
 /** `type:channel` -> enabled. Absent entries default to enabled (server rule). */
 type PrefMap = Record<string, boolean>;
@@ -80,6 +81,8 @@ const NotificationsTab: React.FC = () => {
           {update.isPending ? 'Saving...' : 'Save preferences'}
         </Button>
       </div>
+
+      <PushDeviceToggle />
 
       <Alert tone="info">
         Choose which channels you receive each kind of notification on. In-app notifications always show in your

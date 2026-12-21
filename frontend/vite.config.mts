@@ -13,9 +13,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false, // registration happens in src/pwa/registerServiceWorker.tsx
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'push-sw.js'],
       manifest: pwaManifest,
       workbox: {
+        // Web push handler (public/push-sw.js); caching rules below are unchanged.
+        importScripts: ['push-sw.js'],
         // Precache only the app shell (entry + vendor chunks, CSS, icons).
         // Per-page lazy chunks are cached on first visit via runtimeCaching
         // below — precaching all ~300 of them made every first load download

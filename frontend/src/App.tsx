@@ -67,6 +67,8 @@ const FeesTransactionLogs = lazyWithRetry(() => import('./pages/fees/FeesTransac
 const DuesPage = lazyWithRetry(() => import('./pages/fees/dues/DuesPage'));
 const FeeReportsPage = lazyWithRetry(() => import('./pages/fees/dues/FeeReportsPage'));
 const FeeRestrictedNotice = lazyWithRetry(() => import('./pages/fees/dues/FeeRestrictedNotice'));
+// Web push opt-in card (lazy: keeps it off the first-load bundle).
+const PushOptInCard = lazyWithRetry(() => import('./components/push/PushOptInCard'));
 const CollectFeePage = lazyWithRetry(() => import('./pages/fees/collect/CollectFeePage')); // P2
 const CustomNotifications = lazyWithRetry(() => import('./pages/communication/CustomNotifications'));
 const SystemUpdate = lazyWithRetry(() => import('./pages/settings/SystemUpdate'));
@@ -493,6 +495,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <PlatformBillingBanner />
         <React.Suspense fallback={null}><FeeRestrictedNotice /></React.Suspense>
         <Header />
+        <React.Suspense fallback={null}><PushOptInCard /></React.Suspense>
 
         {/* Main Content */}
         <motion.main
