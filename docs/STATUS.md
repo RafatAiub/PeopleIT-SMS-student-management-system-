@@ -85,8 +85,8 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 
 - **Coaching:** no SMS follow-up for leads who haven't enrolled (revisit when a centre asks). Tutor pay stays a monthly report with CSV, not posted into payroll.
 - **Results:** families are notified when results are published, not during marks entry.
-- **Admit cards:** the QR becomes a verify link like ID cards (being built on `feat/admit-qr`).
-- **Custom domain:** the app runs on `school.takesolutiontoday.com` and `peoplenit-sms-live.vercel.app`. Owner to add the vercel.app address to `ALLOWED_ORIGINS` on Render if it should still allow sign-in.
+- **Admit cards:** the QR is a verify link like ID cards (live 2026-12-21, `/verify/admit/<token>`). Cards printed before then keep the old plain-text QR; reprint them.
+- **Custom domain:** the app runs on `school.takesolutiontoday.com` and `peoplenit-sms-live.vercel.app`. `ALLOWED_ORIGINS` on Render now includes the vercel.app address, so both sign in. `BACKGROUND_JOBS` stays false while Rafat's `peopleitsms-6b0h` still answers (checked 2026-12-21).
 
 ## Waiting on owner decisions
 
