@@ -36,8 +36,10 @@ function ok(cond: unknown, msg = 'expected truthy') {
 }
 
 test('registry mirrors the backend keys, in order', () => {
-  eq(MODULE_KEYS, ['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'admit_cards']);
-  for (const m of MODULE_REGISTRY) eq(m.defaultEnabled, m.group === 'optional', m.key);
+  eq(MODULE_KEYS, ['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'coaching', 'admit_cards']);
+  // Coaching mode is optional but starts off.
+  for (const m of MODULE_REGISTRY) eq(m.defaultEnabled, m.group === 'optional' && m.key !== 'coaching', m.key);
+  ok(!isModuleOn('coaching', undefined), 'coaching default off');
 });
 
 test('isModuleOn: server map wins; registry default while unknown; no key = always on', () => {
