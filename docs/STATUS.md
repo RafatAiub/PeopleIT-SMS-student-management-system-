@@ -87,7 +87,8 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 - **Coaching:** no SMS follow-up for leads who haven't enrolled (revisit when a centre asks). Tutor pay stays a monthly report with CSV, not posted into payroll.
 - **Results:** families are notified when results are published, not during marks entry.
 - **Admit cards:** the QR is a verify link like ID cards (live 2026-12-21, `/verify/admit/<token>`). Cards printed before then keep the old plain-text QR; reprint them.
-- **Custom domain:** the app runs on `school.takesolutiontoday.com` and `peoplenit-sms-live.vercel.app`. `ALLOWED_ORIGINS` on Render now includes the vercel.app address, so both sign in. `BACKGROUND_JOBS` stays false while Rafat's `peopleitsms-6b0h` still answers (checked 2026-12-21).
+- **Custom domain:** the app runs on `school.takesolutiontoday.com` and `peoplenit-sms-live.vercel.app`. `ALLOWED_ORIGINS` on Render now includes the vercel.app address, so both sign in. **`BACKGROUND_JOBS=true` on Render prod since 2026-12-21** (owner says every backend is now theirs; `peopleitsms-6b0h` is not in the owner's Render account). Prod is on Render's free instance, which sleeps after inactivity, so scheduled jobs only run while it is awake; a paid instance fixes that.
+- **Quick start templates:** approved by the owner as built (2026-12-21).
 
 ## Waiting on owner decisions
 
@@ -96,7 +97,7 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 - **Strategy:** flat tiers vs per-student pricing; iDEA grant; ask bKash about an Education Fee listing; next countries.
 
 - **P1 platform billing:** issuer address/phone/email on invoices; bKash merchant keys
-- **P5 SMS credits:** welcome credits, pack prices, backup SMS provider. **Provider: sms.bd, live in production since 2026-12-16** (adapter `SMSBD`; Render prod has `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY`). Owner to do: recharge (balance ৳2.10 on 2026-12-16), apply for a masking sender ID and then set `SMSBD_SENDER_ID`. Queued SMS (reminders, notifications) only send once `BACKGROUND_JOBS=true` on prod, after Rafat's old `peopleitsms-6b0h` is suspended.
+- **P5 SMS credits:** welcome credits, pack prices, backup SMS provider. **Provider: sms.bd, live in production since 2026-12-16** (adapter `SMSBD`; Render prod has `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY`). Owner to do: recharge (balance ৳2.10 on 2026-12-16), apply for a masking sender ID and then set `SMSBD_SENDER_ID`. Queued SMS (reminders, notifications) send now that `BACKGROUND_JOBS=true` on prod (2026-12-21).
 - **T6 permissions:** who sees unassigned enquiries; lock billing & SMS purchase to admin only; approvals screen
 - **T8 ledger:** stock-purchase double counting; attachment storage
 - **T9 appointments:** SMS on/off default, Bangla SMS, booking cut-off and window defaults, walk-in booking
