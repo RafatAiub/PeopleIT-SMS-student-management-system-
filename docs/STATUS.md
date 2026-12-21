@@ -81,6 +81,13 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 3. Later: online fee payment into each school's own merchant account.
 4. Rest of launch hardening: error monitoring, tested backups, lawyer review of legal pages. (Security part of P6 done 2026-11-30.)
 
+## Web push + Android app (merged on Habib 2026-12-22, not yet released)
+
+- Done: push notifications (server + phone), Android app files ready for Play Store, icons, `/delete-account`. See [features/push-and-android.md](features/push-and-android.md).
+- **Release order:** set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` on Render prod (fresh keys, never change them later), deploy the backend (migration runs on start), then the frontend.
+- **Owner to do:** install `peoplenit-keys\build\peoplenit-sms-1.0.0.apk` on a phone once; back up `%USERPROFILE%\peoplenit-keys` (upload key + passwords); create the Play developer account and follow [android/PLAY_STORE.md](android/PLAY_STORE.md); fill the legal placeholders (the deletion page uses them).
+- **Production findings 2026-12-21 ([deploy/ALWAYS_ON.md](deploy/ALWAYS_ON.md)):** cold start 42.5 s (server asleep) → set up the free UptimeRobot monitor on `/health`; warm requests lose ~190 ms to server↔database/Redis distance → check Render, Neon and Upstash regions; check the test service is not eating prod's 750 free hours; check `STORAGE_PROVIDER` on prod is `s3` (local disk is wiped on every restart).
+
 ## Owner decisions made 2026-12-21
 
 - **Free plan check (done 2026-12-21, read-only query in Neon):** production has three plans: `legacy` (2026-11-28), `standard` and `free` (both created by the 2026-12-21 deploy). No school is on any of them yet, so the Free locks touched no existing school.
@@ -89,6 +96,8 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 - **Admit cards:** the QR is a verify link like ID cards (live 2026-12-21, `/verify/admit/<token>`). Cards printed before then keep the old plain-text QR; reprint them.
 - **Custom domain:** the app runs on `school.takesolutiontoday.com` and `peoplenit-sms-live.vercel.app`. `ALLOWED_ORIGINS` on Render now includes the vercel.app address, so both sign in. **`BACKGROUND_JOBS=true` on Render prod since 2026-12-21** (owner says every backend is now theirs; `peopleitsms-6b0h` is not in the owner's Render account). Prod is on Render's free instance, which sleeps after inactivity, so scheduled jobs only run while it is awake; a paid instance fixes that.
 - **Quick start templates:** approved by the owner as built (2026-12-21).
+- **Always on:** stay on Render's free plan; keep it awake with a free uptime monitor (no paid Starter).
+- **Android app:** one app for everyone, same as the website (Trusted Web Activity, not Flutter), opening `school.takesolutiontoday.com`; push notifications; Play account later by the owner.
 
 ## Waiting on owner decisions
 

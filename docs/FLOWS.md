@@ -133,10 +133,10 @@ flowchart TB
       PG[(PostgreSQL + Prisma)] & RD[[Redis + BullMQ jobs]] & PDF[PDF + Bangla font]
     end
     subgraph Outside
-      SMS[SMS gateway] & EM[Brevo email] & PAY[bKash / Nagad / SSLCommerz]
+      SMS[SMS gateway] & EM[Brevo email] & WP[Web push: FCM / Mozilla / Windows / Apple] & PAY[bKash / Nagad / SSLCommerz]
     end
     People --> Frontend --> Backend
     MOD --> Data
-    RD --> SMS & EM
+    RD --> SMS & EM & WP
     MOD --> PAY
 ```

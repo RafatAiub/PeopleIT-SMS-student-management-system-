@@ -104,6 +104,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 | **Communication & website** | | | |
 | Direct messages (one-to-one chat) | /messages | [modules/messages](../backend/src/modules/messages) | [pages/communication/Messages.tsx](../frontend/src/pages/communication/Messages.tsx) |
 | Notice board | /notices | [modules/notices](../backend/src/modules/notices) | [pages/notices/NoticeBoard.tsx](../frontend/src/pages/notices/NoticeBoard.tsx) |
+| Web push notifications + Android app (TWA) | (opt-in card after sign-in; Settings → Notifications) | [modules/push](../backend/src/modules/push) | [pwa/usePush.ts](../frontend/src/pwa/usePush.ts) |
 | In-app notifications bell and delivery engine (in-app / email / SMS channels) | (bell in top header) | [modules/notifications](../backend/src/modules/notifications) | [components/Layout/Header.tsx](../frontend/src/components/Layout/Header.tsx) |
 | Notification preferences and message templates (Settings) | /settings?tab=notifications and /settings?tab=email-templates | [modules/notifications](../backend/src/modules/notifications) | [pages/settings/tabs/NotificationsTab.tsx](../frontend/src/pages/settings/tabs/NotificationsTab.tsx) |
 | Custom notifications (admin broadcast to users) | /custom-notifications | [modules/notifications](../backend/src/modules/notifications) | [pages/communication/CustomNotifications.tsx](../frontend/src/pages/communication/CustomNotifications.tsx) |
@@ -1075,6 +1076,18 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `notices`
 - **Note:** Notices also appear on the public website (notice detail is in the sites public router).
 
+### Web push notifications + Android app (TWA)
+
+- **App URL:** opt-in card under the header after sign-in; /settings?tab=notifications (device switch + Push column); public /delete-account
+- **API:** `/api/v1/push` (public-key, subscribe, unsubscribe)
+- **Backend:** [backend/src/modules/push/](../backend/src/modules/push): [push.routes.ts](../backend/src/modules/push/push.routes.ts), [push.service.ts](../backend/src/modules/push/push.service.ts), [push.dto.ts](../backend/src/modules/push/push.dto.ts), [push.controller.ts](../backend/src/modules/push/push.controller.ts); channel [push.channel.ts](../backend/src/modules/notifications/channels/push.channel.ts); `withPush()` in [notifications.service.ts](../backend/src/modules/notifications/notifications.service.ts)
+- **Frontend:** [pwa/usePush.ts](../frontend/src/pwa/usePush.ts), [pwa/push.logic.ts](../frontend/src/pwa/push.logic.ts), [pwa/push.api.ts](../frontend/src/pwa/push.api.ts), [components/push/PushOptInCard.tsx](../frontend/src/components/push/PushOptInCard.tsx), [components/push/PushDeviceToggle.tsx](../frontend/src/components/push/PushDeviceToggle.tsx), [public/push-sw.js](../frontend/public/push-sw.js), [public/.well-known/assetlinks.json](../frontend/public/.well-known/assetlinks.json), [i18n/bn.push.ts](../frontend/src/i18n/bn.push.ts)
+- **Android:** [android/](../android) (Bubblewrap TWA, `com.peoplenit.sms`), [scripts/android-generate.cjs](../scripts/android-generate.cjs), icons [scripts/make-icons.cjs](../scripts/make-icons.cjs)
+- **DB models:** `PushSubscription` (+ `NotificationChannel.PUSH`)
+- **Module / permission:** module `push_notifications` (on by default); no T6 key (personal device setting)
+- **Tests:** [push-subscriptions.test.ts](../backend/tests/push-subscriptions.test.ts), [push-channel.test.ts](../backend/tests/push-channel.test.ts), [push-notify.test.ts](../backend/tests/push-notify.test.ts), [pwa/__tests__/push.test.ts](../frontend/src/pwa/__tests__/push.test.ts) (self-running via esbuild)
+- **Docs:** [features/push-and-android.md](features/push-and-android.md), [android/PLAY_STORE.md](android/PLAY_STORE.md), [deploy/ALWAYS_ON.md](deploy/ALWAYS_ON.md)
+
 ### In-app notifications bell and delivery engine (in-app / email / SMS channels)
 
 - **App URL:** (bell in top header)
@@ -1083,7 +1096,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Frontend:** [components/Layout/Header.tsx](../frontend/src/components/Layout/Header.tsx), [api/notifications.api.ts](../frontend/src/api/notifications.api.ts)
 - **DB models:** `Notification`, `NotificationDelivery`
 - **Tests:** [notifications.test.ts](../backend/tests/notifications.test.ts), [reminder-notifications.test.ts](../backend/tests/reminder-notifications.test.ts), [billing-notifications.test.ts](../backend/tests/billing-notifications.test.ts), [p2b-guardian-notify.test.ts](../backend/tests/p2b-guardian-notify.test.ts)
-- **Note:** Every other module calls notify() from here, so a change here affects fees, billing, appointments, etc.
+- **Note:** Every other module calls notify() from here, so a change here affects fees, billing, appointments, etc. A fourth channel, PUSH, follows IN_APP for push-enabled types and is queued only for users with a live device (see Web push above).
 
 ### Notification preferences and message templates (Settings)
 
