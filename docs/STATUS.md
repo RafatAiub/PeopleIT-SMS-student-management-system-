@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-20. Update this file whenever a feature is merged, parked or decided.
+Last updated: 2026-12-21. Update this file whenever a feature is merged, parked or decided.
 
 To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history of changes, see [CHANGELOG.md](../CHANGELOG.md).
 
@@ -46,13 +46,14 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Day 1 in 10 minutes: quick start `/onboarding/quick-start` (type → template → first student → attendance → fee), "Your first day" dashboard card, 59 API tests (merge `f7fad23`, not released) | Gap A | [features/day-one.md](features/day-one.md) |
 | Phone bottom bar (Home + 2 job tabs + More, follows role/module/permission) and parent loop: "N absent — send SMS?" after attendance, "Published — notify parents?" after results, honest counts, no double sends (merge `3a0f9a2`, not released) | Gap C+D | [features/mobile-nav-parent-loop.md](features/mobile-nav-parent-loop.md) |
 | Admit cards (2/4 per A4, English/Bangla/both, routine, QR, unpaid-fee block) and seat plan (rooms, auto-seat by roll or mixed classes, move/swap, room and door sheets); module `admit_cards`, permission `admitCards`, migration `20261221130000_admit_card_seat_plan` (merge `f61fd63`, not released) | Gap F | [features/F-admit-cards-seat-plans.md](features/F-admit-cards-seat-plans.md) |
+| Coaching mode (module `coaching`, off by default; on for the coaching quick-start template): batches with seat limits, many batches per student, one-time/instalment course fees through the normal invoice engine, enrol from a CRM lead, opt-in instalment SMS reminders, tutor pay report; migration `20261221150000_coaching_mode` (merge `f5e0559`, not released). Deferred: lead SMS follow-up, branch scoping, tutor pay → payroll, per-batch attendance | Gap B | [features/coaching-mode.md](features/coaching-mode.md) |
 
 ## In progress
 
 Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), Next: the L UI pass (D, G, L strings and E merged 2026-12-13).
 
 - **E2E browser test 2026-12-16 (Track J, part):** new madrasa from apply → approve → setup → admit → fees → attendance → Hifz → parent portal works; 12 new bugs B118–B129, major: B118 (admission guardian has no login, Add User duplicates it), B119 (approval says email sent when it failed), B120 (past-due invoices never Overdue without background jobs). Report: [qa/E2E-2026-12-16.md](qa/E2E-2026-12-16.md). Not yet covered: exams, parent TrxID payment, teacher/student portals, Bangla mode. **Update:** B118 closed by design (parents use the student's login); B119–B129 fixed on `Habib` (not yet released). Brevo now has the Render IP authorised. **2026-12-17:** public front page at `/` built, v3 now shows every feature (AI, admissions CRM, website builder, chat, 66-feature grid), with real app screenshots from the showcase school; B131 (AI overview ৳0 due) fixed (not yet released); front page v5 (animated showcase, lightbox, searchable features) plus Unslop polish (bilingual section labels) done, not yet released. **Black-and-red rebrand (FairLaunch style) done on `Habib`, not yet released:** whole app + front page on ink `#0a0a0a` and red `#e5241d`, pill buttons, Clash Display / General Sans; orange retired (guard `scripts/check-brand.cjs`). App i18n gaps seen while capturing: fees page headings, the exam result page and the students list (table headings, filters, Add Student) are partly English in Bangla mode; B130 found and fixed; B120, B122, B125–B130 checked in the browser.
-- **Gap review big moves (2026-12-20), one agent at a time:** A Day 1, C+D phone nav / parent prompts and F admit cards / seat plan merged (see Done). Next: B coaching mode (`../sms-coaching`). Each worktree holds uncommitted work from an agent that stopped.
+- **Gap review big moves (2026-12-20/21):** A, B, C+D and F all merged on `Habib` (see Done), not released. Owner decisions in each feature doc. Left from the review: E upgrade page done earlier (27f1aed); G online MCQ tests later.
 - **UAT leftovers:** B109 (campaigns stuck "Sending" after a restart with background jobs off) still open. Owner decisions: B046, B053, B067, B069, B094, B017, B032 (GR number held until approval needs an application-number field). See the tracker.
 
 ## Strategy (2026-11-30)
