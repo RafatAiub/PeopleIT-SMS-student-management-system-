@@ -25,6 +25,7 @@ import { currentTransportMode } from './modules/email/transport';
 import { describeSmsMode } from './utils/sms.service';
 import { startSmsStatusPollJob, stopSmsStatusPollJob } from './modules/sms-credits/smsCredits.scheduler';
 import { startAppointmentReminderJob, stopAppointmentReminderJob } from './modules/appointments/appointments.scheduler'; // T9
+import { startCoachingReminderJob, stopCoachingReminderJob } from './modules/coaching/coaching.scheduler'; // coaching instalment SMS
 
 const server = http.createServer(app);
 
@@ -73,6 +74,8 @@ function startSchedulers() {
   startSmsStatusPollJob();
   // T9: every 5 min, appointment reminders 24h and 1h before (claimed rows, idempotent).
   startAppointmentReminderJob();
+  // Coaching mode: daily ~10:00 Dhaka instalment SMS follow-up (claimed stamps, idempotent).
+  startCoachingReminderJob();
 }
 
 const PORT = env.PORT || 3001;
@@ -172,6 +175,7 @@ async function gracefulShutdown(signal: string, exitCode = 0) {
   stopPlatformBillingJob();
   stopSmsStatusPollJob();
   stopAppointmentReminderJob();
+  stopCoachingReminderJob();
 
   // Stop HTTP server from accepting new requests
   server.close(async () => {

@@ -8,7 +8,7 @@ import {
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
   Settings, CloudDownload, HandHeart, Star, BookMarked, BookOpenCheck, Handshake, Sun,
-  Lock, Sparkles,
+  Lock, Sparkles, Layers,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -145,6 +145,17 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/leave/student', label: 'Student Leave', roles: ['ADMIN', 'STUDENT'] },
       { to: '/students/categories', label: 'Students Category', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/students/reset-password', label: 'Students Reset Password', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    ],
+  },
+  {
+    // Coaching mode (gap review B): whole category hidden while the module is off.
+    kind: 'category',
+    label: 'Coaching',
+    module: 'coaching',
+    icon: <Layers className="w-4.5 h-4.5" />,
+    children: [
+      { to: '/coaching', label: 'Batches', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER'] },
+      { to: '/coaching/tutor-pay', label: 'Tutor pay', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT'] },
     ],
   },
   { kind: 'link', to: '/parents', icon: <UsersRound className="w-4.5 h-4.5" />, label: 'Parents', roles: ['SUPER_ADMIN', 'ADMIN'] },

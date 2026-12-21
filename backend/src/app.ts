@@ -70,6 +70,7 @@ import emailAdminRouter from './modules/email/email.admin.routes';
 import { donationsRouter } from './modules/donations/donations.routes';
 import { characterRouter } from './modules/character/character.routes';
 import { hifzRouter } from './modules/hifz/hifz.routes';
+import { coachingRouter } from './modules/coaching/coaching.routes';
 import { appointmentsRouter } from './modules/appointments/appointments.routes'; // T9
 import { admitCardsRouter } from './modules/admit-cards/admitCard.routes'; // gap review F
 import { familiesRouter, familyGatewayRouter } from './modules/families/families.routes';
@@ -182,6 +183,8 @@ app.use('/api/v1/character', characterRouter);
 
 // T15 Hifz (Quran memorisation) tracker - gated by requireModule('islamic.hifz').
 app.use('/api/v1/hifz', hifzRouter);
+// Coaching mode (gap review B) - batches, course fees, tutor pay; requireModule('coaching').
+app.use('/api/v1/coaching', coachingRouter);
 // T9 parent-teacher appointments — gated by requireModule('appointments').
 app.use('/api/v1/appointments', appointmentsRouter);
 // T3 family profile (every school).

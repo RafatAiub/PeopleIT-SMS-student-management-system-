@@ -204,6 +204,10 @@ const MyCharacter = lazyWithRetry(() => import('./pages/character/MyCharacter'))
 // T15 hifz (module islamic.hifz)
 const HifzPage = lazyWithRetry(() => import('./pages/hifz/HifzPage'));
 const MyHifz = lazyWithRetry(() => import('./pages/hifz/MyHifz'));
+// Coaching mode (module coaching)
+const CoachingBatches = lazyWithRetry(() => import('./pages/coaching/BatchesPage'));
+const CoachingBatchDetail = lazyWithRetry(() => import('./pages/coaching/BatchDetailPage'));
+const CoachingTutorPay = lazyWithRetry(() => import('./pages/coaching/TutorPayPage'));
 // T9 parent-teacher appointments (module appointments)
 const AppointmentsPage = lazyWithRetry(() => import('./pages/appointments/AppointmentsPage'));
 // T3 family profile (all schools)
@@ -1757,6 +1761,23 @@ const App = () => {
         <Route path="/hifz/mine" element={
           <ProtectedRoute allowedRoles={['STUDENT', 'GUARDIAN']} module="islamic.hifz">
             <DashboardLayout><MyHifz /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* Coaching mode — every route redirects to the dashboard while the module is off */}
+        <Route path="/coaching" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER']} module="coaching">
+            <DashboardLayout><CoachingBatches /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/coaching/batches/:id" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER']} module="coaching">
+            <DashboardLayout><CoachingBatchDetail /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/coaching/tutor-pay" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT']} module="coaching">
+            <DashboardLayout><CoachingTutorPay /></DashboardLayout>
           </ProtectedRoute>
         } />
 

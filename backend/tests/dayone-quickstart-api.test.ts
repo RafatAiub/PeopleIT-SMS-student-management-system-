@@ -123,6 +123,13 @@ describe('Day 1 quick start API', () => {
     expect(await prisma.branch.count({ where: { institutionId: b.institutionId } })).toBe(1);
     const inst = await prisma.institution.findUnique({ where: { id: b.institutionId }, select: { institutionType: true } });
     expect(inst?.institutionType).toBe('COACHING');
+    // coaching template switches on Coaching mode (once; an admin's own choice is kept)
+    expect(res.body.data.modulesOn).toEqual(['coaching']);
+    const mods = await request(app).get('/api/v1/institution/modules').set(auth(b, 'ADMIN'));
+    expect(mods.body.data.enabled.coaching).toBe(true);
+    expect((await post(b, { template: 'coaching' })).body.data.modulesOn).toEqual([]);
+    // a school template never touches it
+    expect((await post(a, { template: 'school_full' })).body.data.modulesOn).toEqual([]);
   });
 
   it('tenant isolation: one school’s data never counts for or leaks into another', async () => {
