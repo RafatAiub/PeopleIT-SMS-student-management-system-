@@ -12,10 +12,6 @@ Nothing yet.
 
 Everything under "Included in the 2026-12-21 release" below is now live: backend `peoplenit-sms-prod` (Render; migrations `20261219100000_pricing_plans`, `20261220100000_selfserve_bank`, `20261220200000_signup_email_code`, `20261221130000_admit_card_seat_plan` and `20261221150000_coaching_mode` applied on start, all add-only) and frontend `peoplenit-sms-live` (Vercel). Checks: migration replay on an empty database + drift check exit 0, tsc both, vite build, targeted tests on Habib; after deploy, prod health 200, new routes answer 401, login page 200. Owner to check: no existing school sits on a plan with slug `free` (that plan now carries the Free locks).
 
-## Released to production 2026-12-16 (main `0f7c939`)
-
-Everything below down to the 2026-12-12 release is now live: backend `peoplenit-sms-prod` (Render, migrations `20261215100000_bd_default_fields` and `20261216100000_saved_views` applied on start) and frontend `peoplenit-sms-live` (Vercel). Checks before push: migration replay on an empty database plus drift check exit 0, vite build. Production SMS is now on: `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, startup log "SMS: LIVE (sms.bd, no fallback)". A live test SMS was delivered through sms.bd (Bangla text, charged as 1 SMS, ৳0.40).
-
 ### Included in the 2026-12-21 release
 
 - **Coaching mode (2026-12-21, merge `f5e0559`; on Habib 127 tests in 11 files; migration `20261221150000_coaching_mode`, replay + drift exit 0, tsc both, vite build, check-brand clean, i18n 0 missing).** Settings → Modules → "Coaching mode" (off by default; the coaching quick-start template switches it on). Batches with course, tutor, days, time, dates and a seat limit; one student in many batches; one-time or instalment course fees billed as ordinary fee invoices (no second billing system, never billed twice); "Enrol into batch" in the enquiry drawer creates the student and moves the lead to Enrolled; optional automatic SMS reminders 3 days before each instalment and once when overdue (school SMS credits, honest sent / not-sent counts, "Fee reminders" dialog to send today's now); monthly tutor pay report per batch with CSV (report only, payroll unchanged). See [docs/features/coaching-mode.md](docs/features/coaching-mode.md).
@@ -51,6 +47,10 @@ Everything below down to the 2026-12-12 release is now live: backend `peoplenit-
   - Attendance: unmarked students stay unmarked (the server no longer reports them as Present); the footer says they will be saved as Present (B129).
   - Attendance: between midnight and 6 am Bangladesh time, today was treated as a future date and could not be marked; attendance pages now use local dates (B130).
   - Checked in the browser on 2026-12-17: B120, B122, B125, B126, B127, B129, B130.
+
+## Released to production 2026-12-16 (main `0f7c939`)
+
+Everything below down to the 2026-12-12 release is now live: backend `peoplenit-sms-prod` (Render, migrations `20261215100000_bd_default_fields` and `20261216100000_saved_views` applied on start) and frontend `peoplenit-sms-live` (Vercel). Checks before push: migration replay on an empty database plus drift check exit 0, vite build. Production SMS is now on: `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, startup log "SMS: LIVE (sms.bd, no fallback)". A live test SMS was delivered through sms.bd (Bangla text, charged as 1 SMS, ৳0.40).
 
 - **sms.bd SMS provider (2026-12-15; tsc both, 39/39 provider and 20/20 SMS-credits tests).** New provider `SMSBD` for sms.bd (Alpha SMS, `api.sms.net.bd`): send, balance and delivery status, with failover like the others. Set `SMS_PROVIDER_PRIMARY=SMSBD`, `SMSBD_API_KEY` and optionally `SMSBD_SENDER_ID`. Super-admin SMS pages show it as "sms.bd". Not yet checked against a live account.
 
