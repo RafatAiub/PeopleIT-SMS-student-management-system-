@@ -101,6 +101,15 @@ export const MODULE_REGISTRY = [
     description: 'Print admit cards with the exam routine, set up exam rooms and generate room-wise seat plans and door sheets.',
     descriptionBn: 'পরীক্ষার রুটিনসহ প্রবেশপত্র প্রিন্ট, পরীক্ষার কক্ষ তৈরি এবং কক্ষভিত্তিক আসন বিন্যাস ও দরজার তালিকা তৈরি।',
   },
+  {
+    key: 'push_notifications',
+    group: 'optional',
+    defaultEnabled: true,
+    label: 'Push notifications',
+    labelBn: 'পুশ নোটিফিকেশন',
+    description: 'Free alerts on phones and computers (the Android app and Chrome): absence, fees, payments, results, notices and messages. SMS keeps working as before.',
+    descriptionBn: 'ফোন ও কম্পিউটারে বিনামূল্যে নোটিফিকেশন (অ্যান্ড্রয়েড অ্যাপ ও ক্রোম): অনুপস্থিতি, ফি, পেমেন্ট, ফলাফল, নোটিশ ও মেসেজ। এসএমএস আগের মতোই চলবে।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

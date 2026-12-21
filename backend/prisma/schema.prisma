@@ -64,6 +64,7 @@ model Institution {
   notificationDeliveries  NotificationDelivery[]
   notificationPrefs       NotificationPreference[]
   notificationTemplates   NotificationTemplate[]
+  pushSubscriptions       PushSubscription[]
   mediums                 Medium[]
   streams                 Stream[]
   shifts                  Shift[]
@@ -814,6 +815,7 @@ model User {
   createdAssignments       Assignment[]
   notifications            Notification[]
   notificationPrefs        NotificationPreference[]
+  pushSubscriptions        PushSubscription[]
   leaveRequests            LeaveRequest[]           @relation("LeaveApplicant")
   leaveReviews             LeaveRequest[]           @relation("LeaveReviewer")
 
@@ -1617,6 +1619,7 @@ enum NotificationChannel {
   IN_APP
   EMAIL
   SMS
+  PUSH
 }
 
 enum NotificationDeliveryStatus {
@@ -6534,4 +6537,22 @@ model SeatAssignment {
   @@index([institutionId])
   @@index([roomId])
   @@index([studentId])
+}
+
+// Web push: one row per browser/app install (the push service endpoint).
+// The endpoint is unique: a device that signs in as someone else moves to them.
+model PushSubscription {
+  id            String      @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint      String      @unique
+  p256dh        String
+  auth          String
+  userAgent     String?
+  createdAt     DateTime    @default(now())
+  lastUsedAt    DateTime?
+
+  @@index([institutionId, userId])
 }

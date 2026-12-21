@@ -105,6 +105,11 @@ const envSchema = z.object({
   SSLWIRELESS_SID: z.string().optional(),
   SSLWIRELESS_BASE_URL: z.string().optional(),
   SMSBD_API_KEY: z.string().optional(),
+  // Web push (VAPID). Push is off while either key is missing; the server still starts.
+  // Generate with `npx web-push generate-vapid-keys`. Never reuse local keys in production.
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:support@takesolutiontoday.com'),
   SMSBD_SENDER_ID: z.string().optional(),
   SMSBD_BASE_URL: z.string().optional(),
   SMS_CREDITS_ENFORCED: z.string().optional(),
