@@ -4,11 +4,19 @@ Newest first. Add one plain-English line per merged feature or fix.
 
 Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into the feature they bring in. Current status and open decisions are in [docs/STATUS.md](docs/STATUS.md); where the code lives is in [docs/CODEMAP.md](docs/CODEMAP.md).
 
+## Unreleased
+
+Nothing yet.
+
+## Released to production 2026-12-21 (main `7405e36`)
+
+Everything under "Included in the 2026-12-21 release" below is now live: backend `peoplenit-sms-prod` (Render; migrations `20261219100000_pricing_plans`, `20261220100000_selfserve_bank`, `20261220200000_signup_email_code`, `20261221130000_admit_card_seat_plan` and `20261221150000_coaching_mode` applied on start, all add-only) and frontend `peoplenit-sms-live` (Vercel). Checks: migration replay on an empty database + drift check exit 0, tsc both, vite build, targeted tests on Habib; after deploy, prod health 200, new routes answer 401, login page 200. Owner to check: no existing school sits on a plan with slug `free` (that plan now carries the Free locks).
+
 ## Released to production 2026-12-16 (main `0f7c939`)
 
 Everything below down to the 2026-12-12 release is now live: backend `peoplenit-sms-prod` (Render, migrations `20261215100000_bd_default_fields` and `20261216100000_saved_views` applied on start) and frontend `peoplenit-sms-live` (Vercel). Checks before push: migration replay on an empty database plus drift check exit 0, vite build. Production SMS is now on: `SMS_ENABLED=true`, `SMS_PROVIDER_PRIMARY=SMSBD`, startup log "SMS: LIVE (sms.bd, no fallback)". A live test SMS was delivered through sms.bd (Bangla text, charged as 1 SMS, ৳0.40).
 
-## Unreleased
+### Included in the 2026-12-21 release
 
 - **Coaching mode (2026-12-21, merge `f5e0559`; on Habib 127 tests in 11 files; migration `20261221150000_coaching_mode`, replay + drift exit 0, tsc both, vite build, check-brand clean, i18n 0 missing).** Settings → Modules → "Coaching mode" (off by default; the coaching quick-start template switches it on). Batches with course, tutor, days, time, dates and a seat limit; one student in many batches; one-time or instalment course fees billed as ordinary fee invoices (no second billing system, never billed twice); "Enrol into batch" in the enquiry drawer creates the student and moves the lead to Enrolled; optional automatic SMS reminders 3 days before each instalment and once when overdue (school SMS credits, honest sent / not-sent counts, "Fee reminders" dialog to send today's now); monthly tutor pay report per batch with CSV (report only, payroll unchanged). See [docs/features/coaching-mode.md](docs/features/coaching-mode.md).
 - **Day 1 in 10 minutes (2026-12-20, merge `f7fad23`; migration replay + drift check exit 0).** A new school admin lands on a quick start after sign-up (also on the dashboard and in the setup wizard): pick School, Madrasa, Both or Coaching centre, confirm a ready template, add or import the first student, then take attendance and collect a fee (on Free, the fee step shows the one-click 30-day trial). Templates: school Play–Class 5 / Class 6–10 / Play–Class 10 with NCTB core subjects; Alia madrasa Ibtedayi 1–Dakhil 10; Qawmi/Hifz Nurani, Nazera, Hifz, Kitab 1–3; coaching SSC/HSC/Admission batches with Morning/Evening sections; fee heads with Bangla names (amounts 0 except an optional monthly tuition) and the current session (next year from November). Running it again adds only what is missing and never duplicates a class. After the first student the dashboard shows a "Your first day" card (student → attendance → fee, ticks itself) until attendance is taken and one fee collected. Setup checklist now starts classes → sections → students. "Coaching centre" added to institution types. No schema change. Doc: `docs/features/day-one.md`. Checks: tsc both, vite build, check-brand clean, i18n 0 missing, 59 backend tests in 3 files + 33 frontend logic checks.
