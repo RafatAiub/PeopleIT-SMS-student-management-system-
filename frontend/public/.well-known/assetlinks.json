@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.peoplenit.sms",
+      "sha256_cert_fingerprints": [
+        "C4:C3:20:94:EB:14:CD:50:18:2E:E2:8C:B3:EB:94:78:CD:66:69:4F:92:FE:48:D4:D8:BA:2B:F0:11:91:53:65"
+      ]
+    }
+  }
+]

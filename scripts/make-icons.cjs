@@ -27,6 +27,8 @@ const jobs = [
   ['apple-touch-icon.png', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="${RED}"/>${bars('white')}</svg>`, 180],
   ['pwa-maskable-512.png', maskable, 512],
   ['pwa-badge-96.png', badge, 96],
+  // Android app notification icon (Bubblewrap monochromeIconUrl).
+  ['pwa-monochrome-512.png', badge, 512],
 ];
 
 (async () => {

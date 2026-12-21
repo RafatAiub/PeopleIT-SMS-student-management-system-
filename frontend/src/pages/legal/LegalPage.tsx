@@ -73,3 +73,4 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 export const TermsPage = () => <LegalPage kind="terms" />;
 export const PrivacyPage = () => <LegalPage kind="privacy" />;
 export const RefundPage = () => <LegalPage kind="refund" />;
+export const DeleteAccountPage = () => <LegalPage kind="deletion" />;

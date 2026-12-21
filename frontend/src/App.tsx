@@ -169,6 +169,8 @@ const Landing = lazyWithRetry(() => import('./pages/public/Landing'));
 const TermsPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 const RefundPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
+// Play Store requires a public account-deletion page.
+const DeleteAccountPage = lazyWithRetry(() => import('./pages/legal/LegalPage').then((m) => ({ default: m.DeleteAccountPage })));
 const Register = lazyWithRetry(() => import('./pages/Register'));
 const VerifyEmail = lazyWithRetry(() => import('./pages/VerifyEmail'));
 // Distinct from the students/ResetPassword page above, which is an admin tool
@@ -626,6 +628,7 @@ const App = () => {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refund" element={<RefundPage />} />
+        <Route path="/delete-account" element={<DeleteAccountPage />} />
         {/* Self-service signup and the landing pages for the links sent by
             the confirmation / password-reset emails. All unauthenticated. */}
         <Route path="/register" element={<Register />} />

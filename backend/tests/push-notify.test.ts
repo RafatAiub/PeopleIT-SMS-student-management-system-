@@ -50,6 +50,16 @@ describe('notify() + push', () => {
     expect((await usersWithPush(other.institutionId, [a.usersByRole.GUARDIAN.userId])).size).toBe(0);
   });
 
+  it('a deactivated, suspended or trashed user gets no push', async () => {
+    const uid = a.usersByRole.GUARDIAN.userId;
+    for (const data of [{ isActive: false }, { status: 'SUSPENDED' as never }, { deletedAt: new Date() }]) {
+      await prisma.user.update({ where: { id: uid }, data });
+      expect((await usersWithPush(a.institutionId, [uid])).size).toBe(0);
+      await prisma.user.update({ where: { id: uid }, data: { isActive: true, status: 'ACTIVE', deletedAt: null } });
+    }
+    expect((await usersWithPush(a.institutionId, [uid])).size).toBe(1);
+  });
+
   it('with push configured, queues PUSH only for the subscribed recipient', async () => {
     env.VAPID_PUBLIC_KEY = 'pub';
     env.VAPID_PRIVATE_KEY = 'priv';

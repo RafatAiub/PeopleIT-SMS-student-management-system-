@@ -51,11 +51,12 @@ export function listForUser(institutionId: string, userId: string): Promise<Push
   return prisma.pushSubscription.findMany({ where: { institutionId, userId } });
 }
 
-/** Which of these users (in this school) have at least one device registered. One query per notify() call. */
+/** Which of these active users (in this school) have at least one device registered. One query per notify() call. */
 export async function usersWithPush(institutionId: string, userIds: string[]): Promise<Set<string>> {
   if (userIds.length === 0) return new Set();
   const rows = await prisma.pushSubscription.findMany({
-    where: { institutionId, userId: { in: userIds } },
+    // Deactivated, suspended or trashed users never get a push.
+    where: { institutionId, userId: { in: userIds }, user: { isActive: true, status: 'ACTIVE', deletedAt: null } },
     select: { userId: true },
     distinct: ['userId'],
   });

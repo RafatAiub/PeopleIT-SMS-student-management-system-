@@ -220,4 +220,36 @@ export const legalEn: LegalDocs = {
       },
     ],
   },
+  deletion: {
+    title: 'Delete your account and data',
+    intro: 'How to close a PeopleNIT SMS account (the website and the Android app use the same account) and what happens to the data.',
+    sections: [
+      {
+        h: '1. Parents, students and staff',
+        p: [
+          'Your login is created and managed by your school or madrasa. Ask the school office to remove your account. The school can deactivate or delete it at once from Users or from the student or staff record.',
+          'If the school does not respond within 15 days, email us from the phone number or email on the account and we will ask the school to act.',
+        ],
+      },
+      {
+        h: '2. Schools (the whole account)',
+        p: [
+          'The school\'s admin can download all data first from Data export, then ask us to close the account: email [Support email] or call [Support phone] from the admin\'s registered email or phone, with the school name.',
+        ],
+      },
+      {
+        h: '3. What is deleted and when',
+        ul: [
+          'A deleted user cannot sign in, and their device notifications stop at once.',
+          'Records the school deletes stay in its trash for 30 days, then are permanently deleted.',
+          'When a school account closes, its data is deleted within 90 days.',
+          'Billing and payment records the law requires us to keep are kept for that period only.',
+        ],
+      },
+      {
+        h: '4. Contact',
+        p: ['[Company legal name], [Address]. Phone: [Support phone]. Email: [Support email].'],
+      },
+    ],
+  },
 };
