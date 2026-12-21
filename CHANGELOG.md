@@ -6,6 +6,12 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
+Nothing yet.
+
+## Released to production 2026-12-21, second deploy (main `21d09e9`)
+
+Frontend only (Vercel `peoplenit-sms-live`); the backend redeployed with no code change. Checked on the live site: the new sign-in page shows, and the "new version available — Reload" message activates the waiting version and reloads (tested from an older saved version in Chrome).
+
 - **Sign-in page redesign (2026-12-21; tsc, check-brand clean, i18n 0 missing, checked in Chrome in light/dark and English/Bangla).** The brand panel is plain ink in both themes (the old gradient turned grey-white in dark mode and hid the text) and shows a sample Today card (present, fees collected, payments to approve) with one red tick. Calm sentence-case labels, ink links instead of blue, no staggered fade-ins, pill Sign in button. Every string on the sign-in page, two-step screen and reset-password box is now in English and Bangla (`frontend/src/i18n/bn.auth.ts`), so Bangla mode is no longer half English. Sign-up, verify-email and reset pages share the new frame.
 
 ## Released to production 2026-12-21 (main `7405e36`)
