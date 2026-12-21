@@ -116,6 +116,7 @@ function batchOut(b: BatchRow, activeCount: number, names: Map<string, string>) 
     feeCategoryId: b.feeCategoryId,
     tutorPayType: b.tutorPayType,
     tutorPayRate: num(b.tutorPayRate),
+    smsReminders: b.smsReminders,
     isActive: b.isActive,
     createdAt: b.createdAt,
   };
@@ -178,6 +179,7 @@ export async function createBatch(ctx: CoachingCtx, input: CreateBatchDtoType) {
       feeCategoryId: input.feeCategoryId,
       tutorPayType: input.tutorPayType,
       tutorPayRate: input.tutorPayRate,
+      smsReminders: input.smsReminders,
       isActive: input.isActive,
     },
   });
@@ -220,6 +222,7 @@ export async function updateBatch(ctx: CoachingCtx, id: string, input: UpdateBat
   if (input.feeCategoryId !== undefined) data.feeCategoryId = input.feeCategoryId;
   if (input.tutorPayType !== undefined) data.tutorPayType = input.tutorPayType;
   if (input.tutorPayRate !== undefined) data.tutorPayRate = input.tutorPayRate;
+  if (input.smsReminders !== undefined) data.smsReminders = input.smsReminders;
   if (input.isActive !== undefined) data.isActive = input.isActive;
   // updateMany keeps the tenant filter in the write itself.
   await prisma.coachingBatch.updateMany({ where: { id, institutionId: ctx.institutionId }, data: data as Prisma.CoachingBatchUpdateManyMutationInput });
@@ -348,9 +351,9 @@ async function enrolmentOrThrow(ctx: CoachingCtx, id: string) {
   return e;
 }
 
-/** The school's "Course fee" head, created on first use. */
+/** The school's "Course fee" head (the coaching quick-start template makes one), created on first use. */
 async function courseFeeHead(institutionId: string): Promise<string> {
-  const found = await prisma.feeCategory.findFirst({ where: { institutionId, name: COURSE_FEE_HEAD }, select: { id: true } });
+  const found = await prisma.feeCategory.findFirst({ where: { institutionId, name: { equals: COURSE_FEE_HEAD, mode: 'insensitive' } }, select: { id: true } });
   if (found) return found.id;
   const created = await prisma.feeCategory.create({
     data: { institutionId, name: COURSE_FEE_HEAD, nameBn: 'কোর্স ফি', amount: 0, frequency: 'ONE_TIME', feeHeadType: 'TUITION' },
@@ -582,7 +585,7 @@ export async function tutorPay(ctx: CoachingCtx, q: MonthQueryDtoType) {
 }
 
 const csvCell = (v: unknown) => {
-  const s = String(v ?? '');
+  const s = String(v ?? '').replace(/^([=+\-@\t\r])/, "'$1"); // no spreadsheet formulas
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

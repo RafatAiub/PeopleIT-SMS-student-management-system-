@@ -16,6 +16,7 @@ import {
   EnrolDto,
   IdParamDto,
   MonthQueryDto,
+  ReminderRunDto,
   StudentSearchDto,
   UpdateBatchDto,
 } from './coaching.dto';
@@ -42,6 +43,7 @@ coachingRouter.use(
     rules: [
       { method: 'GET', path: /\.csv$/, action: 'export' },
       { method: 'POST', path: /^\/enrolments\/[^/]+\/drop$/, action: 'edit' },
+      { method: 'POST', path: /^\/reminders\/run$/, action: 'edit' },
     ],
   }),
 );
@@ -66,6 +68,9 @@ coachingRouter.post('/enrolments/:id/drop', DESK, id, c.drop);
 coachingRouter.post('/enrolments/:id/invoices', DESK, id, c.generateInvoices);
 
 coachingRouter.post('/enquiries/:id/enrol', DESK, id, validate({ body: EnquiryEnrolDto }), c.enrolFromEnquiry);
+
+// Instalment SMS follow-up: dry run (counts only) or send now; the daily job does the same.
+coachingRouter.post('/reminders/run', DESK, validate({ body: ReminderRunDto }), c.runReminders);
 
 coachingRouter.get('/tutor-pay', DESK, validate({ query: MonthQueryDto }), c.tutorPay);
 coachingRouter.get('/tutor-pay.csv', DESK, validate({ query: MonthQueryDto }), c.tutorPayCsv);

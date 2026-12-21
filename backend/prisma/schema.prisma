@@ -6422,6 +6422,8 @@ model CoachingBatch {
   /// NONE | PER_STUDENT (rate × active students per month) | FIXED (rate per month)
   tutorPayType  String    @default("NONE")
   tutorPayRate  Decimal   @default(0) @db.Decimal(12, 2)
+  /// Automatic SMS follow-up: remind 3 days before each instalment is due and once when overdue (spends SMS credits).
+  smsReminders  Boolean   @default(false)
   isActive      Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -6465,9 +6467,13 @@ model CoachingEnrolmentInvoice {
   invoiceId     String            @unique
   amount        Decimal           @db.Decimal(12, 2)
   dueDate       DateTime
+  /// Automatic SMS follow-up: set when the "due soon" / "overdue" SMS was sent.
+  dueReminderAt     DateTime?
+  overdueReminderAt DateTime?
   createdAt     DateTime          @default(now())
 
   @@unique([enrolmentId, seq])
+  @@index([institutionId, dueDate])
   @@index([institutionId])
 }
 

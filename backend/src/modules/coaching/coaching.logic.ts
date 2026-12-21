@@ -111,3 +111,65 @@ export function tutorPayFor(type: string, rate: number, activeStudents: number):
   if (type === 'PER_STUDENT') return (paisa(rate) * activeStudents) / 100;
   return 0;
 }
+
+// ── Automatic SMS follow-up for instalments ─────────────────────────────────
+
+/** First reminder: this many days before the due day (and up to it). */
+export const REMIND_DAYS_BEFORE = 3;
+/** Overdue reminder: from the day after the due day, for this many days. */
+export const OVERDUE_WINDOW_DAYS = 7;
+const OPEN_INVOICE = new Set(['UNPAID', 'PARTIAL', 'OVERDUE']);
+
+export type ReminderKind = 'DUE' | 'OVERDUE';
+
+/** "YYYY-MM-DD" plus n days (n may be negative). */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return ymd(d);
+}
+
+/**
+ * Which reminder (if any) an instalment invoice needs today. Each kind goes
+ * once; the windows are short so a skipped send (no credits, no gateway) is
+ * retried for a few days at most, never for ever.
+ */
+export function reminderDue(
+  link: { dueDate: string; dueReminderAt: Date | null; overdueReminderAt: Date | null },
+  invoiceStatus: string,
+  today: string,
+): ReminderKind | null {
+  if (!OPEN_INVOICE.has(invoiceStatus)) return null;
+  if (today >= addDays(link.dueDate, -REMIND_DAYS_BEFORE) && today <= link.dueDate) {
+    return link.dueReminderAt ? null : 'DUE';
+  }
+  if (today > link.dueDate && today <= addDays(link.dueDate, OVERDUE_WINDOW_DAYS)) {
+    return link.overdueReminderAt ? null : 'OVERDUE';
+  }
+  return null;
+}
+
+const ascii = (s: string) => s.replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+const taka = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+
+/** Plain-ASCII SMS (one GSM segment where possible; Bangla would cost 2–3x). */
+export function reminderText(
+  kind: ReminderKind,
+  v: { school: string; student: string; course: string; amount: number; dueDate: string },
+): string {
+  const who = ascii(v.student) || 'your child';
+  const course = ascii(v.course);
+  const school = ascii(v.school);
+  const lead = kind === 'DUE' ? `Reminder: ${course} fee Tk ${taka(v.amount)} for ${who} is due on ${v.dueDate}.` : `${course} fee Tk ${taka(v.amount)} for ${who} is overdue since ${v.dueDate}. Please pay soon.`;
+  return school ? `${lead} - ${school}` : lead;
+}
+
+/** Who gets the SMS: primary guardian, then any guardian, then the student. */
+export function guardianPhone(guardians: { isPrimary: boolean; phone: string | null }[], studentPhone: string | null | undefined): string | null {
+  const ok = (p: string | null | undefined) => (p && p.trim() ? p.trim() : null);
+  const primary = guardians.find((g) => g.isPrimary && ok(g.phone));
+  if (primary) return ok(primary.phone);
+  const any = guardians.find((g) => ok(g.phone));
+  if (any) return ok(any.phone);
+  return ok(studentPhone);
+}

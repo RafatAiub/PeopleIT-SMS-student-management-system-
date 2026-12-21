@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Layers, Plus } from 'lucide-react';
+import { Layers, MessageSquareText, Plus } from 'lucide-react';
 import { Badge, Button, Card, ErrorState, Input, PageHeader, Select, SkeletonRows } from '@/components/ui';
 import { EmptyState } from '@/components/common/EmptyState';
 import { formatCurrency, formatNumber, useT } from '@/i18n';
@@ -8,12 +8,14 @@ import { useAuthStore } from '@/store/authStore';
 import { useCan } from '@/hooks/usePermissions';
 import { useBatches, type Batch } from './coaching.api';
 import BatchFormModal, { DAY_LABELS } from './BatchFormModal';
+import ReminderDialog from './ReminderDialog';
 
 // =============================================================================
 // Coaching → Batches (/coaching). Gated by <ProtectedRoute module="coaching">.
 // =============================================================================
 
 export const SETUP_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT'];
+export const DESK_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT'];
 
 export function scheduleText(b: Pick<Batch, 'days' | 'startTime' | 'endTime'>, t: (k: string) => string): string {
   const days = b.days.map((d) => t(DAY_LABELS[d])).join(', ');
@@ -37,6 +39,9 @@ const BatchesPage: React.FC = () => {
   const role = useAuthStore((s) => s.user?.role) ?? '';
   const right = useCan('coaching', 'create');
   const canCreate = SETUP_ROLES.includes(role) && right;
+  const editRight = useCan('coaching', 'edit');
+  const canRemind = DESK_ROLES.includes(role) && editRight;
+  const [remindOpen, setRemindOpen] = React.useState(false);
   const [status, setStatus] = React.useState<'active' | 'archived' | 'all'>('active');
   const [search, setSearch] = React.useState('');
   const batches = useBatches(status, search.trim());
@@ -47,7 +52,16 @@ const BatchesPage: React.FC = () => {
       <PageHeader
         title={t('Batches')}
         description={t('Courses, timings, seats and course fees. One student can join several batches.')}
-        actions={canCreate ? <Button variant="brand" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setFormOpen(true)}>{t('New batch')}</Button> : undefined}
+        actions={
+          canCreate || canRemind ? (
+            <div className="flex flex-wrap gap-2">
+              {canRemind && (
+                <Button variant="secondary" leftIcon={<MessageSquareText className="w-4 h-4" />} onClick={() => setRemindOpen(true)}>{t('Fee reminders')}</Button>
+              )}
+              {canCreate && <Button variant="brand" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setFormOpen(true)}>{t('New batch')}</Button>}
+            </div>
+          ) : undefined
+        }
       />
       <div className="flex flex-wrap gap-3 items-end">
         <Input label={t('Search')} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Batch or course')} containerClassName="w-full sm:w-64" />
@@ -95,12 +109,14 @@ const BatchesPage: React.FC = () => {
                   </div>
                 </dl>
                 {!b.isActive && <Badge variant="neutral" className="mt-3">{t('Archived')}</Badge>}
+                {b.isActive && b.smsReminders && <Badge variant="neutral" className="mt-3">{t('SMS reminders on')}</Badge>}
               </Card>
             </Link>
           ))}
         </div>
       )}
       <BatchFormModal batch={null} open={formOpen} onClose={() => setFormOpen(false)} />
+      {canRemind && <ReminderDialog open={remindOpen} onClose={() => setRemindOpen(false)} />}
     </div>
   );
 };

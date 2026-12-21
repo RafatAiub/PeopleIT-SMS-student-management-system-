@@ -1,4 +1,4 @@
--- Coaching mode (gap review B): batches, enrolments, enrolment -> invoice map. Additive only.
+-- Coaching mode (gap review B): batches, enrolments, enrolment -> invoice map, SMS follow-up stamps. Additive only.
 -- CreateTable
 CREATE TABLE "CoachingBatch" (
     "id" TEXT NOT NULL,
@@ -19,6 +19,7 @@ CREATE TABLE "CoachingBatch" (
     "feeCategoryId" TEXT,
     "tutorPayType" TEXT NOT NULL DEFAULT 'NONE',
     "tutorPayRate" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "smsReminders" BOOLEAN NOT NULL DEFAULT false,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -52,6 +53,8 @@ CREATE TABLE "CoachingEnrolmentInvoice" (
     "invoiceId" TEXT NOT NULL,
     "amount" DECIMAL(12,2) NOT NULL,
     "dueDate" TIMESTAMP(3) NOT NULL,
+    "dueReminderAt" TIMESTAMP(3),
+    "overdueReminderAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "CoachingEnrolmentInvoice_pkey" PRIMARY KEY ("id")
@@ -74,6 +77,9 @@ CREATE UNIQUE INDEX "CoachingEnrolment_batchId_studentId_key" ON "CoachingEnrolm
 
 -- CreateIndex
 CREATE UNIQUE INDEX "CoachingEnrolmentInvoice_invoiceId_key" ON "CoachingEnrolmentInvoice"("invoiceId");
+
+-- CreateIndex
+CREATE INDEX "CoachingEnrolmentInvoice_institutionId_dueDate_idx" ON "CoachingEnrolmentInvoice"("institutionId", "dueDate");
 
 -- CreateIndex
 CREATE INDEX "CoachingEnrolmentInvoice_institutionId_idx" ON "CoachingEnrolmentInvoice"("institutionId");

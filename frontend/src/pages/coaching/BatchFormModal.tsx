@@ -47,6 +47,7 @@ export const BatchFormModal: React.FC<{ batch: Batch | null; open: boolean; onCl
   const [feeCategoryId, setFeeCategoryId] = React.useState('');
   const [payType, setPayType] = React.useState<TutorPayType>('NONE');
   const [payRate, setPayRate] = React.useState('');
+  const [smsReminders, setSmsReminders] = React.useState(false);
 
   React.useEffect(() => {
     if (!open) return;
@@ -65,6 +66,7 @@ export const BatchFormModal: React.FC<{ batch: Batch | null; open: boolean; onCl
     setFeeCategoryId(batch?.feeCategoryId ?? '');
     setPayType(batch?.tutorPayType ?? 'NONE');
     setPayRate(batch ? String(batch.tutorPayRate) : '');
+    setSmsReminders(batch?.smsReminders ?? false);
   }, [open, batch]);
 
   const fee = Number(feeAmount) || 0;
@@ -94,6 +96,7 @@ export const BatchFormModal: React.FC<{ batch: Batch | null; open: boolean; onCl
           feeType,
           instalments: feeType === 'INSTALMENTS' ? instalments.map((i) => ({ ...i, amount: Number(i.amount) })) : null,
           feeCategoryId: feeCategoryId || null,
+          smsReminders,
           tutorPayType: payType,
           tutorPayRate: Number(payRate) || 0,
         },
@@ -201,6 +204,13 @@ export const BatchFormModal: React.FC<{ batch: Batch | null; open: boolean; onCl
               </div>
             </div>
           )}
+          <Checkbox
+            label={t('Text the guardian 3 days before each fee is due, and once if it is overdue')}
+            description={t('Uses your SMS credits (usually 1 per reminder). Sent every morning; nobody gets the same reminder twice.')}
+            checked={smsReminders}
+            onChange={(e) => setSmsReminders(e.target.checked)}
+            disabled={!(fee > 0)}
+          />
         </section>
 
         <section className="space-y-3 border-t border-slate-100 dark:border-white/6 pt-4">

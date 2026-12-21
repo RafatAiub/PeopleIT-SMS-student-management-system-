@@ -42,6 +42,7 @@ export interface Batch {
   feeCategoryId: string | null;
   tutorPayType: TutorPayType;
   tutorPayRate: number;
+  smsReminders: boolean;
   isActive: boolean;
 }
 
@@ -88,6 +89,7 @@ export interface BatchInput {
   feeCategoryId?: string | null;
   tutorPayType: TutorPayType;
   tutorPayRate: number;
+  smsReminders?: boolean;
   isActive?: boolean;
 }
 
@@ -113,6 +115,17 @@ export interface TutorPayReport {
     total: number;
     batches: { batchId: string; name: string; course: string; payType: TutorPayType; rate: number; activeStudents: number; amount: number }[];
   }[];
+}
+
+export interface ReminderRun {
+  dryRun: boolean;
+  planLocked: boolean;
+  due: number;
+  sent: number;
+  skipped: number;
+  failed: number;
+  noPhone: number;
+  alreadySent: number;
 }
 
 /* -- helpers ---------------------------------------------------------------- */
@@ -204,6 +217,9 @@ export const useEnquiryEnrol = () =>
       send<{ studentId: string; invoices: unknown[] }>('post', `/coaching/enquiries/${enquiryId}/enrol`, { batchId }),
     ['enquiries', 'enquiry-board', 'enquiry-funnel'],
   );
+
+/** Instalment SMS follow-up: dryRun = counts only; otherwise sends what is due now. */
+export const useRunReminders = () => useInvalidating((dryRun: boolean) => send<ReminderRun>('post', '/coaching/reminders/run', { dryRun }));
 
 export async function downloadTutorPayCsv(month: string) {
   const res = await apiClient.get('/coaching/tutor-pay.csv', { params: { month }, responseType: 'blob' });

@@ -2,6 +2,8 @@ import { randomUUID } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
+import { clearModuleCache } from '../institution/modules.service';
+import { parseStoredModules } from '../institution/modules.registry';
 import {
   QUICK_START_TEMPLATE_KEYS,
   QUICK_START_TEMPLATES,
@@ -68,6 +70,8 @@ export interface QuickStartResult {
   template: QuickStartTemplateKey;
   created: { classes: number; sections: number; subjects: number; offerings: number; feeHeads: number; sessionYear: string | null };
   skipped: { classes: string[]; subjects: string[]; feeHeads: string[]; sessionYear: boolean };
+  /** Module switches this run turned on (coaching template → `coaching`). */
+  modulesOn: string[];
 }
 
 export async function applyQuickStart(
@@ -84,7 +88,7 @@ export async function applyQuickStart(
         tx.subject.findMany({ where: { institutionId }, select: { id: true, name: true } }),
         tx.feeCategory.findMany({ where: { institutionId }, select: { name: true } }),
         tx.academicYear.count({ where: { institutionId } }),
-        tx.institution.findUnique({ where: { id: institutionId }, select: { institutionType: true } }),
+        tx.institution.findUnique({ where: { id: institutionId }, select: { institutionType: true, modules: true } }),
       ]);
 
       const plan = planQuickStart(
@@ -161,7 +165,23 @@ export async function applyQuickStart(
         await tx.institution.update({ where: { id: institutionId }, data: { institutionType: tpl.institutionType } });
       }
 
+      // Coaching centre: switch on Coaching mode (batches, course fees, tutor
+      // pay) unless the admin already chose a setting for it. The plan check
+      // still applies when the module is resolved (resolveModules).
+      const modulesOn: string[] = [];
+      if (tpl.kind === 'coaching') {
+        const stored = parseStoredModules(institution?.modules);
+        if (stored.coaching === undefined) {
+          await tx.institution.update({
+            where: { id: institutionId },
+            data: { modules: { ...stored, coaching: true } as Prisma.InputJsonValue },
+          });
+          modulesOn.push('coaching');
+        }
+      }
+
       return {
+        modulesOn,
         template: dto.template,
         created: {
           classes: plan.classes.length,
@@ -177,6 +197,7 @@ export async function applyQuickStart(
     { timeout: 30_000 },
   );
 
-  logger.info('Quick start applied', { institutionId, template: dto.template, ...result.created });
+  if (result.modulesOn.length) clearModuleCache(institutionId);
+  logger.info('Quick start applied', { institutionId, template: dto.template, ...result.created, modulesOn: result.modulesOn });
   return result;
 }

@@ -40,6 +40,7 @@ const batchFields = {
   feeCategoryId: optId,
   tutorPayType: z.enum(TUTOR_PAY_TYPES),
   tutorPayRate: money,
+  smsReminders: z.boolean(),
   isActive: z.boolean(),
 };
 
@@ -49,6 +50,7 @@ export const CreateBatchDto = z.object({
   feeType: batchFields.feeType.default('ONE_TIME'),
   tutorPayType: batchFields.tutorPayType.default('NONE'),
   tutorPayRate: batchFields.tutorPayRate.default(0),
+  smsReminders: batchFields.smsReminders.default(false),
   isActive: batchFields.isActive.default(true),
 });
 export type CreateBatchDtoType = z.infer<typeof CreateBatchDto>;
@@ -78,6 +80,9 @@ export const EnquiryEnrolDto = z.object({
 export type EnquiryEnrolDtoType = z.infer<typeof EnquiryEnrolDto>;
 
 export const StudentSearchDto = z.object({ search: z.string().trim().max(100).optional() });
+
+export const ReminderRunDto = z.object({ dryRun: z.boolean().optional().default(false) });
+export type ReminderRunDtoType = z.infer<typeof ReminderRunDto>;
 
 export const MonthQueryDto = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM') });
 export type MonthQueryDtoType = z.infer<typeof MonthQueryDto>;

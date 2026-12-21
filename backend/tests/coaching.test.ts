@@ -204,6 +204,37 @@ describe('coaching mode', () => {
     expect((await api.del(a, `/batches/${oneTime}`)).status).toBe(409);
   });
 
+  it('race on the last seat: parallel enrolments never overbook', async () => {
+    const r = await api.post(a, '/batches', { name: 'Last seat', course: 'English', feeAmount: 500, seatLimit: 1 });
+    expect(r.status).toBe(201);
+    const ids: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      ids.push((await prisma.student.create({ data: { institutionId: a.institutionId, studentId: `RACE${i}-${a.slug}`, firstName: `Race${i}`, lastName: 'X' } })).id);
+    }
+    const results = await Promise.all(ids.map((studentId) => api.post(a, `/batches/${r.body.data.id}/enrol`, { studentId })));
+    expect(results.filter((x) => x.status === 201)).toHaveLength(1);
+    expect(results.filter((x) => x.status === 409)).toHaveLength(5);
+    expect(await prisma.coachingEnrolment.count({ where: { batchId: r.body.data.id, status: 'ACTIVE' } })).toBe(1);
+    // and only the winner was billed
+    expect(await prisma.coachingEnrolmentInvoice.count({ where: { enrolment: { batchId: r.body.data.id } } })).toBe(1);
+  });
+
+  it('parallel "bill now" on one enrolment bills each instalment once', async () => {
+    const r = await api.post(a, '/batches', {
+      name: 'Twice', course: 'ICT', feeAmount: 900, feeType: 'INSTALMENTS',
+      instalments: [{ label: '1', amount: 400, dueDate: '2099-01-01' }, { label: '2', amount: 500, dueDate: '2099-02-01' }],
+    });
+    const e = await api.post(a, `/batches/${r.body.data.id}/enrol`, { studentId: s2, generateInvoices: false });
+    expect(e.status).toBe(201);
+    const runs = await Promise.all([1, 2, 3].map(() => api.post(a, `/enrolments/${e.body.data.enrolment.id}/invoices`, {})));
+    expect(runs.every((x) => x.status === 201)).toBe(true);
+    const links = await prisma.coachingEnrolmentInvoice.findMany({ where: { enrolmentId: e.body.data.enrolment.id } });
+    expect(links).toHaveLength(2);
+    // any duplicate invoice a losing run created was cancelled, so the student owes exactly 900
+    const open = await prisma.invoice.findMany({ where: { institutionId: a.institutionId, studentId: s2, notes: 'Coaching: Twice', status: { not: 'CANCELLED' } } });
+    expect(open.reduce((n, i) => n + Number(i.totalAmount), 0)).toBe(900);
+  });
+
   it('CRM: enrol an enquiry into a batch creates the student, links the enquiry and bills', async () => {
     const enq = await prisma.admissionEnquiry.create({
       data: { institutionId: a.institutionId, studentName: 'Tanvir Hasan', guardianName: 'Kamal Hasan', phone: '01711000000' },

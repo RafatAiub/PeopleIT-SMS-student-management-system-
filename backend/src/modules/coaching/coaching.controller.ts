@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { successResponse } from '../../utils/response';
 import * as svc from './coaching.service';
+import { runCoachingReminders } from './coaching.reminders';
 
 // =============================================================================
 // Coaching mode controllers — thin: parse, call the service, respond.
@@ -40,6 +41,10 @@ export const generateInvoices = wrap(async (req, res) =>
 );
 export const enrolFromEnquiry = wrap(async (req, res) =>
   successResponse(res, await svc.enrolFromEnquiry(ctxOf(req), req.params.id, req.body), 'Student enrolled', 201),
+);
+
+export const runReminders = wrap(async (req, res) =>
+  successResponse(res, await runCoachingReminders(ctxOf(req).institutionId, { dryRun: Boolean(req.body?.dryRun) })),
 );
 
 export const tutorPay = wrap(async (req, res) => successResponse(res, await svc.tutorPay(ctxOf(req), q(req))));
