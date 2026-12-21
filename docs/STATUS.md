@@ -83,6 +83,7 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 
 ## Owner decisions made 2026-12-21
 
+- **Free plan check (done 2026-12-21, read-only query in Neon):** production has three plans: `legacy` (2026-11-28), `standard` and `free` (both created by the 2026-12-21 deploy). No school is on any of them yet, so the Free locks touched no existing school.
 - **Coaching:** no SMS follow-up for leads who haven't enrolled (revisit when a centre asks). Tutor pay stays a monthly report with CSV, not posted into payroll.
 - **Results:** families are notified when results are published, not during marks entry.
 - **Admit cards:** the QR is a verify link like ID cards (live 2026-12-21, `/verify/admit/<token>`). Cards printed before then keep the old plain-text QR; reprint them.
