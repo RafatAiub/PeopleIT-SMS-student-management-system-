@@ -34,7 +34,7 @@ export interface AdmitCardData {
   photo: Buffer | null;
   seat: string | null;
   routine: RoutineRow[];
-  /** QR (PNG) with the student ID, exam and roll, for a quick check at the door. */
+  /** QR (PNG) holding the signed verify link (FRONTEND_URL/verify/admit/<token>). */
   qr?: Buffer | null;
 }
 

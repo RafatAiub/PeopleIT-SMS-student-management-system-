@@ -66,3 +66,8 @@ export const seatPlanPdf = handle(async (req, res) => {
   res.setHeader('Content-Disposition', `inline; filename="seat-plan-${q.type}-${safeName(req.params.examId)}.pdf"`);
   res.send(pdf);
 });
+
+/** Public (no login): the admit card QR verify link. */
+export const verifyAdmitCard = handle(async (req, res) => {
+  successResponse(res, await svc.verifyAdmitCard(req.params.token));
+});

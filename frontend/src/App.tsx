@@ -179,6 +179,7 @@ const IdCardDesigner = lazyWithRetry(() => import('./pages/idcards/IdCardDesigne
 const IdCardGenerate = lazyWithRetry(() => import('./pages/idcards/IdCardGenerate'));
 const MyIdCard = lazyWithRetry(() => import('./pages/idcards/MyIdCard'));
 const VerifyIdCard = lazyWithRetry(() => import('./pages/idcards/VerifyIdCard'));
+const VerifyAdmitCard = lazyWithRetry(() => import('./pages/exams/VerifyAdmitCard'));
 const CheckoutResult = lazyWithRetry(() => import('./pages/billing/CheckoutResult'));
 const PaymentReceipt = lazyWithRetry(() => import('./pages/billing/PaymentReceipt'));
 // P1 platform billing (monthly PeopleNIT bill)
@@ -627,6 +628,7 @@ const App = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<AuthResetPassword />} />
+        <Route path="/verify/admit/:token" element={<VerifyAdmitCard />} />
         <Route path="/verify/:token" element={<VerifyIdCard />} />
 
         {/* Principal "Today" screen (also shown at the top of the ADMIN dashboard) */}
