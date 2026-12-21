@@ -60,7 +60,9 @@ Always-on options:
 - Output: `app-release-bundle.aab` + a short `docs/android/PLAY_STORE.md` (listing text EN/BN, screenshots list, privacy policy URL, data-safety answers, steps for the owner).
 
 ### C. Production safety
-- Always-on: upgrade Render prod to Starter (owner's OK needed) — otherwise a keep-alive ping as a stopgap.
+- Always-on (**owner decision 2026-12-21: stay on the free plan**): an outside uptime monitor calls `GET /health` every 5 minutes, so the server never reaches the 15-minute sleep, and it emails the owner when production is down. A GitHub Actions cron is not enough on its own (its runs are often 10–30 minutes late). `/health` must stay cheap (no heavy DB work) so the pings never slow the site.
+- **Free-hours limit:** Render free gives 750 instance-hours per workspace per month; prod awake 24/7 uses ~744. The test service `peoplenit-sms` must not share those hours (suspend it when not testing, or keep it in another workspace), or Render stops every free service near month end.
+- App address (**owner decision 2026-12-21**): `https://school.takesolutiontoday.com`.
 - Check that Render and Neon are in the same region; a cross-region pair adds delay to every query. Report before moving anything (a move is a separate, owner-approved job).
 - Backups: confirm Neon's restore window; add a documented restore drill. No data leaves the owner's accounts.
 - Release: additive migration only; `prisma migrate deploy` runs on start as today.
