@@ -8,6 +8,11 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 Nothing yet.
 
+## Released to production 2026-12-21, third deploy (main `51d21b0`)
+
+- **App updates no longer get stuck (`67364c2`; tsc, vite build, 4 policy checks).** Signed-out screens and school-website pages (including "This website isn't available") switch to a new version at once; signed-in staff still get the Reload prompt. Open tabs check for a new version every hour. Before, a custom domain could stay on an old saved copy until every tab was closed.
+- **Custom domain:** Vercel `VITE_APP_HOSTS` = `school.takesolutiontoday.com,peoplenit-sms-live.vercel.app` (both addresses open the app). Owner to add `https://peoplenit-sms-live.vercel.app` to `ALLOWED_ORIGINS` on Render if the old address should still allow sign-in.
+
 ## Released to production 2026-12-21, second deploy (main `21d09e9`)
 
 Frontend only (Vercel `peoplenit-sms-live`); the backend redeployed with no code change. Checked on the live site: the new sign-in page shows, and the "new version available — Reload" message activates the waiting version and reloads (tested from an older saved version in Chrome).
