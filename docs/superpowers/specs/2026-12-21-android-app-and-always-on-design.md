@@ -49,7 +49,7 @@ Always-on options:
 - Routes `/api/v1/push`: `GET /public-key`, `POST /subscribe`, `DELETE /subscribe`. Any signed-in role; scoped by institutionId + userId.
 - Sending: the notifications service adds a PUSH delivery for in-app notifications whose user has a subscription. Sent via the `web-push` library on the existing BullMQ queue, so page requests are never slowed. 404/410 from the push service deletes the subscription.
 - Env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Push is off when they are missing (server still starts).
-- Frontend: the service worker moves to `injectManifest` with a small custom `sw.ts` that keeps today's caching rules and adds `push` + `notificationclick` (opens the notification's link). A "Turn on notifications" prompt appears after sign-in (never on page load), in English and Bangla; also a toggle in the profile/notification settings.
+- Frontend: the existing Workbox service worker loads one small `push-sw.js` via `importScripts` (handles `push` + `notificationclick`, opens the notification's link). Today's caching and offline rules are not touched (changed from an `injectManifest` rewrite: less risk to offline attendance). A "Turn on notifications" prompt appears after sign-in (never on page load), in English and Bangla; also a toggle in the profile/notification settings.
 - Events covered first: absent today, fee due/overdue reminder, TrxID payment approved/rejected, results published, new notice. They already create in-app notifications, so they get push automatically.
 
 ### B. Android app (TWA)
