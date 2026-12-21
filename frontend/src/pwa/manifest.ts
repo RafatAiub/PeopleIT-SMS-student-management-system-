@@ -23,8 +23,12 @@ export const pwaManifest = {
   background_color: '#171717',
   theme_color: '#0a0a0a',
   categories: ['education', 'productivity'],
+  // PNGs are generated from favicon.svg by scripts/make-icons.cjs (also used by the Android app).
   icons: [
     { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+    { src: '/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 };
 

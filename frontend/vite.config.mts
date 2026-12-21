@@ -13,7 +13,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false, // registration happens in src/pwa/registerServiceWorker.tsx
-      includeAssets: ['favicon.svg', 'push-sw.js'],
+      includeAssets: ['favicon.svg', 'push-sw.js', 'apple-touch-icon.png', 'pwa-badge-96.png'],
       manifest: pwaManifest,
       workbox: {
         // Web push handler (public/push-sw.js); caching rules below are unchanged.
