@@ -12,12 +12,31 @@
 import { registerSW } from 'virtual:pwa-register';
 import toast from 'react-hot-toast';
 import { translate } from '@/i18n';
+import { isSiteHost } from '@/site/host';
+import { useAuthStore } from '@/store/authStore';
+import { shouldAutoApplyUpdate } from './updatePolicy.logic';
+
+const UPDATE_CHECK_MS = 60 * 60 * 1000; // tabs left open all day still learn about a deploy
 
 export function registerServiceWorker(): void {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
   const updateSW = registerSW({
     immediate: true,
+    onRegisteredSW(_url, registration) {
+      if (!registration) return;
+      setInterval(() => {
+        if (navigator.onLine) void registration.update();
+      }, UPDATE_CHECK_MS);
+    },
     onNeedRefresh() {
+      // 2026-12-21: a school-website page has no toast area, and signed-out
+      // screens have no unsaved work — switch to the new version at once there
+      // (a custom domain otherwise stayed on the old copy until every tab closed).
+      const signedIn = useAuthStore.getState().isAuthenticated;
+      if (shouldAutoApplyUpdate({ onSiteHost: isSiteHost(window.location.hostname), signedIn })) {
+        void updateSW(true);
+        return;
+      }
       toast(
         (tst) => (
           <span className="flex items-center gap-3">
