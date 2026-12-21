@@ -1,4 +1,4 @@
-import { pushSupport, shouldShowOptIn, urlBase64ToUint8Array, OPT_IN_SNOOZE_MS } from '../push.logic';
+import { pushSupport, shouldShowOptIn, urlBase64ToUint8Array, OPT_IN_SNOOZE_MS, subscriptionOf } from '../push.logic';
 
 let passed = 0;
 function ok(cond: boolean, msg: string) {
@@ -32,4 +32,18 @@ ok(pushSupport({ serviceWorker: true, PushManager: true, Notification: { permiss
 ok(pushSupport({ serviceWorker: true, PushManager: true, Notification: { permission: 'denied' } }) === 'denied', 'blocked → denied');
 ok(pushSupport({ serviceWorker: true, Notification: { permission: 'default' } }) === 'unsupported', 'no PushManager (iPhone Safari tab) → unsupported');
 
-console.log(`push: ${passed} checks passed`);
+// subscriptionOf never throws (iPhone Safari < 16.4 has a service worker but no pushManager)
+async function asyncChecks() {
+  ok((await subscriptionOf(undefined)) === null, 'no registration → null');
+  ok((await subscriptionOf({} as ServiceWorkerRegistration)) === null, 'registration without pushManager → null');
+  const failing = { pushManager: { getSubscription: () => Promise.reject(new Error('boom')) } } as unknown as ServiceWorkerRegistration;
+  ok((await subscriptionOf(failing)) === null, 'getSubscription rejects → null');
+  const sub = { endpoint: 'x' } as PushSubscription;
+  const working = { pushManager: { getSubscription: () => Promise.resolve(sub) } } as unknown as ServiceWorkerRegistration;
+  ok((await subscriptionOf(working)) === sub, 'returns the subscription');
+}
+
+asyncChecks().then(() => console.log(`push: ${passed} checks passed`)).catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

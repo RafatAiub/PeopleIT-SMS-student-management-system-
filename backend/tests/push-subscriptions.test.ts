@@ -83,6 +83,31 @@ describe('/api/v1/push', () => {
     expect((await request(app).post('/api/v1/push/subscribe').set('Authorization', tok).send({ endpoint: ep('nokeys') })).status).toBe(422);
   });
 
+  it('accepts only real push services (FCM, Mozilla, Windows, Apple)', async () => {
+    const tok = `Bearer ${a.usersByRole.ADMIN.token}`;
+    const post = (endpoint: string) => request(app).post('/api/v1/push/subscribe').set('Authorization', tok).send({ endpoint, keys });
+    for (const bad of ['https://evil.test/x', 'https://fcm.googleapis.com.evil.test/x', 'https://169.254.169.254/latest', 'https://localhost/x']) {
+      expect((await post(bad)).status).toBe(422);
+    }
+    for (const ok of [
+      `https://updates.push.services.mozilla.com/wpush/v2/${Date.now()}`,
+      `https://wns2-par02p.notify.windows.com/w/?token=${Date.now()}`,
+      `https://web.push.apple.com/${Date.now()}`,
+    ]) {
+      expect((await post(ok)).status).toBe(204);
+    }
+  });
+
+  it('keeps at most 10 devices per user, dropping the least recently used', async () => {
+    const uid = a.usersByRole.ACCOUNTANT.userId;
+    const first = ep('cap-first');
+    await subscribe(a, 'ACCOUNTANT', first);
+    for (let i = 0; i < 11; i++) await subscribe(a, 'ACCOUNTANT', ep(`cap-${i}`));
+    const rows = await prisma.pushSubscription.findMany({ where: { userId: uid } });
+    expect(rows).toHaveLength(10);
+    expect(rows.find((r) => r.endpoint === first)).toBeUndefined();
+  });
+
   it('requires sign-in', async () => {
     expect((await request(app).post('/api/v1/push/subscribe').send({ endpoint: ep('anon'), keys })).status).toBe(401);
   });

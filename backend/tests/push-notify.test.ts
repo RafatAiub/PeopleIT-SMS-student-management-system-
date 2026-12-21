@@ -11,7 +11,7 @@ jest.mock('../src/queues/notificationQueue', () => ({
 import { enqueueNotification } from '../src/queues/notificationQueue';
 import { env } from '../src/config/env';
 import { notify } from '../src/modules/notifications/notifications.service';
-import { usersWithPush } from '../src/modules/push/push.service';
+import { usersWithPush, upsertSubscription, listForUser } from '../src/modules/push/push.service';
 import { createTestInstitution, cleanupInstitution, disconnectFixtures, prisma, type InstitutionFixture } from './helpers/fixtures';
 
 const enqueue = enqueueNotification as jest.Mock;
@@ -58,6 +58,30 @@ describe('notify() + push', () => {
       await prisma.user.update({ where: { id: uid }, data: { isActive: true, status: 'ACTIVE', deletedAt: null } });
     }
     expect((await usersWithPush(a.institutionId, [uid])).size).toBe(1);
+  });
+
+  it('a device whose sign-in was revoked or expired gets no push (lost phone, sign out everywhere)', async () => {
+    const uid = a.usersByRole.TEACHER.userId;
+    const fam = `fam-${Date.now()}`;
+    const rotated = `rot-${Date.now()}`;
+    await prisma.refreshToken.create({ data: { id: fam, familyId: fam, userId: uid, token: `t1-${fam}`, expiresAt: new Date(Date.now() + 86400000), isRevoked: true, rotatedAt: new Date() } });
+    await prisma.refreshToken.create({ data: { id: rotated, familyId: fam, userId: uid, token: `t2-${fam}`, expiresAt: new Date(Date.now() + 86400000) } });
+    const endpoint = `https://fcm.googleapis.com/fcm/send/session-${Date.now()}`;
+    // Subscribed with the rotated (current) session id; stored against the sign-in family.
+    await upsertSubscription(a.institutionId, uid, { endpoint, keys: { p256dh: 'p', auth: 'a' } }, 'jest', rotated);
+    expect((await prisma.pushSubscription.findUnique({ where: { endpoint } }))?.sessionFamilyId).toBe(fam);
+    expect((await usersWithPush(a.institutionId, [uid])).has(uid)).toBe(true);
+    expect(await listForUser(a.institutionId, uid)).toHaveLength(1);
+
+    await prisma.refreshToken.update({ where: { id: rotated }, data: { isRevoked: true } });
+    expect((await usersWithPush(a.institutionId, [uid])).has(uid)).toBe(false);
+    expect(await listForUser(a.institutionId, uid)).toHaveLength(0);
+
+    await prisma.refreshToken.update({ where: { id: rotated }, data: { isRevoked: false, expiresAt: new Date(Date.now() - 1000) } });
+    expect(await listForUser(a.institutionId, uid)).toHaveLength(0);
+
+    await prisma.pushSubscription.delete({ where: { endpoint } });
+    await prisma.refreshToken.deleteMany({ where: { familyId: fam } });
   });
 
   it('with push configured, queues PUSH only for the subscribed recipient', async () => {

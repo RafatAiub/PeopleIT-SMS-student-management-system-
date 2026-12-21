@@ -6551,8 +6551,13 @@ model PushSubscription {
   p256dh        String
   auth          String
   userAgent     String?
+  // RefreshToken.familyId of the sign-in that registered this device. Push goes
+  // only to devices whose sign-in is still live, so "sign out everywhere",
+  // revoking a lost phone's session or a password reset stop its pushes.
+  sessionFamilyId String?
   createdAt     DateTime    @default(now())
   lastUsedAt    DateTime?
 
   @@index([institutionId, userId])
+  @@index([sessionFamilyId])
 }

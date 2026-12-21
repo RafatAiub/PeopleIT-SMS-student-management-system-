@@ -15,6 +15,9 @@ import type { NotificationChannelAdapter, SendResult } from './channel.types';
 
 const BODY_MAX = 240;
 const TTL_SECONDS = 24 * 60 * 60;
+const SEND_TIMEOUT_MS = 10_000;
+// 404/410: gone. 401/403: the subscription no longer matches our VAPID keys. Retrying never helps.
+const DEAD_STATUSES = new Set([401, 403, 404, 410]);
 const URGENT_TYPES = new Set(['ABSENCE_ALERT', 'FEE_TRX_REJECTED']);
 
 let vapidSet = false;
@@ -55,7 +58,13 @@ export const pushChannel: NotificationChannelAdapter = {
       url: linkFrom(ctx.data),
       tag: ctx.dedupeKey ?? ctx.templateKey,
     });
-    const options = { TTL: TTL_SECONDS, urgency: URGENT_TYPES.has(ctx.templateKey) ? 'high' : 'normal' } as const;
+    // timeout: web-push has none by default, and one hanging push service would
+    // otherwise hold the notification worker (and every school's email/SMS) for minutes.
+    const options = {
+      TTL: TTL_SECONDS,
+      urgency: URGENT_TYPES.has(ctx.templateKey) ? 'high' : 'normal',
+      timeout: SEND_TIMEOUT_MS,
+    } as const;
 
     const delivered: string[] = [];
     let gone = 0;
@@ -67,7 +76,7 @@ export const pushChannel: NotificationChannelAdapter = {
           delivered.push(s.id);
         } catch (error) {
           const code = statusOf(error);
-          if (code === 404 || code === 410) {
+          if (code !== undefined && DEAD_STATUSES.has(code)) {
             gone++;
             await pushService.deleteByEndpoint(s.endpoint);
           } else {

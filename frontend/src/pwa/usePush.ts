@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { useModuleEnabled } from '@/hooks/useModules';
-import { pushSupport, urlBase64ToUint8Array, type PushSupport } from './push.logic';
+import { pushSupport, subscriptionOf, urlBase64ToUint8Array, type PushSupport } from './push.logic';
 import { fetchPushKey, saveSubscription, deleteSubscription } from './push.api';
 
 // =============================================================================
@@ -13,8 +13,8 @@ import { fetchPushKey, saveSubscription, deleteSubscription } from './push.api';
 
 async function currentSubscription(): Promise<PushSubscription | null> {
   if (!('serviceWorker' in navigator)) return null;
-  const reg = await navigator.serviceWorker.getRegistration();
-  return (await reg?.pushManager.getSubscription()) ?? null;
+  const reg = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+  return subscriptionOf(reg);
 }
 
 export function usePush() {
@@ -30,22 +30,23 @@ export function usePush() {
   });
 
   const [support, setSupport] = useState<PushSupport>(() => pushSupport());
+  const supported = support === 'supported';
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!eligible) return;
+    if (!eligible || !supported) return;
     let cancelled = false;
     void currentSubscription().then(async (sub) => {
       if (cancelled) return;
       setSubscribed(Boolean(sub));
       // Re-send on every sign-in so a device that moved to this user is theirs on the server too.
       if (sub) await saveSubscription(sub.toJSON()).catch(() => undefined);
-    });
+    }).catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [eligible, user?.id]);
+  }, [eligible, supported, user?.id]);
 
   const available = eligible && key.data?.enabled === true && Boolean(key.data.publicKey);
 

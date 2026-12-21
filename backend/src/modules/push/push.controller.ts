@@ -9,7 +9,7 @@ export function getPublicKey(_req: Request, res: Response): void {
 
 export async function subscribe(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    await pushService.upsertSubscription(req.tenantId!, req.user!.sub, req.body, req.get('user-agent'));
+    await pushService.upsertSubscription(req.tenantId!, req.user!.sub, req.body, req.get('user-agent'), req.user!.sessionId);
     res.status(204).end();
   } catch (error) {
     next(error);

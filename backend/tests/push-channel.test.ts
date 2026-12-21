@@ -86,6 +86,20 @@ describe('push channel adapter', () => {
     expect(del).toHaveBeenCalledTimes(2);
   });
 
+  it('every send has a 10 s timeout so one hanging push service cannot stall the queue', async () => {
+    list.mockResolvedValue([sub(1)]);
+    send.mockResolvedValue({ statusCode: 201 });
+    await pushChannel.send(to, msg, ctx);
+    expect(send.mock.calls[0][2]).toMatchObject({ timeout: 10000 });
+  });
+
+  it.each([401, 403])('a %i (keys changed / subscription invalid) deletes that device', async (code) => {
+    list.mockResolvedValue([sub(1)]);
+    send.mockRejectedValueOnce(gone(code));
+    expect(await pushChannel.send(to, msg, ctx)).toEqual({ ok: true, skipped: 'all push subscriptions expired' });
+    expect(del).toHaveBeenCalledWith('https://push.test/1');
+  });
+
   it('a temporary push-service error fails so the queue retries', async () => {
     list.mockResolvedValue([sub(1)]);
     send.mockRejectedValueOnce(gone(503));

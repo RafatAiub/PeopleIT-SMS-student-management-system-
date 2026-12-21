@@ -49,3 +49,15 @@ export function urlBase64ToUint8Array(base64: string): Uint8Array {
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
+
+/**
+ * This device's push subscription, or null. Never throws: iPhone Safari before
+ * 16.4 and old WebViews have a service worker registration without pushManager.
+ */
+export async function subscriptionOf(reg: ServiceWorkerRegistration | undefined | null): Promise<PushSubscription | null> {
+  try {
+    return (await reg?.pushManager?.getSubscription()) ?? null;
+  } catch {
+    return null;
+  }
+}

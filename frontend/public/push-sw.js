@@ -40,7 +40,12 @@ self.addEventListener('notificationclick', function (event) {
         var c = list[i];
         if (new URL(c.url).origin === self.location.origin && 'focus' in c) {
           return c.focus().then(function (w) {
-            return w && 'navigate' in w ? w.navigate(target.href) : w;
+            // navigate() rejects for a window this worker does not control yet
+            // (e.g. the first launch); open a new one instead.
+            if (!w || !('navigate' in w)) return self.clients.openWindow(target.href);
+            return w.navigate(target.href).catch(function () {
+              return self.clients.openWindow(target.href);
+            });
           });
         }
       }
