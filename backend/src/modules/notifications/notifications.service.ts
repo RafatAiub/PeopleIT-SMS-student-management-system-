@@ -6,6 +6,7 @@ import { NotificationType, NotificationQueryDtoType } from './notifications.dto'
 import { DEFAULT_TEMPLATES } from './templates.defaults';
 import { TemplateVars, renderTemplate } from './renderer';
 import { enqueueNotification } from '../../queues/notificationQueue';
+import { isPushConfigured, usersWithPush } from '../push/push.service';
 
 export interface NotifyInput {
   institutionId: string;
@@ -31,9 +32,9 @@ export interface NotifyInput {
  */
 export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> = {
   INVOICE_ISSUED: ['IN_APP', 'EMAIL'],
-  PAYMENT_RECEIVED: ['IN_APP', 'EMAIL'],
-  FEE_REMINDER: ['IN_APP', 'EMAIL', 'SMS'],
-  ABSENCE_ALERT: ['IN_APP', 'SMS'],
+  PAYMENT_RECEIVED: ['IN_APP', 'EMAIL', 'PUSH'],
+  FEE_REMINDER: ['IN_APP', 'EMAIL', 'SMS', 'PUSH'],
+  ABSENCE_ALERT: ['IN_APP', 'SMS', 'PUSH'],
   // Platform subscription billing — in-app + email, never SMS (recipients are
   // institute admins / super admins, and there is no billing phone on file).
   SUBSCRIPTION_ACTIVATED: ['IN_APP', 'EMAIL'],
@@ -50,18 +51,18 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   LEAD_SUBMITTED: ['IN_APP', 'EMAIL', 'SMS'],
   // Staff/teacher leave workflow
   LEAVE_REQUESTED: ['IN_APP', 'EMAIL'],
-  LEAVE_APPROVED: ['IN_APP', 'EMAIL'],
-  LEAVE_REJECTED: ['IN_APP', 'EMAIL'],
+  LEAVE_APPROVED: ['IN_APP', 'EMAIL', 'PUSH'],
+  LEAVE_REJECTED: ['IN_APP', 'EMAIL', 'PUSH'],
   // In-app only: an event can go to every student and guardian at once, and
   // a bulk email/SMS blast per event would be costly and noisy.
-  EVENT_PUBLISHED: ['IN_APP'],
+  EVENT_PUBLISHED: ['IN_APP', 'PUSH'],
   // Support tickets — requester + assigned staff.
   SUPPORT_TICKET_CREATED: ['IN_APP', 'EMAIL'],
   SUPPORT_TICKET_REPLIED: ['IN_APP', 'EMAIL'],
   SUPPORT_TICKET_STATUS_CHANGED: ['IN_APP', 'EMAIL'],
   // Academic results — every affected student + their guardians (bulk; see
   // PRIORITY_BY_TYPE in notifications/channels/email.channel.ts).
-  RESULTS_PUBLISHED: ['IN_APP', 'EMAIL'],
+  RESULTS_PUBLISHED: ['IN_APP', 'EMAIL', 'PUSH'],
   // Payroll — the staff member the payslip is about.
   PAYSLIP_ISSUED: ['IN_APP', 'EMAIL'],
   // Tenant data export — the admin who requested it.
@@ -78,18 +79,28 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   // T9 appointments. The service always passes explicit channels from the
   // school's Settings → Appointments toggles (SMS only to families).
   APPOINTMENT_BOOKED: ['IN_APP', 'EMAIL'],
-  APPOINTMENT_CONFIRMED: ['IN_APP', 'EMAIL', 'SMS'],
+  APPOINTMENT_CONFIRMED: ['IN_APP', 'EMAIL', 'SMS', 'PUSH'],
   APPOINTMENT_DECLINED: ['IN_APP', 'EMAIL', 'SMS'],
   APPOINTMENT_CANCELLED: ['IN_APP', 'EMAIL', 'SMS'],
-  APPOINTMENT_REMINDER: ['IN_APP', 'EMAIL', 'SMS'],
+  APPOINTMENT_REMINDER: ['IN_APP', 'EMAIL', 'SMS', 'PUSH'],
   // Track H: the parent must act (pay again or send the right TrxID), so it
   // goes out on every channel. EMAIL/SMS are queued and only leave when that
   // channel is configured for the deployment.
-  FEE_TRX_REJECTED: ['IN_APP', 'EMAIL', 'SMS'],
+  FEE_TRX_REJECTED: ['IN_APP', 'EMAIL', 'SMS', 'PUSH'],
   // B014/B107: direct messages ring the bell only. Chats are frequent, so an
   // email or SMS per message would be noisy and costly.
-  MESSAGE_RECEIVED: ['IN_APP'],
+  MESSAGE_RECEIVED: ['IN_APP', 'PUSH'],
 };
+
+/**
+ * Push is the phone copy of the in-app bell. Callers that pass their own
+ * channels (attendance alerts, results, appointments) list IN_APP but not
+ * PUSH, so for every type that pushes by default, PUSH follows IN_APP.
+ */
+export function withPush(type: NotificationType, channels: NotificationChannel[]): NotificationChannel[] {
+  if (!channels.includes('IN_APP') || channels.includes('PUSH')) return channels;
+  return DEFAULT_CHANNELS[type]?.includes('PUSH') ? [...channels, 'PUSH'] : channels;
+}
 
 /**
  * Deterministic idempotency key. Same event + same person + same channel +
@@ -180,7 +191,13 @@ export async function notify(input: NotifyInput): Promise<void> {
     return;
   }
 
-  const channels = input.channels ?? DEFAULT_CHANNELS[input.type] ?? ['IN_APP'];
+  const channels = withPush(input.type, input.channels ?? DEFAULT_CHANNELS[input.type] ?? ['IN_APP']);
+  // PUSH is queued only for people with a registered device: a school-wide
+  // event must not queue a push job (and its DB work) for every parent.
+  const pushUsers =
+    channels.includes('PUSH') && isPushConfigured()
+      ? await usersWithPush(input.institutionId, recipients)
+      : new Set<string>();
 
   // Fan out across every (recipient x channel) concurrently. Each unit is
   // independent (its own dedupeKey, its own delivery row), and the inline
@@ -195,8 +212,9 @@ export async function notify(input: NotifyInput): Promise<void> {
         input.type,
       );
 
+      const mine = channels.filter((c) => c !== 'PUSH' || pushUsers.has(recipientUserId));
       await Promise.all(
-        channels.map(async (channel) => {
+        mine.map(async (channel) => {
           const dedupeKey = buildDedupeKey(
             input.institutionId,
             input.type,

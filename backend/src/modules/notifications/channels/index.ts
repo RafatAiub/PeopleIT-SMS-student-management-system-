@@ -3,11 +3,13 @@ import { NotificationChannelAdapter } from './channel.types';
 import { inAppChannel } from './inApp.channel';
 import { emailChannel } from './email.channel';
 import { smsChannel } from './sms.channel';
+import { pushChannel } from './push.channel';
 
 const ADAPTERS: Partial<Record<NotificationChannel, NotificationChannelAdapter>> = {
   [NotificationChannel.IN_APP]: inAppChannel,
   [NotificationChannel.EMAIL]: emailChannel,
   [NotificationChannel.SMS]: smsChannel,
+  [NotificationChannel.PUSH]: pushChannel,
 };
 
 /**

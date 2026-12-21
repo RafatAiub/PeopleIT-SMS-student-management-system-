@@ -92,13 +92,16 @@ export const NotificationIdParamDto = z.object({
 export type NotificationQueryDtoType = z.infer<typeof NotificationQueryDto>;
 
 export const NotificationChannelEnum = z.enum(['IN_APP', 'EMAIL', 'SMS']);
+// Preferences also cover PUSH (mute push per event). Templates do not: push
+// reuses the IN_APP text, so a PUSH template could never be used.
+export const PreferenceChannelEnum = z.enum(['IN_APP', 'EMAIL', 'SMS', 'PUSH']);
 
 export const UpdatePreferencesDto = z.object({
   preferences: z
     .array(
       z.object({
         type: NotificationTypeEnum,
-        channel: NotificationChannelEnum,
+        channel: PreferenceChannelEnum,
         enabled: z.boolean(),
       }),
     )
