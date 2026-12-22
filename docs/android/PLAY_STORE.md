@@ -69,6 +69,10 @@ Upload key SHA-256 (public, already in `frontend/public/.well-known/assetlinks.j
 - **Phone screenshots (at least 2, 1080×1920):** sign-in, dashboard, attendance, fees/pay with bKash, parent portal, results. Take them in the app on a phone, or Chrome DevTools at 412×915 and scale up.
 - **Category:** Education. Contact email: your support email.
 
+## After the app is live on Play
+
+Paste the listing URL (`https://play.google.com/store/apps/details?id=com.peoplenit.sms`) into `PLAY_STORE_URL` in [frontend/src/lib/appLinks.ts](../../frontend/src/lib/appLinks.ts) and deploy the frontend. The front page then shows "Get the Android app on Google Play" in its closing panel.
+
 ## Shipping an update
 
 Most changes need **no** app update; deploy the website. For a new app version (new icon, name, colour, Android target):

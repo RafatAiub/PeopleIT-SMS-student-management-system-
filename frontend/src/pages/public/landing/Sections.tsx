@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpenText, HandCoins, HeartHandshake, Plus } from 'lucide-react';
+import { BookOpenText, HandCoins, HeartHandshake, Plus, Smartphone } from 'lucide-react';
 import { useT } from '@/i18n';
+import { PLAY_STORE_URL } from '@/lib/appLinks';
 import { C, EASE, Eyebrow, Phone, PrimaryButton, Reveal, SecondaryButton, SectionHead, Shot, useType } from './kit';
 
 // ── Parents and Madrasa, side by side ───────────────────────────────────────
@@ -113,6 +114,7 @@ const FAQ = [
   { q: 'What can the AI do, and what does it cost?', a: 'It flags students who may need help, drafts messages and report-card comments, forecasts admissions and answers questions from your own knowledge base. Each AI task can be switched on or off, with a monthly limit you set.' },
   { q: 'Can we run our school website from it?', a: 'Yes. Build pages, publish notices, results and admission circulars, connect your own domain, and add a shop or online courses if you need them.' },
   { q: 'Can teachers use it on a phone?', a: 'Yes. Attendance, marks and Hifz lessons all work on a mobile browser.' },
+  { q: 'Is there a phone app with alerts?', a: 'Yes. Install PeopleNIT on an Android phone and parents, teachers and staff get free alerts for absence, fees, results and notices, with no SMS cost. It works on iPhone and computers too.' },
   { q: 'Is our data kept separate from other schools?', a: "Yes. Each institution's data is kept separate, and staff only see what their role allows." },
 ];
 
@@ -186,6 +188,18 @@ export function ClosingCta() {
             <PrimaryButton to="/request-demo" tone="brand" withArrow>{t('Book a demo')}</PrimaryButton>
             <SecondaryButton to="/login" dark>{t('Sign in')}</SecondaryButton>
           </div>
+          {PLAY_STORE_URL && (
+            <a
+              href={PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-[15px] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded"
+              style={{ color: C.darkText2 }}
+            >
+              <Smartphone className="w-4 h-4" aria-hidden />
+              {t('Get the Android app on Google Play')}
+            </a>
+          )}
         </div>
       </Reveal>
     </section>

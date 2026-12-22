@@ -57,6 +57,9 @@ export function registerServiceWorker(): void {
       );
     },
     onOfflineReady() {
+      // Signed-out visitors (front page, sign-in, school websites) don't need it:
+      // it covered the headline for every first visit on a phone.
+      if (!useAuthStore.getState().isAuthenticated) return;
       toast.success(translate('PeopleNIT is ready to work offline'), { id: 'sw-offline-ready' });
     },
   });

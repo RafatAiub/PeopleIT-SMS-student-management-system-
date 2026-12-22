@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarClock, Clock } from 'lucide-react';
 import apiClient from '../../api/client';
+import { useAuthStore } from '@/store/authStore';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
@@ -15,16 +16,20 @@ interface Slot {
 }
 
 const TeacherTimetable = () => {
+  const me = useAuthStore((s) => s.user);
+  // A teacher can't list other staff (/users is admin-only), so they see their own timetable.
+  const isTeacher = me?.role === 'TEACHER';
   const [teachers, setTeachers] = useState<{ id: string; firstName: string; lastName: string }[]>([]);
-  const [teacherUserId, setTeacherUserId] = useState('');
+  const [teacherUserId, setTeacherUserId] = useState(isTeacher ? me!.id : '');
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (isTeacher) return;
     apiClient.get('/users', { params: { role: 'TEACHER', pageSize: 200 } })
       .then((res) => setTeachers((res.data.data || []).map((u: any) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName }))))
       .catch((e) => console.error(e));
-  }, []);
+  }, [isTeacher]);
 
   useEffect(() => {
     if (!teacherUserId) { setSlots([]); return; }
@@ -50,13 +55,15 @@ const TeacherTimetable = () => {
       </div>
 
       <div className="glass-card p-6 rounded-2xl">
-        <div className="max-w-xs mb-6">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Teacher</label>
-          <select value={teacherUserId} onChange={(e) => setTeacherUserId(e.target.value)} className="input-field">
-            <option value="">-- Select Teacher --</option>
-            {teachers.map((t) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}
-          </select>
-        </div>
+        {!isTeacher && (
+          <div className="max-w-xs mb-6">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Teacher</label>
+            <select value={teacherUserId} onChange={(e) => setTeacherUserId(e.target.value)} className="input-field">
+              <option value="">-- Select Teacher --</option>
+              {teachers.map((t) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}
+            </select>
+          </div>
+        )}
 
         {loading ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>

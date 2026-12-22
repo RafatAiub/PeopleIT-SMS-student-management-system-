@@ -57,6 +57,7 @@ export const BdStudentFields: React.FC<Props> = ({ values, onChange, errors, set
 
   const text = (name: keyof BdStudentValues, label: string, extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {}) => (
     <Input
+      key={name}
       label={t(label)}
       name={name}
       value={values[name]}

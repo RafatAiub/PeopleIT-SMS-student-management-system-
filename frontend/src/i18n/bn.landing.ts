@@ -452,4 +452,8 @@ export const bnLanding: Record<string, string> = {
   'per month': 'প্রতি মাসে',
   'First month free on any paid plan': 'যেকোনো পেইড প্ল্যানে প্রথম মাস ফ্রি',
   'Ask on WhatsApp': 'হোয়াটসঅ্যাপে জিজ্ঞেস করুন',
+  'Is there a phone app with alerts?': 'অ্যালার্টসহ কোনো ফোন অ্যাপ আছে কি?',
+  'Yes. Install PeopleNIT on an Android phone and parents, teachers and staff get free alerts for absence, fees, results and notices, with no SMS cost. It works on iPhone and computers too.':
+    'হ্যাঁ। অ্যান্ড্রয়েড ফোনে PeopleNIT ইনস্টল করলে অভিভাবক, শিক্ষক ও স্টাফরা অনুপস্থিতি, ফি, ফলাফল ও নোটিশের অ্যালার্ট বিনামূল্যে পাবেন — কোনো এসএমএস খরচ ছাড়াই। আইফোন ও কম্পিউটারেও চলে।',
+  'Get the Android app on Google Play': 'গুগল প্লে থেকে অ্যান্ড্রয়েড অ্যাপ নিন',
 };
