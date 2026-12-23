@@ -48,10 +48,12 @@ To find the code for any feature, see [CODEMAP.md](CODEMAP.md). For the history 
 | Admit cards (2/4 per A4, English/Bangla/both, routine, QR, unpaid-fee block) and seat plan (rooms, auto-seat by roll or mixed classes, move/swap, room and door sheets); module `admit_cards`, permission `admitCards`, migration `20261221130000_admit_card_seat_plan` (merge `f61fd63`, live 2026-12-21) | Gap F | [features/F-admit-cards-seat-plans.md](features/F-admit-cards-seat-plans.md) |
 | Coaching mode (module `coaching`, off by default; on for the coaching quick-start template): batches with seat limits, many batches per student, one-time/instalment course fees through the normal invoice engine, enrol from a CRM lead, opt-in instalment SMS reminders, tutor pay report; migration `20261221150000_coaching_mode` (merge `f5e0559`, live 2026-12-21). Deferred: lead SMS follow-up, branch scoping, tutor pay → payroll, per-batch attendance | Gap B | [features/coaching-mode.md](features/coaching-mode.md) |
 | Receipt screenshot on parent TrxID payments + TrxID format warning for staff (bKash/Nagad/Rocket), also on platform billing; migration `20261223130000_trx_receipt` (merge `9b78c78`, not yet released) | Wave 2026-12-23 | [features/trx-receipt.md](features/trx-receipt.md) |
+| AI fee recovery: one SMS draft per overdue family, staff approve and send, shared 7-day reminder gap, Today card; migration `20261223131000_ai_fee_recovery` (not yet released) | Wave 2026-12-23 | [features/ai-fee-recovery.md](features/ai-fee-recovery.md) |
+| Event RSVP (Going/Maybe/Not going + headcount, deadline, capacity) and volunteer slots, staff list/CSV/reminder; migration `20261223134000_event_rsvp` (merge `e2da521`, not yet released) | Wave 2026-12-23 | [features/event-rsvp.md](features/event-rsvp.md) |
 
 ## In progress
 
-- **Next features wave (2026-12-23):** plan [superpowers/plans/2026-12-23-next-features-wave.md](superpowers/plans/2026-12-23-next-features-wave.md). Merged: trx-receipt. Building: ai-fee-recovery, event-rsvp. Then security fixes S1–S8 ([plans/AUDIT_2026-12-23.md](plans/AUDIT_2026-12-23.md)), tutor payouts, class discussions, report builder, school groups.
+- **Next features wave (2026-12-23):** plan [superpowers/plans/2026-12-23-next-features-wave.md](superpowers/plans/2026-12-23-next-features-wave.md). Merged: trx-receipt, ai-fee-recovery, event-rsvp. Building: security fixes S1–S8 ([plans/AUDIT_2026-12-23.md](plans/AUDIT_2026-12-23.md)), tutor payouts, class discussions, report builder, school groups.
 
 Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tracks run one at a time (the owner's PC is slow), Next: the L UI pass (D, G, L strings and E merged 2026-12-13).
 

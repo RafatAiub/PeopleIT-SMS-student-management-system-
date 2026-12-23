@@ -723,6 +723,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Tests:** [ai-logic.test.ts](../backend/tests/ai-logic.test.ts)
 - **Note:** Generated comments are drafts until a human approves them.
 
+### AI fee recovery (one SMS draft per overdue family, staff approve and send)
+
+- **App URL:** /ai/fee-recovery; Today card "Chase overdue fees"
+- **API:** `/api/v1/ai/fee-recovery` (GET, /card, /prepare, /approve, /:id/reject, /settings)
+- **Backend:** [feeRecovery.logic.ts](../backend/src/modules/ai/feeRecovery.logic.ts), [feeRecovery.service.ts](../backend/src/modules/ai/feeRecovery.service.ts), [feeRecovery.scheduler.ts](../backend/src/modules/ai/feeRecovery.scheduler.ts); sender `sendOneReminder` / shared gap in [fee-dues/reminders.service.ts](../backend/src/modules/fee-dues/reminders.service.ts); coaching uses the same gap in [coaching.reminders.ts](../backend/src/modules/coaching/coaching.reminders.ts)
+- **Frontend:** [pages/ai/FeeRecoveryPage.tsx](../frontend/src/pages/ai/FeeRecoveryPage.tsx), [feeRecovery.api.ts](../frontend/src/pages/ai/feeRecovery.api.ts), [pages/today/FeeRecoveryTodayCard.tsx](../frontend/src/pages/today/FeeRecoveryTodayCard.tsx); Bangla in [bn.feeRecovery.ts](../frontend/src/i18n/bn.feeRecovery.ts)
+- **DB models:** `AiDraft` (feature `fee_recovery`, `sendError`, `meta`), `AiSettings.feeRecovery`, `StudentFeeStatus.lastRemindedAt`
+- **Permission key:** `aiFeeRecovery`; plan feature `ai`
+- **Tests:** [ai-fee-recovery-logic.test.ts](../backend/tests/ai-fee-recovery-logic.test.ts), [ai-fee-recovery.test.ts](../backend/tests/ai-fee-recovery.test.ts), [coaching-reminders.test.ts](../backend/tests/coaching-reminders.test.ts)
+- **Feature doc:** [features/ai-fee-recovery.md](features/ai-fee-recovery.md)
+
 ### AI knowledge base, guardian chat and public admission assistant
 
 - **App URL:** /ai/knowledge, /ai/assistant, /admission-assistant/:slug
@@ -1217,10 +1228,11 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **App URL:** /events
 - **API:** `/api/v1/events`
 - **Backend:** [backend/src/modules/events/](../backend/src/modules/events): [event.routes.ts](../backend/src/modules/events/event.routes.ts), [event.service.ts](../backend/src/modules/events/event.service.ts), [event.controller.ts](../backend/src/modules/events/event.controller.ts), [event.repository.ts](../backend/src/modules/events/event.repository.ts)
+- **RSVP + volunteers:** [rsvp.service.ts](../backend/src/modules/events/rsvp.service.ts), [rsvp.controller.ts](../backend/src/modules/events/rsvp.controller.ts), [rsvp.dto.ts](../backend/src/modules/events/rsvp.dto.ts); [RsvpPanel.tsx](../frontend/src/pages/events/RsvpPanel.tsx), [RsvpManagePanel.tsx](../frontend/src/pages/events/RsvpManagePanel.tsx); Bangla in [bn.eventRsvp.ts](../frontend/src/i18n/bn.eventRsvp.ts); doc [features/event-rsvp.md](features/event-rsvp.md)
 - **Frontend:** [pages/events/Events.tsx](../frontend/src/pages/events/Events.tsx), [pages/events/EventMonthCalendar.tsx](../frontend/src/pages/events/EventMonthCalendar.tsx), [api/event.api.ts](../frontend/src/api/event.api.ts)
-- **DB models:** `Event`
+- **DB models:** `Event` (`rsvpEnabled`, `rsvpDeadline`, `capacity`), `EventRsvp`, `EventVolunteerSlot`, `EventVolunteerSignup`
 - **Permission key:** `events`
-- **Tests:** [session-year-events.test.ts](../backend/tests/session-year-events.test.ts)
+- **Tests:** [session-year-events.test.ts](../backend/tests/session-year-events.test.ts), [event-rsvp.test.ts](../backend/tests/event-rsvp.test.ts)
 - **Note:** Files are named event.* (singular), not events.*.
 
 ### Website builder: site settings, pages, page editor, media, blog posts, forms, navigation, design
