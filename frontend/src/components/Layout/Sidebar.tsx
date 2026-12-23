@@ -604,7 +604,7 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
                 People<span className="text-brand-400">NIT</span>
               </span>
               <span className="text-[11px] truncate block max-w-42 mt-1" style={{ color: 'var(--fg-sidebar-muted)' }}>
-                {showInstitutionBranding ? (institutionName || user?.institutionName || 'School Management') : 'Platform Administration'}
+                {showInstitutionBranding ? (institutionName || user?.institutionName || 'School Management') : t('Platform Administration')}
               </span>
             </div>
           )}

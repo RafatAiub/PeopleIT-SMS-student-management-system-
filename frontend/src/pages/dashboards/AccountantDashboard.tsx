@@ -11,6 +11,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader, StatCard, ErrorState, Button } from '../../components/ui';
 import { formatCurrency, formatDate } from '../../i18n';
+import { useT } from '@/i18n';
 
 interface AdminOverview {
   counts: { totalStudents: number };
@@ -18,6 +19,7 @@ interface AdminOverview {
 }
 
 export const AccountantDashboard: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
@@ -41,25 +43,25 @@ export const AccountantDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${user?.firstName ?? ''}`} description="Fee collections, dues, and outstanding invoices for your institution." />
+      <PageHeader title={t('Welcome, {name}', { name: user?.firstName ?? '' })} description={t('Fee collections, dues, and outstanding invoices for your institution.')} />
 
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Collected" value={formatCurrency(overview?.fees.collected ?? 0)} icon={<CircleDollarSign />} tone="success" hint="Total collected" />
-        <StatCard label="Upcoming Dues" value={formatCurrency(overview?.fees.upcomingDues ?? 0)} icon={<Receipt />} tone="warning" hint="Not yet due" />
-        <StatCard label="Overdue" value={formatCurrency(overview?.fees.overdue ?? 0)} icon={<TrendingUp />} tone="danger" hint="Past due date" />
-        <StatCard label="Total Students" value={overview?.counts.totalStudents ?? 0} icon={<Users />} tone="primary" hint="Billable population" />
+        <StatCard label="Collected" value={formatCurrency(overview?.fees.collected ?? 0)} icon={<CircleDollarSign />} tone="success" hint={t('Total collected')} />
+        <StatCard label={t('Upcoming Dues')} value={formatCurrency(overview?.fees.upcomingDues ?? 0)} icon={<Receipt />} tone="warning" hint={t('Not yet due')} />
+        <StatCard label="Overdue" value={formatCurrency(overview?.fees.overdue ?? 0)} icon={<TrendingUp />} tone="danger" hint={t('Past due date')} />
+        <StatCard label={t('Total Students')} value={overview?.counts.totalStudents ?? 0} icon={<Users />} tone="primary" hint={t('Billable population')} />
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button leftIcon={<FileBarChart className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/reports')}>Open Reports</Button>
-        <Button leftIcon={<Users className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/hr')}>Open HR</Button>
-        <Button leftIcon={<Receipt className="w-4 h-4" />} onClick={() => navigate('/fees')}>Manage Invoices</Button>
+        <Button leftIcon={<FileBarChart className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/reports')}>{t('Open Reports')}</Button>
+        <Button leftIcon={<Users className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/hr')}>{t('Open HR')}</Button>
+        <Button leftIcon={<Receipt className="w-4 h-4" />} onClick={() => navigate('/fees')}>{t('Manage Invoices')}</Button>
       </div>
 
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Recent Unpaid Invoices</h3>
-          <button onClick={() => navigate('/fees')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View All</button>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('Recent Unpaid Invoices')}</h3>
+          <button onClick={() => navigate('/fees')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">{t('View All')}</button>
         </div>
         {unpaidInvoicesQuery.isLoading ? (
           <div className="text-sm text-slate-400">Loading…</div>

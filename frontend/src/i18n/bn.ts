@@ -34,6 +34,7 @@ import { bnTutorPayouts } from './bn.tutorPayouts'; // tutor-payouts
 import { bnClassDiscussions } from './bn.classDiscussions'; // class-discussions
 import { bnReportBuilder } from './bn.reportBuilder'; // report-builder
 import { bnSchoolGroups } from './bn.schoolGroups'; // school-groups
+import { bnAudit } from './bn.bnAudit'; // 2026-12-23 Bangla-mode audit
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -4126,5 +4127,6 @@ export const bn: Record<string, string> = {
   '{n} expenses waiting for approval': '{n}টি ব্যয় অনুমোদনের অপেক্ষায়',
   'Mobile wallet': 'মোবাইল ওয়ালেট',
   ...bnUiPass, // Track L UI/UX pass
+  ...bnAudit, // 2026-12-23 Bangla-mode audit
   ...bnMissing, // Track L missing strings (keep last)
 };

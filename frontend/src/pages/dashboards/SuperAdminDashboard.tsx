@@ -276,8 +276,8 @@ export const SuperAdminDashboard: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
-        title="SaaS Super Admin Control Center"
-        description="Platform administration, multi-tenant monitoring, customer support access, and security controls."
+        title={t('SaaS Super Admin Control Center')}
+        description={t('Platform administration, multi-tenant monitoring, customer support access, and security controls.')}
         actions={
           <>
             <Button id="support-access-btn" variant="secondary" leftIcon={<LifeBuoy className="w-4 h-4" />} onClick={() => navigate('/super-admin/support-access')}>
@@ -300,10 +300,10 @@ export const SuperAdminDashboard: React.FC = () => {
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Institutions" value={metrics.totalInstitutions} icon={<Building2 />} tone="primary" hint={`${metrics.activeInstitutions} active / ${metrics.suspendedInstitutions} suspended`} />
-        <StatCard label="Global Users" value={metrics.totalUsers} icon={<Users />} tone="info" hint="Platform accounts" />
-        <StatCard label="Total Students" value={metrics.totalStudents} icon={<GraduationCap />} tone="success" hint="Enrolled learners" />
-        <StatCard label="Recent Registrations" value={metrics.recentRegistrations} icon={<Activity />} tone="accent" hint="Last 30 days" />
+        <StatCard label={t('Total Institutions')} value={metrics.totalInstitutions} icon={<Building2 />} tone="primary" hint={t('{active} active / {suspended} suspended', { active: metrics.activeInstitutions, suspended: metrics.suspendedInstitutions })} />
+        <StatCard label={t('Global Users')} value={metrics.totalUsers} icon={<Users />} tone="info" hint={t('Platform accounts')} />
+        <StatCard label={t('Total Students')} value={metrics.totalStudents} icon={<GraduationCap />} tone="success" hint={t('Enrolled learners')} />
+        <StatCard label={t('Recent Registrations')} value={metrics.recentRegistrations} icon={<Activity />} tone="accent" hint={t('Last 30 days')} />
       </div>
 
       <PendingVerificationsCard onOpen={() => navigate('/super-admin/billing?tab=verifications')} />
@@ -311,7 +311,7 @@ export const SuperAdminDashboard: React.FC = () => {
       <div className="glass-card p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            Managed Institutions
+            {t('Managed Institutions')}
             <Badge variant="neutral">Total: {paginationMeta.total}</Badge>
           </h3>
         </div>
@@ -334,7 +334,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 onChange={(e) => { setStatusFilter(e.target.value as any); setPage(1); }}
                 className="input-field text-xs py-2 w-32"
               >
-                <option value="ALL">All Statuses</option>
+                <option value="ALL">{t('All Statuses')}</option>
                 <option value="ACTIVE">Active</option>
                 <option value="SUSPENDED">Suspended</option>
               </select>
@@ -345,7 +345,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   onChange={(e) => { setHideTest(e.target.checked); setPage(1); }}
                   className="w-3.5 h-3.5 text-blue-600 rounded-sm"
                 />
-                <span>Hide Demo/Test</span>
+                <span>{t('Hide Demo/Test')}</span>
               </label>
             </div>
           }
@@ -402,17 +402,17 @@ export const SuperAdminDashboard: React.FC = () => {
             <p className="text-xs text-slate-500 font-mono">{selectedInst.name} ({selectedInst.slug})</p>
           </div>
           <form onSubmit={handleEditAdmin} className="space-y-4">
-            <Input label="Institution Name" value={editFormData.institutionName} error={editErrors.institutionName}
+            <Input label={t('Institution Name')} value={editFormData.institutionName} error={editErrors.institutionName}
               onChange={(e) => setEditFormData({ ...editFormData, institutionName: e.target.value })} />
             <div className="grid grid-cols-2 gap-4">
-              <Input label="First Name" value={editFormData.adminFirstName} error={editErrors.adminFirstName}
+              <Input label={t('First Name')} value={editFormData.adminFirstName} error={editErrors.adminFirstName}
                 onChange={(e) => setEditFormData({ ...editFormData, adminFirstName: e.target.value })} />
-              <Input label="Last Name" value={editFormData.adminLastName} error={editErrors.adminLastName}
+              <Input label={t('Last Name')} value={editFormData.adminLastName} error={editErrors.adminLastName}
                 onChange={(e) => setEditFormData({ ...editFormData, adminLastName: e.target.value })} />
             </div>
             <Input label="Email Address" type="email" leftIcon={<Mail className="w-4 h-4" />} value={editFormData.adminEmail} error={editErrors.adminEmail}
               onChange={(e) => setEditFormData({ ...editFormData, adminEmail: e.target.value })} />
-            <Input label="Phone Number" leftIcon={<Phone className="w-4 h-4" />} value={editFormData.phone} error={editErrors.phone}
+            <Input label={t('Phone Number')} leftIcon={<Phone className="w-4 h-4" />} value={editFormData.phone} error={editErrors.phone}
               onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })} />
 
             <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/5 rounded-2xl space-y-3">

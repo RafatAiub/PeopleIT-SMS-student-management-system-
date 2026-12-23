@@ -204,7 +204,7 @@ const GuardianDashboard: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Hello, {user?.firstName || 'Guardian'}</h2>
-        <p className="text-slate-600 dark:text-slate-400 mt-1.5 text-lg">Here is what's happening with your family today.</p>
+        <p className="text-slate-600 dark:text-slate-400 mt-1.5 text-lg">{t("Here is what's happening with your family today.")}</p>
       </div>
 
       {childDataLoading ? (
@@ -220,10 +220,10 @@ const GuardianDashboard: React.FC = () => {
             helpText={totalFeesDue > 0 ? t('All unpaid invoices of this child. Family total is on My family.') : t('Nothing owed')}
           />
           <StatTile
-            label="Library Books"
+            label={t('Library Books')}
             value={libraryIssues.length === 0 ? 'None' : `${libraryIssues.length}`}
             status={libraryStatus}
-            helpText={overdueBooks.length > 0 ? `${overdueBooks.length} overdue` : 'Currently borrowed'}
+            helpText={overdueBooks.length > 0 ? `${overdueBooks.length} overdue` : t('Currently borrowed')}
           />
           <StatTile label={t('Notices')} value={`${notices.length}`} status="info" helpText={t('Active notices from the school')} />
         </div>
@@ -268,7 +268,7 @@ const GuardianDashboard: React.FC = () => {
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">Announcements</h3>
             </div>
             <Link to="/notices" className="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline px-3 py-1.5 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-500/10">
-              View all
+              {t('View all')}
             </Link>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-white/5">
@@ -336,13 +336,13 @@ const GuardianDashboard: React.FC = () => {
           <div className="glass-card overflow-hidden">
             <div className="p-6 border-b border-slate-200 dark:border-white/5 flex items-center gap-2.5">
               <Receipt className="w-6 h-6 text-primary-500" />
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Fees & Payments</h3>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('Fees & Payments')}</h3>
             </div>
             <div className="p-6">
               {invoicesQuery.isError ? (
                 <ErrorState compact onRetry={() => invoicesQuery.refetch()} />
               ) : invoices.length === 0 ? (
-                <EmptyState title="No invoices" description="No fee invoices for this child yet." icon={<Receipt className="w-8 h-8 text-slate-400" />} />
+                <EmptyState title={t('No invoices')} description={t('No fee invoices for this child yet.')} icon={<Receipt className="w-8 h-8 text-slate-400" />} />
               ) : (
                 <div className="space-y-4">
                   {invoices.map((inv: any) => (
@@ -369,17 +369,17 @@ const GuardianDashboard: React.FC = () => {
               {attendanceQuery.isError ? (
                 <ErrorState compact onRetry={() => attendanceQuery.refetch()} />
               ) : !attendance ? (
-                <EmptyState title="No attendance data" description="No attendance records yet." icon={<UserCheck className="w-8 h-8 text-slate-400" />} />
+                <EmptyState title={t('No attendance data')} description={t('No attendance records yet.')} icon={<UserCheck className="w-8 h-8 text-slate-400" />} />
               ) : (
                 <>
                   <div className="grid grid-cols-2 gap-4 text-base">
                     <div>
                       <p className="text-3xl font-black text-slate-900 dark:text-white">{attendance.statistics?.attendancePercentage ?? 0}%</p>
-                      <p className="text-sm text-slate-500 mt-1">Attendance rate</p>
+                      <p className="text-sm text-slate-500 mt-1">{t('Attendance rate')}</p>
                     </div>
                     <div>
                       <p className="text-3xl font-black text-red-500">{attendance.statistics?.absent ?? 0}</p>
-                      <p className="text-sm text-slate-500 mt-1">Days absent</p>
+                      <p className="text-sm text-slate-500 mt-1">{t('Days absent')}</p>
                     </div>
                     {attendance.finesDue > 0 && (
                       <div className="col-span-2 text-sm text-red-500 font-semibold">{formatCurrency(attendance.finesDue)} in absence fines due</div>
@@ -421,7 +421,7 @@ const GuardianDashboard: React.FC = () => {
           <div className="glass-card overflow-hidden">
             <div className="p-6 border-b border-slate-200 dark:border-white/5 flex items-center gap-2.5">
               <Library className="w-6 h-6 text-rose-500" />
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Library Books</h3>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('Library Books')}</h3>
             </div>
             <div className="p-6">
               {libraryQuery.isError ? (
@@ -448,7 +448,7 @@ const GuardianDashboard: React.FC = () => {
           <div className="glass-card overflow-hidden lg:col-span-2">
             <div className="p-6 border-b border-slate-200 dark:border-white/5 flex items-center gap-2.5">
               <FileText className="w-6 h-6 text-violet-500" />
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Exam Results</h3>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('Exam Results')}</h3>
             </div>
             <div className="p-6">
               {examsQuery.isError ? (

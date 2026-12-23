@@ -90,7 +90,7 @@ const StudentDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Hi, ${user?.firstName ?? ''}`}
+        title={t('Hi, {name}', { name: user?.firstName ?? '' })}
         description={`${profile?.class?.name ?? ''}${profile?.section?.name ? ` - ${profile.section.name}` : ''}${profile?.studentId ? ` · ID: ${profile.studentId}` : ''}`}
       />
 
@@ -101,24 +101,24 @@ const StudentDashboard: React.FC = () => {
           icon={<UserCheck />}
           tone={attendance && (attendance.statistics?.attendancePercentage ?? 100) < 75 ? 'danger' : 'success'}
           to="/attendance"
-          hint="This term"
+          hint={t('This term')}
         />
         <StatCard
-          label="Fees Due"
-          value={invoicesQuery.isError ? '—' : (totalDue > 0 ? formatCurrency(totalDue) : 'All Paid')}
+          label={t('Fees Due')}
+          value={invoicesQuery.isError ? '—' : (totalDue > 0 ? formatCurrency(totalDue) : t('All Paid'))}
           icon={<Receipt />}
           tone={totalDue > 0 ? 'warning' : 'success'}
           to="/fees"
         />
         <StatCard
-          label="My Assignments"
+          label={t('My Assignments')}
           value={assignmentsQuery.isError ? '—' : assignments.length}
           icon={<ClipboardList />}
           tone="info"
           to="/lecture"
         />
         <StatCard
-          label="Library Books"
+          label={t('Library Books')}
           value={libraryQuery.isError ? '—' : libraryIssues.length}
           icon={<Library />}
           tone="neutral"
@@ -140,7 +140,7 @@ const StudentDashboard: React.FC = () => {
             {attendanceQuery.isError ? (
               <ErrorState compact onRetry={() => attendanceQuery.refetch()} />
             ) : heatmapDays.length === 0 ? (
-              <EmptyState title="No attendance data" description="No attendance records yet." icon={<UserCheck className="w-8 h-8 text-slate-400" />} />
+              <EmptyState title={t('No attendance data')} description={t('No attendance records yet.')} icon={<UserCheck className="w-8 h-8 text-slate-400" />} />
             ) : (
               <AttendanceHeatmap days={heatmapDays} title="My attendance" />
             )}
@@ -151,11 +151,11 @@ const StudentDashboard: React.FC = () => {
         <div className="glass-card overflow-hidden">
           <div className="p-6 border-b border-slate-200 dark:border-white/5 flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-violet-500" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Exam Results</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('Exam Results')}</h3>
           </div>
           <div className="p-6">
             <button onClick={() => navigate('/results')} className="text-sm font-semibold text-primary-600 dark:text-primary-400 hover:underline">
-              View my exam results and report cards →
+              {t('View my exam results and report cards →')}
             </button>
           </div>
         </div>
@@ -165,9 +165,9 @@ const StudentDashboard: React.FC = () => {
           <div className="p-6 border-b border-slate-200 dark:border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <ClipboardList className="w-5 h-5 text-blue-500" />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">My Assignments</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('My Assignments')}</h3>
             </div>
-            <button onClick={() => navigate('/lecture')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View All</button>
+            <button onClick={() => navigate('/lecture')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">{t('View All')}</button>
           </div>
           <div className="p-6">
             {assignmentsQuery.isError ? (
@@ -191,13 +191,13 @@ const StudentDashboard: React.FC = () => {
         <div className="glass-card overflow-hidden">
           <div className="p-6 border-b border-slate-200 dark:border-white/5 flex items-center gap-2.5">
             <Receipt className="w-5 h-5 text-primary-500" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Fees & Payments</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('Fees & Payments')}</h3>
           </div>
           <div className="p-6">
             {invoicesQuery.isError ? (
               <ErrorState compact onRetry={() => invoicesQuery.refetch()} />
             ) : invoices.length === 0 ? (
-              <EmptyState title="No invoices" description="No fee invoices yet." icon={<Receipt className="w-8 h-8 text-slate-400" />} />
+              <EmptyState title={t('No invoices')} description="No fee invoices yet." icon={<Receipt className="w-8 h-8 text-slate-400" />} />
             ) : (
               <div className="space-y-3">
                 {invoices.slice(0, 5).map((inv: any) => (
@@ -241,7 +241,7 @@ const StudentDashboard: React.FC = () => {
               <Megaphone className="w-5 h-5 text-amber-500" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Notices</h3>
             </div>
-            <button onClick={() => navigate('/notices')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View All</button>
+            <button onClick={() => navigate('/notices')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">{t('View All')}</button>
           </div>
           <div className="p-6">
             {noticesQuery.isError ? (

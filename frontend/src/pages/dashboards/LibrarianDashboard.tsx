@@ -9,8 +9,10 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader, StatCard, ErrorState, Button } from '../../components/ui';
 import { formatDate } from '../../i18n';
+import { useT } from '@/i18n';
 
 export const LibrarianDashboard: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
@@ -43,12 +45,12 @@ export const LibrarianDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${user?.firstName ?? ''}`} description="Library catalog and book issue status for your institution." />
+      <PageHeader title={t('Welcome, {name}', { name: user?.firstName ?? '' })} description={t('Library catalog and book issue status for your institution.')} />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <StatCard label="Books in Catalog" value={booksTotal} icon={<BookOpen />} tone="primary" hint="Total titles" />
         <StatCard label="Currently Issued" value={issuedTotal} icon={<Library />} tone="info" hint="Checked out" />
-        <StatCard label="Overdue" value={overdueTotal} icon={<AlertTriangle />} tone="danger" hint="Past due date" />
+        <StatCard label="Overdue" value={overdueTotal} icon={<AlertTriangle />} tone="danger" hint={t('Past due date')} />
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -59,7 +61,7 @@ export const LibrarianDashboard: React.FC = () => {
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Recently Issued Books</h3>
-          <button onClick={() => navigate('/library')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View All</button>
+          <button onClick={() => navigate('/library')} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">{t('View All')}</button>
         </div>
         {issuedList.length === 0 ? (
           <EmptyState title="No books currently issued" description="Issued books will appear here." icon={<Library className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />

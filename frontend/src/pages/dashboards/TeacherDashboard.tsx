@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/authStore';
 import { DashboardSkeleton } from '../../components/common/DashboardSkeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader, StatCard, ErrorState, Button, AiGeneratedNotice, IncompleteNotice } from '../../components/ui';
+import { useT } from '@/i18n';
 
 interface TeacherSection {
   id: string;
@@ -15,6 +16,7 @@ interface TeacherSection {
 }
 
 const TeacherDashboard: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const navigate = useNavigate();
   // This page is the teacher's own dashboard; admins who open /teacher go to their home instead
@@ -53,29 +55,29 @@ const TeacherDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${user?.firstName ?? ''}`} description="Your class sections, timetable, and academic activity for today." />
+      <PageHeader title={t('Welcome, {name}', { name: user?.firstName ?? '' })} description={t('Your class sections, timetable, and academic activity for today.')} />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <StatCard label="My Sections" value={sections.length} icon={<Layers />} tone="primary" hint="Sections you are class teacher for" />
+        <StatCard label={t('My Sections')} value={sections.length} icon={<Layers />} tone="primary" hint={t('Sections you are class teacher for')} />
         <StatCard
-          label="My Assignments"
+          label={t('My Assignments')}
           value={assignmentsQuery.isError ? '—' : assignmentsTotal}
           icon={<FileEdit />}
           tone="info"
-          hint="Classwork you've created"
+          hint={t("Classwork you've created")}
           to="/lecture"
         />
-        <StatCard label="Attendance" value="Take now" icon={<ClipboardCheck />} tone="success" to="/attendance" hint="Mark today's attendance" />
+        <StatCard label="Attendance" value="Take now" icon={<ClipboardCheck />} tone="success" to="/attendance" hint={t("Mark today's attendance")} />
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button leftIcon={<ClipboardCheck className="w-4 h-4" />} onClick={() => navigate('/attendance')}>Take Attendance</Button>
-        <Button leftIcon={<FileEdit className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/results')}>Enter Marks</Button>
-        <Button leftIcon={<CalendarClock className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/timetables')}>View Timetable</Button>
+        <Button leftIcon={<ClipboardCheck className="w-4 h-4" />} onClick={() => navigate('/attendance')}>{t('Take Attendance')}</Button>
+        <Button leftIcon={<FileEdit className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/results')}>{t('Enter Marks')}</Button>
+        <Button leftIcon={<CalendarClock className="w-4 h-4" />} variant="secondary" onClick={() => navigate('/timetables')}>{t('View Timetable')}</Button>
       </div>
 
       <div className="glass-card p-6">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">My Sections</h3>
+        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">{t('My Sections')}</h3>
         {sections.length === 0 ? (
           <EmptyState title="No sections assigned" description="You are not the class teacher for any section yet." icon={<Layers className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
         ) : (

@@ -223,7 +223,7 @@ apiClient.interceptors.response.use(
     const reqUrl = String(originalRequest?.url ?? '');
     const handledByPage = reqUrl.includes('/auth/') || reqUrl.includes('/institution-applications/apply');
     if (error.response?.status === 403 && !handledByPage) {
-      toast.error('Access denied. You do not have permission to perform this action.', { id: 'api-403' });
+      toast.error(translate('Access denied. You do not have permission to perform this action.'), { id: 'api-403' });
     } else if (error.response?.status === 500) {
       toast.error('Server error. Please try again later.', { id: 'api-500' });
     } else if (isColdStartError(error)) {

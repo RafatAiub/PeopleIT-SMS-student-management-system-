@@ -24,6 +24,7 @@ import { useMyPermissions } from './hooks/usePermissions';
 import { canOpen } from './lib/permissions';
 import { isSuperAdminPath } from './lib/superAdminPaths';
 import { PlanRouteGate } from '@/components/saas/PlanRouteGate';
+import { useT } from '@/i18n';
 
 // Helper wrapper for React.lazy to auto-recover when deployment chunk filenames change
 const lazyWithRetry = (importFn: () => Promise<any>) =>
@@ -443,12 +444,13 @@ const StudentLeaveRoute = () => {
 
 // Layout Wrapper
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
+  const t = useT();
   const { mobileMenuOpen, setMobileMenuOpen } = useUiStore();
 
   return (
     <div className="flex h-dvh overflow-hidden text-slate-900 dark:text-slate-100" style={{ background: 'var(--bg-canvas)' }}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-white focus:text-slate-900 focus:shadow-lg">
-        Skip to content
+        {t('Skip to content')}
       </a>
       <CommandPalette />
       {/* Desktop Sidebar */}

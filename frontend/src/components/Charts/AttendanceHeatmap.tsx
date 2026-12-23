@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '../../lib/cn';
 import { formatDate, formatNumber } from '../../i18n';
+import { useT } from '@/i18n';
 
 export interface HeatmapDay {
   /** ISO date (YYYY-MM-DD) */
@@ -34,6 +35,7 @@ function cellClass(rate: number | null) {
  * Purely presentational: callers pass real per-day rates.
  */
 export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({ days, title = 'Attendance', className, onDayClick }) => {
+  const t = useT();
   if (days.length === 0) return null;
   const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
   // Bangladesh week starts Saturday: JS getDay() 6 → row 0.
@@ -70,7 +72,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({ days, titl
                     type="button"
                     role="gridcell"
                     onClick={onDayClick ? () => onDayClick(d) : undefined}
-                    title={`${formatDate(d.date)}: ${d.rate === null ? 'No data' : `${formatNumber(Math.round(d.rate))}%`}${d.detail ? ` (${d.detail})` : ''}`}
+                    title={`${formatDate(d.date)}: ${d.rate === null ? t('No data') : `${formatNumber(Math.round(d.rate))}%`}${d.detail ? ` (${d.detail})` : ''}`}
                     aria-label={`${formatDate(d.date)}: ${d.rate === null ? 'no data' : `${Math.round(d.rate)} percent`}`}
                     className={cn('w-3.5 h-3.5 rounded-[3px] transition-transform hover:scale-125 focus-visible:scale-125', cellClass(d.rate), !onDayClick && 'cursor-default')}
                   />

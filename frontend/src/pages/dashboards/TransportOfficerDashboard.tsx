@@ -7,8 +7,10 @@ import { useAuthStore } from '../../store/authStore';
 import { DashboardSkeleton } from '../../components/common/DashboardSkeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader, StatCard, ErrorState, Button } from '../../components/ui';
+import { useT } from '@/i18n';
 
 export const TransportOfficerDashboard: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
@@ -41,7 +43,7 @@ export const TransportOfficerDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${user?.firstName ?? ''}`} description="Vehicles, routes, and student transport assignments." />
+      <PageHeader title={t('Welcome, {name}', { name: user?.firstName ?? '' })} description={t('Vehicles, routes, and student transport assignments.')} />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <StatCard label="Vehicles" value={vehicles.length} icon={<Bus />} tone="primary" hint="Registered vehicles" />
