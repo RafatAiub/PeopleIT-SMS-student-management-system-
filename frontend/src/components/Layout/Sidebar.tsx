@@ -8,7 +8,7 @@ import {
   Building2, CreditCard, LifeBuoy, GraduationCap, Presentation, CalendarClock, CalendarHeart, CalendarRange, PartyPopper,
   FileSignature, UsersRound, UserCog, ClipboardCheck, FileBarChart, BellRing, Megaphone, GalleryHorizontal, Images, Globe,
   Settings, CloudDownload, HandHeart, Star, BookMarked, BookOpenCheck, Handshake, Sun,
-  Lock, Sparkles, Layers,
+  Lock, Sparkles, Layers, Network,
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { useAuthStore, User } from '@/store/authStore';
@@ -24,6 +24,7 @@ import { useMyPermissions } from '@/hooks/usePermissions';
 import { useManualPendingCount } from '@/hooks/usePlatformBilling';
 import { useEntitlements } from '@/components/saas/saas.api';
 import { planFeatureForPath } from '@/components/saas/PlanRouteGate';
+import { useMyGroups } from '@/pages/school-groups/schoolGroups.api'; // school-groups
 
 type Role = User['role'];
 
@@ -82,6 +83,7 @@ const SUPER_ADMIN_NAV_ENTRIES: NavEntry[] = [
       { to: '/super-admin/leads', label: 'Leads' },
       { to: '/users', label: 'Users' },
       { to: '/super-admin/billing', label: 'Billing' },
+      { to: '/super-admin/school-groups', label: 'School groups' }, // school-groups
       { to: PENDING_VERIFICATIONS_LINK, label: 'Pending verifications' }, // P1b
     ],
   },
@@ -512,10 +514,15 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) 
   const { data: perms } = useMyPermissions();
   const { data: pendingManual } = useManualPendingCount(user?.role === 'SUPER_ADMIN' && !supportSession);
   const pendingCount = pendingManual?.count ?? 0;
-  const entries = React.useMemo(
-    () => applyNavPermissions(filterNavEntries(user?.role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, modulesData?.enabled), user?.role, perms),
-    [user?.role, modulesData?.enabled, perms],
-  );
+  // school-groups: "Group dashboard" only for staff who are members of a group.
+  const { data: myGroups } = useMyGroups();
+  const inGroup = (myGroups?.length ?? 0) > 0;
+  const entries = React.useMemo(() => {
+    const base = applyNavPermissions(filterNavEntries(user?.role === 'SUPER_ADMIN' ? SUPER_ADMIN_NAV_ENTRIES : NAV_ENTRIES, modulesData?.enabled), user?.role, perms);
+    if (!inGroup || user?.role === 'SUPER_ADMIN') return base;
+    const link: NavEntry = { kind: 'link', to: '/school-groups', icon: <Network className="w-4.5 h-4.5" />, label: 'Group dashboard' };
+    return [base[0], link, ...base.slice(1)];
+  }, [user?.role, modulesData?.enabled, perms, inGroup]);
 
   // Several entries open the same page on different tabs (e.g.
   // /website-builder?tab=pages). NavLink matches on pathname only, so a link

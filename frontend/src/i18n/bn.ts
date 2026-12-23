@@ -32,6 +32,7 @@ import { bnFeeRecovery } from './bn.feeRecovery'; // ai-fee-recovery
 import { bnEventRsvp } from './bn.eventRsvp'; // event-rsvp
 import { bnTutorPayouts } from './bn.tutorPayouts'; // tutor-payouts
 import { bnClassDiscussions } from './bn.classDiscussions'; // class-discussions
+import { bnSchoolGroups } from './bn.schoolGroups'; // school-groups
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -41,6 +42,7 @@ export const bn: Record<string, string> = {
   ...bnEventRsvp, // event-rsvp
   ...bnTutorPayouts, // tutor-payouts
   ...bnClassDiscussions, // class-discussions
+  ...bnSchoolGroups, // school-groups
   ...bnAdmitCard, // admit cards + seat plans
   ...bnAppointments,
   ...bnManualPay, // P1b
