@@ -6639,3 +6639,86 @@ model EventVolunteerSignup {
   @@unique([slotId, userId])
   @@index([institutionId])
 }
+
+// ── tutor-payouts ──
+// Module `tutor_payouts` (default OFF, needs `coaching`), T6 key `tutorPayouts`.
+// A tutor (or staff) records the sessions they ran for a coaching batch; staff
+// approve them; each month a payout per tutor is built from the batch pay
+// rules (FIXED / PER_STUDENT → the batch tutor; PER_SESSION / PER_HOUR → the
+// tutor who ran each approved session). DRAFT → APPROVED → PAID; only DRAFT
+// can be rebuilt or adjusted. "Mark paid" writes one ledger expense, linked
+// by ledgerEntryId (unique), in the same transaction as the status change.
+// Like the coaching section, no relations: every id is tenant-checked in the
+// service. See docs/features/tutor-payouts.md.
+enum TutorSessionStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum TutorPayoutStatus {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+enum TutorPayoutMethod {
+  CASH
+  BKASH
+  NAGAD
+  BANK
+}
+
+model TutorSession {
+  id            String             @id @default(cuid())
+  institutionId String
+  batchId       String
+  /// User.id of the tutor who ran the session (a substitute is paid for it).
+  tutorUserId   String
+  date          DateTime           @db.Date
+  /// "HH:MM" 24-hour; minutes = endTime − startTime.
+  startTime     String
+  endTime       String
+  minutes       Int
+  topic         String?
+  note          String?
+  status        TutorSessionStatus @default(SUBMITTED)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  rejectReason  String?
+  createdById   String
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@unique([institutionId, batchId, tutorUserId, date, startTime])
+  @@index([institutionId, date])
+  @@index([institutionId, tutorUserId, date])
+}
+
+model TutorPayout {
+  id            String             @id @default(cuid())
+  institutionId String
+  tutorUserId   String
+  /// "YYYY-MM"
+  month         String
+  /// [{ batchId, label, payType, qty, rate, amount }]
+  lines         Json               @default("[]")
+  /// [{ label, amount, reason }] — amount may be negative (deduction).
+  adjustments   Json               @default("[]")
+  total         Decimal            @default(0) @db.Decimal(12, 2)
+  status        TutorPayoutStatus  @default(DRAFT)
+  generatedAt   DateTime           @default(now())
+  approvedById  String?
+  approvedAt    DateTime?
+  paidById      String?
+  paidAt        DateTime?          @db.Date
+  method        TutorPayoutMethod?
+  reference     String?
+  /// The ledger expense written by "Mark paid" (null when the school has no ledger set up).
+  ledgerEntryId String?            @unique
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@unique([institutionId, tutorUserId, month])
+  @@index([institutionId, month])
+}

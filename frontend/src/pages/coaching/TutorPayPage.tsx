@@ -33,7 +33,11 @@ const TutorPayPage: React.FC = () => {
   };
 
   const payLabel = (type: string, rate: number) =>
-    type === 'FIXED' ? t('{amount} fixed', { amount: formatCurrency(rate) }) : t('{amount} per student', { amount: formatCurrency(rate) });
+    type === 'FIXED'
+      ? t('{amount} fixed', { amount: formatCurrency(rate) })
+      : type === 'PER_SESSION' || type === 'PER_HOUR'
+        ? t('Paid from sessions (see Tutor payouts)')
+        : t('{amount} per student', { amount: formatCurrency(rate) });
 
   return (
     <div className="space-y-6">

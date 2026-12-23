@@ -14,7 +14,8 @@ const KEY = ['coaching'] as const;
 export const WEEKDAYS = ['SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 export type FeeType = 'ONE_TIME' | 'INSTALMENTS';
-export type TutorPayType = 'NONE' | 'PER_STUDENT' | 'FIXED';
+/** PER_SESSION / PER_HOUR are paid from recorded sessions (module tutor_payouts). */
+export type TutorPayType = 'NONE' | 'PER_STUDENT' | 'FIXED' | 'PER_SESSION' | 'PER_HOUR';
 
 export interface Instalment {
   label: string;

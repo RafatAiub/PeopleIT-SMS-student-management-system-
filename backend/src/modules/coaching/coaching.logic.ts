@@ -9,7 +9,10 @@ export type Weekday = (typeof WEEKDAYS)[number];
 export const FEE_TYPES = ['ONE_TIME', 'INSTALMENTS'] as const;
 export type FeeType = (typeof FEE_TYPES)[number];
 
-export const TUTOR_PAY_TYPES = ['NONE', 'PER_STUDENT', 'FIXED'] as const;
+// PER_SESSION / PER_HOUR are paid from recorded, approved sessions (module
+// tutor_payouts, see tutorPayouts.logic.ts); the plain monthly report below
+// shows them as 0.
+export const TUTOR_PAY_TYPES = ['NONE', 'PER_STUDENT', 'FIXED', 'PER_SESSION', 'PER_HOUR'] as const;
 export type TutorPayType = (typeof TUTOR_PAY_TYPES)[number];
 
 export interface Instalment {
