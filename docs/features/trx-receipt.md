@@ -61,6 +61,9 @@ Platform `POST /api/v1/billing/manual-payments` and the admin list carry `format
 
 - The TrxID shapes are a best guess until checked against real receipts (STATUS next-up #1). Change them in the
   one table in both `trxFormat.ts` files.
+- Because the receipt is tied to the student (that is how guardians get access), it also shows in the student's
+  Documents tab for people who may open it, like other student-linked files (`submission`, `hifz`). An admin can
+  delete it there (normal 30-day trash).
 - The thumbnail fetches each image with the auth header (blob); a long approvals page loads them one by one.
 - `platformBilling.manual.logic.ts` `isValidTrxId` still holds the older, looser table; it is now used only for bank
   references.
