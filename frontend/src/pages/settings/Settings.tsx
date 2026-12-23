@@ -30,12 +30,16 @@ type TabId = 'profile' | 'branding' | 'exams' | 'grading' | 'security' | 'notifi
 const Settings = () => {
   const t = useT();
   const { user } = useAuthStore();
-  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
+  // A super admin with no school selected gets the personal tabs (profile, security, notifications,
+  // language); the school tabs need a school (audit 2026-12-23: they crashed with "Something went wrong").
+  const isAdmin = user?.role === 'ADMIN' || (user?.role === 'SUPER_ADMIN' && Boolean(user?.institutionId));
   // Plan & branches are tenant-scoped — hidden for a Super Admin with no institution selected.
   const hasTenant = isAdmin && Boolean(user?.institutionId);
   const appointmentsOn = useModuleEnabled('appointments'); // T9
 
-  const items: SettingsNavItem[] = isAdmin
+  // The non-admin "Profile" tab shows the user's school; a super admin with no school has none.
+  const noSchool = user?.role === 'SUPER_ADMIN' && !user?.institutionId;
+  const allItems: SettingsNavItem[] = isAdmin
     ? [
         { id: 'profile', label: 'Institution Profile', icon: <Building className="w-5 h-5" /> },
         { id: 'branding', label: 'Branding', icon: <Palette className="w-5 h-5" /> },
@@ -64,12 +68,13 @@ const Settings = () => {
         { id: 'notifications', label: 'Notifications', icon: <Bell className="w-5 h-5" /> },
         { id: 'locale', label: 'Language & Region', icon: <Globe2 className="w-5 h-5" /> },
       ];
+  const items = noSchool ? allItems.filter((i) => i.id !== 'profile') : allItems;
 
   // `?tab=` deep link (e.g. from the onboarding checklist); unknown ids fall back to profile.
   const [searchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState<TabId>(
-    items.some((i) => i.id === requestedTab) ? (requestedTab as TabId) : 'profile'
+    items.some((i) => i.id === requestedTab) ? (requestedTab as TabId) : (items[0].id as TabId)
   );
   // Follow later ?tab= changes too (e.g. the sidebar's "Roles & permissions" link while already here).
   React.useEffect(() => {
@@ -97,7 +102,7 @@ const Settings = () => {
           <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-white/5">
             {/* school-groups: invitations to share summary numbers (the school's own ADMIN only) */}
             {activeTab === 'profile' && user?.role === 'ADMIN' && <GroupSharingCard enabled />}
-            {activeTab === 'profile' && (isAdmin ? <InstitutionProfileTab /> : <ProfileTab />)}
+            {activeTab === 'profile' && !noSchool && (isAdmin ? <InstitutionProfileTab /> : <ProfileTab />)}
             {activeTab === 'branding' && isAdmin && <BrandingTab />}
             {activeTab === 'exams' && isAdmin && <ManageExamsTab />}
             {activeTab === 'grading' && isAdmin && <GradingTab />}

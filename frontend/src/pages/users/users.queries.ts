@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import apiClient from '@/api/client';
+import { useAuthStore } from '@/store/authStore';
 import type {
   AddUserFormValues,
   ClassOption,
@@ -96,8 +97,11 @@ export function useDeleteUser() {
 }
 
 export function useClassesMeta() {
+  // Classes are per school: a super admin with no school selected would get a 400.
+  const hasSchool = Boolean(useAuthStore((s) => s.user?.institutionId));
   return useQuery({
     queryKey: [CLASSES_META_KEY],
+    enabled: hasSchool,
     queryFn: async (): Promise<ClassOption[]> => {
       const res = await apiClient.get('/students/meta/classes');
       return res.data.data || [];

@@ -22,6 +22,7 @@ import apiClient from './api/client';
 import { ModuleGate } from './components/common/ModuleGate';
 import { useMyPermissions } from './hooks/usePermissions';
 import { canOpen } from './lib/permissions';
+import { isSuperAdminPath } from './lib/superAdminPaths';
 import { PlanRouteGate } from '@/components/saas/PlanRouteGate';
 
 // Helper wrapper for React.lazy to auto-recover when deployment chunk filenames change
@@ -302,25 +303,8 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
   }
 
   // Super Admin navigation restriction (bypassed during active support session)
-  if (user?.role === 'SUPER_ADMIN' && !supportSession) {
-    const allowedSuperAdminPaths = [
-      '/',
-      '/users',
-      '/super-admin/institutions',
-      '/super-admin/billing',
-      '/super-admin/support-access',
-      '/super-admin/audit-logs',
-      '/super-admin/system-health',
-      '/super-admin/email',
-      '/super-admin/applications',
-      '/super-admin/authorized-emails',
-      '/super-admin/leads',
-      '/super-admin/sms',
-      '/super-admin/school-groups', // school-groups
-    ];
-    if (!allowedSuperAdminPaths.some((path) => location.pathname === path || location.pathname.startsWith(path))) {
-      return <Navigate to="/" replace />;
-    }
+  if (user?.role === 'SUPER_ADMIN' && !supportSession && !isSuperAdminPath(location.pathname)) {
+    return <Navigate to="/" replace />;
   }
 
   // Tenant-admin subscription paywall gate — UX-only convenience redirect,
