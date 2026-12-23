@@ -11,6 +11,7 @@ import { auditLog } from '../../middleware/audit.middleware';
 import { UserRole } from '@prisma/client';
 import * as analytics from './analytics.controller';
 import { ANALYTICS_ROLES, REPORT_ROLES, SCHEDULE_ROLES } from './analytics.access';
+import { builderRouter } from './builder/builder.routes';
 import {
   AcademicQueryDto,
   AttendanceQueryDto,
@@ -30,6 +31,11 @@ import {
 } from './analytics.dto';
 
 const router = Router();
+
+// report-builder: custom reports have their own gate (module report_builder,
+// rights('reportBuilder') per route), so they are mounted before the
+// rights('reports') layer below.
+router.use('/builder', builderRouter);
 
 // auditLog only records POST/PUT/PATCH/DELETE, so the existing GET endpoints
 // below behave exactly as before.

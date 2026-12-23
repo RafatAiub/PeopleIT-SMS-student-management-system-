@@ -14,6 +14,9 @@ import { canAccessReport } from './analytics.access';
 import { renderReportCsv } from './analytics.csv';
 import { BOM } from './analytics.logic';
 import { REPORT_KEYS, ReportFiltersDto, type ReportKey } from './analytics.dto';
+import { renderCustomReportCsv } from './builder/builder.service';
+import { stillPermittedRecipients } from './builder/builder.access';
+import { sourceOfCustomKey } from './builder/sources';
 
 const NON_STAFF_ROLES: UserRole[] = [UserRole.STUDENT, UserRole.GUARDIAN];
 
@@ -68,6 +71,14 @@ export async function executeSchedule(schedule: ScheduleForRun, now = new Date()
   if (!createdBy.isActive || createdBy.institutionId !== schedule.institutionId) {
     throw new Error('The schedule owner is no longer an active member of this institution');
   }
+  // report-builder: a saved custom report (reportKey custom:<source>).
+  const customSource = sourceOfCustomKey(savedView.reportKey);
+  if (customSource) {
+    const report = await renderCustomReportCsv(schedule.institutionId, { id: createdBy.id, role: createdBy.role }, savedView.filters);
+    // Recipients are re-checked on every run: only staff still holding the source's view right.
+    const permitted = await stillPermittedRecipients(schedule.institutionId, customSource, schedule.recipients);
+    return deliver(schedule, now, savedView.reportKey, report, permitted);
+  }
   if (!(REPORT_KEYS as readonly string[]).includes(savedView.reportKey)) {
     throw new Error(`Unknown report "${savedView.reportKey}"`);
   }
@@ -83,6 +94,18 @@ export async function executeSchedule(schedule: ScheduleForRun, now = new Date()
 
   const allowed = await activeStaffEmails(schedule.institutionId, schedule.recipients);
   const recipients = schedule.recipients.map((r) => r.toLowerCase()).filter((r) => allowed.has(r));
+  return deliver(schedule, now, reportKey, report, recipients);
+}
+
+/** Emails a rendered report to the allowed recipients (or logs it in demo mode). */
+async function deliver(
+  schedule: ScheduleForRun,
+  now: Date,
+  reportKey: string,
+  report: { csv: string; rows: number; rangeLabel: string },
+  recipients: string[],
+): Promise<RunResult> {
+  const { savedView, institution } = schedule;
   const skippedRecipients = schedule.recipients.length - recipients.length;
 
   const dateKey = now.toISOString().slice(0, 10);

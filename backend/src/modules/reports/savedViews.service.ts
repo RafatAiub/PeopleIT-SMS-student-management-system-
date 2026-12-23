@@ -8,6 +8,7 @@ import { logger } from '../../utils/logger';
 import { allowedReportKeys, canAccessReport, isInstitutionWide } from './analytics.access';
 import type { Requester } from './analytics.scope';
 import type { CreateSavedViewDtoType, SavedViewQueryDtoType, UpdateSavedViewDtoType } from './analytics.dto';
+import { CUSTOM_PREFIX, sourceOfCustomKey } from './builder/sources';
 
 const viewSelect = {
   id: true,
@@ -33,11 +34,16 @@ function serialize(v: ViewRow, requester: Requester) {
   };
 }
 
-/** Where-clause for views the requester can see (own + shared, allowed reports). */
-export function visibleViewsWhere(institutionId: string, requester: Requester): Prisma.SavedReportViewWhereInput {
+/**
+ * Where-clause for views the requester can see (own + shared, allowed reports).
+ * report-builder: `customKeys` adds the `custom:<source>` keys the requester
+ * may open (see builder/builder.access.ts customKeysFor); analytics callers
+ * pass none, so custom reports never show up among the analytics views.
+ */
+export function visibleViewsWhere(institutionId: string, requester: Requester, customKeys: string[] = []): Prisma.SavedReportViewWhereInput {
   return {
     institutionId,
-    reportKey: { in: allowedReportKeys(requester.role) },
+    reportKey: { in: [...allowedReportKeys(requester.role), ...customKeys.filter((k) => k.startsWith(CUSTOM_PREFIX))] },
     OR: [{ userId: requester.sub }, { isShared: true }],
   };
 }
@@ -63,9 +69,9 @@ export async function listViews(institutionId: string, requester: Requester, q: 
   return { items: items.map((v) => serialize(v, requester)), meta: { total, page: q.page, pageSize: q.pageSize } };
 }
 
-export async function findVisibleView(institutionId: string, requester: Requester, id: string) {
+export async function findVisibleView(institutionId: string, requester: Requester, id: string, customKeys: string[] = []) {
   const view = await prisma.savedReportView.findFirst({
-    where: { id, ...visibleViewsWhere(institutionId, requester) },
+    where: { id, ...visibleViewsWhere(institutionId, requester, customKeys) },
     select: viewSelect,
   });
   if (!view) throw new NotFoundError('Saved view not found');
@@ -91,16 +97,16 @@ export async function createView(institutionId: string, requester: Requester, da
   return serialize(view, requester);
 }
 
-async function ownedOrThrow(institutionId: string, requester: Requester, id: string, allowAdmin: boolean) {
-  const view = await findVisibleView(institutionId, requester, id);
+async function ownedOrThrow(institutionId: string, requester: Requester, id: string, allowAdmin: boolean, customKeys: string[] = []) {
+  const view = await findVisibleView(institutionId, requester, id, customKeys);
   if (view.userId !== requester.sub && !(allowAdmin && isInstitutionWide(requester.role))) {
     throw new ForbiddenError('Only the owner can change this saved view');
   }
   return view;
 }
 
-export async function updateView(institutionId: string, requester: Requester, id: string, data: UpdateSavedViewDtoType) {
-  await ownedOrThrow(institutionId, requester, id, false);
+export async function updateView(institutionId: string, requester: Requester, id: string, data: UpdateSavedViewDtoType, customKeys: string[] = []) {
+  await ownedOrThrow(institutionId, requester, id, false, customKeys);
   const updated = await prisma.savedReportView.update({
     where: { id },
     data: {
@@ -114,11 +120,71 @@ export async function updateView(institutionId: string, requester: Requester, id
 }
 
 /** Owner, or SUPER_ADMIN/ADMIN for shared views. Removes the view's schedules too. */
-export async function deleteView(institutionId: string, requester: Requester, id: string) {
-  await ownedOrThrow(institutionId, requester, id, true);
+export async function deleteView(institutionId: string, requester: Requester, id: string, customKeys: string[] = []) {
+  await ownedOrThrow(institutionId, requester, id, true, customKeys);
   await prisma.$transaction([
     prisma.reportSchedule.deleteMany({ where: { institutionId, savedViewId: id } }),
     prisma.savedReportView.deleteMany({ where: { institutionId, id } }),
   ]);
   logger.info('Saved report view deleted', { institutionId, viewId: id });
+}
+
+// ── report-builder: custom reports (reportKey `custom:<source>`) ────────────
+// The builder config is stored in `filters`. Callers (builder.service.ts)
+// validate the config and the requester's access before calling these.
+
+export async function listCustomViews(institutionId: string, requester: Requester, customKeys: string[], source?: string) {
+  const keys = customKeys.filter((k) => sourceOfCustomKey(k) && (!source || k === `${CUSTOM_PREFIX}${source}`));
+  if (keys.length === 0) return [];
+  const where: Prisma.SavedReportViewWhereInput = {
+    institutionId,
+    reportKey: { in: keys },
+    OR: [{ userId: requester.sub }, { isShared: true }],
+  };
+  const items = await prisma.savedReportView.findMany({ where, select: viewSelect, orderBy: [{ name: 'asc' }], take: 200 });
+  return items.map((v) => serialize(v, requester));
+}
+
+export async function createCustomView(
+  institutionId: string,
+  requester: Requester,
+  data: { name: string; reportKey: string; filters: unknown; isShared: boolean },
+) {
+  if (!sourceOfCustomKey(data.reportKey)) throw new ForbiddenError('Unknown custom report');
+  const view = await prisma.savedReportView.create({
+    data: {
+      institutionId,
+      userId: requester.sub,
+      name: data.name,
+      reportKey: data.reportKey,
+      filters: data.filters as Prisma.InputJsonValue,
+      isShared: data.isShared,
+    },
+    select: viewSelect,
+  });
+  logger.info('Custom report saved', { institutionId, viewId: view.id, reportKey: data.reportKey });
+  return serialize(view, requester);
+}
+
+/** Owner only. `reportKey` changes when the config's source changes. */
+export async function updateCustomView(
+  institutionId: string,
+  requester: Requester,
+  id: string,
+  customKeys: string[],
+  data: { name?: string; reportKey?: string; filters?: unknown; isShared?: boolean },
+) {
+  await ownedOrThrow(institutionId, requester, id, false, customKeys);
+  if (data.reportKey !== undefined && !sourceOfCustomKey(data.reportKey)) throw new ForbiddenError('Unknown custom report');
+  const updated = await prisma.savedReportView.update({
+    where: { id },
+    data: {
+      ...(data.name !== undefined ? { name: data.name } : {}),
+      ...(data.reportKey !== undefined ? { reportKey: data.reportKey } : {}),
+      ...(data.filters !== undefined ? { filters: data.filters as Prisma.InputJsonValue } : {}),
+      ...(data.isShared !== undefined ? { isShared: data.isShared } : {}),
+    },
+    select: viewSelect,
+  });
+  return serialize(updated, requester);
 }

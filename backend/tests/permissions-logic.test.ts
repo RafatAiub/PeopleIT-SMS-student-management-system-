@@ -27,6 +27,7 @@ import { trashRouter } from '../src/modules/trash/trash.routes';
 import institutionRouter from '../src/modules/institution/institution.routes';
 import branchRouter from '../src/modules/branches/branch.routes';
 import reportsRouter from '../src/modules/reports/reports.routes';
+import { builderRouter as reportBuilderRouter } from '../src/modules/reports/builder/builder.routes'; // report-builder
 import { feeDuesRouter } from '../src/modules/fee-dues/dues.routes';
 import { printTemplatesRouter } from '../src/modules/print-templates/printTemplate.routes';
 import { smsCreditsRouter } from '../src/modules/sms-credits/smsCredits.routes';
@@ -87,6 +88,7 @@ const ROUTERS: [string, Router][] = [
   ['institution', institutionRouter],
   ['branches', branchRouter],
   ['reports', reportsRouter],
+  ['reports/builder', reportBuilderRouter],
   ['fee-dues', feeDuesRouter],
   ['print-templates', printTemplatesRouter],
   ['sms-credits', smsCreditsRouter],
