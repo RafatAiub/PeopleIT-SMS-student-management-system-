@@ -45,7 +45,9 @@ export const CreateInvoiceSchema = z.object({
 
 export const RecordPaymentSchema = z.object({
   amount: z.number().positive('Payment amount must be positive'),
-  method: z.enum(['BKASH', 'NAGAD', 'SSLCOMMERZ', 'CASH', 'BANK_TRANSFER']),
+  // Wallet payments (bKash/Nagad TrxIDs) go through the counter or the TrxID
+  // approval, which check for reuse; this endpoint records Cash / Bank only.
+  method: z.enum(['CASH', 'BANK_TRANSFER']),
   transactionRef: z.string().optional(),
   notes: z.string().optional(),
 });

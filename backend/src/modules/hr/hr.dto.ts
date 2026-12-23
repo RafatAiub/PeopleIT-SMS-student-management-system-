@@ -92,7 +92,7 @@ export const UpdateStaffDto = z.object({
 });
 
 export const ProcessPayrollDto = z.object({
-  payPeriod: z.string().min(1, 'Pay period is required'),
+  payPeriod: z.string().trim().min(1, 'Pay period is required').max(40),
   staffId: z.string().min(1, 'Staff ID is required'),
   allowances: z.number().nonnegative().default(0),
   deductions: z.number().nonnegative().default(0),

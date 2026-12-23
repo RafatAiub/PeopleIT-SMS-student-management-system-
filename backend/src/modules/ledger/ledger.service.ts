@@ -500,8 +500,14 @@ export async function approveEntry(ctx: LedgerCtx, id: string) {
 
 export async function rejectEntry(ctx: LedgerCtx, id: string, reason: string) {
   const e = await findEntry(ctx, id);
-  if (e.status !== 'PENDING') throw new BadRequestError('Only a pending entry can be rejected');
-  await prisma.ledgerEntry.update({ where: { id }, data: { status: 'REJECTED', rejectReason: reason, approvedById: ctx.userId, approvedAt: new Date() } });
+  // A rejected "Tutor pay" entry would leave a PAID payout with no expense.
+  await assertNotLinked(ctx, id);
+  // Conditional, like approve: a concurrent approve can't be overwritten.
+  const r = await prisma.ledgerEntry.updateMany({
+    where: { id, institutionId: ctx.institutionId, status: 'PENDING', deletedAt: null },
+    data: { status: 'REJECTED', rejectReason: reason, approvedById: ctx.userId, approvedAt: new Date() },
+  });
+  if (r.count !== 1) throw new ConflictError(`Only a pending entry can be rejected; this one is ${e.status.toLowerCase()}`);
   await audit(ctx, 'LEDGER_ENTRY_REJECT', id, { reason });
   return { id, status: 'REJECTED' };
 }

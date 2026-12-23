@@ -396,6 +396,30 @@ describe('money-fixes', () => {
       expect(Number(e.amount)).toBe(800);
       expect(e.deletedAt).toBeNull();
     });
+
+    it('15b: a PENDING "Tutor pay" entry cannot be rejected either (409)', async () => {
+      const p2 = await prisma.tutorPayout.findUniqueOrThrow({ where: { id: payoutId } });
+      const entryId = p2.ledgerEntryId!;
+      await prisma.ledgerEntry.update({ where: { id: entryId }, data: { status: 'PENDING' } });
+      await expect(ledger.rejectEntry(admin(), entryId, 'no')).rejects.toMatchObject({ statusCode: 409 });
+      expect((await prisma.ledgerEntry.findUniqueOrThrow({ where: { id: entryId } })).status).toBe('PENDING');
+    });
+  });
+
+  // review follow-up: same staff + month typed with stray spaces is still one payroll
+  it('9b: "April 2027" and " April 2027 " at once create one payroll record', async () => {
+    const staff = await prisma.staffProfile.findFirstOrThrow({ where: { institutionId: I, userId: p.fx.usersByRole.TRANSPORT_OFFICER.userId } });
+    await Promise.allSettled(['April 2027', ' April 2027 '].map((pp) => processPayroll(I, { staffId: staff.id, payPeriod: pp, allowances: 0, deductions: 0 })));
+    expect(await prisma.payrollRecord.count({ where: { institutionId: I, staffId: staff.id, payPeriod: { contains: 'April 2027' } } })).toBe(1);
+  });
+
+  // review follow-up: the per-invoice offline endpoint takes only Cash / Bank (wallet TrxIDs go through the checked paths)
+  it('3b: the offline payment endpoint refuses bKash with 422', async () => {
+    const res = await request(app)
+      .post('/api/v1/fees/invoices/00000000-0000-0000-0000-000000000000/payments/offline')
+      .set({ Authorization: `Bearer ${p.fx.usersByRole.ADMIN.token}` })
+      .send({ amount: 100, method: 'BKASH', transactionRef: 'ABC123XYZ9' });
+    expect(res.status).toBe(422);
   });
 
   // ── 12. Invoice line discount above its amount ────────────────────────────
@@ -427,5 +451,8 @@ describe('money-fixes', () => {
     const pending = await mk('PENDING');
     await expect(ledger.approveEntry(admin(), pending.id)).resolves.toMatchObject({ status: 'APPROVED' });
     await expect(ledger.approveEntry(admin(), pending.id)).rejects.toMatchObject({ statusCode: 409 });
+    // review follow-up: reject of an already-approved entry is a 409 and leaves it approved
+    await expect(ledger.rejectEntry(admin(), pending.id, 'late')).rejects.toMatchObject({ statusCode: 409 });
+    expect((await prisma.ledgerEntry.findUniqueOrThrow({ where: { id: pending.id } })).status).toBe('APPROVED');
   });
 });

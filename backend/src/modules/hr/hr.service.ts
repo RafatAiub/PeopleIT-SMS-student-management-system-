@@ -322,7 +322,8 @@ async function createPayrollRecord(
       // the first one's record and gets 409. (No unique index on purpose:
       // production may already hold old duplicates.)
       const created = await prisma.$transaction(async (tx) => {
-        await lockKeyTx(tx, `payroll:${institutionId}:${staff.id}:${payPeriod.trim().toLowerCase()}`);
+        // Same value as the lookup below, so one lock ⇔ one existing-record check.
+        await lockKeyTx(tx, `payroll:${institutionId}:${staff.id}:${payPeriod}`);
         const existing = await hrRepository.findPayrollByStaffAndPeriod(institutionId, staff.id, payPeriod, tx);
         if (existing) {
           throw new ConflictError(`Payroll already processed for staff ID '${staff.id}' for period '${payPeriod}'`);
@@ -371,7 +372,9 @@ async function createPayrollRecord(
   throw lastError;
 }
 
-export async function processPayroll(institutionId: string, data: ProcessPayrollDtoType) {
+export async function processPayroll(institutionId: string, input: ProcessPayrollDtoType) {
+  // Stray spaces must not make a second payroll for the same month.
+  const data = { ...input, payPeriod: input.payPeriod.trim() };
   const staff = await hrRepository.findStaffById(institutionId, data.staffId);
   if (!staff) {
     throw new NotFoundError(`Staff profile with ID '${data.staffId}' not found`);

@@ -74,3 +74,12 @@ All paths are under `backend/`.
 - **(15) Rejecting a PENDING tutor-pay entry:** still allowed. This happens when a non-admin marks a payout paid while expense approval is on. Rejecting the entry leaves the payout PAID without an approved expense. Deciding whether to block reject too is a product decision.
 - **(8) MFS payroll:** has no matching default account, so it goes to the default (cash) account. Map MFS in the account's methods to change this.
 - **(3) Old data:** the TrxID check works on what is stored. Two payments that already share a TrxID in production are not repaired.
+
+## Review follow-ups (2026-12-23)
+- Ledger reject is now conditional (PENDING only, 409 otherwise) and refuses a linked Tutor pay entry. Test: 13, 15b.
+- The per-invoice offline payment endpoint accepts CASH / BANK_TRANSFER only; wallet TrxIDs go through the checked counter / approval paths. Test: 3b.
+- Payroll pay period is trimmed (DTO + service) and the lock key equals the lookup value. Test: 9b.
+- Accepted: payroll paid by BANK/CHEQUE now shows under Bank for past months too (computed rows; totals unchanged).
+- Accepted: a second approve of an approved entry returns 409.
+- Open: a refund claim left by a crash after the gateway accepted needs a manual release (queryRefundStatus returns 409).
+
