@@ -292,7 +292,10 @@ describe('school groups — API', () => {
       const uid = d.usersByRole.MANAGEMENT.userId;
       await prisma.user.update({ where: { id: uid }, data: { isActive: false } });
       expect((await request(app).get(`${base}/${groupId}/dashboard`).set(member())).status).toBe(404);
-      await prisma.user.update({ where: { id: uid }, data: { isActive: true } });
+      await prisma.user.update({ where: { id: uid }, data: { isActive: true, status: 'SUSPENDED' } });
+      expect((await request(app).get(`${base}/${groupId}/dashboard`).set(member())).status).toBe(404);
+      expect((await request(app).get(`${base}/mine`).set(member())).body.data).toEqual([]);
+      await prisma.user.update({ where: { id: uid }, data: { status: 'ACTIVE' } });
       expect((await request(app).get(`${base}/${groupId}/dashboard`).set(member())).status).toBe(200);
     });
 

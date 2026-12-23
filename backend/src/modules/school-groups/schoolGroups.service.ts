@@ -144,7 +144,7 @@ export async function removeSchool(groupId: string, institutionId: string) {
 export async function addMember(groupId: string, email: string) {
   await findGroup(groupId);
   const user = await prisma.user.findFirst({
-    where: { email: { equals: email, mode: 'insensitive' }, isActive: true },
+    where: { email: { equals: email, mode: 'insensitive' }, isActive: true, status: 'ACTIVE' },
     select: { id: true, firstName: true, lastName: true, email: true, role: true, institution: { select: { name: true } } },
   });
   if (!user) throw new NotFoundError('No active account with this email');
@@ -228,7 +228,7 @@ export interface GroupViewer {
 export async function assertGroupMember(viewer: GroupViewer, groupId: string) {
   if (viewer.role === 'SUPER_ADMIN') return findGroup(groupId);
   const m = await prisma.schoolGroupMember.findFirst({
-    where: { groupId, userId: viewer.userId, user: { isActive: true } },
+    where: { groupId, userId: viewer.userId, user: { isActive: true, status: 'ACTIVE' } },
     select: { group: true },
   });
   if (!m) throw new NotFoundError('Group not found');
@@ -237,7 +237,7 @@ export async function assertGroupMember(viewer: GroupViewer, groupId: string) {
 
 export async function listMine(viewer: GroupViewer) {
   const rows = await prisma.schoolGroupMember.findMany({
-    where: { userId: viewer.userId, user: { isActive: true } },
+    where: { userId: viewer.userId, user: { isActive: true, status: 'ACTIVE' } },
     include: { group: { select: { id: true, name: true, _count: { select: { schools: { where: { status: 'ACCEPTED' } } } } } } },
     orderBy: { addedAt: 'asc' },
   });
