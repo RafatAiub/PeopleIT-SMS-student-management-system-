@@ -96,6 +96,7 @@ describe('coaching instalment SMS follow-up', () => {
       await prisma.coachingEnrolment.deleteMany({ where }).catch(() => undefined);
       await prisma.coachingBatch.deleteMany({ where }).catch(() => undefined);
       await prisma.guardianStudent.deleteMany({ where: { student: where } }).catch(() => undefined);
+      await prisma.studentFeeStatus.deleteMany({ where }).catch(() => undefined);
     }
     await cleanupInstitution(a);
     await cleanupInstitution(b);
@@ -117,19 +118,20 @@ describe('coaching instalment SMS follow-up', () => {
     expect(await prisma.coachingEnrolmentInvoice.count({ where: { institutionId: a.institutionId, OR: [{ NOT: { dueReminderAt: null } }, { NOT: { overdueReminderAt: null } }] } })).toBe(0);
   });
 
-  it('sends one DUE and one OVERDUE SMS to the guardian, charged to the school, then never again', async () => {
+  it('sends one fee SMS to the guardian per reminder gap, charged to the school, then never again', async () => {
     smsStatus.value = 'SENT';
     smsCalls.length = 0;
     const r = await runCoachingReminders(a.institutionId);
-    expect(r).toMatchObject({ sent: 2, skipped: 0, failed: 0, noPhone: 2 });
-    expect(smsCalls.map((c) => c.to)).toEqual(['01711000001', '01711000001']);
+    // ai-fee-recovery shared gap: the DUE and OVERDUE instalments of one
+    // student are not both texted inside the school's 7-day gap.
+    expect(r).toMatchObject({ sent: 1, skipped: 0, failed: 0, noPhone: 2, recentlyReminded: 1 });
+    expect(smsCalls.map((c) => c.to)).toEqual(['01711000001']);
     expect(smsCalls.every((c) => c.opts.institutionId === a.institutionId && c.opts.purpose === 'FEE_REMINDER')).toBe(true);
-    expect(smsCalls.some((c) => /overdue/i.test(c.text))).toBe(true);
-    expect(smsCalls.some((c) => /is due on/.test(c.text))).toBe(true);
+    expect((await prisma.studentFeeStatus.findUnique({ where: { studentId: withPhone } }))?.lastRemindedAt).toBeTruthy();
 
     const again = await runCoachingReminders(a.institutionId);
     expect(again.sent).toBe(0);
-    expect(smsCalls).toHaveLength(2);
+    expect(smsCalls).toHaveLength(1);
   });
 
   it('paid invoices and other schools are left alone; teachers cannot trigger it', async () => {
@@ -139,7 +141,9 @@ describe('coaching instalment SMS follow-up', () => {
     // the student without a phone pays: no longer due
     const links = await prisma.coachingEnrolmentInvoice.findMany({ where: { institutionId: a.institutionId, enrolment: { studentId: noPhone } } });
     await prisma.invoice.updateMany({ where: { id: { in: links.map((l) => l.invoiceId) } }, data: { status: 'PAID' } });
-    expect((await runCoachingReminders(a.institutionId, { dryRun: true })).due).toBe(0);
+    // Only the phone student's second instalment is left: still due, but held
+    // back by the shared reminder gap (ai-fee-recovery), not texted.
+    expect(await runCoachingReminders(a.institutionId, { dryRun: true })).toMatchObject({ due: 1, noPhone: 0, recentlyReminded: 1 });
   });
 
   it('batches with reminders off are never texted', async () => {

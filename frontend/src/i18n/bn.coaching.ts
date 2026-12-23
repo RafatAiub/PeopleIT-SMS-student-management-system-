@@ -157,6 +157,8 @@ export const bnCoaching: Record<string, string> = {
   'Failed at the SMS gateway: {n}. They will be tried again tomorrow.': 'এসএমএস গেটওয়েতে ব্যর্থ: {n}। আগামীকাল আবার চেষ্টা হবে।',
   'No phone number: {n}': 'ফোন নম্বর নেই: {n}',
   'Already sent a moment ago: {n}': 'একটু আগেই পাঠানো হয়েছে: {n}',
+  '{n} families got a fee SMS recently and will wait until the reminder gap has passed.': '{n}টি পরিবারকে সম্প্রতি ফি-এর এসএমএস পাঠানো হয়েছে; বিরতির সময় শেষ হলে আবার পাঠানো হবে।',
+  'Waiting for the reminder gap (fee SMS sent recently): {n}': 'বিরতির অপেক্ষায় (সম্প্রতি ফি-এর এসএমএস পাঠানো হয়েছে): {n}',
   'Could not check reminders. Please try again.': 'রিমাইন্ডার যাচাই করা যায়নি। আবার চেষ্টা করুন।',
   'Could not send. Please try again.': 'পাঠানো যায়নি। আবার চেষ্টা করুন।',
   'Send {n} SMS now': 'এখনই {n}টি এসএমএস পাঠান',

@@ -101,6 +101,17 @@ export const FEATURES = [
     },
   },
   {
+    key: 'aiFeeRecovery',
+    label: 'AI fee recovery',
+    labelBn: 'এআই ফি আদায়',
+    actions: ['view', 'create', 'edit', 'approve'],
+    actionLabels: {
+      create: { en: 'Prepare reminders', bn: 'রিমাইন্ডার তৈরি' },
+      edit: { en: 'Settings', bn: 'সেটিংস' },
+      approve: { en: 'Approve & send SMS', bn: 'অনুমোদন ও এসএমএস পাঠানো' },
+    },
+  },
+  {
     key: 'printDesigns',
     label: 'Print designs',
     labelBn: 'প্রিন্ট ডিজাইন',
@@ -258,6 +269,7 @@ export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
     fees: ['view', 'create', 'edit', 'delete', 'approve'],
     feeAdjustments: ['view', 'create'],
     feeDues: ['view', 'create', 'edit', 'export'],
+    aiFeeRecovery: ['view', 'create', 'edit', 'approve'],
     printDesigns: ['view', 'export'],
     notices: ['view'],
     events: ['view'],

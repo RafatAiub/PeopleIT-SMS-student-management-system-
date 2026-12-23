@@ -126,6 +126,8 @@ export interface ReminderRun {
   failed: number;
   noPhone: number;
   alreadySent: number;
+  /** Not texted: the family got a fee SMS inside the shared reminder gap. */
+  recentlyReminded?: number;
 }
 
 /* -- helpers ---------------------------------------------------------------- */

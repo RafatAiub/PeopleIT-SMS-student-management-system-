@@ -16,6 +16,7 @@ export function reminderSummary(r: ReminderRun, t: (k: string, v?: Record<string
   if (r.dryRun) {
     const lines = [t('{n} instalment reminders are due today.', { n: formatNumber(r.due) })];
     if (r.noPhone) lines.push(t('{n} have no guardian or student phone number and will be skipped.', { n: formatNumber(r.noPhone) }));
+    if (r.recentlyReminded) lines.push(t('{n} families got a fee SMS recently and will wait until the reminder gap has passed.', { n: formatNumber(r.recentlyReminded) }));
     return lines;
   }
   const lines = [t('Sent: {n}', { n: formatNumber(r.sent) })];
@@ -23,6 +24,7 @@ export function reminderSummary(r: ReminderRun, t: (k: string, v?: Record<string
   if (r.failed) lines.push(t('Failed at the SMS gateway: {n}. They will be tried again tomorrow.', { n: formatNumber(r.failed) }));
   if (r.noPhone) lines.push(t('No phone number: {n}', { n: formatNumber(r.noPhone) }));
   if (r.alreadySent) lines.push(t('Already sent a moment ago: {n}', { n: formatNumber(r.alreadySent) }));
+  if (r.recentlyReminded) lines.push(t('Waiting for the reminder gap (fee SMS sent recently): {n}', { n: formatNumber(r.recentlyReminded) }));
   return lines;
 }
 

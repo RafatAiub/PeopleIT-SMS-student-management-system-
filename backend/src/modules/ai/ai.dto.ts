@@ -192,3 +192,26 @@ export type SaveAiSettingsDtoType = z.infer<typeof SaveAiSettingsDto>;
 export const AiUsageQueryDto = z.object({
   months: z.coerce.number().int().min(1).max(24).default(6),
 });
+
+// ── ai-fee-recovery ─────────────────────────────────────────────────────────
+
+export const FeeRecoveryPrepareDto = z.object({}).strict();
+
+export const FeeRecoveryApproveDto = z.object({
+  draftIds: z.array(id).min(1).max(500),
+  /** Edited SMS text per draft id (optional). */
+  edits: z.record(id, z.string().trim().min(1).max(1000)).optional(),
+});
+export type FeeRecoveryApproveDtoType = z.infer<typeof FeeRecoveryApproveDto>;
+
+export const FeeRecoverySettingsDto = z
+  .object({
+    autoPrepare: z.boolean(),
+    minDaysBetween: z.number().int().min(0).max(90),
+    minAmount: z.number().min(0).max(1_000_000),
+    language: z.enum(['en', 'bn']),
+    tone: z.enum(['formal', 'friendly', 'urgent']),
+  })
+  .partial()
+  .strict();
+export type FeeRecoverySettingsDtoType = z.infer<typeof FeeRecoverySettingsDto>;

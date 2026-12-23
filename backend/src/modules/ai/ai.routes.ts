@@ -33,9 +33,14 @@ import {
   CleanupQueryDto,
   SaveAiSettingsDto,
   AiUsageQueryDto,
+  FeeRecoveryPrepareDto,
+  FeeRecoveryApproveDto,
+  FeeRecoverySettingsDto,
 } from './ai.dto';
 import * as c from './ai.controller';
 import { requireFeature } from '../saas/entitlements.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware';
+import { requireRight } from '../../middleware/permission.middleware';
 
 // =============================================================================
 // AI routes — mounted at /api/v1/ai (already in app.ts; no new mount needed).
@@ -101,6 +106,17 @@ router.get('/attendance-patterns', STAFF_AI, validate({ query: AttendancePattern
 const FEE_ROLES = requireRole(SA, A, UserRole.ACCOUNTANT);
 router.get('/fee-risk', FEE_ROLES, validate({ query: FeeRiskQueryDto }), c.getFeeRisk);
 router.post('/fee-risk/:studentId/draft-reminder', FEE_ROLES, validate({ params: StudentIdParamDto, body: FeeReminderDto }), c.draftFeeReminder);
+
+// 4b. AI fee recovery (ai-fee-recovery): one SMS per family, staff approve,
+// approval sends at once. T6 right `aiFeeRecovery` (view / create = prepare /
+// edit = settings / approve = approve & send); ADMIN + ACCOUNTANT by default.
+const RECOVERY = [requireTenant, FEE_ROLES] as const;
+router.get('/fee-recovery', requireRight('aiFeeRecovery', 'view'), ...RECOVERY, c.getFeeRecovery);
+router.get('/fee-recovery/card', requireRight('aiFeeRecovery', 'view'), ...RECOVERY, c.getFeeRecoveryCard);
+router.post('/fee-recovery/prepare', requireRight('aiFeeRecovery', 'create'), ...RECOVERY, validate({ body: FeeRecoveryPrepareDto }), c.prepareFeeRecovery);
+router.post('/fee-recovery/approve', requireRight('aiFeeRecovery', 'approve'), ...RECOVERY, validate({ body: FeeRecoveryApproveDto }), c.approveFeeRecovery);
+router.put('/fee-recovery/settings', requireRight('aiFeeRecovery', 'edit'), ...RECOVERY, validate({ body: FeeRecoverySettingsDto }), c.saveFeeRecoverySettings);
+router.post('/fee-recovery/:id/reject', requireRight('aiFeeRecovery', 'approve'), ...RECOVERY, validate({ params: IdParamDto }), c.rejectFeeRecovery);
 
 // 5. Communication drafting
 router.post('/draft-message', STAFF_AI, validate({ body: DraftMessageDto }), c.draftMessage);

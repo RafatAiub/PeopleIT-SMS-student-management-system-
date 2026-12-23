@@ -3,6 +3,8 @@ import { logger } from '../../utils/logger';
 import { sendSms } from '../../utils/sms.service';
 import { getSmsCapacity } from '../sms-credits/smsCapacity';
 import { isModuleEnabled } from '../institution/modules.service';
+import { lastRemindedMap, markReminded } from '../fee-dues/reminders.service';
+import { getFeeRecoverySettings } from '../ai/ai.settings.service';
 import { dhakaDateKey } from '../crm/crm.logic';
 import { addDays, guardianPhone, OVERDUE_WINDOW_DAYS, REMIND_DAYS_BEFORE, reminderDue, reminderText, ymd, type ReminderKind } from './coaching.logic';
 
@@ -23,6 +25,12 @@ import { addDays, guardianPhone, OVERDUE_WINDOW_DAYS, REMIND_DAYS_BEFORE, remind
 //
 // Counts are honest: `sent` = the gateway accepted it; `skipped` = nothing
 // was transmitted (no credits / SMS switched off); `failed` = gateway error.
+//
+// Shared fee-SMS gap (ai-fee-recovery): a student whose family got a fee SMS
+// from any route (dues page, AI fee recovery, an earlier instalment) within
+// the school's `minDaysBetween` days is not texted (`recentlyReminded`); the
+// instalment stays unstamped so a later run inside its window can still send.
+// A sent reminder stamps StudentFeeStatus.lastRemindedAt for the others.
 // =============================================================================
 
 export interface ReminderRunResult {
@@ -37,9 +45,11 @@ export interface ReminderRunResult {
   noPhone: number;
   /** Claimed by a parallel run first. */
   alreadySent: number;
+  /** Not texted: the family had a fee SMS inside the shared reminder gap. */
+  recentlyReminded: number;
 }
 
-const empty = (dryRun: boolean): ReminderRunResult => ({ dryRun, planLocked: false, due: 0, sent: 0, skipped: 0, failed: 0, noPhone: 0, alreadySent: 0 });
+const empty = (dryRun: boolean): ReminderRunResult => ({ dryRun, planLocked: false, due: 0, sent: 0, skipped: 0, failed: 0, noPhone: 0, alreadySent: 0, recentlyReminded: 0 });
 
 const stampField = (kind: ReminderKind) => (kind === 'DUE' ? 'dueReminderAt' : 'overdueReminderAt');
 
@@ -91,12 +101,20 @@ export async function runCoachingReminders(
     prisma.institution.findUnique({ where: { id: institutionId }, select: { name: true } }),
   ]);
   const stuOf = new Map(students.map((s) => [s.id, s]));
+  const { minDaysBetween } = await getFeeRecoverySettings(institutionId);
+  const lastReminded = await lastRemindedMap(institutionId, studentIds);
+  const gapMs = minDaysBetween * 86_400_000;
 
   for (const t of todo) {
     const s = stuOf.get(t.link.enrolment.studentId);
     const phone = s ? guardianPhone(s.guardians.map((g) => ({ isPrimary: g.isPrimary, phone: g.guardian.phone })), s.phone) : null;
     if (!phone) {
       out.noPhone++;
+      continue;
+    }
+    const last = lastReminded.get(t.link.enrolment.studentId);
+    if (gapMs > 0 && last && now.getTime() - last.getTime() < gapMs) {
+      out.recentlyReminded++;
       continue;
     }
     if (dryRun) continue;
@@ -125,6 +143,10 @@ export async function runCoachingReminders(
     }
     if (status === 'SENT') {
       out.sent++;
+      lastReminded.set(t.link.enrolment.studentId, now);
+      await markReminded(institutionId, [t.link.enrolment.studentId], now).catch((error) =>
+        logger.error('Coaching reminder: could not stamp lastRemindedAt', { institutionId, error: (error as Error).message }),
+      );
       continue;
     }
     if (status === 'SKIPPED') out.skipped++;

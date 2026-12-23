@@ -94,6 +94,17 @@ export const FEATURES = [
     },
   },
   {
+    key: 'aiFeeRecovery',
+    label: 'AI fee recovery',
+    labelBn: 'এআই ফি আদায়',
+    actions: ['view', 'create', 'edit', 'approve'],
+    actionLabels: {
+      create: { en: 'Prepare reminders', bn: 'রিমাইন্ডার তৈরি' },
+      edit: { en: 'Settings', bn: 'সেটিংস' },
+      approve: { en: 'Approve & send SMS', bn: 'অনুমোদন ও এসএমএস পাঠানো' },
+    },
+  },
+  {
     key: 'printDesigns',
     label: 'Print designs',
     labelBn: 'প্রিন্ট ডিজাইন',
@@ -259,6 +270,7 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/fees/collect', ['fees', 'approve']],
   ['/fees/dues/settings', ['feeDues', 'edit']],
   ['/fees/dues', ['feeDues', 'view']],
+  ['/ai/fee-recovery', ['aiFeeRecovery', 'view']],
   ['/fees/reports', ['feeDues', 'export']],
   ['/fees/demo-checkout', null],
   ['/fees', ['fees', 'view']],
