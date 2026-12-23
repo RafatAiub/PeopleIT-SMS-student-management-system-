@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  UserCheck, Receipt, FileText, ClipboardList, BookOpen, Megaphone, Bus, Library,
+  UserCheck, Receipt, FileText, ClipboardList, BookOpen, Megaphone, Bus, Library, MessagesSquare,
 } from 'lucide-react';
 import apiClient from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
@@ -11,7 +11,8 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader, StatCard, ErrorState } from '../../components/ui';
 import { AttendanceHeatmap, type HeatmapDay } from '../../components/Charts/AttendanceHeatmap';
-import { formatCurrency, formatDate } from '../../i18n';
+import { formatCurrency, formatDate, useT } from '../../i18n';
+import { useModuleEnabled } from '../../hooks/useModules';
 import { CharacterDashboardCard } from '../character/shared';
 
 function statusToRate(status: string): number {
@@ -24,6 +25,9 @@ function statusToRate(status: string): number {
 const StudentDashboard: React.FC = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
+  const t = useT();
+  // class-discussions: "My class" feed link, hidden while the module is off.
+  const classFeedOn = useModuleEnabled('class_discussions');
 
   const profileQuery = useQuery({
     queryKey: ['students', 'me'],
@@ -262,6 +266,16 @@ const StudentDashboard: React.FC = () => {
         <BookOpen className="w-5 h-5 text-primary-600 dark:text-primary-400" />
         <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">View my class timetable</span>
       </button>
+
+      {classFeedOn && (
+        <button onClick={() => navigate('/class-discussions')} className="glass-card p-4 w-full text-left flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+          <MessagesSquare className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+          <span>
+            <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">{t('My class')}</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">{t('Posts and files from your class teachers')}</span>
+          </span>
+        </button>
+      )}
     </div>
   );
 };

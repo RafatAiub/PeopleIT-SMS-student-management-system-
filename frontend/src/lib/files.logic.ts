@@ -9,7 +9,7 @@ export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 export const FILE_PURPOSES = [
   'general', 'student_document', 'staff_document', 'avatar', 'logo', 'lecture', 'assignment', 'submission', 'notice', 'event',
   'website_media', 'website_download', 'course_lesson', 'ledger_attachment', 'support', 'message', 'hifz', 'import',
-  'fee_receipt',
+  'fee_receipt', 'class_post',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 

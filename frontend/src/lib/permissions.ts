@@ -162,6 +162,20 @@ export const FEATURES = [
     module: 'tutor_payouts',
   },
   {
+    // class-discussions: a feed per class. Teachers only in classes they teach.
+    key: 'classDiscussions',
+    label: 'Class discussions',
+    labelBn: 'ক্লাস আলোচনা',
+    actions: ['view', 'create', 'edit', 'delete', 'approve'],
+    actionLabels: {
+      create: { en: 'Post and comment', bn: 'পোস্ট ও মন্তব্য' },
+      edit: { en: 'Edit, pin, comments on/off', bn: 'সম্পাদনা, পিন, মন্তব্য চালু/বন্ধ' },
+      delete: { en: 'Delete posts and comments', bn: 'পোস্ট ও মন্তব্য মুছুন' },
+      approve: { en: 'Hide comments (moderate)', bn: 'মন্তব্য লুকান (মডারেশন)' },
+    },
+    module: 'class_discussions',
+  },
+  {
     key: 'families',
     label: 'Families',
     labelBn: 'পরিবার',
@@ -300,6 +314,7 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/donations/mine', null],
   ['/donations', ['donations', 'view']],
   ['/hifz/mine', null],
+  ['/class-discussions', ['classDiscussions', 'view']],
   ['/hifz', ['hifz', 'view']],
   ['/coaching/sessions', ['tutorPayouts', 'view']],
   ['/coaching/payouts', ['tutorPayouts', 'view']],
