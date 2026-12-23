@@ -334,6 +334,7 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission:** `fees` → approve (Collect payments) for approve/reject; ADMIN for the receiving numbers
 - **Tests:** [p1b-fee-trx-submissions.test.ts](../backend/tests/p1b-fee-trx-submissions.test.ts), [trx-receipt.test.ts](../backend/tests/trx-receipt.test.ts)
 - **Feature doc:** [features/P1b-fee-trx-submissions.md](features/P1b-fee-trx-submissions.md)
+- **TrxID reuse guard (money-fixes):** [trxReuse.ts](../backend/src/modules/fees/manual/trxReuse.ts) (one wallet TrxID = one payment per school; advisory lock via `lockKeyTx` in [advisoryLock.ts](../backend/src/utils/advisoryLock.ts)); tests [money-fixes.test.ts](../backend/tests/money-fixes.test.ts); doc [features/money-fixes.md](features/money-fixes.md)
 - **Note:** Not the same as platform billing's manual pay (schools paying PeopleNIT, `ManualPaymentSubmission`).
 
 ### Fee transaction logs and class fee setup
