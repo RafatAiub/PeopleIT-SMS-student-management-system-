@@ -85,7 +85,7 @@ const AttendanceReport = () => {
     { key: 'rollNo', header: t('Roll No.'), render: (row) => row.rollNumber || '—' },
     { key: 'totalDays', header: t('Total Days'), accessor: 'totalDays' },
     { key: 'presentDays', header: t('Present Days'), accessor: 'presentDays' },
-    { key: 'absentDays', header: 'Absent Days', accessor: 'absentDays' },
+    { key: 'absentDays', header: t('Absent Days'), accessor: 'absentDays' },
     { key: 'percentage', header: 'Percentage', render: (row) => `${row.percentage}%` },
   ];
 

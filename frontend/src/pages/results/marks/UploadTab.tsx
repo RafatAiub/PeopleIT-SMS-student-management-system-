@@ -88,7 +88,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
           (e.g. ICT out of 50, others out of 100), so this is the single
           place to configure it per subject rather than one shared value. */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs text-slate-500 dark:text-slate-400 font-medium">Max Marks per Subject</label>
+        <label className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('Max Marks per Subject')}</label>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
           {availableSubjects.map((sub) => (
             <div
@@ -128,7 +128,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
         </div>
         <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           <Info className="w-3.5 h-3.5 flex-shrink-0" />
-          Saved marks are instantly visible to the student and their guardian in their own portals.
+          {t('Saved marks are instantly visible to the student and their guardian in their own portals.')}
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Student Cards (Mobile Easy)</span>
+            <span>{t('Student Cards (Mobile Easy)')}</span>
           </button>
           <button
             type="button"
@@ -157,7 +157,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Single Subject Focus</span>
+            <span>{t('Single Subject Focus')}</span>
           </button>
           <button
             type="button"
@@ -169,7 +169,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
             }`}
           >
             <TableIcon className="w-3.5 h-3.5" />
-            <span>Full Table Matrix</span>
+            <span>{t('Full Table Matrix')}</span>
           </button>
         </div>
 
@@ -192,7 +192,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
         <div className="p-4 bg-slate-50 dark:bg-slate-900/20 rounded-2xl border border-slate-200/50 dark:border-white/5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" variant="secondary" size="sm" onClick={downloadTemplate} className="px-4 py-2">
-              Download Template (CSV)
+              {t('Download Template (CSV)')}
             </Button>
 
             <label className="flex items-center gap-2 border border-primary-200 dark:border-primary-500/30 bg-primary-50 dark:bg-primary-600/10 hover:bg-primary-100 dark:hover:bg-primary-600/20 text-primary-600 dark:text-primary-400 font-semibold py-2 px-4 rounded-xl transition-all text-xs sm:text-sm cursor-pointer">
@@ -208,7 +208,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
               title="Fill empty score cells with 0"
               className="px-3 py-2"
             >
-              Fill Empty with 0
+              {t('Fill Empty with 0')}
             </Button>
           </div>
 
@@ -222,7 +222,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
             className="w-full sm:w-auto justify-center py-2.5 px-6"
           >
             {!loading && <Save className="w-4 h-4" />}
-            <span>{loading ? 'Saving Grade Sheet...' : 'Save Grade Sheet'}</span>
+            <span>{loading ? t('Saving Grade Sheet...') : t('Save Grade Sheet')}</span>
           </Button>
         </div>
       )}

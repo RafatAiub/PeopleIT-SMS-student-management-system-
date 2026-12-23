@@ -384,9 +384,9 @@ export default function ManageHoliday() {
         <div className="glass-card p-6 rounded-2xl space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Weekly Holidays ({year})</h3>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('Weekly Holidays ({year})', { year })}</h3>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Pick the days the school is closed every week. Every matching day of {year} is added to the list.
+                {t('Pick the days the school is closed every week. Every matching day of {year} is added to the list.', { year })}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 self-start md:self-auto">
@@ -398,11 +398,11 @@ export default function ManageHoliday() {
                 className="px-4 py-2 text-sm"
               >
                 <CloudDownload className="w-4 h-4" />
-                Sync Govt Holidays
+                {t('Sync Govt Holidays')}
               </Button>
               <Button type="button" variant="secondary" onClick={() => setRestoreOpen(true)} className="px-4 py-2 text-sm">
                 <RotateCcw className="w-4 h-4" />
-                Restore Defaults
+                {t('Restore Defaults')}
               </Button>
             </div>
           </div>

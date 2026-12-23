@@ -242,7 +242,7 @@ const MyExamResults: React.FC = () => {
                 leftIcon={<Download className="w-4 h-4" />}
                 className="sm:mb-0"
               >
-                Download Report Card
+                {t('Download Report Card')}
               </Button>
             )}
           </div>

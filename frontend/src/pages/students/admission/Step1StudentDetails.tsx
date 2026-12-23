@@ -133,7 +133,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
             {t('Blood Group')} <span className="text-rose-500">*</span>
           </label>
           <select name="bloodGroup" value={data.bloodGroup} onChange={handleCreateChange} className="input-field">
-            <option value="">Select Blood Group</option>
+            <option value="">{t('Select Blood Group')}</option>
             <option value="A+">A+</option>
             <option value="A-">A-</option>
             <option value="B+">B+</option>
@@ -173,11 +173,11 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
 
       {/* Health & emergency contact — optional, never blocks the wizard */}
       <div className="pt-1">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Health &amp; Emergency Contact</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Optional. Shown to staff on the student profile.</p>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{t('Health & Emergency Contact')}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t('Optional. Shown to staff on the student profile.')}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Textarea
-            label="Medical Notes"
+            label={t('Medical Notes')}
             name="medicalNotes"
             rows={2}
             maxLength={2000}
@@ -197,14 +197,14 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           <Input
-            label="Emergency Contact Name"
+            label={t('Emergency Contact Name')}
             name="emergencyContactName"
             maxLength={150}
             value={data.emergencyContactName}
             onChange={handleCreateChange}
           />
           <Input
-            label="Emergency Contact Phone"
+            label={t('Emergency Contact Phone')}
             name="emergencyContactPhone"
             maxLength={20}
             value={data.emergencyContactPhone}

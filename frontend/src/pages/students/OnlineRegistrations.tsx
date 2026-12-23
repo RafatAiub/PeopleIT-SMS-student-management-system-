@@ -197,7 +197,7 @@ const OnlineRegistrations = () => {
     },
     {
       key: 'admissionDate',
-      header: 'Admission Date',
+      header: t('Admission Date'),
       defaultHidden: true,
       hideOnMobile: true,
       exportValue: (r) => (r.admissionDate ? new Date(r.admissionDate).toLocaleDateString('en-GB') : ''),

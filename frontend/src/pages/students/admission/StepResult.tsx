@@ -35,7 +35,7 @@ export const StepResult: React.FC<{ result: AdmissionResult; onAddAnother: () =>
             { label: 'Category', value: result.categoryLabel || '—' },
             { label: 'Guardian', value: result.guardianName || '—' },
             { label: 'Login Email', value: result.email },
-            { label: 'Login Password', value: result.password },
+            { label: t('Login Password'), value: result.password },
           ]}
         />
       </PrintLayout>

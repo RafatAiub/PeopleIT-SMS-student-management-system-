@@ -190,7 +190,7 @@ const AddNewTeacher = () => {
 
         {/* Professional */}
         <Card>
-          <CardHeader icon={<Briefcase className="w-4 h-4" />} title="Professional Information" description="Qualification and permissions." />
+          <CardHeader icon={<Briefcase className="w-4 h-4" />} title={t('Professional Information')} description={t('Qualification and permissions.')} />
           <div className="space-y-4">
             <Input
               id="teacher-qualification"
@@ -202,19 +202,19 @@ const AddNewTeacher = () => {
               containerClassName="sm:max-w-md"
             />
             <Checkbox
-              label="Grant permission to manage students and parents"
+              label={t('Grant permission to manage students and parents')}
               checked={formData.canManageStudents}
               onChange={(e) => setFormData((p) => ({ ...p, canManageStudents: e.target.checked }))}
             />
             <Alert tone="info">
-              By giving the permission of manage student and parent to teacher, teacher can manage student's and parent's data.
+              {t("By giving the permission of manage student and parent to teacher, teacher can manage student's and parent's data.")}
             </Alert>
           </div>
         </Card>
 
         {/* Account */}
         <Card>
-          <CardHeader icon={<ShieldCheck className="w-4 h-4" />} title="Account" description="Login email and password." />
+          <CardHeader icon={<ShieldCheck className="w-4 h-4" />} title="Account" description={t('Login email and password.')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               id="teacher-email"
@@ -233,7 +233,7 @@ const AddNewTeacher = () => {
               name="password"
               type="password"
               autoComplete="new-password"
-              label="Login Password"
+              label={t('Login Password')}
               required
               minLength={8}
               value={formData.password}

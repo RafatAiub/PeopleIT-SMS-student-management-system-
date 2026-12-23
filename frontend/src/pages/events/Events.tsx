@@ -571,7 +571,7 @@ export default function Events() {
                       className="input-field"
                     />
                     <span className="text-slate-400">–</span>
-                    <label htmlFor="event-end-time" className="sr-only">End time</label>
+                    <label htmlFor="event-end-time" className="sr-only">{t('End time')}</label>
                     <input
                       id="event-end-time"
                       type="time"
@@ -586,7 +586,7 @@ export default function Events() {
               </div>
 
               <div className="space-y-1.5">
-                <span className={labelClass}>Who is this event for?<span className="text-red-500 ml-1">*</span></span>
+                <span className={labelClass}>{t('Who is this event for?')}<span className="text-red-500 ml-1">*</span></span>
                 <div className="flex flex-wrap gap-2">
                   {AUDIENCES.map((a) => {
                     const active = form.audience.includes(a.value);
@@ -602,7 +602,7 @@ export default function Events() {
                             : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-primary-400'
                         }`}
                       >
-                        {a.label}
+                        {t(a.label)}
                       </button>
                     );
                   })}
@@ -691,7 +691,7 @@ export default function Events() {
               {!editingId && (
                 <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <input type="checkbox" checked={form.notify} onChange={(e) => set('notify', e.target.checked)} className="rounded-sm" />
-                  Send a notification to everyone in this audience
+                  {t('Send a notification to everyone in this audience')}
                 </label>
               )}
 

@@ -3,6 +3,7 @@ import { Lock, Zap, Check, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import type { AttendanceStatus, StudentRecord } from './AttendanceRegisterSheet';
 import { ymd } from './dates';
+import { useT } from '@/i18n';
 
 export interface WeekDayInfo {
   dateStr: string;
@@ -43,6 +44,7 @@ export const AttendanceWeeklyMatrix: React.FC<AttendanceWeeklyMatrixProps> = ({
   onFocusCell,
   bodyRef,
 }) => {
+  const t = useT();
   const todayStr = ymd(new Date());
 
   return (
@@ -52,7 +54,7 @@ export const AttendanceWeeklyMatrix: React.FC<AttendanceWeeklyMatrixProps> = ({
           <thead>
             <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300">
               <th className="py-4 px-5 min-w-[200px] font-bold text-xs uppercase tracking-wider bg-slate-100/90 dark:bg-slate-800/90 sticky left-0 top-0 z-20 shadow-xs border-r border-slate-200 dark:border-white/10">
-                <span>Student Profile</span>
+                <span>{t('Student Profile')}</span>
               </th>
 
               {weekDays.map((day, dayIndex) => {
@@ -94,7 +96,7 @@ export const AttendanceWeeklyMatrix: React.FC<AttendanceWeeklyMatrixProps> = ({
                         className="mt-1 w-full text-[9px] font-bold px-1.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center gap-1"
                       >
                         <Zap className="w-2.5 h-2.5" />
-                        Fill Day
+                        {t('Fill Day')}
                       </button>
                     )}
                   </th>

@@ -497,12 +497,12 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
             aria-label="Filter by status"
             className="input-field py-2 text-xs font-semibold w-auto"
           >
-            <option value="ALL">All statuses</option>
+            <option value="ALL">{t('All statuses')}</option>
             <option value="UNMARKED">Unmarked</option>
             <option value="PRESENT">Present</option>
             <option value="ABSENT">Absent</option>
             <option value="LATE">Late</option>
-            <option value="HALF_DAY">Half day</option>
+            <option value="HALF_DAY">{t('Half day')}</option>
           </select>
 
           <button
@@ -575,7 +575,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
             <Keyboard className="w-3.5 h-3.5" aria-hidden />
             <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> Row</span>
             <span className="flex items-center gap-1"><Kbd>←</Kbd><Kbd>→</Kbd> {viewMode === 'weekly' ? 'Day' : 'Option'}</span>
-            <span className="flex items-center gap-1"><Kbd>P</Kbd><Kbd>A</Kbd><Kbd>L</Kbd><Kbd>H</Kbd> Set + next</span>
+            <span className="flex items-center gap-1"><Kbd>P</Kbd><Kbd>A</Kbd><Kbd>L</Kbd><Kbd>H</Kbd> {t('Set + next')}</span>
             <span className="flex items-center gap-1"><Kbd>Space</Kbd> Toggle P/A</span>
             <span className="flex items-center gap-1"><Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> Save</span>
           </div>
@@ -607,7 +607,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
         </div>
       ) : filteredStudents.length === 0 ? (
         <div className="glass-card p-10 rounded-2xl border border-slate-200/60 dark:border-white/5 text-center text-slate-500 text-xs italic">
-          No students found matching current search.
+          {t('No students found matching current search.')}
         </div>
       ) : isSelectedDateHoliday && viewMode !== 'weekly' ? (
         <div className="glass-card p-10 rounded-2xl border border-purple-200 dark:border-purple-500/20 bg-purple-50/50 dark:bg-purple-950/20 text-center flex flex-col items-center justify-center space-y-3">
@@ -677,7 +677,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
               <span className="text-emerald-600 font-bold">{presentCount} Present</span>
               <span className="text-rose-600 font-bold">{absentCount} Absent</span>
               <span className="text-amber-600 font-bold">{lateCount} Late</span>
-              <span className="text-blue-600 font-bold">{halfDayCount} Half-day</span>
+              <span className="text-blue-600 font-bold">{halfDayCount} {t('Half-day')}</span>
               {unmarkedCount > 0 && (
                 <span className="text-slate-500 font-bold">({translate('{n} unmarked, saved as Present', { n: unmarkedCount })})</span>
               )}
@@ -690,7 +690,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
               className="w-full md:w-auto h-12 md:h-11 flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-extrabold py-3 px-8 rounded-2xl transition-all shadow-sm active:scale-95 text-sm"
             >
               <Save className="w-4 h-4" />
-              {isSelectedDateHoliday ? 'Holiday: cannot submit' : loading ? 'Submitting...' : 'Save & Submit Attendance'}
+              {isSelectedDateHoliday ? t('Holiday: cannot submit') : loading ? t('Submitting...') : t('Save & Submit Attendance')}
             </button>
           </div>
         </div>

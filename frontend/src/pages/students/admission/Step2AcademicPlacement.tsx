@@ -176,7 +176,7 @@ export const Step2AcademicPlacement: React.FC<{ form: AdmissionFormApi }> = ({ f
       {/* Admission Date */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Input
-          label="Admission Date"
+          label={t('Admission Date')}
           required
           type="date"
           name="admissionDate"

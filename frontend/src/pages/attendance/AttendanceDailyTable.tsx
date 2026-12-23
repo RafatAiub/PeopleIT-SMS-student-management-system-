@@ -61,7 +61,7 @@ export const AttendanceDailyTable: React.FC<AttendanceDailyTableProps> = ({
                     type="button"
                     aria-pressed={currentStatus === opt.value}
                     aria-label={`Mark ${fullName} ${opt.label.toLowerCase()}`}
-                    title={`${opt.label} (${opt.key})`}
+                    title={`${t(opt.label)} (${opt.key})`}
                     onClick={() => onStatusChange(student.id, opt.value)}
                     className={cn(
                       'w-8 h-8 rounded-xl text-[11px] font-black transition-all',

@@ -251,7 +251,7 @@ export const MarksGrid: React.FC<MarksGridProps> = ({ data }) => {
 
                       <div className="flex items-center gap-2">
                         <label htmlFor={undefined} className="sr-only">
-                          {sub} score for {student.firstName} {student.lastName}
+                          {t('{subject} score for {name}', { subject: sub, name: `${student.firstName} ${student.lastName}` })}
                         </label>
                         <div className="flex-shrink-0">
                           <ScoreInput subject={sub} student={student} ctx={ctx} className="input-field w-20 text-center font-bold py-1.5 text-sm" />

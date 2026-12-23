@@ -256,7 +256,7 @@ const AddBulkData = () => {
                       <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2 w-12">#</th>
                       <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2">Student ID</th>
                       <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2">Name</th>
-                      <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2 hidden sm:table-cell">Class / Section</th>
+                      <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2 hidden sm:table-cell">{t('Class / Section')}</th>
                       <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2 hidden md:table-cell">Gender</th>
                       <th className="text-left font-semibold text-slate-500 dark:text-slate-400 px-3 py-2">Issues</th>
                     </tr>

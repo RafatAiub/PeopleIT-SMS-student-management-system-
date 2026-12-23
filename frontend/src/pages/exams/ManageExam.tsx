@@ -167,7 +167,7 @@ const ManageExam = () => {
       sortable: false,
       render: (row) =>
         row.classes.length === 0 ? (
-          <span className="text-slate-500 dark:text-slate-400">All classes</span>
+          <span className="text-slate-500 dark:text-slate-400">{t('All classes')}</span>
         ) : (
           <div className="flex flex-wrap gap-1">
             {row.classes.map(({ class: c }) => (
@@ -318,7 +318,7 @@ const ManageExam = () => {
       </div>
 
       <div className="glass-card p-6 rounded-2xl space-y-4">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">List Exams</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('List Exams')}</h3>
         <DataTable
           data={rows}
           columns={columns}

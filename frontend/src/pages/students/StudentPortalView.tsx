@@ -145,18 +145,18 @@ const StudentPortalView = () => {
 
       {/* Personal & Academic Details */}
       <div className="glass-card p-5 sm:p-6 rounded-2xl border border-slate-200/50 dark:border-white/5">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-5">Personal &amp; Academic Details</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-5">{t('Personal & Academic Details')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-sm">
           {[
-            { icon: Users, label: 'Full Name', value: `${student.firstName} ${student.lastName}` },
+            { icon: Users, label: t('Full Name'), value: `${student.firstName} ${student.lastName}` },
             { icon: Mail, label: 'Email Address', value: student.email || 'N/A' },
             { icon: Phone, label: t('Phone Number'), value: student.phone || 'N/A' },
             { icon: Users, label: 'Gender', value: student.gender ? student.gender.charAt(0) + student.gender.slice(1).toLowerCase() : 'N/A' },
             { icon: Droplet, label: t('Blood Group'), value: student.bloodGroup || 'N/A' },
             { icon: MapPin, label: 'Address', value: student.address || 'N/A' },
-            { icon: Cake, label: 'Admission Date', value: student.admissionDate ? new Date(student.admissionDate).toLocaleDateString() : 'N/A' },
+            { icon: Cake, label: t('Admission Date'), value: student.admissionDate ? new Date(student.admissionDate).toLocaleDateString() : t('N/A') },
             { icon: Users, label: 'Branch', value: student.branch?.name || 'Main Branch' },
-            { icon: Calendar, label: 'Academic Year', value: student.academicYear?.label || new Date().getFullYear().toString() },
+            { icon: Calendar, label: t('Academic Year'), value: student.academicYear?.label || new Date().getFullYear().toString() },
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">

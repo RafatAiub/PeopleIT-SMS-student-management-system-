@@ -456,7 +456,7 @@ const ExamTimetable = () => {
       </div>
 
       <div className="glass-card p-6 rounded-2xl space-y-4">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">List Exam Timetable</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('List Exam Timetable')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-1.5">
             <label htmlFor="tt-filter-exam" className={labelClass}>Exam</label>
@@ -493,8 +493,8 @@ const ExamTimetable = () => {
           actions={actions}
           isLoading={loading}
           searchPlaceholder="Search"
-          emptyTitle="No exam timetables found"
-          emptyDescription="Create a timetable using the form above."
+          emptyTitle={t('No exam timetables found')}
+          emptyDescription={t('Create a timetable using the form above.')}
         />
       </div>
 

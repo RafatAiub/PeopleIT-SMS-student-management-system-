@@ -141,7 +141,7 @@ export const StudentMarksheetTab: React.FC<StudentMarksheetTabProps> = ({ data }
                   </div>
                   <Button variant="secondary" size="sm" onClick={() => setReportCardOpen(true)} className="text-xs">
                     <Download className="w-3.5 h-3.5" />
-                    Download Report Card
+                    {t('Download Report Card')}
                   </Button>
                 </div>
               )}

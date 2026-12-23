@@ -3,6 +3,7 @@ import { FileDown, Search } from 'lucide-react';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui/Button';
+import { useT } from '@/i18n';
 
 interface StudentOption {
   id: string;
@@ -19,6 +20,7 @@ interface StudentOption {
  * tabs in GenerateResult.tsx rather than one replacing the other.
  */
 const GenerateResultSingleStudent = () => {
+  const t = useT();
   const [searchQuery, setSearchQuery] = useState('');
   const [studentOptions, setStudentOptions] = useState<StudentOption[]>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
@@ -147,7 +149,7 @@ const GenerateResultSingleStudent = () => {
           disabled={!selectedStudentId || !selectedExamId || downloading}
         >
           <FileDown className="w-4 h-4" />
-          {downloading ? 'Preparing…' : 'Download Report Card'}
+          {downloading ? t('Preparing…') : t('Download Report Card')}
         </Button>
       </div>
     </div>

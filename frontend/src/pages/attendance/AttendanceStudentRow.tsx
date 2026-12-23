@@ -2,6 +2,7 @@ import React from 'react';
 import { STATUS_OPTIONS } from './attendanceStatus';
 import type { AttendanceStatus, StudentRecord } from './AttendanceRegisterSheet';
 import { cn } from '../../lib/cn';
+import { translate } from '@/i18n';
 
 interface AttendanceStudentRowProps {
   student: StudentRecord;
@@ -87,7 +88,7 @@ export const AttendanceStudentRow: React.FC<AttendanceStudentRowProps> = ({
             type="button"
             aria-pressed={status === opt.value}
             aria-label={`Mark ${fullName} ${opt.label.toLowerCase()}`}
-            title={`${opt.label} (${opt.key})`}
+            title={`${translate(opt.label)} (${opt.key})`}
             onClick={() => onStatusChange(opt.value)}
             className={cn(
               'h-11 rounded-xl text-[11px] font-extrabold transition-all flex flex-col items-center justify-center leading-tight active:scale-95',

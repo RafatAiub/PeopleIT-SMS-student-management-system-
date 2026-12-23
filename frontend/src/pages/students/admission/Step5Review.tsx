@@ -63,7 +63,7 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
             { label: t('Current Address'), value: data.address },
             { label: t('Permanent Address'), value: data.permanentAddress },
             { label: 'Hobbies', value: data.hobbies.length ? data.hobbies.join(', ') : '—' },
-            { label: 'Medical Notes', value: data.medicalNotes || '—' },
+            { label: t('Medical Notes'), value: data.medicalNotes || '—' },
             { label: 'Allergies', value: data.allergies || '—' },
             {
               label: 'Emergency Contact',
@@ -90,7 +90,7 @@ export const Step5Review: React.FC<{ form: AdmissionFormApi; onEditStep: (step: 
             { label: 'Category', value: category?.name || '—' },
             { label: 'Roll Number', value: data.rollNumber || '—' },
             { label: 'Department', value: data.department || '—' },
-            { label: 'Admission Date', value: data.admissionDate },
+            { label: t('Admission Date'), value: data.admissionDate },
             { label: 'Previous School', value: data.previousSchool || '—' },
             { label: 'Previous Class', value: data.previousClass || '—' },
             ...customFieldDefs

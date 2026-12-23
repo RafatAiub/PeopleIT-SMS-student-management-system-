@@ -426,7 +426,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
             value={formData.bloodGroup}
             disabled={isStudentMode}
             onChange={handleChange}
-            placeholder="Select Blood Group"
+            placeholder={t('Select Blood Group')}
             options={BLOOD_GROUPS.map((b) => ({ value: b, label: b }))}
           />
           <Select
