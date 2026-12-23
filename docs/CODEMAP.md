@@ -668,6 +668,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `coaching`
 - **Tests:** [coaching.test.ts](../backend/tests/coaching.test.ts) (incl. last-seat race), [coaching-logic.test.ts](../backend/tests/coaching-logic.test.ts), [coaching-reminders.test.ts](../backend/tests/coaching-reminders.test.ts), [coaching-reminders-logic.test.ts](../backend/tests/coaching-reminders-logic.test.ts); quick-start switch in [dayone-quickstart-api.test.ts](../backend/tests/dayone-quickstart-api.test.ts)
 - **Feature doc:** [docs/features/coaching-mode.md](features/coaching-mode.md)
+
+### Tutor sessions and payouts (coaching)
+
+- **API:** `/api/v1/coaching/tutor-payouts` (sessions, payouts build/adjust/approve/unapprove/pay, my payouts, options)
+- **Backend:** [tutorPayouts.logic.ts](../backend/src/modules/coaching/tutorPayouts.logic.ts), [tutorPayouts.service.ts](../backend/src/modules/coaching/tutorPayouts.service.ts), [tutorPayouts.dto.ts](../backend/src/modules/coaching/tutorPayouts.dto.ts), [tutorPayouts.routes.ts](../backend/src/modules/coaching/tutorPayouts.routes.ts) (handlers inline; mounted in app.ts before the coaching router)
+- **Frontend:** [TutorSessionsPage.tsx](../frontend/src/pages/coaching/TutorSessionsPage.tsx), [PayoutsPage.tsx](../frontend/src/pages/coaching/PayoutsPage.tsx), [MyPayoutsPage.tsx](../frontend/src/pages/coaching/MyPayoutsPage.tsx), [PayoutStatement.tsx](../frontend/src/pages/coaching/PayoutStatement.tsx), [tutorPayouts.api.ts](../frontend/src/pages/coaching/tutorPayouts.api.ts); Bangla in [bn.tutorPayouts.ts](../frontend/src/i18n/bn.tutorPayouts.ts)
+- **DB models:** `TutorSession`, `TutorPayout` (one per school, tutor, month; `ledgerEntryId` → one `LedgerEntry` on paid); batch pay types `PER_SESSION`, `PER_HOUR`
+- **Module switch:** `tutor_payouts` (default off) plus `coaching`
+- **Permission key:** `tutorPayouts`
+- **Tests:** [tutor-payouts-logic.test.ts](../backend/tests/tutor-payouts-logic.test.ts), [tutor-payouts.test.ts](../backend/tests/tutor-payouts.test.ts)
+- **Feature doc:** [features/tutor-payouts.md](features/tutor-payouts.md)
 - **Note:** Course fees go through `FeeService.createInvoice` (no second billing path); `CoachingEnrolmentInvoice` only maps (enrolment, instalment) → invoice so billing is idempotent. Tutor pay is report-only. Instalment SMS go through `sendSms()` with the school's institutionId (SMS credits). The coaching quick-start template ([saas/quickStart.service.ts](../backend/src/modules/saas/quickStart.service.ts)) switches the module on.
 
 ### Character, behaviour points and badges (Islamic)
