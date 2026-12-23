@@ -996,6 +996,16 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Tests:** [super-admin-support-session.test.ts](../backend/tests/super-admin-support-session.test.ts)
 - **Note:** SUPER_ADMIN routes are the top half of institution.routes.ts (before the tenant router.use at line ~122).
 
+### School groups (trusts / chains: numbers-only group dashboard)
+
+- **App URL:** /super-admin/school-groups (create, invite, members); /school-groups (member dashboard); invitation card at the top of Settings → Institution profile (school ADMIN accepts / declines / leaves)
+- **Backend:** [backend/src/modules/school-groups/](../backend/src/modules/school-groups): [schoolGroups.routes.ts](../backend/src/modules/school-groups/schoolGroups.routes.ts), [schoolGroups.service.ts](../backend/src/modules/school-groups/schoolGroups.service.ts), [schoolGroups.logic.ts](../backend/src/modules/school-groups/schoolGroups.logic.ts), [schoolGroups.dto.ts](../backend/src/modules/school-groups/schoolGroups.dto.ts); mounted in app.ts
+- **Frontend:** [pages/school-groups/GroupDashboardPage.tsx](../frontend/src/pages/school-groups/GroupDashboardPage.tsx), [schoolGroups.api.ts](../frontend/src/pages/school-groups/schoolGroups.api.ts); consent card in Settings.tsx; Bangla in `i18n/bn.schoolGroups.ts`
+- **DB models:** `SchoolGroup`, `SchoolGroupInstitution` (status INVITED / ACCEPTED / DECLINED / LEFT / REMOVED), `SchoolGroupMember`
+- **Access:** no module switch or T6 key; consent per school (ADMIN only, never super admin or support session); dashboard membership-gated, only ACCEPTED schools are read
+- **Tests:** [school-groups.test.ts](../backend/tests/school-groups.test.ts)
+- **Feature doc:** [features/school-groups.md](features/school-groups.md)
+
 ### New school applications (public apply + super-admin approve)
 
 - **App URL:** /apply (public), /super-admin/applications
