@@ -218,30 +218,31 @@ describe('tutor sessions and payouts', () => {
     expect(r.status).toBe(422);
   });
 
-  it('pay with no ledger set up: PAID, no ledger entry; paying again → 409', async () => {
+  // money-fixes 11: before, a school that never opened the ledger got no
+  // expense at all. Now the default accounts are seeded and the expense lands.
+  it('pay before the ledger was opened: PAID and the expense is still booked (Cash); paying again → 409', async () => {
     expect(await prisma.ledgerAccount.count({ where: { institutionId: a.institutionId } })).toBe(0);
     const r = await api.post(a, `/${teacherPayout}/pay`, { method: 'CASH', paidAt: '2027-02-03', reference: 'Voucher 12' }, 'ACCOUNTANT');
     expect(r.status).toBe(200);
-    expect(r.body.data).toMatchObject({ status: 'PAID', method: 'CASH', paidAt: '2027-02-03', ledgerEntryId: null });
-    expect(await prisma.ledgerEntry.count({ where: { institutionId: a.institutionId } })).toBe(0);
+    expect(r.body.data).toMatchObject({ status: 'PAID', method: 'CASH', paidAt: '2027-02-03' });
+    expect(r.body.data.ledgerEntryId).toBeTruthy();
+    const entries = await prisma.ledgerEntry.findMany({ where: { institutionId: a.institutionId }, include: { account: true } });
+    expect(entries).toHaveLength(1);
+    expect(Number(entries[0].amount)).toBe(5999.5);
+    expect(entries[0].account.name).toBe('Cash');
     expect((await api.post(a, `/${teacherPayout}/pay`, { method: 'CASH', paidAt: '2027-02-03' })).status).toBe(409);
     expect((await api.post(a, `/${teacherPayout}/unapprove`)).status).toBe(422);
   });
 
   it('with a ledger: two "Mark paid" at once → one succeeds, exactly one expense entry', async () => {
-    await prisma.ledgerAccount.createMany({
-      data: [
-        { institutionId: a.institutionId, name: 'Cash', type: 'CASH', methods: ['CASH'] },
-        { institutionId: a.institutionId, name: 'bKash', type: 'MOBILE_WALLET', provider: 'BKASH', methods: ['BKASH'] },
-      ],
-    });
+    // The ledger (Cash, bKash, … accounts) exists since the payment above.
     expect((await api.post(a, `/${subPayout}/approve`)).status).toBe(200);
     const [r1, r2] = await Promise.all([
       api.post(a, `/${subPayout}/pay`, { method: 'BKASH', paidAt: '2027-02-04', reference: 'TRX1' }),
       api.post(a, `/${subPayout}/pay`, { method: 'BKASH', paidAt: '2027-02-04', reference: 'TRX1' }),
     ]);
     expect([r1.status, r2.status].sort()).toEqual([200, 409]);
-    const entries = await prisma.ledgerEntry.findMany({ where: { institutionId: a.institutionId }, include: { category: true, account: true } });
+    const entries = await prisma.ledgerEntry.findMany({ where: { institutionId: a.institutionId, note: { contains: subPayout } }, include: { category: true, account: true } });
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ kind: 'EXPENSE', status: 'APPROVED' });
     expect(Number(entries[0].amount)).toBe(500);

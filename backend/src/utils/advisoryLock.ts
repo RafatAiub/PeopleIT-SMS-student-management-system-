@@ -1,5 +1,21 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { logger } from './logger';
+
+// =============================================================================
+// money-fixes — a BLOCKING transaction-scoped advisory lock. Call it first in
+// a money transaction whose check-then-write has no row to lock (e.g. "is
+// there already an invoice / payroll for this period?"). A second caller with
+// the same key waits until the first commits or rolls back, then re-checks
+// and sees the first one's rows. Two-int form under its own namespace so it
+// never collides with the scheduler locks below or single-int locks elsewhere.
+// =============================================================================
+
+const MONEY_NAMESPACE = 'sms-money';
+
+export async function lockKeyTx(tx: Prisma.TransactionClient, key: string): Promise<void> {
+  await tx.$queryRaw`SELECT 1 AS ok FROM pg_advisory_xact_lock(hashtext(${MONEY_NAMESPACE}), hashtext(${key}))`;
+}
 
 // =============================================================================
 // P6 (C2) — run a scheduler tick on ONE instance only.

@@ -2,6 +2,7 @@ import { Prisma, type TutorPayout, type TutorSession } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../utils/AppError';
 import { isLocked, normaliseMethod } from '../ledger/ledger.logic';
+import { ensureSetup as ensureLedgerSetup } from '../ledger/ledger.service';
 import { monthRange } from './coaching.logic';
 import {
   computePayoutLines,
@@ -36,7 +37,9 @@ import type {
 //     staff at once can never pay twice. Once a tutor's month is APPROVED or
 //     PAID, sessions of that tutor in that month are frozen too.
 //   • Mark paid writes ONE ledger expense ("Tutor pay") in the same
-//     transaction, only when the school has set up its ledger (has accounts).
+//     transaction; the ledger's default accounts are seeded first when the
+//     school never opened it (money-fixes 11). That entry can't be edited or
+//     deleted from the ledger (money-fixes 15).
 // =============================================================================
 
 export interface TutorCtx {
@@ -409,8 +412,16 @@ export async function approvePayout(ctx: TutorCtx, id: string) {
   const p = await findPayout(ctx, id);
   if (p.status !== 'DRAFT') throw new ValidationError(`This payout is already ${p.status.toLowerCase()}`);
   if (num(p.total) < 0) throw new ValidationError('The total is below zero; fix the adjustments first');
+  // money-fixes 10: the draft must still match the approved sessions. A
+  // session approved after Generate would otherwise never be paid. We refuse
+  // rather than silently re-price: the approver confirms the number they saw.
+  const fresh = payoutTotal((await monthLines(ctx.institutionId, p.month)).get(p.tutorUserId) ?? [], adjustmentsOf(p));
+  if (Math.round(fresh * 100) !== Math.round(num(p.total) * 100)) {
+    throw new ConflictError(`This payout is out of date (sessions changed since it was built: now ${fresh.toFixed(2)}). Rebuild it, check it, then approve`);
+  }
   const r = await prisma.tutorPayout.updateMany({
-    where: { id: p.id, institutionId: ctx.institutionId, status: 'DRAFT' },
+    // Total in the WHERE too: a rebuild/adjust between our check and here wins.
+    where: { id: p.id, institutionId: ctx.institutionId, status: 'DRAFT', total: p.total },
     data: { status: 'APPROVED', approvedById: ctx.userId, approvedAt: new Date() },
   });
   if (r.count !== 1) throw new ValidationError('This payout is no longer a draft');
@@ -467,6 +478,10 @@ export async function payPayout(ctx: TutorCtx, id: string, b: PayPayoutDtoType) 
   if (p.status !== 'APPROVED') throw new ValidationError('Approve the payout before marking it paid');
 
   const total = num(p.total);
+  // money-fixes 11: a school that never opened the ledger still gets the
+  // expense — the default accounts/categories are seeded first (the same
+  // seeding the ledger does on first open), then the entry is posted.
+  if (total > 0) await ensureLedgerSetup(ctx.institutionId);
   const hasLedger = total > 0 && (await prisma.ledgerAccount.count({ where: { institutionId: ctx.institutionId } })) > 0;
   const categoryId = hasLedger ? await ensureLedgerCategory(ctx.institutionId) : null;
 

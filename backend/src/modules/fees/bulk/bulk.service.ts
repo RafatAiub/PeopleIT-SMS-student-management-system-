@@ -3,6 +3,7 @@ import { prisma } from '../../../config/prisma';
 import { redis } from '../../../config/redis';
 import { getInvoiceTenantTag } from '../../../utils/invoiceNumber';
 import { logger } from '../../../utils/logger';
+import { lockKeyTx } from '../../../utils/advisoryLock';
 import { BadRequestError, NotFoundError } from '../../../utils/AppError';
 import { notifySafe } from '../../notifications/notifications.service';
 import { notifyGuardiansOnInvoicesSafe } from '../student-fees/studentFees.guardianNotify';
@@ -250,6 +251,12 @@ export async function generateBulkInvoices(tenantId: string, userId: string, dto
         async (tx) => {
           // Re-check inside the transaction so two concurrent runs of the
           // same batch don't double-bill (idempotency under concurrency).
+          // money-fixes 1: the re-check alone can't see an uncommitted run,
+          // so runs for the same school + class + period queue up on an
+          // advisory lock; the second one then sees the first one's lines.
+          // The key leaves the section out on purpose: a whole-class run and
+          // a section run of the same month bill the same students.
+          await lockKeyTx(tx, `bulk-invoice:${tenantId}:${scope.klass.id}:${period.toLowerCase()}`);
           const existing = await findExistingKeys(tx, tenantId, group.map((g) => g.studentId), categoryIds, period);
           const out: typeof created = [];
           let skipped = 0;

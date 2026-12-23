@@ -5,7 +5,7 @@ import { logger } from '../../utils/logger';
 import { BadRequestError, ForbiddenError, NotFoundError, ValidationError } from '../../utils/AppError';
 import { notifySafe } from '../notifications/notifications.service';
 import { notifyGuardiansOnPaymentsSafe } from '../fees/student-fees/studentFees.guardianNotify';
-import { FeeRepository } from '../fees/fee.repository';
+import { FeeRepository, type LockedInvoice } from '../fees/fee.repository';
 import { isReceiptNoCollision, nextReceiptNumber } from '../fees/receipts/receiptNumber';
 import { overpaymentMarker } from '../fees/reconciliation/reconciliation.service';
 import { getSslCommerzConfig, isDemoPaymentsAllowed, isGatewayLive } from '../fees/gateways/config';
@@ -480,11 +480,22 @@ export async function recordFamilyOffline(ctx: FamilyCtx, familyId: string, dto:
           completedAt: new Date(),
         },
       });
+      // money-fixes 2: lock every invoice (sorted id order, the counter's
+      // order, so two payments never deadlock) and check against the LOCKED
+      // numbers: a counter payment landing meanwhile is seen, never overpaid.
+      const locked = new Map<string, LockedInvoice>();
+      for (const id of [...new Set(allocations.map((a) => a.invoiceId))].sort()) {
+        const row = await FeeRepository.lockInvoiceForUpdate(tx, ctx.institutionId, id);
+        if (row) locked.set(id, row);
+      }
       const out: Array<{ paymentId: string; receiptNo: string; invoiceId: string; amount: number; dueAfter: number }> = [];
       for (const [i, a] of allocations.entries()) {
-        // Re-check inside the transaction: another payment may have landed meanwhile.
-        const inv = await tx.invoice.findFirst({ where: { id: a.invoiceId, institutionId: ctx.institutionId }, select: { dueAmount: true, status: true } });
-        if (!inv || !isPayable({ dueAmount: num(inv.dueAmount), status: inv.status }) || toPaisa(a.amount) > toPaisa(num(inv.dueAmount))) {
+        const inv = locked.get(a.invoiceId);
+        const due = inv ? fromPaisa(Math.max(toPaisa(num(inv.totalAmount as number)) - toPaisa(num(inv.paidAmount as number)), 0)) : 0;
+        try {
+          if (!inv) throw new BadRequestError('Invoice not found');
+          FeeRepository.assertPaymentFits(inv, a.amount);
+        } catch {
           throw new BadRequestError('An invoice changed while recording. Reload and try again');
         }
         const p = await tx.payment.create({
@@ -500,9 +511,10 @@ export async function recordFamilyOffline(ctx: FamilyCtx, familyId: string, dto:
           },
           select: { id: true, receiptNo: true },
         });
-        await FeeRepository.applyPaymentToInvoice(tx, a.invoiceId, a.amount);
+        const updated = await FeeRepository.applyPaymentToInvoice(tx, a.invoiceId, a.amount);
+        locked.set(a.invoiceId, { ...inv!, paidAmount: updated.paidAmount, status: updated.status });
         await tx.familyPaymentAllocation.create({ data: { familyPaymentId: fp.id, invoiceId: a.invoiceId, amount: new Prisma.Decimal(a.amount.toFixed(2)), paymentId: p.id } });
-        out.push({ paymentId: p.id, receiptNo: p.receiptNo as string, invoiceId: a.invoiceId, amount: a.amount, dueAfter: num(inv.dueAmount) - a.amount });
+        out.push({ paymentId: p.id, receiptNo: p.receiptNo as string, invoiceId: a.invoiceId, amount: a.amount, dueAfter: fromPaisa(toPaisa(due) - toPaisa(a.amount)) });
       }
       return { familyPaymentId: fp.id, payments: out };
     }),

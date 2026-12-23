@@ -4,6 +4,7 @@ import { prisma } from '../../config/prisma';
 import { env } from '../../config/env';
 import { NotFoundError, ConflictError } from '../../utils/AppError';
 import { logger } from '../../utils/logger';
+import { lockKeyTx } from '../../utils/advisoryLock';
 import { EmailPriority, Prisma } from '@prisma/client';
 import crypto from 'crypto';
 import { sendEmail } from '../email/sender';
@@ -316,17 +317,33 @@ async function createPayrollRecord(
   for (let attempt = 0; attempt < 4; attempt++) {
     const payslipNo = await allocator.next();
     try {
-      const created = await hrRepository.createPayroll(institutionId, {
-        staffId: staff.id,
-        payPeriod,
-        baseSalary,
-        allowances,
-        deductions,
-        netAmount,
-        status: 'UNPAID',
-        paidAt: null,
-        breakdown: breakdown as unknown as Prisma.InputJsonValue | null,
-        payslipNo,
+      // money-fixes 9: check-then-create under an advisory lock on (school,
+      // staff, period). Two clicks at once queue here; the second one sees
+      // the first one's record and gets 409. (No unique index on purpose:
+      // production may already hold old duplicates.)
+      const created = await prisma.$transaction(async (tx) => {
+        // Same value as the lookup below, so one lock ⇔ one existing-record check.
+        await lockKeyTx(tx, `payroll:${institutionId}:${staff.id}:${payPeriod}`);
+        const existing = await hrRepository.findPayrollByStaffAndPeriod(institutionId, staff.id, payPeriod, tx);
+        if (existing) {
+          throw new ConflictError(`Payroll already processed for staff ID '${staff.id}' for period '${payPeriod}'`);
+        }
+        return hrRepository.createPayroll(
+          institutionId,
+          {
+            staffId: staff.id,
+            payPeriod,
+            baseSalary,
+            allowances,
+            deductions,
+            netAmount,
+            status: 'UNPAID',
+            paidAt: null,
+            breakdown: breakdown as unknown as Prisma.InputJsonValue | null,
+            payslipNo,
+          },
+          tx,
+        );
       });
 
       // "Payslip issued" — P1, no salary figures in the subject (the
@@ -355,7 +372,9 @@ async function createPayrollRecord(
   throw lastError;
 }
 
-export async function processPayroll(institutionId: string, data: ProcessPayrollDtoType) {
+export async function processPayroll(institutionId: string, input: ProcessPayrollDtoType) {
+  // Stray spaces must not make a second payroll for the same month.
+  const data = { ...input, payPeriod: input.payPeriod.trim() };
   const staff = await hrRepository.findStaffById(institutionId, data.staffId);
   if (!staff) {
     throw new NotFoundError(`Staff profile with ID '${data.staffId}' not found`);
@@ -406,6 +425,7 @@ export async function processPayrollBatch(institutionId: string, payPeriod: stri
   // B066: staff with no base salary get no ৳0 payslip — skipped and reported.
   const noSalary: { staffId: string; staffName: string }[] = [];
   let created = 0;
+  let raceSkipped = 0;
   let totalNet = 0;
 
   for (const staff of staffList) {
@@ -419,6 +439,11 @@ export async function processPayrollBatch(institutionId: string, payPeriod: stri
       created++;
       totalNet += Number(record.netAmount);
     } catch (error) {
+      // Another run processed this staff member a moment ago: skipped, not failed.
+      if (error instanceof ConflictError) {
+        raceSkipped++;
+        continue;
+      }
       errors.push({
         staffId: staff.id,
         staffName: mapStaff(staff).name,
@@ -427,7 +452,7 @@ export async function processPayrollBatch(institutionId: string, payPeriod: stri
     }
   }
 
-  const skipped = staffList.filter((s) => processed.has(s.id)).length;
+  const skipped = staffList.filter((s) => processed.has(s.id)).length + raceSkipped;
   logger.info('Payroll batch processed', { institutionId, payPeriod, created, skipped, noSalary: noSalary.length, failed: errors.length });
   return {
     payPeriod,
@@ -503,7 +528,21 @@ export async function payPayroll(
     throw new ConflictError(`Payroll record with ID '${id}' is already paid`);
   }
 
-  const updated = await hrRepository.updatePayrollStatus(institutionId, id, 'PAID', new Date(), payment);
+  // money-fixes 14: conditional on "not paid yet" — of two clicks at once
+  // only one marks it paid; the other gets 409 and the paid date stays.
+  const claim = await prisma.payrollRecord.updateMany({
+    where: { id, institutionId, status: { not: 'PAID' } },
+    data: {
+      status: 'PAID',
+      paidAt: new Date(),
+      ...(payment.paymentMethod !== undefined ? { paymentMethod: payment.paymentMethod } : {}),
+      ...(payment.paymentRef !== undefined ? { paymentRef: payment.paymentRef } : {}),
+    },
+  });
+  if (claim.count !== 1) {
+    throw new ConflictError(`Payroll record with ID '${id}' is already paid`);
+  }
+  const updated = await hrRepository.findPayrollById(institutionId, id);
   logger.info('Payroll status updated to PAID', { payrollId: id, institutionId });
-  return mapPayroll(updated);
+  return mapPayroll(updated!);
 }
