@@ -33,6 +33,7 @@ import { tenantPlatformBillingRouter } from '../src/modules/platformBilling/plat
 import { tenantBillingRouter } from '../src/modules/billing/billing.routes';
 import { propertiesRouter } from '../src/modules/custom-fields/properties.routes';
 import { admitCardsRouter } from '../src/modules/admit-cards/admitCard.routes';
+import aiRouter from '../src/modules/ai/ai.routes';
 import {
   FEATURES,
   RIGHT_ACTIONS,
@@ -91,6 +92,7 @@ const ROUTERS: [string, Router][] = [
   ['billing', tenantBillingRouter],
   ['properties', propertiesRouter],
   ['admit-cards', admitCardsRouter],
+  ['ai', aiRouter],
 ];
 
 describe('T6 permission catalogue', () => {
