@@ -13,7 +13,9 @@ import { addDays, dbDay, localDay, toPaisa, type SourceRow } from './ledger.logi
 //    it happened, so closed months never change). Demo/test gateway payments
 //    (FeePaymentTransaction.isDemo / FamilyPayment.isDemo) are excluded.
 //  - Fee refunds: only OVERPAYMENT refunds — a refund of a reversed payment
-//    is already netted by its reversal row.
+//    is already netted by its reversal row. A reversal of a payment whose
+//    overpayment was already refunded is reduced by that refund
+//    (money-fixes 6), so ledger cash out = the cash that really went out.
 //  - Donations: PAID (and REFUNDED ones on their paid day, with a contra row
 //    on the refund day). Demo donations excluded. Fund payouts are expenses.
 //  - Payroll: PayrollRecord status PAID with paidAt.
@@ -84,7 +86,14 @@ export async function fetchSourceRows(institutionId: string, tz: string, r: Fetc
         AND (p.status = 'COMPLETED' OR (p.status = 'REVERSED' AND EXISTS (SELECT 1 FROM "PaymentReversal" pr WHERE pr."paymentId" = p.id)))
         AND ${NOT_DEMO} AND ${window(Prisma.sql`p."paidAt"`, r)}`,
     prisma.$queryRaw<Raw[]>`
-      SELECT rv.id AS "sourceId", rv."createdAt" AS at, p.method AS method, ROUND(rv.amount * 100)::int8 AS paisa,
+      SELECT rv.id AS "sourceId", rv."createdAt" AS at, p.method AS method,
+             -- money-fixes 6: an overpayment refund made before the reversal
+             -- already took that cash out (FEE_REFUND row); the reversal only
+             -- returns what is left, or it would be counted twice.
+             (ROUND(rv.amount * 100) - COALESCE((
+               SELECT ROUND(SUM(ofr.amount) * 100) FROM "FeeRefund" ofr
+               WHERE ofr."paymentId" = p.id AND ofr."institutionId" = ${institutionId} AND ofr.source = 'OVERPAYMENT'
+             ), 0))::int8 AS paisa,
              s."branchId" AS "branchId", ${studentName} AS party, COALESCE(p."receiptNo", i."invoiceNo") AS reference,
              rv.reason AS description
       FROM "PaymentReversal" rv
@@ -121,7 +130,7 @@ export async function fetchSourceRows(institutionId: string, tz: string, r: Fetc
       FROM "DonationDisbursement" dd JOIN "DonationFund" df ON df.id = dd."fundId"
       WHERE dd."institutionId" = ${institutionId} AND ${window(Prisma.sql`dd.date`, r)}`,
     prisma.$queryRaw<Raw[]>`
-      SELECT pr.id AS "sourceId", pr."paidAt" AS at, NULL::text AS method, ROUND(pr."netAmount" * 100)::int8 AS paisa,
+      SELECT pr.id AS "sourceId", pr."paidAt" AS at, pr."paymentMethod" AS method, ROUND(pr."netAmount" * 100)::int8 AS paisa,
              NULL::text AS "branchId", NULLIF(TRIM(CONCAT(u."firstName", ' ', u."lastName")), '') AS party,
              pr."payslipNo" AS reference, pr."payPeriod" AS description
       FROM "PayrollRecord" pr

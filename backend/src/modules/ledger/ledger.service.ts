@@ -415,9 +415,22 @@ async function findEntry(ctx: LedgerCtx, id: string, deleted = false) {
   return e;
 }
 
+/**
+ * money-fixes 15: an entry another module posted (today: "Tutor pay" when a
+ * tutor payout is marked paid) belongs to that record. Editing or deleting it
+ * here would leave the payout PAID with no expense, so it is refused (409).
+ */
+async function assertNotLinked(ctx: LedgerCtx, id: string) {
+  const payout = await prisma.tutorPayout.findFirst({ where: { institutionId: ctx.institutionId, ledgerEntryId: id }, select: { month: true } });
+  if (payout) {
+    throw new ConflictError(`This entry was posted when the ${payout.month} tutor payout was marked paid. It can't be changed or deleted here`);
+  }
+}
+
 export async function updateEntry(ctx: LedgerCtx, id: string, b: Partial<Omit<EntryBody, 'kind'>>) {
   const s = await getSettings(ctx.institutionId);
   const before = await findEntry(ctx, id);
+  await assertNotLinked(ctx, id);
   const admin = isAdminRole(ctx.role);
   assertUnlocked(ctx, dbDay(before.date)!, s.lockBeforeDate);
   if (b.date) assertUnlocked(ctx, b.date, s.lockBeforeDate);
@@ -456,6 +469,7 @@ export async function updateEntry(ctx: LedgerCtx, id: string, b: Partial<Omit<En
 export async function deleteEntry(ctx: LedgerCtx, id: string) {
   const s = await getSettings(ctx.institutionId);
   const e = await findEntry(ctx, id);
+  await assertNotLinked(ctx, id);
   assertUnlocked(ctx, dbDay(e.date)!, s.lockBeforeDate);
   await prisma.ledgerEntry.update({ where: { id }, data: { deletedAt: new Date(), deletedById: ctx.userId } });
   await audit(ctx, 'LEDGER_ENTRY_DELETE', id, { before: snapshot(e) });
@@ -473,8 +487,13 @@ export async function restoreEntry(ctx: LedgerCtx, id: string) {
 
 export async function approveEntry(ctx: LedgerCtx, id: string) {
   const e = await findEntry(ctx, id);
-  if (e.status === 'APPROVED') return { id, status: e.status };
-  await prisma.ledgerEntry.update({ where: { id }, data: { status: 'APPROVED', approvedById: ctx.userId, approvedAt: new Date(), rejectReason: null } });
+  // money-fixes 13: only PENDING → APPROVED, conditionally (a rejected entry
+  // stays rejected; a second approve or a concurrent reject gets 409).
+  const r = await prisma.ledgerEntry.updateMany({
+    where: { id, institutionId: ctx.institutionId, status: 'PENDING', deletedAt: null },
+    data: { status: 'APPROVED', approvedById: ctx.userId, approvedAt: new Date(), rejectReason: null },
+  });
+  if (r.count !== 1) throw new ConflictError(`Only a pending entry can be approved; this one is ${e.status.toLowerCase()}`);
   await audit(ctx, 'LEDGER_ENTRY_APPROVE', id, { before: { status: e.status } });
   return { id, status: 'APPROVED' };
 }

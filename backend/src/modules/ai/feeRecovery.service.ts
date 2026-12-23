@@ -292,6 +292,12 @@ export async function approveRecovery(
       await fail('NO_PHONE: this family has no guardian mobile number');
       continue;
     }
+    // money-fixes 16: once the SMS send has been attempted, a later error
+    // must NOT write sendError (that makes the draft approvable again, and a
+    // second approve would send and charge the SMS twice). Such a draft stays
+    // APPROVED with no error ("sent, outcome not recorded"): never resent.
+    let sendAttempted = false;
+    let sentOk = false;
     try {
       const stillOwing = await listDefaulters(institutionId, { studentIds: meta.students.map((s) => s.id), studentStatus: 'ALL', pageSize: 50 });
       if (!stillOwing.items.length) {
@@ -304,16 +310,25 @@ export async function approveRecovery(
       }
       const owing = new Map(stillOwing.items.map((r) => [r.id, r.amountDue]));
       const students = meta.students.map((s) => ({ id: s.id, amountDue: owing.get(s.id) ?? 0 }));
+      sendAttempted = true;
       const res = await sendOneReminder({ institutionId, students, phone: meta.phone, body: content, userId: requester.sub, batchId });
       if (res.status === 'SENT') {
-        await prisma.aiDraft.updateMany({ where: { id: d.id, institutionId }, data: { status: AiDraftStatus.PUBLISHED, sendError: null } });
+        sentOk = true;
         out.sent += 1;
+        await prisma.aiDraft.updateMany({ where: { id: d.id, institutionId }, data: { status: AiDraftStatus.PUBLISHED, sendError: null } });
       } else {
+        // The provider reported a clear failure (nothing sent / charged): retryable.
         await fail(`${res.status}: ${res.message}`);
       }
     } catch (error) {
-      logger.error('AI fee recovery: send failed', { institutionId, draftId: d.id, error: (error as Error).message });
-      await fail(`FAILED: ${(error as Error).message}`);
+      const message = (error as Error).message;
+      if (sendAttempted) {
+        logger.error('AI fee recovery: error after the SMS send was attempted — draft left APPROVED, never resent', { institutionId, draftId: d.id, error: message });
+        if (!sentOk) out.failed.push({ id: d.id, error: `UNCERTAIN: the SMS may have been sent; it will not be resent (${message})` });
+      } else {
+        logger.error('AI fee recovery: send failed', { institutionId, draftId: d.id, error: message });
+        await fail(`FAILED: ${message}`);
+      }
     }
   }
   logger.info('AI fee recovery approved', { institutionId, sent: out.sent, failed: out.failed.length, alreadyDone: out.alreadyDone, paidSince: out.paidSince });

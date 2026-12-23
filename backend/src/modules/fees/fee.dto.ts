@@ -20,12 +20,19 @@ export const CreateFeeCategorySchema = z.object({
 
 export const UpdateFeeCategorySchema = CreateFeeCategorySchema.partial();
 
-export const CreateInvoiceItemSchema = z.object({
-  feeCategoryId: z.string().min(1, 'Fee Category ID is required'),
-  description: z.string().min(1, 'Description is required'),
-  amount: z.number().nonnegative(),
-  discount: z.number().nonnegative().default(0),
-});
+export const CreateInvoiceItemSchema = z
+  .object({
+    feeCategoryId: z.string().min(1, 'Fee Category ID is required'),
+    description: z.string().min(1, 'Description is required'),
+    amount: z.number().nonnegative(),
+    discount: z.number().nonnegative().default(0),
+  })
+  // money-fixes 12: a line can never go below zero (it would quietly
+  // discount the other lines of the invoice).
+  .refine((i) => Math.round(i.discount * 100) <= Math.round(i.amount * 100), {
+    message: 'Discount cannot be more than the line amount',
+    path: ['discount'],
+  });
 
 export const CreateInvoiceSchema = z.object({
   studentId: z.string().min(1, 'Student ID is required'),

@@ -6,7 +6,7 @@
 //   node ../node_modules/jest/bin/jest.js --runInBand tests/ai-fee-recovery.test.ts
 // =============================================================================
 
-const smsStatus: { value: 'SENT' | 'SKIPPED' | 'FAILED' } = { value: 'SENT' };
+const smsStatus: { value: 'SENT' | 'SKIPPED' | 'FAILED' | 'THROW_AFTER_SEND' } = { value: 'SENT' };
 const smsCalls: { to: string; text: string; opts: Record<string, unknown> }[] = [];
 jest.mock('../src/utils/sms.service', () => {
   const actual = jest.requireActual('../src/utils/sms.service');
@@ -18,6 +18,8 @@ jest.mock('../src/utils/sms.service', () => {
       // A little latency so two parallel approvals really overlap.
       await new Promise((r) => setTimeout(r, 30));
       const s = smsStatus.value;
+      // money-fixes 16: the message went out, then something after it threw.
+      if (s === 'THROW_AFTER_SEND') throw new Error('connection reset after the provider accepted the SMS');
       return {
         success: s === 'SENT',
         status: s,
@@ -298,5 +300,24 @@ describe('AI fee recovery', () => {
     expect(smsCalls).toHaveLength(1);
     expect((await post(a, `/ai/drafts/${open[0].id}/approve`, {})).status).toBe(422);
     expect(smsCalls).toHaveLength(1);
+  });
+
+  // money-fixes 16: the SMS left (and was charged) but a later step threw.
+  it('a send that went out but failed afterwards is never sent (or charged) again', async () => {
+    const open = (await drafts()).filter((d) => d.status === 'DRAFT');
+    expect(open.length).toBeGreaterThan(0);
+    smsCalls.length = 0;
+    smsStatus.value = 'THROW_AFTER_SEND';
+    const r1 = await approveRecovery(a.institutionId, requester(a), [open[0].id]);
+    expect(r1.sent).toBe(0);
+    expect(smsCalls).toHaveLength(1);
+    smsStatus.value = 'SENT';
+    const r2 = await approveRecovery(a.institutionId, requester(a), [open[0].id]);
+    expect(r2.sent).toBe(0);
+    expect(r2.alreadyDone).toBe(1);
+    expect(smsCalls).toHaveLength(1); // no second SMS, no second charge
+    const d = await prisma.aiDraft.findUniqueOrThrow({ where: { id: open[0].id } });
+    expect(d.status).toBe('APPROVED');
+    expect(d.sendError).toBeNull();
   });
 });

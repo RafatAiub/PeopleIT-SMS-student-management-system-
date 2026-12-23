@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../config/prisma';
-import { BadRequestError, NotFoundError, ValidationError } from '../../../utils/AppError';
+import { BadRequestError, ConflictError, NotFoundError, ValidationError } from '../../../utils/AppError';
+import { findTrxUse, lockTrx, trxInUseMessage, trxProviderOfMethod } from '../manual/trxReuse';
 import { getSettings } from './studentFees.settings';
 import { isAdminRole, overLimit, type DiscountCheck, type DiscountLimitMode } from './studentFees.p2b.logic';
 import { notifyGuardiansOnPaymentsSafe } from './studentFees.guardianNotify';
@@ -371,6 +372,14 @@ export async function collect(ctx: FeeCtx, dto: CollectDtoType) {
   const run = (receiptNos: string[]) =>
     prisma.$transaction(
       async (tx) => {
+        // money-fixes 3: a bKash / Nagad reference is a TrxID and pays once.
+        // Lock it before the invoices (same order as TrxID approval).
+        const trxProvider = dto.reference && pre.length ? trxProviderOfMethod(method) : null;
+        if (trxProvider && dto.reference) {
+          await lockTrx(tx, ctx.institutionId, trxProvider, dto.reference);
+          const used = await findTrxUse(tx, ctx.institutionId, trxProvider, dto.reference, { includeSubmissions: true });
+          if (used) throw new ConflictError(trxInUseMessage(trxProvider, dto.reference, used));
+        }
         await lockAll(tx, ctx.institutionId, touched);
         let discountTotal = 0;
         for (const d of discounts) {

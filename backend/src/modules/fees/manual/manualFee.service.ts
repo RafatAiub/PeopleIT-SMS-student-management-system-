@@ -13,6 +13,9 @@ import * as guardianRepository from '../../guardians/guardian.repository';
 import { FILES_BASE } from '../../files/files.service';
 import { keyBelongsTo } from '../../files/files.logic';
 import { checkTrxId } from './trxFormat';
+import { findTrxUse, lockTrx, trxInUseMessage } from './trxReuse';
+import { institutionTz } from '../../fee-dues/dues.sql';
+import { dbDay, localDay } from '../../ledger/ledger.logic';
 import type {
   ListSubmissionsQueryDto,
   RejectSubmissionDto,
@@ -275,6 +278,18 @@ export async function approveSubmission(tenantId: string, submissionId: string, 
 
   const amount = Number(sub.amount);
   const label = PROVIDER_LABEL[sub.provider];
+  // money-fixes 7: the parent's transfer date may fall in a month the ledger
+  // has already closed. Then the payment is booked on the approval date and
+  // the parent's date is kept in the note, so closed months never change.
+  const [lockRow, inst] = await Promise.all([
+    prisma.ledgerSettings.findUnique({ where: { institutionId: tenantId }, select: { lockBeforeDate: true } }),
+    institutionTz(tenantId),
+  ]);
+  const lockDay = dbDay(lockRow?.lockBeforeDate ?? null);
+  const parentDay = localDay(sub.paidAt, inst.tz);
+  const intoLockedMonth = !!lockDay && parentDay < lockDay;
+  const paidAt = intoLockedMonth ? new Date() : sub.paidAt;
+  const dateNote = intoLockedMonth ? ` (parent paid on ${parentDay}; books locked before ${lockDay}, so booked on the approval date)` : '';
   let excess = 0;
   let newDue = 0;
 
@@ -287,6 +302,14 @@ export async function approveSubmission(tenantId: string, submissionId: string, 
       });
       if (claim.count !== 1) throw new ConflictError('Someone else has already reviewed this submission');
 
+      // money-fixes 3: the same TrxID may already have paid for something
+      // (a counter "bKash personal" payment, another approved submission).
+      if (sub.provider !== 'BANK') {
+        await lockTrx(tx, tenantId, sub.provider, sub.trxId);
+        const used = await findTrxUse(tx, tenantId, sub.provider, sub.trxId, { includeSubmissions: false });
+        if (used) throw new ConflictError(trxInUseMessage(sub.provider, sub.trxId, used));
+      }
+
       const locked = await FeeRepository.lockInvoiceForUpdate(tx, tenantId, sub.invoiceId);
       if (!locked || locked.status === 'CANCELLED') throw new BadRequestError('This invoice has been cancelled');
       const due = Math.max(Number(locked.totalAmount) - Number(locked.paidAmount), 0);
@@ -294,14 +317,14 @@ export async function approveSubmission(tenantId: string, submissionId: string, 
       excess = Math.round((amount - applied) * 100) / 100;
       newDue = Math.round((due - applied) * 100) / 100;
 
-      const baseNote = `${label} Send Money — TrxID ${sub.trxId}, from ${sub.senderNumber}`;
+      const baseNote = `${label} Send Money — TrxID ${sub.trxId}, from ${sub.senderNumber}${dateNote}`;
       const created = await tx.payment.create({
         data: {
           invoiceId: sub.invoiceId,
           amount: sub.amount,
           method: sub.provider,
           transactionRef: sub.trxId,
-          paidAt: sub.paidAt,
+          paidAt,
           recordedBy: reviewedById,
           status: 'COMPLETED',
           receiptNo,

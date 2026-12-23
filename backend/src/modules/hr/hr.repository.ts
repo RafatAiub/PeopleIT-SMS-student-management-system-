@@ -167,8 +167,9 @@ export async function createPayroll(
     breakdown?: Prisma.InputJsonValue | null;
     payslipNo?: string | null;
   },
+  db: Prisma.TransactionClient | typeof prisma = prisma,
 ) {
-  return prisma.payrollRecord.create({
+  return db.payrollRecord.create({
     data: {
       institutionId,
       staffId: data.staffId,
@@ -221,8 +222,9 @@ export async function findPayrollByStaffAndPeriod(
   institutionId: string,
   staffId: string,
   payPeriod: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
 ) {
-  return prisma.payrollRecord.findFirst({
+  return db.payrollRecord.findFirst({
     where: { staffId, payPeriod, institutionId },
   });
 }

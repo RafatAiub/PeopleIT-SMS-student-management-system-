@@ -3,7 +3,7 @@ import { prisma } from '../../config/prisma';
 import { env } from '../../config/env';
 import { logger } from '../../utils/logger';
 import { getSystemActorUserId } from '../../utils/systemActor';
-import { NotFoundError, ConflictError, BadRequestError } from '../../utils/AppError';
+import { NotFoundError, ConflictError, BadRequestError, ValidationError } from '../../utils/AppError';
 import * as billingRepository from './billing.repository';
 import { SslCommerzClient } from './gateways/sslcommerz.client';
 import { computeEffectiveSubscriptionState } from './subscriptionLifecycle';
@@ -880,6 +880,9 @@ export async function generatePaymentLinkForInstitution(
   return { paymentUrl: result.paymentUrl, paymentId: payment.id };
 }
 
+/** refundRefId while a refund call is in flight (money-fixes 4); replaced by the gateway's ref. */
+const REFUND_CLAIM_PREFIX = 'CLAIM:';
+
 export async function initiateRefund(actorUserId: string, paymentId: string, dto: InitiateRefundDtoType) {
   const payment = await billingRepository.findPaymentById(paymentId);
   if (!payment) {
@@ -890,6 +893,14 @@ export async function initiateRefund(actorUserId: string, paymentId: string, dto
   }
   if (payment.refundedAt !== null) {
     throw new BadRequestError('This payment has already been refunded');
+  }
+  if (payment.refundRefId) {
+    throw new ConflictError('A refund has already been started for this payment');
+  }
+  // money-fixes 5: never refund more than was paid. One refund per payment
+  // (refundRefId), so nothing has been refunded yet at this point.
+  if (Math.round(dto.refundAmount * 100) > Math.round(Number(payment.amount) * 100)) {
+    throw new ValidationError(`You can refund at most ${Number(payment.amount).toFixed(2)} ${payment.currency}`);
   }
 
   const rawResponse = payment.rawGatewayResponse as any;
@@ -903,12 +914,33 @@ export async function initiateRefund(actorUserId: string, paymentId: string, dto
 
   const refundTransId = `REFUND-${paymentId.slice(0, 8)}-${Date.now()}`;
 
+  // money-fixes 4: claim the refund BEFORE calling the gateway. Only one
+  // caller can move refundRefId from NULL to its claim token; a second click
+  // (or a second super-admin) gets 409 and never reaches SSLCommerz.
+  const claimToken = `${REFUND_CLAIM_PREFIX}${refundTransId}`;
+  const claim = await prisma.subscriptionPayment.updateMany({
+    where: { id: paymentId, status: 'SUCCESS', refundRefId: null, refundedAt: null },
+    data: { refundRefId: claimToken, refundedByUserId: actorUserId },
+  });
+  if (claim.count !== 1) {
+    throw new ConflictError('A refund has already been started for this payment');
+  }
+  const releaseClaim = () =>
+    prisma.subscriptionPayment
+      .updateMany({ where: { id: paymentId, refundRefId: claimToken }, data: { refundRefId: null, refundedByUserId: null } })
+      .catch((err: Error) => logger.error('Failed to release a subscription refund claim', { paymentId, error: err.message }));
+
+  // The client never throws (network errors come back as success: false);
+  // release the claim anyway if something unexpected does.
   const result = await SslCommerzClient.initiateRefund({
     bankTranId,
     refundTransId,
     refundAmount: dto.refundAmount,
     refundRemarks: dto.refundRemarks,
     refeId: dto.refeId,
+  }).catch(async (error: unknown) => {
+    await releaseClaim();
+    throw error;
   });
 
   if (!result.success) {
@@ -917,6 +949,7 @@ export async function initiateRefund(actorUserId: string, paymentId: string, dto
       refundTransId,
       errorReason: result.errorReason,
     });
+    await releaseClaim();
     throw new BadRequestError(result.errorReason || 'Failed to initiate refund via SSLCommerz');
   }
 
@@ -977,6 +1010,9 @@ export async function queryRefundStatus(paymentId: string) {
   }
   if (!payment.refundRefId) {
     throw new BadRequestError('No refund has been initiated for this payment.');
+  }
+  if (payment.refundRefId.startsWith(REFUND_CLAIM_PREFIX)) {
+    throw new ConflictError('The refund request is still being sent to SSLCommerz. Try again in a moment.');
   }
 
   const result = await SslCommerzClient.queryRefund(payment.refundRefId);
