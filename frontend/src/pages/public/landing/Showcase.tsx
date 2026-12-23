@@ -158,7 +158,7 @@ export function FinanceSection() {
   const pct = (n: number) => Math.round((n / DEMO.invoiced) * 100);
   const facts = [
     { label: 'Collected', value: money(DEMO.collected), share: pct(DEMO.collected), note: 'of everything invoiced' },
-    { label: 'Still due', value: money(DEMO.due), share: pct(DEMO.due), note: 'of everything invoiced' },
+    { label: t('Still due'), value: money(DEMO.due), share: pct(DEMO.due), note: 'of everything invoiced' },
   ];
   const bullets = ['Monthly and bulk invoicing', 'bKash and Nagad TrxID checking', 'Concessions, scholarships and late fines', 'Dues and defaulter lists', 'Ledger, cash book, income and expense'];
 

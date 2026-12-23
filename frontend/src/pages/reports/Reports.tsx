@@ -79,7 +79,7 @@ export default function Reports() {
     },
     {
       key: 'feesCollected',
-      header: 'Fees Collected',
+      header: t('Fees Collected'),
       align: 'right',
       exportValue: (r) => r.feesCollected,
       render: (r) => formatCurrency(r.feesCollected),

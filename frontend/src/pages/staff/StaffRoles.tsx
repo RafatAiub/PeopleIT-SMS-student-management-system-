@@ -9,6 +9,7 @@ import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { Alert } from '../../components/ui';
 import { Link } from 'react-router-dom';
 import { translate } from '@/i18n';
+import { useT } from '@/i18n';
 
 interface RoleRow {
   id: string;
@@ -36,6 +37,7 @@ const PERMISSION_MODULES: { key: string; label: string }[] = [
 const PERMISSION_ACTIONS = ['list', 'create', 'edit', 'delete'] as const;
 
 const StaffRoles = () => {
+  const t = useT();
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -172,12 +174,12 @@ const StaffRoles = () => {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Role Management</h2>
-            <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">List Roles</p>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Role Management')}</h2>
+            <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">{t('List Roles')}</p>
           </div>
         </div>
         <Button variant="gradient" onClick={openCreate}>
-          <Plus className="w-4 h-4" /> Create New Role
+          <Plus className="w-4 h-4" /> {t('Create New Role')}
         </Button>
       </div>
 
@@ -191,15 +193,15 @@ const StaffRoles = () => {
             searchPlaceholder="Search roles..."
             serverSearch
             onSearch={setSearch}
-            emptyTitle="No roles yet"
-            emptyDescription="Create a role, then assign it to staff members."
+            emptyTitle={t('No roles yet')}
+            emptyDescription={t('Create a role, then assign it to staff members.')}
           />
         </div>
       </div>
 
       <Modal isOpen={formOpen} onClose={() => setFormOpen(false)} className="max-w-3xl space-y-5">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b border-slate-200 dark:border-white/5">
-          {editing ? 'Edit Role' : 'Create New Role'}
+          {editing ? t('Edit Role') : t('Create New Role')}
         </h3>
         <form onSubmit={handleSave} className="space-y-4">
           <div>

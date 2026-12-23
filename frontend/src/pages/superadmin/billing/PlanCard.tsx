@@ -12,6 +12,7 @@ import {
   entryPrice,
   subscriberCount,
 } from './shared';
+import { useT } from '@/i18n';
 
 export const PlanCard: React.FC<{
   plan: Plan;
@@ -22,6 +23,7 @@ export const PlanCard: React.FC<{
   onDelete: () => void;
   onSetPrice: (cycle: BillingCycle) => void;
 }> = ({ plan, index, onEdit, onArchive, onRestore, onDelete, onSetPrice }) => {
+  const t = useT();
   const subscribers = subscriberCount(plan);
   const entry = entryPrice(plan);
   const pricedCount = plan.prices.length;
@@ -117,7 +119,7 @@ export const PlanCard: React.FC<{
 
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
-              {plan.studentCap ? `Up to ${plan.studentCap.toLocaleString()} students` : 'Unlimited students'}
+              {plan.studentCap ? `Up to ${plan.studentCap.toLocaleString()} students` : t('Unlimited students')}
             </span>
             <span
               className={`px-2.5 py-1 rounded-full font-medium inline-flex items-center gap-1 ${

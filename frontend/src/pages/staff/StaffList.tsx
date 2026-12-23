@@ -66,6 +66,7 @@ const StaffFields: React.FC<{
   roles: { id: string; name: string }[];
   emailReadOnly?: boolean;
 }> = ({ data, setData, roles, emailReadOnly }) => {
+  const t = useT();
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setData((p) => ({ ...p, [key]: e.target.value }));
 
@@ -75,17 +76,17 @@ const StaffFields: React.FC<{
         <div>
           <label className={labelClass}>Role <Req /></label>
           <select value={data.staffRoleId} onChange={set('staffRoleId')} className="input-field">
-            <option value="">Select Role</option>
+            <option value="">{t('Select Role')}</option>
             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         </div>
         <div>
-          <label className={labelClass}>First Name <Req /></label>
-          <input type="text" value={data.firstName} onChange={set('firstName')} placeholder="First Name" className="input-field" />
+          <label className={labelClass}>{t('First Name')} <Req /></label>
+          <input type="text" value={data.firstName} onChange={set('firstName')} placeholder={t('First Name')} className="input-field" />
         </div>
         <div>
-          <label className={labelClass}>Last Name <Req /></label>
-          <input type="text" value={data.lastName} onChange={set('lastName')} placeholder="Last Name" className="input-field" />
+          <label className={labelClass}>{t('Last Name')} <Req /></label>
+          <input type="text" value={data.lastName} onChange={set('lastName')} placeholder={t('Last Name')} className="input-field" />
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -112,7 +113,7 @@ const StaffFields: React.FC<{
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className={labelClass}>Date of Birth <Req /></label>
+          <label className={labelClass}>{t('Date of Birth')} <Req /></label>
           <input type="date" value={data.dateOfBirth} onChange={set('dateOfBirth')} className="input-field" />
         </div>
         <div>
@@ -347,7 +348,7 @@ const StaffList = () => {
     },
     { key: 'role', header: 'Role', render: (row) => row.staffRole?.name || '—' },
     { key: 'mobile', header: 'Mobile', render: (row) => row.user.phone || '—' },
-    { key: 'dob', header: 'Date of Birth', render: (row) => formatDate(row.dateOfBirth) },
+    { key: 'dob', header: t('Date of Birth'), render: (row) => formatDate(row.dateOfBirth) },
     { key: 'gender', header: 'Gender', render: (row) => (row.gender ? row.gender.charAt(0) + row.gender.slice(1).toLowerCase() : '—') },
     { key: 'address', header: 'Address', render: (row) => row.address || '—' },
     ...propertyCols.dataColumns<StaffRow>(),
@@ -364,11 +365,11 @@ const StaffList = () => {
     <div className="space-y-6">
       <div className="glass-card p-6 rounded-2xl">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Create Staff</h3>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('Create Staff')}</h3>
           <ManagePropertiesLink object="STAFF" />
         </div>
         {roles.length === 0 && (
-          <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">Create a role under Roles &amp; Permissions first. Every staff member needs one.</p>
+          <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">{t('Create a role under Roles & Permissions first. Every staff member needs one.')}</p>
         )}
         <form onSubmit={handleCreate} className="space-y-4">
           <StaffFields data={form} setData={setForm} roles={roles} />
@@ -387,7 +388,7 @@ const StaffList = () => {
 
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
         <div className="px-6 pt-5">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">List Staff</h3>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('List Staff')}</h3>
         </div>
         <div className="p-4">
           {loadError ? (
@@ -424,7 +425,7 @@ const StaffList = () => {
           {editTarget && <EmployeeBdDetails userId={editTarget.user.id} />}
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
-            <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
+            <Button type="submit" variant="gradient" isLoading={saving}>{saving ? t('Saving…') : t('Save Changes')}</Button>
           </div>
         </form>
       </Modal>

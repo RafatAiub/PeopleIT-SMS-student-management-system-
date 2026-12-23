@@ -122,9 +122,9 @@ const ApplyInstitution = () => {
     if (nameErr) errs.institutionName = nameErr;
     const eiinErr = validateOptionalEIIN(formData.slug);
     if (eiinErr) errs.slug = eiinErr;
-    const first = validateName(formData.firstName, 'First name');
+    const first = validateName(formData.firstName, t('First name'));
     if (first) errs.firstName = first;
-    const last = validateName(formData.lastName, 'Last name');
+    const last = validateName(formData.lastName, t('Last name'));
     if (last) errs.lastName = last;
     if (!formData.email.trim() || !EMAIL_PATTERN.test(formData.email.trim())) {
       errs.email = 'Please enter a valid email address (e.g., name@example.com)';

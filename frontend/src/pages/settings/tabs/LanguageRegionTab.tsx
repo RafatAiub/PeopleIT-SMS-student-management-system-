@@ -19,7 +19,7 @@ const LanguageRegionTab: React.FC = () => {
     <div className="space-y-6">
       <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
         <Globe2 className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-        Language &amp; Region
+        {t('Language & Region')}
       </h3>
 
       <Alert

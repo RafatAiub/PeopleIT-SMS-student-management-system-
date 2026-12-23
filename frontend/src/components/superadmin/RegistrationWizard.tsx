@@ -226,19 +226,19 @@ export const RegistrationWizard: React.FC<RegistrationWizardProps> = ({ isOpen, 
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="First name"
+              label={t('First name')}
               required
               value={formData.adminFirstName}
               onChange={(e) => setFormData({ ...formData, adminFirstName: e.target.value })}
-              placeholder="First name"
+              placeholder={t('First name')}
               error={errors.adminFirstName}
             />
             <Input
-              label="Last name"
+              label={t('Last name')}
               required
               value={formData.adminLastName}
               onChange={(e) => setFormData({ ...formData, adminLastName: e.target.value })}
-              placeholder="Last name"
+              placeholder={t('Last name')}
               error={errors.adminLastName}
             />
           </div>

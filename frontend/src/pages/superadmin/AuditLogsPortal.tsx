@@ -10,6 +10,7 @@ import { Drawer } from '@/components/ui/Drawer';
 import { DescriptionList } from '@/components/ui/Display';
 import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { formatDate } from '@/i18n';
+import { useT } from '@/i18n';
 
 interface AuditLogUser {
   firstName: string;
@@ -67,6 +68,7 @@ const getActionBadgeVariant = (action: string): 'success' | 'info' | 'danger' | 
 };
 
 export const AuditLogsPortal: React.FC = () => {
+  const t = useT();
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
@@ -168,11 +170,11 @@ export const AuditLogsPortal: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
-        title="System audit logs"
-        description="Security trail and mutation tracking across all institutions and support sessions."
+        title={t('System audit logs')}
+        description={t('Security trail and mutation tracking across all institutions and support sessions.')}
         actions={
           <Badge variant="info" dot>
-            {meta.total || 0} total recorded events
+            {meta.total || 0} {t('total recorded events')}
           </Badge>
         }
       />
@@ -180,7 +182,7 @@ export const AuditLogsPortal: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">
-            <span>Action distribution</span>
+            <span>{t('Action distribution')}</span>
             <Shield className="w-4 h-4 text-primary-500" />
           </div>
           <div className="space-y-2">
@@ -199,27 +201,26 @@ export const AuditLogsPortal: React.FC = () => {
               );
             })}
             {(!meta.actionBreakdown || meta.actionBreakdown.length === 0) && (
-              <p className="text-xs text-slate-500 italic">No event statistics available yet.</p>
+              <p className="text-xs text-slate-500 italic">{t('No event statistics available yet.')}</p>
             )}
           </div>
         </Card>
 
         <Card>
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide block mb-2">Audit policy status</span>
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide block mb-2">{t('Audit policy status')}</span>
           <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl flex items-center gap-3">
             <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
             <div>
-              <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Strict audit middleware active</p>
-              <p className="text-[11px] text-emerald-700 dark:text-emerald-300">All tenant API requests are logged with actor metadata.</p>
+              <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">{t('Strict audit middleware active')}</p>
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-300">{t('All tenant API requests are logged with actor metadata.')}</p>
             </div>
           </div>
         </Card>
 
         <Card>
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide block mb-2">Search &amp; filters</span>
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide block mb-2">{t('Search & filters')}</span>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            The search box matches user email, institution name, action, and resource. Filtering by a specific institution, user or
-            date range isn't available yet. The audit-logs endpoint only accepts an action type and a free-text search.
+            {t("The search box matches user email, institution name, action, and resource. Filtering by a specific institution, user or date range isn't available yet. The audit-logs endpoint only accepts an action type and a free-text search.")}
           </p>
         </Card>
       </div>
@@ -238,7 +239,7 @@ export const AuditLogsPortal: React.FC = () => {
           onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
           aria-label="Filter by action type"
           containerClassName="w-full sm:w-56"
-          options={ACTION_FILTERS}
+          options={ACTION_FILTERS.map((o) => ({ ...o, label: t(o.label) }))}
         />
       </div>
 

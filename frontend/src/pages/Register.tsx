@@ -24,6 +24,7 @@ import {
   checkPassword,
   isValidPassword,
 } from '../utils/identifier';
+import { useT } from '@/i18n';
 
 type Role = 'STUDENT' | 'GUARDIAN' | 'TEACHER';
 
@@ -36,6 +37,7 @@ const ROLES: { value: Role; label: string }[] = [
 const NAME_PATTERN = /^[a-zA-Z\s\-']+$/;
 
 const Register = () => {
+  const t = useT();
   const [institutionCode, setInstitutionCode] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -107,8 +109,8 @@ const Register = () => {
     return null;
   };
 
-  const firstNameError = touched.firstName ? nameError(firstName, 'First name') : null;
-  const lastNameError = touched.lastName ? nameError(lastName, 'Last name') : null;
+  const firstNameError = touched.firstName ? nameError(firstName, t('First name')) : null;
+  const lastNameError = touched.lastName ? nameError(lastName, t('Last name')) : null;
   const emailError =
     touched.email && email.trim() && !isValidEmail(email)
       ? 'Please enter a valid email address.'
@@ -117,8 +119,8 @@ const Register = () => {
 
   const formValid =
     institutionCode.trim() !== '' &&
-    !nameError(firstName, 'First name') &&
-    !nameError(lastName, 'Last name') &&
+    !nameError(firstName, t('First name')) &&
+    !nameError(lastName, t('Last name')) &&
     isValidEmail(email) &&
     isValidBdMobile(phone) &&
     isValidPassword(password);
@@ -203,10 +205,10 @@ const Register = () => {
     <AuthShell liveMessage={errorMessage ?? undefined}>
       <div className="hidden lg:block mb-8">
         <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Create your account
+          {t('Create your account')}
         </h2>
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-          Join your institution on PeopleNIT SMS.
+          {t('Join your institution on PeopleNIT SMS.')}
         </p>
       </div>
 
@@ -223,7 +225,7 @@ const Register = () => {
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
 
         {/* Institution */}
-        <Field label="Institution / Portal" htmlFor="reg-institution">
+        <Field label={t('Institution / Portal')} htmlFor="reg-institution">
           <InstitutionCombobox
             id="reg-institution"
             ref={firstFieldRef}
@@ -237,7 +239,7 @@ const Register = () => {
 
         {/* Name */}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="First name" htmlFor="reg-first" error={firstNameError}>
+          <Field label={t('First name')} htmlFor="reg-first" error={firstNameError}>
             <div className="relative">
               <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
@@ -255,7 +257,7 @@ const Register = () => {
             </div>
           </Field>
 
-          <Field label="Last name" htmlFor="reg-last" error={lastNameError}>
+          <Field label={t('Last name')} htmlFor="reg-last" error={lastNameError}>
             <input
               id="reg-last"
               type="text"
@@ -290,13 +292,13 @@ const Register = () => {
           </div>
           {!emailError && (
             <p className="text-xs text-slate-500 dark:text-slate-400 pl-1 pt-1">
-              You will need to confirm this address before you can sign in.
+              {t('You will need to confirm this address before you can sign in.')}
             </p>
           )}
         </Field>
 
         {/* Phone */}
-        <Field label="Mobile number" htmlFor="reg-phone" error={phoneFieldError}>
+        <Field label={t('Mobile number')} htmlFor="reg-phone" error={phoneFieldError}>
           <div className="relative">
             <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
@@ -315,7 +317,7 @@ const Register = () => {
           </div>
           {!phoneFieldError && (
             <p className="text-xs text-slate-500 dark:text-slate-400 pl-1 pt-1">
-              You can sign in with this number or your email address.
+              {t('You can sign in with this number or your email address.')}
             </p>
           )}
         </Field>
@@ -336,12 +338,12 @@ const Register = () => {
                     : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/20'
                 }`}
               >
-                {r.label}
+                {t(r.label)}
               </button>
             ))}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 pl-1 pt-1">
-            An administrator confirms this when approving your account.
+            {t('An administrator confirms this when approving your account.')}
           </p>
         </Field>
 
@@ -392,7 +394,7 @@ const Register = () => {
           disabled={submitting || !consent}
           className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {submitting ? <ButtonSpinner /> : 'Create account'}
+          {submitting ? <ButtonSpinner /> : t('Create account')}
         </button>
       </form>
 

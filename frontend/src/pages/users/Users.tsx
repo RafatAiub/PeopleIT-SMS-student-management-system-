@@ -79,7 +79,7 @@ export default function Users() {
   };
 
   const roleFilterOptions = [
-    { value: '', label: 'All Roles' },
+    { value: '', label: t('All Roles') },
     { value: 'ADMIN', label: 'Admin' },
     { value: 'TEACHER', label: 'Teacher' },
     { value: 'STUDENT', label: 'Student' },
@@ -192,12 +192,12 @@ export default function Users() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="User Management"
-        description="Manage Admins, Teachers, Students, and Guardians."
+        title={t('User Management')}
+        description={t('Manage Admins, Teachers, Students, and Guardians.')}
         actions={
           canAddUser ? (
             <Button variant="gradient" onClick={openCreate} leftIcon={<Plus className="w-5 h-5" />}>
-              Add User
+              {t('Add User')}
             </Button>
           ) : undefined
         }
@@ -205,8 +205,8 @@ export default function Users() {
 
       <Tabs
         tabs={[
-          { id: 'users', label: 'All Users' },
-          { id: 'pending', label: 'Pending Registrations', count: pendingRows.length || undefined },
+          { id: 'users', label: t('All Users') },
+          { id: 'pending', label: t('Pending Registrations'), count: pendingRows.length || undefined },
         ]}
         value={activeTab}
         onChange={(id) => setActiveTab(id as 'users' | 'pending')}

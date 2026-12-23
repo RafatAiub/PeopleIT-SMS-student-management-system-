@@ -18,6 +18,7 @@ import {
   type StudentOption,
   type UserRow,
 } from './users.types';
+import { useT } from '@/i18n';
 
 interface UserFormDrawerProps {
   isOpen: boolean;
@@ -68,6 +69,7 @@ function mapUserToEditValues(user: UserRow): UserFormValuesShape {
 }
 
 export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUserRole }: UserFormDrawerProps) {
+  const t = useT();
   const [values, setValues] = useState<UserFormValuesShape>(emptyAddUserForm());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [guardianChildren, setGuardianChildren] = useState<StudentOption[]>([]);
@@ -222,7 +224,7 @@ export default function UserFormDrawer({ isOpen, onClose, mode, user, currentUse
               Cancel
             </Button>
             <Button type="submit" form="userForm" variant="gradient" isLoading={isSubmitting}>
-              {mode === 'create' ? 'Create User' : 'Save Changes'}
+              {mode === 'create' ? t('Create User') : t('Save Changes')}
             </Button>
           </>
         )

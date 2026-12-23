@@ -13,6 +13,7 @@ import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { formatDate } from '@/i18n';
 import { leadApi, type Lead, type LeadStatus } from '@/api/lead.api';
 import { authorizedEmailApi } from '@/api/authorizedEmail.api';
+import { useT } from '@/i18n';
 
 const STATUS_TABS: Array<{ id: string; label: string }> = [
   { id: '', label: 'All' },
@@ -30,6 +31,7 @@ const STATUS_VARIANT: Record<LeadStatus, 'info' | 'warning' | 'success' | 'neutr
 };
 
 export const Leads: React.FC = () => {
+  const t = useT();
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -160,7 +162,7 @@ export const Leads: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
         title="Leads"
-        description="Contacts captured from the public request-demo form. Qualify and authorize them to let them submit the real institution application."
+        description={t('Contacts captured from the public request-demo form. Qualify and authorize them to let them submit the real institution application.')}
       />
 
       <Tabs tabs={STATUS_TABS} value={statusFilter} onChange={setStatusFilter} variant="pills" label="Filter by status" idPrefix="lead-status" />
@@ -170,8 +172,8 @@ export const Leads: React.FC = () => {
         columns={columns}
         isLoading={loading}
         onRowClick={(lead) => setDetailTarget(lead)}
-        emptyTitle="No leads found"
-        emptyDescription="Leads submitted through the public request-demo form will appear here."
+        emptyTitle={t('No leads found')}
+        emptyDescription={t('Leads submitted through the public request-demo form will appear here.')}
         actions={[
           {
             label: 'Authorize',

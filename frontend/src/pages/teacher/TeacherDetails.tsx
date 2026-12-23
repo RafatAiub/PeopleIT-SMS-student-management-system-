@@ -19,6 +19,7 @@ import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLi
 import { EmployeeBdDetails } from '@/components/employee/EmployeeBdDetails'; // Track D
 import { fieldErrors, useRecordValues } from '@/lib/properties.api';
 import { toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
+import { useT } from '@/i18n';
 
 interface TeacherRow {
   id: string;
@@ -47,6 +48,7 @@ const emptyEdit = () => ({
 const TEACHERS_KEY = 'teachers';
 
 const TeacherDetails = () => {
+  const t = useT();
   const queryClient = useQueryClient();
   const { params, debouncedSearch, setPage, setPageSize, setSearch } = useTableParams();
 
@@ -205,7 +207,7 @@ const TeacherDetails = () => {
       render: (row) => row.teacherProfile?.gender ? row.teacherProfile.gender.charAt(0) + row.teacherProfile.gender.slice(1).toLowerCase() : '—',
     },
     {
-      key: 'dob', header: 'Date of Birth',
+      key: 'dob', header: t('Date of Birth'),
       exportValue: (row) => row.teacherProfile?.dateOfBirth ? String(row.teacherProfile.dateOfBirth).slice(0, 10) : '',
       render: (row) => row.teacherProfile?.dateOfBirth ? new Date(row.teacherProfile.dateOfBirth).toLocaleDateString('en-GB').replace(/\//g, '-') : '—',
     },
@@ -225,7 +227,7 @@ const TeacherDetails = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Manage Teacher" description="List Teacher" actions={<ManagePropertiesLink object="TEACHER" />} />
+      <PageHeader title={t('Manage Teacher')} description={t('List Teacher')} actions={<ManagePropertiesLink object="TEACHER" />} />
 
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-xs">
         <div className="p-4">
@@ -263,7 +265,7 @@ const TeacherDetails = () => {
           <>
             <Button type="button" variant="secondary" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button type="submit" form="teacher-edit-form" variant="primary" isLoading={updateMutation.isPending}>
-              {updateMutation.isPending ? 'Saving…' : 'Save Changes'}
+              {updateMutation.isPending ? t('Saving…') : t('Save Changes')}
             </Button>
           </>
         }
@@ -272,7 +274,7 @@ const TeacherDetails = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               id="edit-teacher-first-name"
-              label="First Name"
+              label={t('First Name')}
               required
               value={editData.firstName}
               onChange={(e) => setEditData((p) => ({ ...p, firstName: e.target.value }))}
@@ -281,7 +283,7 @@ const TeacherDetails = () => {
             />
             <Input
               id="edit-teacher-last-name"
-              label="Last Name"
+              label={t('Last Name')}
               required
               value={editData.lastName}
               onChange={(e) => setEditData((p) => ({ ...p, lastName: e.target.value }))}
@@ -311,7 +313,7 @@ const TeacherDetails = () => {
             <Input
               id="edit-teacher-dob"
               type="date"
-              label="Date of Birth"
+              label={t('Date of Birth')}
               value={editData.dateOfBirth}
               onChange={(e) => setEditData((p) => ({ ...p, dateOfBirth: e.target.value }))}
             />
@@ -325,13 +327,13 @@ const TeacherDetails = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               id="edit-teacher-address"
-              label="Current Address"
+              label={t('Current Address')}
               value={editData.address}
               onChange={(e) => setEditData((p) => ({ ...p, address: e.target.value }))}
             />
             <Input
               id="edit-teacher-permanent-address"
-              label="Permanent Address"
+              label={t('Permanent Address')}
               value={editData.permanentAddress}
               onChange={(e) => setEditData((p) => ({ ...p, permanentAddress: e.target.value }))}
             />

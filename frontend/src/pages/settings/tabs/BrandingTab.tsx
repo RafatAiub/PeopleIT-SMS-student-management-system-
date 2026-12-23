@@ -5,6 +5,7 @@ import { Button, Select, Alert, Skeleton, ErrorState } from '@/components/ui';
 import { useUiStore, type ThemeMode } from '@/store/uiStore';
 import { useInstitutionWebsite, useUpdateInstitutionWebsite } from '../settings.queries';
 import { LogoUploader } from './LogoUploader';
+import { useT } from '@/i18n';
 
 // Named swatches map to the hex values persisted by the backend
 // (Institution.themeColor is a strict #RRGGBB/#RGB string). Kept in sync
@@ -24,6 +25,7 @@ interface FormState {
 }
 
 const BrandingTab: React.FC = () => {
+  const t = useT();
   const { data, isLoading, isError, refetch } = useInstitutionWebsite();
   const update = useUpdateInstitutionWebsite();
   const { theme, setTheme } = useUiStore();
@@ -111,7 +113,7 @@ const BrandingTab: React.FC = () => {
       <div className="pt-2 flex justify-end">
         <Button variant="gradient" onClick={handleSave} isLoading={update.isPending} type="button">
           <Save className="w-4 h-4" />
-          {update.isPending ? 'Saving...' : 'Save Changes'}
+          {update.isPending ? t('Saving...') : t('Save Changes')}
         </Button>
       </div>
     </div>

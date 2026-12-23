@@ -5,6 +5,7 @@ import { AuthShell, ButtonSpinner } from '../components/auth/AuthShell';
 import { PasswordStrengthMeter } from '../components/auth/PasswordStrengthMeter';
 import { authApi } from '../api/auth.api';
 import { checkPassword, isValidPassword } from '../utils/identifier';
+import { useT } from '@/i18n';
 
 /**
  * Landing page for the link in the password-reset email
@@ -12,6 +13,7 @@ import { checkPassword, isValidPassword } from '../utils/identifier';
  * was minted but no endpoint ever consumed it.
  */
 const ResetPassword = () => {
+  const t = useT();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = params.get('token');
@@ -214,7 +216,7 @@ const ResetPassword = () => {
           disabled={!canSubmit}
           className="btn-primary w-full justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {submitting ? <ButtonSpinner /> : 'Change password'}
+          {submitting ? <ButtonSpinner /> : t('Change password')}
         </button>
       </form>
 

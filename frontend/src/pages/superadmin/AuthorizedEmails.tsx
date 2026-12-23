@@ -9,8 +9,10 @@ import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { formatDate } from '@/i18n';
 import { authorizedEmailApi, type AuthorizedEmail } from '@/api/authorizedEmail.api';
+import { useT } from '@/i18n';
 
 export const AuthorizedEmails: React.FC = () => {
+  const t = useT();
   const [emails, setEmails] = useState<AuthorizedEmail[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -93,7 +95,7 @@ export const AuthorizedEmails: React.FC = () => {
     },
     {
       key: 'addedBy',
-      header: 'Added by',
+      header: t('Added by'),
       hideOnMobile: true,
       render: (entry) => (
         <span className="text-slate-500 dark:text-slate-400">
@@ -103,7 +105,7 @@ export const AuthorizedEmails: React.FC = () => {
     },
     {
       key: 'createdAt',
-      header: 'Added on',
+      header: t('Added on'),
       hideOnMobile: true,
       render: (entry) => <span className="text-slate-500 dark:text-slate-400 text-xs">{formatDate(entry.createdAt)}</span>,
     },
@@ -112,8 +114,8 @@ export const AuthorizedEmails: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
-        title="Authorized emails"
-        description="Only an email address added here may submit an institution registration application. Unauthorized attempts are rejected before any record is created."
+        title={t('Authorized emails')}
+        description={t('Only an email address added here may submit an institution registration application. Unauthorized attempts are rejected before any record is created.')}
       />
 
       <Card>
@@ -129,7 +131,7 @@ export const AuthorizedEmails: React.FC = () => {
             containerClassName="flex-1 w-full"
           />
           <Input
-            label="Note (optional)"
+            label={t('Note (optional)')}
             type="text"
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}

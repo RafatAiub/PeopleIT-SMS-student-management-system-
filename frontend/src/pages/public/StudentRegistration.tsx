@@ -64,10 +64,10 @@ const StudentRegistration = () => {
     const errs: Record<string, string> = {};
     if (!formData.institutionSlug) errs.institutionSlug = 'Please select a school';
 
-    const firstNameError = validateName(formData.firstName, 'First name');
+    const firstNameError = validateName(formData.firstName, t('First name'));
     if (firstNameError) errs.firstName = firstNameError;
 
-    const lastNameError = validateName(formData.lastName, 'Last name');
+    const lastNameError = validateName(formData.lastName, t('Last name'));
     if (lastNameError) errs.lastName = lastNameError;
 
     const guardianFirstNameError = validateName(formData.guardianFirstName, 'Guardian first name');

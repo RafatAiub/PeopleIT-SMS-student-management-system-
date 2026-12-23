@@ -126,7 +126,7 @@ const InstitutionProfileTab: React.FC = () => {
     <div className="space-y-6">
       <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
         <Building className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-        Institution Profile
+        {t('Institution Profile')}
       </h3>
 
       <div className="space-y-5">
@@ -135,7 +135,7 @@ const InstitutionProfileTab: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             id="settings-name"
-            label="Institution Name"
+            label={t('Institution Name')}
             placeholder="e.g. MUAZ ISLAMIC SCHOOL"
             value={form.name}
             onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
@@ -152,7 +152,7 @@ const InstitutionProfileTab: React.FC = () => {
 
         <Input
           id="settings-phone"
-          label="Phone Number"
+          label={t('Phone Number')}
           placeholder="+880 1234 56789"
           value={form.phone}
           onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
@@ -195,7 +195,7 @@ const InstitutionProfileTab: React.FC = () => {
       <div className="pt-2 flex justify-end">
         <Button variant="gradient" onClick={handleSave} isLoading={update.isPending} type="button">
           <Save className="w-4 h-4" />
-          {update.isPending ? 'Saving...' : 'Save Changes'}
+          {update.isPending ? t('Saving...') : t('Save Changes')}
         </Button>
       </div>
     </div>

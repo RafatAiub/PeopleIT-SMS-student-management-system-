@@ -16,6 +16,7 @@ import { Modal, Button, Card, CardHeader, Input } from '@/components/ui';
 import { authApi, type TwoFactorStatus, type TotpSetup } from '../../api/auth.api';
 import { ChangePasswordCard } from './ChangePasswordCard';
 import { SessionsCard } from './SessionsCard';
+import { useT } from '@/i18n';
 
 // =============================================================================
 // Settings → Security (per-user, not per-institution)
@@ -31,6 +32,7 @@ type Flow =
   | { kind: 'backup-codes'; codes: string[]; heading: string };
 
 const SecuritySettings = () => {
+  const t = useT();
   const [status, setStatus] = useState<TwoFactorStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [flow, setFlow] = useState<Flow>({ kind: 'idle' });
@@ -149,8 +151,8 @@ const SecuritySettings = () => {
       <Card>
         <CardHeader
           icon={<ShieldCheck className="w-5 h-5" />}
-          title="Two-Step Verification"
-          description="Add a second check when you sign in, so a stolen password is not enough on its own."
+          title={t('Two-Step Verification')}
+          description={t('Add a second check when you sign in, so a stolen password is not enough on its own.')}
         />
 
         {/* Current state */}
@@ -168,14 +170,14 @@ const SecuritySettings = () => {
           )}
           <div className="min-w-0">
             <p className="text-sm font-semibold text-slate-900 dark:text-white">
-              {enabled ? 'Turned on' : 'Turned off'}
+              {enabled ? t('Turned on') : t('Turned off')}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {enabled
                 ? status?.method === 'TOTP'
                   ? 'You use an authenticator app to sign in.'
                   : 'We email you a code when you sign in.'
-                : 'Your password is the only thing protecting your account.'}
+                : t('Your password is the only thing protecting your account.')}
             </p>
             {enabled && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
@@ -215,18 +217,18 @@ const SecuritySettings = () => {
             <div className="grid sm:grid-cols-2 gap-3">
               <MethodCard
                 icon={<Smartphone className="w-5 h-5" />}
-                title="Authenticator app"
-                description="Use Google Authenticator or any similar app. Works without a network connection."
+                title={t('Authenticator app')}
+                description={t('Use Google Authenticator or any similar app. Works without a network connection.')}
                 recommended
-                actionLabel="Set up"
+                actionLabel={t('Set up')}
                 busy={busy}
                 onClick={startTotp}
               />
               <MethodCard
                 icon={<Mail className="w-5 h-5" />}
                 title="Email code"
-                description="We send a 6-digit code to your confirmed email address each time you sign in."
-                actionLabel="Turn on"
+                description={t('We send a 6-digit code to your confirmed email address each time you sign in.')}
+                actionLabel={t('Turn on')}
                 busy={busy}
                 onClick={enableEmail}
               />

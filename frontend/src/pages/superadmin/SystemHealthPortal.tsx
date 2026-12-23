@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui';
 import { SkeletonStatGrid } from '@/components/ui/Skeleton';
+import { useT } from '@/i18n';
 
 interface SystemHealth {
   status: string;
@@ -30,6 +31,7 @@ const metric = (value: number | string | null | undefined, suffix = ''): string 
   value === null || value === undefined || value === '' ? 'Unknown' : `${value}${suffix}`;
 
 export const SystemHealthPortal: React.FC = () => {
+  const t = useT();
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -73,8 +75,8 @@ export const SystemHealthPortal: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
-        title="System health & infrastructure"
-        description="Real-time server telemetry, database latency, process memory, and cache diagnostics."
+        title={t('System health & infrastructure')}
+        description={t('Real-time server telemetry, database latency, process memory, and cache diagnostics.')}
         actions={
           <div className="flex items-center gap-3">
             {!health ? (
@@ -82,10 +84,10 @@ export const SystemHealthPortal: React.FC = () => {
             ) : health.status === 'OPERATIONAL' ? (
               <Badge variant="success" dot>Operational</Badge>
             ) : (
-              <Badge variant="warning" dot>Needs attention</Badge>
+              <Badge variant="warning" dot>{t('Needs attention')}</Badge>
             )}
             <Checkbox
-              label="Auto-refresh"
+              label={t('Auto-refresh')}
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
             />
@@ -101,7 +103,7 @@ export const SystemHealthPortal: React.FC = () => {
       ) : (
         <>
           {health?.warnings && health.warnings.length > 0 && (
-            <Alert tone="warning" title="Some services are off">
+            <Alert tone="warning" title={t('Some services are off')}>
               <ul className="list-disc pl-4 space-y-0.5">
                 {health.warnings.map((w) => (
                   <li key={w}>{w}</li>
@@ -111,7 +113,7 @@ export const SystemHealthPortal: React.FC = () => {
           )}
           {health?.services && (
             <div className="flex flex-wrap gap-2 text-xs">
-              <Badge variant={health.services.backgroundJobs === 'ON' ? 'success' : 'warning'}>Background jobs: {health.services.backgroundJobs}</Badge>
+              <Badge variant={health.services.backgroundJobs === 'ON' ? 'success' : 'warning'}>{t('Background jobs:')} {health.services.backgroundJobs}</Badge>
               <Badge variant={health.services.sms === 'ON' ? 'success' : 'warning'}>SMS: {health.services.sms}</Badge>
               <Badge variant={health.services.email === 'ON' ? 'success' : 'warning'}>Email: {health.services.email} ({health.services.emailTransport})</Badge>
             </div>
@@ -125,7 +127,7 @@ export const SystemHealthPortal: React.FC = () => {
                     <Database className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Database engine</h4>
+                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{t('Database engine')}</h4>
                     <span className="text-[11px] text-slate-400">Prisma ORM / PostgreSQL</span>
                   </div>
                 </div>
@@ -136,13 +138,13 @@ export const SystemHealthPortal: React.FC = () => {
 
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl space-y-2 border border-slate-200 dark:border-white/5">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500">Query ping latency:</span>
+                  <span className="text-slate-500">{t('Query ping latency:')}</span>
                   <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                     {metric(health?.database?.latencyMs, ' ms')}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500">Connection pool:</span>
+                  <span className="text-slate-500">{t('Connection pool:')}</span>
                   <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
                     {metric(health?.database?.activeConnectionPool)}
                   </span>

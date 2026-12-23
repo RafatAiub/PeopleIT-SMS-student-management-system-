@@ -9,6 +9,7 @@ import { PropertyFieldsForm, useFormProperties } from '@/components/properties/P
 import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
 import { fieldErrors } from '@/lib/properties.api';
 import { initialValues, toPayload as propertyPayload, validateForm as validateProperties, type PropertyValues } from '@/lib/properties';
+import { useT } from '@/i18n';
 
 const emptyFormData = () => ({
   firstName: '',
@@ -26,6 +27,7 @@ const emptyFormData = () => ({
 });
 
 const AddNewTeacher = () => {
+  const t = useT();
   const [formData, setFormData] = useState(emptyFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -96,31 +98,31 @@ const AddNewTeacher = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Add New Teacher" description="Register a new teacher account." actions={<ManagePropertiesLink object="TEACHER" />} />
+      <PageHeader title={t('Add New Teacher')} description={t('Register a new teacher account.')} actions={<ManagePropertiesLink object="TEACHER" />} />
 
       <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
         {/* Personal */}
         <Card>
-          <CardHeader icon={<User className="w-4 h-4" />} title="Personal Information" description="Name, gender and date of birth." />
+          <CardHeader icon={<User className="w-4 h-4" />} title={t('Personal Information')} description={t('Name, gender and date of birth.')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               id="teacher-first-name"
               name="firstName"
-              label="First Name"
+              label={t('First Name')}
               required
               value={formData.firstName}
               onChange={handleChange}
-              placeholder="First Name"
+              placeholder={t('First Name')}
               error={errors.firstName}
             />
             <Input
               id="teacher-last-name"
               name="lastName"
-              label="Last Name"
+              label={t('Last Name')}
               required
               value={formData.lastName}
               onChange={handleChange}
-              placeholder="Last Name"
+              placeholder={t('Last Name')}
               error={errors.lastName}
             />
             <div>
@@ -144,7 +146,7 @@ const AddNewTeacher = () => {
               id="teacher-dob"
               name="dateOfBirth"
               type="date"
-              label="Date of Birth"
+              label={t('Date of Birth')}
               value={formData.dateOfBirth}
               onChange={handleChange}
             />
@@ -156,7 +158,7 @@ const AddNewTeacher = () => {
 
         {/* Contact */}
         <Card>
-          <CardHeader icon={<Phone className="w-4 h-4" />} title="Contact Information" description="How to reach this teacher." />
+          <CardHeader icon={<Phone className="w-4 h-4" />} title={t('Contact Information')} description={t('How to reach this teacher.')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               id="teacher-phone"
@@ -170,18 +172,18 @@ const AddNewTeacher = () => {
             <Input
               id="teacher-address"
               name="address"
-              label="Current Address"
+              label={t('Current Address')}
               value={formData.address}
               onChange={handleChange}
-              placeholder="Current Address"
+              placeholder={t('Current Address')}
             />
             <Input
               id="teacher-permanent-address"
               name="permanentAddress"
-              label="Permanent Address"
+              label={t('Permanent Address')}
               value={formData.permanentAddress}
               onChange={handleChange}
-              placeholder="Permanent Address"
+              placeholder={t('Permanent Address')}
             />
           </div>
         </Card>

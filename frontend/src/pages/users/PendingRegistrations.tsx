@@ -124,7 +124,7 @@ export default function PendingRegistrations() {
                     )}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Requested {ROLE_LABELS[row.requestedRole]} · {formatDate(row.createdAt)}
+                    Requested {t(ROLE_LABELS[row.requestedRole])} · {formatDate(row.createdAt)}
                   </p>
                 </div>
 
@@ -143,7 +143,7 @@ export default function PendingRegistrations() {
                     >
                       {(Object.keys(ROLE_LABELS) as PendingRole[]).map((r) => (
                         <option key={r} value={r} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                          {ROLE_LABELS[r]}
+                          {t(ROLE_LABELS[r])}
                         </option>
                       ))}
                     </select>

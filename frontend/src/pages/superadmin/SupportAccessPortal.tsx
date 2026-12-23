@@ -10,6 +10,7 @@ import { Alert } from '@/components/ui/Feedback';
 import { Input, Select, Textarea, Checkbox } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
+import { useT, translate } from '@/i18n';
 
 interface InstitutionOption {
   id: string;
@@ -49,7 +50,7 @@ const StepIndicator: React.FC<{ current: number }> = ({ current }) => (
           >
             {current > s.id ? <Check className="w-3.5 h-3.5" /> : s.id}
           </span>
-          <span className="text-xs hidden sm:inline">{s.label}</span>
+          <span className="text-xs hidden sm:inline">{translate(s.label)}</span>
         </div>
         {i < STEPS.length - 1 && <div className={cn('h-0.5 w-8 sm:w-16', current > s.id ? 'bg-primary-600' : 'bg-slate-200 dark:bg-slate-800')} />}
       </React.Fragment>
@@ -58,6 +59,7 @@ const StepIndicator: React.FC<{ current: number }> = ({ current }) => (
 );
 
 export const SupportAccessPortal: React.FC = () => {
+  const t = useT();
   const { startSupportSession } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -183,13 +185,12 @@ export const SupportAccessPortal: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       <PageHeader
-        title="Customer support access portal"
-        description="Safely inspect and troubleshoot client accounts with full audit trailing."
+        title={t('Customer support access portal')}
+        description={t('Safely inspect and troubleshoot client accounts with full audit trailing.')}
       />
 
-      <Alert tone="warning" title="Every support session is audited">
-        Starting a session records the target institution, the user impersonated, your reason, and the ticket ID (if any) to the
-        system audit log. Use read-only mode unless a fix genuinely requires making changes on the client's behalf.
+      <Alert tone="warning" title={t('Every support session is audited')}>
+        {t("Starting a session records the target institution, the user impersonated, your reason, and the ticket ID (if any) to the system audit log. Use read-only mode unless a fix genuinely requires making changes on the client's behalf.")}
       </Alert>
 
       <Card>
@@ -200,7 +201,7 @@ export const SupportAccessPortal: React.FC = () => {
         {/* Step 1: Institution selection */}
         <Card className="space-y-3">
           <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-blue-500" /> 1. Select target institution
+            <Building2 className="w-4 h-4 text-blue-500" /> {t('1. Select target institution')}
           </h4>
           <Input
             type="search"
@@ -215,7 +216,7 @@ export const SupportAccessPortal: React.FC = () => {
             onChange={(e) => setSelectedInstId(e.target.value)}
             disabled={loadingInsts}
             aria-label="Select target institution"
-            placeholder="— Choose institution —"
+            placeholder={t('— Choose institution —')}
             options={filteredInstitutions.map((inst) => ({
               value: inst.id,
               label: `${inst.name} (${inst.slug})${!inst.isActive ? ' [SUSPENDED]' : ''}`,

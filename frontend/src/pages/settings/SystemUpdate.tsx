@@ -3,6 +3,7 @@ import { CloudDownload, Package, ListOrdered, ShieldCheck, Database, RefreshCw }
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui/Button';
+import { useT } from '@/i18n';
 
 interface SystemInfo {
   version: string;
@@ -18,6 +19,7 @@ const formatMigration = (name: string | null) =>
   name ? name.replace(/^\d+_/, '').replace(/_/g, ' ') : '—';
 
 const SystemUpdate = () => {
+  const t = useT();
   const [info, setInfo] = useState<SystemInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +59,7 @@ const SystemUpdate = () => {
             <CloudDownload className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">System Update</h2>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('System Update')}</h2>
             <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">See which version of the system is running.</p>
           </div>
         </div>

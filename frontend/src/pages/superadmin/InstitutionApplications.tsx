@@ -173,11 +173,11 @@ export const InstitutionApplications: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
-        title="Institution applications"
-        description="Review self-service applications submitted through the public registration link."
+        title={t('Institution applications')}
+        description={t('Review self-service applications submitted through the public registration link.')}
         actions={
           <Button variant="gradient" onClick={handleCopyLink}>
-            <LinkIcon className="w-4 h-4" /> Copy application link
+            <LinkIcon className="w-4 h-4" /> {t('Copy application link')}
           </Button>
         }
       />
@@ -189,8 +189,8 @@ export const InstitutionApplications: React.FC = () => {
         columns={columns}
         isLoading={loading}
         onRowClick={(app) => setDetailTarget(app)}
-        emptyTitle={`No ${statusFilter.toLowerCase()} applications`}
-        emptyDescription="Applications submitted through the public link will appear here."
+        emptyTitle={t(statusFilter === 'APPROVED' ? 'No approved applications' : statusFilter === 'REJECTED' ? 'No rejected applications' : 'No pending applications')}
+        emptyDescription={t('Applications submitted through the public link will appear here.')}
         actions={
           statusFilter === 'PENDING'
             ? [

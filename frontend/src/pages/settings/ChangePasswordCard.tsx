@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/api/client';
 import { Card, CardHeader, Input, Button } from '@/components/ui';
+import { useT } from '@/i18n';
 
 /**
  * Change password — was previously not exposed anywhere in the UI even
@@ -11,6 +12,7 @@ import { Card, CardHeader, Input, Button } from '@/components/ui';
  * guideline.
  */
 export function ChangePasswordCard() {
+  const t = useT();
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -60,8 +62,8 @@ export function ChangePasswordCard() {
     <Card>
       <CardHeader
         icon={<Lock className="w-5 h-5" />}
-        title="Change password"
-        description="Choose a new password of at least 8 characters."
+        title={t('Change password')}
+        description={t('Choose a new password of at least 8 characters.')}
       />
       <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
         <Input

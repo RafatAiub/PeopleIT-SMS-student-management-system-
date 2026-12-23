@@ -13,11 +13,13 @@ import {
   type Exam,
   type ExamFormValues,
 } from '../settings.queries';
+import { useT } from '@/i18n';
 
 const toDateInputValue = (dateStr: string) => (dateStr ? dateStr.slice(0, 10) : '');
 const EMPTY_FORM: ExamFormValues = { name: '', startDate: '', endDate: '', isActive: true };
 
 const ManageExamsTab: React.FC = () => {
+  const t = useT();
   const { data: exams, isLoading, isError, refetch } = useExams();
   const createExam = useCreateExam();
   const updateExam = useUpdateExam();
@@ -79,12 +81,12 @@ const ManageExamsTab: React.FC = () => {
     { key: 'name', header: 'Name', accessor: 'name', primary: true },
     {
       key: 'startDate',
-      header: 'Start Date',
+      header: t('Start Date'),
       render: (e) => formatDate(e.startDate),
     },
     {
       key: 'endDate',
-      header: 'End Date',
+      header: t('End Date'),
       render: (e) => formatDate(e.endDate),
     },
     {
@@ -101,7 +103,7 @@ const ManageExamsTab: React.FC = () => {
       <div className="space-y-4">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <GraduationCap className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-          Manage Exams
+          {t('Manage Exams')}
         </h3>
         <div className="glass-card rounded-2xl p-8 text-center">
           <p className="text-sm text-rose-600 dark:text-rose-400 mb-3">Failed to load exams.</p>
@@ -118,7 +120,7 @@ const ManageExamsTab: React.FC = () => {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <GraduationCap className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-          Manage Exams
+          {t('Manage Exams')}
         </h3>
         <Button variant="gradient" size="sm" onClick={openCreate} type="button">
           <Plus className="w-4 h-4" />
@@ -164,7 +166,7 @@ const ManageExamsTab: React.FC = () => {
           <div className="space-y-1.5">
             <Input
               id="exam-name"
-              label="Exam Name"
+              label={t('Exam Name')}
               list="standard-exam-names"
               placeholder="e.g. Mid Term"
               value={form.name}
@@ -181,14 +183,14 @@ const ManageExamsTab: React.FC = () => {
             <Input
               id="exam-startDate"
               type="date"
-              label="Start Date"
+              label={t('Start Date')}
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             />
             <Input
               id="exam-endDate"
               type="date"
-              label="End Date"
+              label={t('End Date')}
               value={form.endDate}
               onChange={(e) => setForm({ ...form, endDate: e.target.value })}
             />

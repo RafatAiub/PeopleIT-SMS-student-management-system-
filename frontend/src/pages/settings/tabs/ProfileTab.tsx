@@ -4,12 +4,14 @@ import { Badge, Skeleton, SkeletonText, ErrorState } from '@/components/ui';
 import { formatDate } from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
 import { useInstitutionWebsite, useExams } from '../settings.queries';
+import { useT } from '@/i18n';
 
 /**
  * Read-only institution profile shown to every non-admin role: their own
  * campus's contact details plus the academic calendar / exam schedule.
  */
 const ProfileTab: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const {
     data: settings,
@@ -66,16 +68,16 @@ const ProfileTab: React.FC = () => {
 
           <div>
             <h3 className="font-extrabold text-slate-900 dark:text-white text-lg tracking-tight leading-snug">
-              {name || 'Institution Name'}
+              {name || t('Institution Name')}
             </h3>
             <span className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
-              Verified Campus
+              {t('Verified Campus')}
             </span>
           </div>
         </div>
 
         <div className="glass-card p-5 rounded-2xl space-y-4">
-          <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Contact Information</h4>
+          <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{t('Contact Information')}</h4>
 
           <div className="space-y-3.5">
             <div className="flex items-start gap-3">
@@ -93,7 +95,7 @@ const ProfileTab: React.FC = () => {
                 <Phone className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-semibold text-slate-400 block">Phone Number</span>
+                <span className="text-[10px] font-semibold text-slate-400 block">{t('Phone Number')}</span>
                 <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{phone || 'N/A'}</span>
               </div>
             </div>
@@ -103,7 +105,7 @@ const ProfileTab: React.FC = () => {
                 <MapPin className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-semibold text-slate-400 block">Campus Address</span>
+                <span className="text-[10px] font-semibold text-slate-400 block">{t('Campus Address')}</span>
                 <span className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed block whitespace-pre-wrap">
                   {address || 'N/A'}
                 </span>
@@ -120,10 +122,10 @@ const ProfileTab: React.FC = () => {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-              Academic Calendar &amp; Exams
+              {t('Academic Calendar & Exams')}
             </h3>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {(exams ?? []).filter((e) => e.isActive).length} Active Exams
+              {(exams ?? []).filter((e) => e.isActive).length} {t('Active Exams')}
             </span>
           </div>
 
@@ -160,7 +162,7 @@ const ProfileTab: React.FC = () => {
 
                   <div className="flex items-center gap-3">
                     <Badge variant={exam.isActive ? 'success' : 'neutral'}>
-                      {exam.isActive ? 'Active Schedule' : 'Completed'}
+                      {exam.isActive ? t('Active Schedule') : t('Completed')}
                     </Badge>
                   </div>
                 </div>

@@ -41,23 +41,23 @@ const Settings = () => {
   const noSchool = user?.role === 'SUPER_ADMIN' && !user?.institutionId;
   const allItems: SettingsNavItem[] = isAdmin
     ? [
-        { id: 'profile', label: 'Institution Profile', icon: <Building className="w-5 h-5" /> },
+        { id: 'profile', label: t('Institution Profile'), icon: <Building className="w-5 h-5" /> },
         { id: 'branding', label: 'Branding', icon: <Palette className="w-5 h-5" /> },
-        { id: 'exams', label: 'Manage Exams', icon: <GraduationCap className="w-5 h-5" /> },
+        { id: 'exams', label: t('Manage Exams'), icon: <GraduationCap className="w-5 h-5" /> },
         { id: 'grading', label: 'Grading', icon: <Scale className="w-5 h-5" /> },
         { id: 'security', label: 'Security', icon: <ShieldCheck className="w-5 h-5" /> },
         { id: 'notifications', label: 'Notifications', icon: <Bell className="w-5 h-5" /> },
         { id: 'email-templates', label: 'Email templates', icon: <Mail className="w-5 h-5" /> },
-        { id: 'locale', label: 'Language & Region', icon: <Globe2 className="w-5 h-5" /> },
+        { id: 'locale', label: t('Language & Region'), icon: <Globe2 className="w-5 h-5" /> },
         ...(hasTenant
           ? [
               { id: 'branches', label: t('Branches'), icon: <Building2 className="w-5 h-5" /> },
               { id: 'permissions', label: t('Roles & permissions'), icon: <KeyRound className="w-5 h-5" /> },
               { id: 'modules', label: 'Modules', icon: <Puzzle className="w-5 h-5" /> },
               { id: 'fees', label: 'Fees', icon: <Receipt className="w-5 h-5" /> },
-              { id: 'print', label: 'Print designs', icon: <Printer className="w-5 h-5" /> }, // P3
+              { id: 'print', label: t('Print designs'), icon: <Printer className="w-5 h-5" /> }, // P3
               ...(appointmentsOn ? [{ id: 'appointments', label: 'Appointments', icon: <Handshake className="w-5 h-5" /> }] : []), // T9
-              { id: 'plan', label: 'Plan & usage', icon: <Gauge className="w-5 h-5" /> },
+              { id: 'plan', label: t('Plan & usage'), icon: <Gauge className="w-5 h-5" /> },
               { id: 'trash', label: 'Trash', icon: <Trash2 className="w-5 h-5" /> },
             ]
           : []),
@@ -66,7 +66,7 @@ const Settings = () => {
         { id: 'profile', label: 'Profile', icon: <User className="w-5 h-5" /> },
         { id: 'security', label: 'Security', icon: <ShieldCheck className="w-5 h-5" /> },
         { id: 'notifications', label: 'Notifications', icon: <Bell className="w-5 h-5" /> },
-        { id: 'locale', label: 'Language & Region', icon: <Globe2 className="w-5 h-5" /> },
+        { id: 'locale', label: t('Language & Region'), icon: <Globe2 className="w-5 h-5" /> },
       ];
   const items = noSchool ? allItems.filter((i) => i.id !== 'profile') : allItems;
 
@@ -88,8 +88,8 @@ const Settings = () => {
         title="Settings"
         description={
           isAdmin
-            ? 'Manage institution profile, branding, exams, security and preferences.'
-            : 'Manage your profile, security and preferences.'
+            ? t('Manage institution profile, branding, exams, security and preferences.')
+            : t('Manage your profile, security and preferences.')
         }
       />
 

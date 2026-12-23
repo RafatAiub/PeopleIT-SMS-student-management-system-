@@ -4,6 +4,7 @@ import GuardianChildrenLinker from './GuardianChildrenLinker';
 import type { ClassOption, SectionOption, StudentOption } from './users.types';
 import FileUrlField from '@/components/common/FileUrlField';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
+import { useT } from '@/i18n';
 
 export interface UserFormValuesShape {
   firstName: string;
@@ -61,6 +62,7 @@ export default function UserFormFields({
   guardianChildren,
   onGuardianChildrenChange,
 }: UserFormFieldsProps) {
+  const t = useT();
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     onFieldChange(e.target.name, e.target.value);
   const onBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => onFieldBlur(e.target.name, e.target.value);
@@ -72,7 +74,7 @@ export default function UserFormFields({
         <h4 className="text-sm font-semibold text-blue-600 dark:text-blue-400 mb-4 uppercase tracking-wider">Basic Information</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            label="First Name"
+            label={t('First Name')}
             name="firstName"
             required
             data-autofocus
@@ -83,7 +85,7 @@ export default function UserFormFields({
             error={errors.firstName}
           />
           <Input
-            label="Last Name"
+            label={t('Last Name')}
             name="lastName"
             required
             placeholder="e.g. Doe"
@@ -157,14 +159,14 @@ export default function UserFormFields({
       {/* Conditional Student Details */}
       {values.role === 'STUDENT' && (
         <div className="animate-fadeIn">
-          <h4 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mb-4 uppercase tracking-wider">Student Details</h4>
+          <h4 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mb-4 uppercase tracking-wider">{t('Student Details')}</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select
               label="Class"
               name="classId"
               value={values.classId}
               onChange={onChange}
-              placeholder="Select Class"
+              placeholder={t('Select Class')}
               options={classes.map((c) => ({ value: c.id, label: c.name }))}
             />
             <Select
@@ -177,9 +179,9 @@ export default function UserFormFields({
             />
             <Input label="Roll Number" name="rollNumber" placeholder="e.g. 15" value={values.rollNumber} onChange={onChange} />
             <Input label="Admission Date" type="date" name="admissionDate" value={values.admissionDate} onChange={onChange} />
-            <Input label="Date of Birth" type="date" name="dateOfBirth" value={values.dateOfBirth} onChange={onChange} />
+            <Input label={t('Date of Birth')} type="date" name="dateOfBirth" value={values.dateOfBirth} onChange={onChange} />
             <Select label="Gender" name="gender" value={values.gender} onChange={onChange} options={GENDER_OPTIONS.map((g) => ({ value: g, label: g }))} />
-            <Select label="Blood Group" name="bloodGroup" value={values.bloodGroup} onChange={onChange} options={BLOOD_GROUP_OPTIONS.map((g) => ({ value: g, label: g }))} />
+            <Select label={t('Blood Group')} name="bloodGroup" value={values.bloodGroup} onChange={onChange} options={BLOOD_GROUP_OPTIONS.map((g) => ({ value: g, label: g }))} />
             <Select label="Religion" name="religion" value={values.religion} onChange={onChange} options={RELIGION_OPTIONS.map((g) => ({ value: g, label: g }))} />
             <Input label="Nationality" name="nationality" placeholder="e.g. Bangladeshi" value={values.nationality} onChange={onChange} />
             <div className="md:col-span-2">

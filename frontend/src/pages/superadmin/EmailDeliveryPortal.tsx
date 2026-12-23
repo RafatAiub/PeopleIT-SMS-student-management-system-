@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Mail, RefreshCw, Send, ShieldOff, Eye, Globe2 } from 'lucide-react';
 import apiClient from '@/api/client';
 import { PageHeader, Card, Badge, Button, Input, Table, TableHead, TableHeaderCell, TableRow, TableCell, Tabs, TabPanel, Skeleton } from '@/components/ui';
+import { useT } from '@/i18n';
 
 // =============================================================================
 // Super Admin — Email Delivery console (Track A4).
@@ -57,6 +58,7 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'neutral' | 'danger
 };
 
 const EmailDeliveryPortal: React.FC = () => {
+  const t = useT();
   const [tab, setTab] = useState('status');
   const [status, setStatus] = useState<Status | null>(null);
   const [logs, setLogs] = useState<EmailLogRow[]>([]);
@@ -138,7 +140,7 @@ const EmailDeliveryPortal: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
         title="Email delivery"
-        description="Transport status, daily send budget, delivery log, suppression list and template previews."
+        description={t('Transport status, daily send budget, delivery log, suppression list and template previews.')}
         actions={
           <Button variant="secondary" onClick={load} isLoading={loading}>
             <RefreshCw className="w-4 h-4" /> Refresh
@@ -153,10 +155,10 @@ const EmailDeliveryPortal: React.FC = () => {
         onChange={setTab}
         tabs={[
           { id: 'status', label: 'Status', icon: <Mail className="w-4 h-4" /> },
-          { id: 'logs', label: 'Delivery log' },
+          { id: 'logs', label: t('Delivery log') },
           { id: 'suppressions', label: 'Suppressions', icon: <ShieldOff className="w-4 h-4" /> },
           { id: 'templates', label: 'Templates', icon: <Eye className="w-4 h-4" /> },
-          { id: 'dns', label: 'DNS setup', icon: <Globe2 className="w-4 h-4" /> },
+          { id: 'dns', label: t('DNS setup'), icon: <Globe2 className="w-4 h-4" /> },
         ]}
       />
 
@@ -171,22 +173,22 @@ const EmailDeliveryPortal: React.FC = () => {
               <div className="text-xs text-slate-500 space-y-1 pt-2">
                 <div>From: {status?.fromAddress}</div>
                 {status?.fromName && <div>Display name: {status.fromName}</div>}
-                {status?.replyTo && <div>Reply-to: {status.replyTo}</div>}
+                {status?.replyTo && <div>{t('Reply-to:')} {status.replyTo}</div>}
               </div>
             </Card>
             <Card className="space-y-3">
-              <h4 className="text-sm font-semibold">Daily budget (Brevo free plan)</h4>
+              <h4 className="text-sm font-semibold">{t('Daily budget (Brevo free plan)')}</h4>
               <div className="text-2xl font-bold font-mono">{status?.budget.usedToday} / {status?.budget.limit}</div>
-              <div className="text-xs text-slate-500">Remaining: {status?.budget.remaining} · Reserved for security mail: {status?.budget.reservedForP0}</div>
+              <div className="text-xs text-slate-500">Remaining: {status?.budget.remaining} {t('· Reserved for security mail:')} {status?.budget.reservedForP0}</div>
               <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-primary-500 rounded-full" style={{ width: `${status ? Math.min((status.budget.usedToday / status.budget.limit) * 100, 100) : 0}%` }} />
               </div>
             </Card>
             <Card className="space-y-3">
-              <h4 className="text-sm font-semibold">Send a test email</h4>
+              <h4 className="text-sm font-semibold">{t('Send a test email')}</h4>
               <Input placeholder="you@example.com" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
-              <Button onClick={sendTest} disabled={!testTo}><Send className="w-4 h-4" /> Send test</Button>
-              <p className="text-[11px] text-slate-400">Suppression count: {status?.suppressionCount}</p>
+              <Button onClick={sendTest} disabled={!testTo}><Send className="w-4 h-4" /> {t('Send test')}</Button>
+              <p className="text-[11px] text-slate-400">{t('Suppression count:')} {status?.suppressionCount}</p>
             </Card>
           </div>
         )}
