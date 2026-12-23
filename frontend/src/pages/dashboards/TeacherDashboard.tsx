@@ -67,7 +67,7 @@ const TeacherDashboard: React.FC = () => {
           hint={t("Classwork you've created")}
           to="/lecture"
         />
-        <StatCard label="Attendance" value="Take now" icon={<ClipboardCheck />} tone="success" to="/attendance" hint={t("Mark today's attendance")} />
+        <StatCard label={t('Attendance')} value={t('Take now')} icon={<ClipboardCheck />} tone="success" to="/attendance" hint={t("Mark today's attendance")} />
       </div>
 
       <div className="flex flex-wrap gap-3">

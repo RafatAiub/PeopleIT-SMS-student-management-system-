@@ -401,7 +401,7 @@ const GuardianDashboard: React.FC = () => {
               {transportQuery.isError ? (
                 <ErrorState compact onRetry={() => transportQuery.refetch()} />
               ) : !transportAssignment ? (
-                <EmptyState title="No transport assigned" description="This child isn't on a transport route yet." icon={<Bus className="w-8 h-8 text-slate-400" />} />
+                <EmptyState title={t('No transport assigned')} description={t("This child isn't on a transport route yet.")} icon={<Bus className="w-8 h-8 text-slate-400" />} />
               ) : (
                 <div className="text-base space-y-2">
                   <p className="font-semibold text-slate-900 dark:text-white">{transportAssignment.route?.name || 'Route unassigned'}</p>
@@ -427,7 +427,7 @@ const GuardianDashboard: React.FC = () => {
               {libraryQuery.isError ? (
                 <ErrorState compact onRetry={() => libraryQuery.refetch()} />
               ) : libraryIssues.length === 0 ? (
-                <EmptyState title="No books issued" description="No library books currently checked out." icon={<Library className="w-8 h-8 text-slate-400" />} />
+                <EmptyState title={t('No books issued')} description={t('No library books currently checked out.')} icon={<Library className="w-8 h-8 text-slate-400" />} />
               ) : (
                 <div className="space-y-4">
                   {libraryIssues.map((issue: any) => (
@@ -461,7 +461,7 @@ const GuardianDashboard: React.FC = () => {
                     <div key={exam.id} className="flex items-center justify-between text-base p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5">
                       <span className="text-slate-900 dark:text-white font-semibold">{exam.name}</span>
                       <Button size="sm" leftIcon={<Download className="w-4 h-4" />} onClick={() => downloadReportCard(exam.id)}>
-                        Download Report Card
+                        {t('Download Report Card')}
                       </Button>
                     </div>
                   ))}
@@ -474,8 +474,8 @@ const GuardianDashboard: React.FC = () => {
 
       {contactQuery.isError ? null : contact && (contact.contactPhone || contact.contactEmail) && (
         <div className="glass-card p-6">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Need Help?</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">If anything here is unclear, contact the school office directly.</p>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{t('Need Help?')}</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t('If anything here is unclear, contact the school office directly.')}</p>
           <div className="flex flex-wrap gap-3">
             {contact.contactPhone && (
               <a href={`tel:${contact.contactPhone}`} className="flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-2xl transition-colors text-base">
@@ -484,7 +484,7 @@ const GuardianDashboard: React.FC = () => {
             )}
             {contact.contactEmail && (
               <a href={`mailto:${contact.contactEmail}`} className="flex items-center gap-2.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 font-bold px-5 py-3 rounded-2xl transition-colors text-base">
-                <Mail className="w-5 h-5" /> Email the School
+                <Mail className="w-5 h-5" /> {t('Email the School')}
               </a>
             )}
           </div>

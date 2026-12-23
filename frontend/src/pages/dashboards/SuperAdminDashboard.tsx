@@ -267,9 +267,9 @@ export const SuperAdminDashboard: React.FC = () => {
 
   const rowActions: RowAction<Institution>[] = [
     { label: 'Details', icon: 'view', onClick: (inst) => { setSelectedInst(inst); setIsDetailsModalOpen(true); } },
-    { label: 'Edit Profile', icon: 'edit', onClick: handleOpenEditModal },
+    { label: t('Edit Profile'), icon: 'edit', onClick: handleOpenEditModal },
     { label: t('Billing'), onClick: (inst) => setBillingTarget(inst) },
-    { label: 'Support Access', onClick: (inst) => navigate('/super-admin/support-access', { state: { institutionId: inst.id, institution: inst } }) },
+    { label: t('Support Access'), onClick: (inst) => navigate('/super-admin/support-access', { state: { institutionId: inst.id, institution: inst } }) },
     { label: 'Delete', icon: 'delete', variant: 'danger', onClick: (inst) => { setDeleteTarget(inst); setDeleteConfirmText(''); } },
   ];
 

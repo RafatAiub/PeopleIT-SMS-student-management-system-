@@ -68,7 +68,7 @@ export const AccountantDashboard: React.FC = () => {
         ) : unpaidInvoicesQuery.isError ? (
           <ErrorState compact onRetry={() => unpaidInvoicesQuery.refetch()} />
         ) : invoices.length === 0 ? (
-          <EmptyState title="No unpaid invoices" description="All invoices are settled." icon={<Receipt className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
+          <EmptyState title={t('No unpaid invoices')} description={t('All invoices are settled.')} icon={<Receipt className="w-10 h-10 text-slate-400 dark:text-slate-500" />} />
         ) : (
           <div className="space-y-3">
             {invoices.map((inv: any) => (

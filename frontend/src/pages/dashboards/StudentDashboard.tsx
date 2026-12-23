@@ -173,7 +173,7 @@ const StudentDashboard: React.FC = () => {
             {assignmentsQuery.isError ? (
               <ErrorState compact onRetry={() => assignmentsQuery.refetch()} />
             ) : assignments.length === 0 ? (
-              <EmptyState title="No assignments" description="Classwork assigned to you will show up here." icon={<ClipboardList className="w-8 h-8 text-slate-400" />} />
+              <EmptyState title={t('No assignments')} description={t('Classwork assigned to you will show up here.')} icon={<ClipboardList className="w-8 h-8 text-slate-400" />} />
             ) : (
               <div className="space-y-3">
                 {assignments.slice(0, 5).map((a: any) => (
@@ -197,7 +197,7 @@ const StudentDashboard: React.FC = () => {
             {invoicesQuery.isError ? (
               <ErrorState compact onRetry={() => invoicesQuery.refetch()} />
             ) : invoices.length === 0 ? (
-              <EmptyState title={t('No invoices')} description="No fee invoices yet." icon={<Receipt className="w-8 h-8 text-slate-400" />} />
+              <EmptyState title={t('No invoices')} description={t('No fee invoices yet.')} icon={<Receipt className="w-8 h-8 text-slate-400" />} />
             ) : (
               <div className="space-y-3">
                 {invoices.slice(0, 5).map((inv: any) => (
@@ -224,7 +224,7 @@ const StudentDashboard: React.FC = () => {
             {transportQuery.isError ? (
               <ErrorState compact onRetry={() => transportQuery.refetch()} />
             ) : !transportAssignment ? (
-              <EmptyState title="No transport assigned" description="You aren't on a transport route yet." icon={<Bus className="w-8 h-8 text-slate-400" />} />
+              <EmptyState title={t('No transport assigned')} description={t("You aren't on a transport route yet.")} icon={<Bus className="w-8 h-8 text-slate-400" />} />
             ) : (
               <div className="text-sm space-y-1.5">
                 <p className="font-semibold text-slate-900 dark:text-white">{transportAssignment.route?.name || 'Route unassigned'}</p>
@@ -264,7 +264,7 @@ const StudentDashboard: React.FC = () => {
 
       <button onClick={() => navigate('/timetables')} className="glass-card p-4 w-full text-left flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
         <BookOpen className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-        <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">View my class timetable</span>
+        <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t('View my class timetable')}</span>
       </button>
 
       {classFeedOn && (

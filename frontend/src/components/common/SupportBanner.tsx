@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { ShieldAlert, LogOut, Eye, Clock } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import toast from 'react-hot-toast';
+import { useT } from '@/i18n';
 
 export const SupportBanner: React.FC = () => {
+  const t = useT();
   const { supportSession, exitSupportSession } = useAuthStore();
   const [timeLeft, setTimeLeft] = useState<number>(0);
 
@@ -35,7 +37,7 @@ export const SupportBanner: React.FC = () => {
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-1.5 bg-black/20 px-2.5 py-1 rounded-lg border border-white/20 font-bold uppercase tracking-wide text-[11px]">
           <ShieldAlert className="w-4 h-4 text-amber-200" />
-          <span>Support Access Mode</span>
+          <span>{t('Support Access Mode')}</span>
         </div>
 
         <div className="flex items-center gap-2">
