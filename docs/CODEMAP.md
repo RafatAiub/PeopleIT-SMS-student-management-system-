@@ -1234,6 +1234,17 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Feature doc:** [docs/features/T9-appointments.md](features/T9-appointments.md)
 - **Note:** The only module in this area behind requireModule; frontend route also passes module="appointments".
 
+### Class discussions (class/section feed, comments, moderation)
+
+- **App URL:** /class-discussions (staff "Class discussions", students/guardians "My class"; "My class" button on the student dashboard)
+- **API:** `/api/v1/class-discussions`
+- **Backend:** [backend/src/modules/class-discussions/](../backend/src/modules/class-discussions): `classDiscussions.dto.ts`, `.logic.ts`, `.access.ts` (who may read/post), `.service.ts`, `.routes.ts`; file purpose `class_post` in [files.logic.ts](../backend/src/modules/files/files.logic.ts) + open check in [files.service.ts](../backend/src/modules/files/files.service.ts)
+- **Frontend:** [pages/class-discussions/](../frontend/src/pages/class-discussions): `ClassFeedPage.tsx`, `PostCard.tsx`, `PostComposer.tsx`, `classDiscussions.api.ts`; Bangla in [bn.classDiscussions.ts](../frontend/src/i18n/bn.classDiscussions.ts)
+- **DB models:** `ClassPost`, `ClassPostComment` (no FKs; ids tenant-checked in the service)
+- **Module switch:** `class_discussions` (on by default); **Permission key:** `classDiscussions`; notification `CLASS_POST` (in-app + push)
+- **Tests:** [class-discussions.test.ts](../backend/tests/class-discussions.test.ts)
+- **Feature doc:** [features/class-discussions.md](features/class-discussions.md)
+
 ### Events calendar
 
 - **App URL:** /events
