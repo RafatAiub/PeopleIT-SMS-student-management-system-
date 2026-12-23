@@ -26,6 +26,7 @@ import { describeSmsMode } from './utils/sms.service';
 import { startSmsStatusPollJob, stopSmsStatusPollJob } from './modules/sms-credits/smsCredits.scheduler';
 import { startAppointmentReminderJob, stopAppointmentReminderJob } from './modules/appointments/appointments.scheduler'; // T9
 import { startCoachingReminderJob, stopCoachingReminderJob } from './modules/coaching/coaching.scheduler'; // coaching instalment SMS
+import { startFeeRecoveryJob, stopFeeRecoveryJob } from './modules/ai/feeRecovery.scheduler'; // ai-fee-recovery auto-prepare
 
 const server = http.createServer(app);
 
@@ -76,6 +77,8 @@ function startSchedulers() {
   startAppointmentReminderJob();
   // Coaching mode: daily ~10:00 Dhaka instalment SMS follow-up (claimed stamps, idempotent).
   startCoachingReminderJob();
+  // AI fee recovery: daily ~09:00 Dhaka auto-prepare of reminder drafts (never sends).
+  startFeeRecoveryJob();
 }
 
 const PORT = env.PORT || 3001;
@@ -176,6 +179,7 @@ async function gracefulShutdown(signal: string, exitCode = 0) {
   stopSmsStatusPollJob();
   stopAppointmentReminderJob();
   stopCoachingReminderJob();
+  stopFeeRecoveryJob();
 
   // Stop HTTP server from accepting new requests
   server.close(async () => {

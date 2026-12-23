@@ -13,6 +13,7 @@ import { getAiConfig, activeProvider, runAi, GROUNDING_RULES, type AiCallContext
 import { embeddingsConfigured } from './ai.embeddings';
 import { smsInfo } from './ai.logic';
 import * as repo from './ai.repository';
+import { approveRecovery, FEATURE as FEE_RECOVERY } from './feeRecovery.service';
 import {
   templateComment,
   templateDashboardSummary,
@@ -257,6 +258,8 @@ async function enrichDrafts<T extends DraftRow>(institutionId: string, drafts: T
     } else if (d.entityType === 'AiInteraction' && d.entityId && i.has(d.entityId)) {
       const x = i.get(d.entityId)!;
       context = { kind: 'guardianQuestion', question: x.prompt, askedAt: x.createdAt, askedBy: `${x.user.firstName} ${x.user.lastName}`.trim() };
+    } else if (d.feature === FEE_RECOVERY) {
+      context = { kind: 'message', channel: 'SMS', sms: smsInfo(d.content) };
     } else if (d.entityType && ['SMS', 'EMAIL', 'NOTICE'].includes(d.entityType)) {
       context = { kind: 'message', channel: d.entityType, ...(d.entityType === 'SMS' ? { sms: smsInfo(d.content) } : {}) };
     }
@@ -283,12 +286,19 @@ export async function editDraft(institutionId: string, requester: Requester, id:
  * Approve. Side effects by feature:
  *   - report_comment → writes the text into ExamResult.remarks → PUBLISHED
  *   - guardian_chat  → the reply becomes visible to the guardian → PUBLISHED
+ *   - fee_recovery   → the SMS is sent at once (feeRecovery.service, claimed
+ *     so it goes out once) → PUBLISHED, or APPROVED + sendError to retry
  *   - everything else (SMS/email/notice/fee reminder text) → APPROVED; staff
  *     send it through the normal communication tools.
  */
 export async function approveDraft(institutionId: string, requester: Requester, id: string, content?: string) {
   const draft = await getDraftForAction(institutionId, requester, id);
   if (draft.status !== AiDraftStatus.DRAFT) throw new ValidationError('This draft has already been reviewed');
+  if (draft.feature === FEE_RECOVERY) {
+    const r = await approveRecovery(institutionId, requester, [draft.id], content ? { [draft.id]: content } : undefined);
+    if (r.alreadyDone) throw new ValidationError('This draft has already been reviewed');
+    return prisma.aiDraft.findFirstOrThrow({ where: { id: draft.id, institutionId } });
+  }
   const finalContent = content ?? draft.content;
   let status: AiDraftStatus = AiDraftStatus.APPROVED;
 

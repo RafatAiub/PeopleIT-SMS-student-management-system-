@@ -17,8 +17,10 @@ import {
   checkCap,
   dhakaMonthWindow,
   estimateCostUsd,
+  parseFeeRecoverySettings,
   parseTasks,
   resolveEffective,
+  type FeeRecoverySettings,
   type AiSettingsRow,
   type AiTask,
   type AiTaskSettings,
@@ -223,6 +225,32 @@ export async function saveSchoolSettings(institutionId: string, input: SaveSetti
 export async function savePlatformSettings(input: SaveSettingsInput, userId: string) {
   await saveRow(PLATFORM_SCOPE, null, input, userId);
   return getPlatformSettings();
+}
+
+// ── AI fee recovery settings (AiSettings.feeRecovery) ─────────────────────────
+
+/** The school's fee recovery settings (defaults when none are saved). Never throws. */
+export async function getFeeRecoverySettings(institutionId: string): Promise<FeeRecoverySettings> {
+  try {
+    const row = await prisma.aiSettings.findUnique({ where: { scopeKey: institutionId }, select: { feeRecovery: true } });
+    return parseFeeRecoverySettings(row?.feeRecovery);
+  } catch (error) {
+    logger.warn('AI fee recovery: could not read settings, using defaults', { error: (error as Error).message });
+    return parseFeeRecoverySettings(null);
+  }
+}
+
+export async function saveFeeRecoverySettings(institutionId: string, input: Partial<FeeRecoverySettings>, userId: string): Promise<FeeRecoverySettings> {
+  const current = await getFeeRecoverySettings(institutionId);
+  const next = parseFeeRecoverySettings({ ...current, ...input });
+  const feeRecovery = next as unknown as Prisma.InputJsonValue;
+  await prisma.aiSettings.upsert({
+    where: { scopeKey: institutionId },
+    create: { scopeKey: institutionId, institutionId, feeRecovery, updatedById: userId },
+    update: { feeRecovery, updatedById: userId },
+  });
+  logger.info('AI fee recovery settings saved', { institutionId });
+  return next;
 }
 
 // ── Usage report ───────────────────────────────────────────────────────────────

@@ -249,6 +249,87 @@ export async function sendReminders(institutionId: string, userId: string, req: 
   return summary;
 }
 
+// ── Shared reminder gap (AI fee recovery, coaching) ─────────────────────────────
+// StudentFeeStatus.lastRemindedAt is the one "last fee SMS" date every route
+// reads and writes. A successful SMS log row counts too, because the dues page
+// only stamps students that already have a StudentFeeStatus row.
+
+/** studentId → last time a fee SMS went out (null when never). Tenant-scoped. */
+export async function lastRemindedMap(institutionId: string, studentIds: string[]): Promise<Map<string, Date | null>> {
+  const out = new Map<string, Date | null>(studentIds.map((id) => [id, null]));
+  if (!studentIds.length) return out;
+  const later = (id: string, d: Date | null | undefined) => {
+    if (!d) return;
+    const cur = out.get(id);
+    if (!cur || d > cur) out.set(id, d);
+  };
+  for (const part of chunk(studentIds, 1000)) {
+    const [status, logs] = await Promise.all([
+      prisma.studentFeeStatus.findMany({ where: { institutionId, studentId: { in: part } }, select: { studentId: true, lastRemindedAt: true } }),
+      prisma.feeDuesReminderLog.groupBy({
+        by: ['studentId'],
+        where: { institutionId, studentId: { in: part }, channel: 'SMS', status: 'SENT' },
+        _max: { createdAt: true },
+      }),
+    ]);
+    for (const s of status) later(s.studentId, s.lastRemindedAt);
+    for (const l of logs) later(l.studentId, l._max.createdAt);
+  }
+  return out;
+}
+
+/** Stamps lastRemindedAt for these students (creates the status row when missing). */
+export async function markReminded(institutionId: string, studentIds: string[], at: Date = new Date()): Promise<void> {
+  if (!studentIds.length) return;
+  const own = await prisma.student.findMany({ where: { institutionId, id: { in: studentIds } }, select: { id: true } });
+  for (const { id } of own) {
+    await prisma.studentFeeStatus.upsert({
+      where: { studentId: id },
+      // computedAt in the past: a new row is stale at once, so the restriction
+      // check recomputes it instead of trusting the zero defaults.
+      create: { institutionId, studentId: id, lastRemindedAt: at, computedAt: new Date(0) },
+      update: { lastRemindedAt: at },
+    });
+  }
+}
+
+export interface OneReminderInput {
+  institutionId: string;
+  /** The family's children; the first one carries the SMS segments in the log. */
+  students: { id: string; amountDue: number }[];
+  phone: string;
+  body: string;
+  userId: string;
+  batchId?: string;
+}
+
+/**
+ * One fee SMS to one family (AI fee recovery): charged to the school's SMS
+ * credits through sendSchoolSms, a reminder-log row per child, and — only
+ * when the gateway accepted it — lastRemindedAt for every child.
+ */
+export async function sendOneReminder(input: OneReminderInput): Promise<SmsResult> {
+  const { institutionId, students, phone, body, userId } = input;
+  const batchId = input.batchId ?? randomUUID();
+  const res = await sendSchoolSms(institutionId, phone, body);
+  const segments = countSmsSegments(body).segments;
+  const detail = res.status === 'SENT' ? null : `${res.status}: ${res.message}`.slice(0, 1000);
+  const own = new Set((await prisma.student.findMany({ where: { institutionId, id: { in: students.map((s) => s.id) } }, select: { id: true } })).map((s) => s.id));
+  let first = true;
+  for (const s of students) {
+    if (!own.has(s.id)) continue;
+    await prisma.feeDuesReminderLog.create({
+      data: {
+        institutionId, studentId: s.id, batchId, sentByUserId: userId, channel: 'SMS', recipient: maskPhone(phone),
+        status: res.status, detail, segments: first ? segments : null, amountDue: s.amountDue, message: body,
+      },
+    });
+    first = false;
+  }
+  if (res.status === 'SENT') await markReminded(institutionId, [...own]);
+  return res;
+}
+
 /** Progress / result of a batch (from the log). */
 export async function getBatch(institutionId: string, batchId: string) {
   const rows = await prisma.feeDuesReminderLog.groupBy({

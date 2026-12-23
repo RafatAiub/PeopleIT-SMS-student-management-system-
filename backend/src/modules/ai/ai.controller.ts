@@ -3,6 +3,7 @@ import * as aiService from './ai.service';
 import * as analytics from './ai.analytics.service';
 import * as knowledge from './ai.knowledge.service';
 import * as aiSettings from './ai.settings.service';
+import * as feeRecovery from './feeRecovery.service';
 import { successResponse, paginatedResponse } from '../../utils/response';
 import type { AiCallContext } from './ai.client';
 import { getAccess } from '../permissions/permissions.access';
@@ -184,4 +185,29 @@ export const savePlatformAiSettings = wrap(async (req, res) => {
 
 export const getAiUsage = wrap(async (req, res) => {
   successResponse(res, await aiSettings.usageReport(req.tenantId ?? null, Number(q(req).months ?? 6)), 'AI usage retrieved');
+});
+
+// ── ai-fee-recovery ─────────────────────────────────────────────────────────
+export const getFeeRecovery = wrap(async (req, res) => {
+  successResponse(res, await feeRecovery.getOverview(req.tenantId!), 'Fee recovery retrieved');
+});
+
+export const getFeeRecoveryCard = wrap(async (req, res) => {
+  successResponse(res, await feeRecovery.getCardCounts(req.tenantId!), 'Fee recovery counts retrieved');
+});
+
+export const prepareFeeRecovery = wrap(async (req, res) => {
+  successResponse(res, await feeRecovery.prepareRecovery({ institutionId: req.tenantId!, userId: req.user!.sub }), 'Reminders prepared');
+});
+
+export const approveFeeRecovery = wrap(async (req, res) => {
+  successResponse(res, await feeRecovery.approveRecovery(req.tenantId!, requester(req), req.body.draftIds, req.body.edits), 'Reminders approved');
+});
+
+export const rejectFeeRecovery = wrap(async (req, res) => {
+  successResponse(res, await feeRecovery.rejectRecovery(req.tenantId!, requester(req), req.params.id), 'Reminder rejected');
+});
+
+export const saveFeeRecoverySettings = wrap(async (req, res) => {
+  successResponse(res, await aiSettings.saveFeeRecoverySettings(req.tenantId!, req.body, req.user!.sub), 'Fee recovery settings saved');
 });

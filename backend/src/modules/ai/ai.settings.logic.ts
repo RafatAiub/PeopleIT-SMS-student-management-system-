@@ -90,6 +90,49 @@ export function resolveEffective(platform: AiSettingsRow | null, school: AiSetti
   };
 }
 
+// ── AI fee recovery (feature `fee_recovery`, task GENERAL) ─────────────────────
+// Stored per school in AiSettings.feeRecovery. `minDaysBetween` is the ONE
+// shared reminder gap: AI recovery and coaching auto-reminders both honour it.
+
+export const FEE_RECOVERY_LANGUAGES = ['en', 'bn'] as const;
+export const FEE_RECOVERY_TONES = ['formal', 'friendly', 'urgent'] as const;
+
+export interface FeeRecoverySettings {
+  /** Daily ~09:00 Dhaka draft preparation (never sends). */
+  autoPrepare: boolean;
+  /** Days between two fee SMS to the same family (0 = no gap). */
+  minDaysBetween: number;
+  /** Families owing less than this (taka) are skipped. */
+  minAmount: number;
+  language: (typeof FEE_RECOVERY_LANGUAGES)[number];
+  tone: (typeof FEE_RECOVERY_TONES)[number];
+}
+
+export const FEE_RECOVERY_DEFAULTS: FeeRecoverySettings = {
+  autoPrepare: false,
+  minDaysBetween: 7,
+  minAmount: 1,
+  language: 'bn',
+  tone: 'formal',
+};
+
+/** Reads stored settings leniently: bad values fall back to the defaults. */
+export function parseFeeRecoverySettings(raw: unknown): FeeRecoverySettings {
+  const d = FEE_RECOVERY_DEFAULTS;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...d };
+  const r = raw as Record<string, unknown>;
+  const int = (v: unknown, min: number, max: number, def: number) =>
+    typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : def;
+  const num = (v: unknown, min: number, max: number, def: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : def);
+  return {
+    autoPrepare: typeof r.autoPrepare === 'boolean' ? r.autoPrepare : d.autoPrepare,
+    minDaysBetween: int(r.minDaysBetween, 0, 90, d.minDaysBetween),
+    minAmount: num(r.minAmount, 0, 1_000_000, d.minAmount),
+    language: (FEE_RECOVERY_LANGUAGES as readonly string[]).includes(String(r.language)) ? (r.language as FeeRecoverySettings['language']) : d.language,
+    tone: (FEE_RECOVERY_TONES as readonly string[]).includes(String(r.tone)) ? (r.tone as FeeRecoverySettings['tone']) : d.tone,
+  };
+}
+
 // ── Monthly window (Asia/Dhaka, UTC+6, no DST) ─────────────────────────────────
 
 const DHAKA_OFFSET_MS = 6 * 3600_000;
