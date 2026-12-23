@@ -19,7 +19,7 @@ describe('CreateStaffDto', () => {
     expect(result).toEqual({
       name: 'Tanvir Mahtab Rafat',
       email: 'tanvirmahtab@gmail.com',
-      phone: '+8801606588348',
+      phone: '01606588348', // B077: phones are stored in one local format
       role: 'IT Administrator',
       designation: 'IT Administrator',
       department: 'Science',
