@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader, ErrorState, SkeletonText } from '../../components/ui';
 import { formatCurrency, formatDate } from '../../i18n';
 import { StopsChips } from './StopsChips';
+import { useT } from '@/i18n';
 
 interface TransportAssignment {
   id: string;
@@ -41,6 +42,7 @@ interface ChildSummary {
 }
 
 const MyTransportAssignment: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const isGuardian = user?.role === 'GUARDIAN';
 
@@ -101,7 +103,7 @@ const MyTransportAssignment: React.FC = () => {
   if (isGuardian && childrenLoading) {
     return (
       <div className="space-y-6">
-        <PageHeader title="My Transport Assignment" description="View your assigned transport route and vehicle details." />
+        <PageHeader title={t('My Transport Assignment')} description={t('View your assigned transport route and vehicle details.')} />
         <SkeletonText lines={4} />
       </div>
     );
@@ -110,7 +112,7 @@ const MyTransportAssignment: React.FC = () => {
   if (isGuardian && children.length === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader title="My Transport Assignment" description="View your assigned transport route and vehicle details." />
+        <PageHeader title={t('My Transport Assignment')} description={t('View your assigned transport route and vehicle details.')} />
         <div className="glass-card p-8">
           <EmptyState
             title="No linked children found"
@@ -124,7 +126,7 @@ const MyTransportAssignment: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Transport Assignment" description="View your assigned transport route and vehicle details." />
+      <PageHeader title={t('My Transport Assignment')} description={t('View your assigned transport route and vehicle details.')} />
 
       {isGuardian && children.length > 1 && (
         <div className="flex gap-2 flex-wrap">
@@ -152,8 +154,8 @@ const MyTransportAssignment: React.FC = () => {
       ) : !assignment ? (
         <div className="glass-card p-8">
           <EmptyState
-            title="No transport assignment yet"
-            description="You haven't been assigned to a transport route. Contact your school administrator for details."
+            title={t('No transport assignment yet')}
+            description={t("You haven't been assigned to a transport route. Contact your school administrator for details.")}
             icon={<Bus className="w-10 h-10 text-slate-400 dark:text-slate-500" />}
           />
         </div>
@@ -213,7 +215,7 @@ const MyTransportAssignment: React.FC = () => {
                   <Phone className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Driver Phone</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('Driver Phone')}</p>
                   {assignment.vehicle?.driverPhone ? (
                     <a
                       href={`tel:${assignment.vehicle.driverPhone}`}

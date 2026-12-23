@@ -6,6 +6,7 @@ import { useTableParams } from '../../hooks/useTableParams';
 import { DataTable, Column, RowAction } from '../../components/DataTable/DataTable';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { useT } from '@/i18n';
 
 interface BroadcastRow {
   id: string;
@@ -26,6 +27,7 @@ const TARGETS: { value: string; label: string }[] = [
 const targetLabel = (v: string) => TARGETS.find((t) => t.value === v)?.label ?? v;
 
 const CustomNotifications = () => {
+  const t = useT();
   const [rows, setRows] = useState<BroadcastRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -103,7 +105,7 @@ const CustomNotifications = () => {
     },
     { key: 'title', header: 'Title', accessor: 'title' },
     { key: 'body', header: 'Message', render: (row) => <span className="line-clamp-2 max-w-md block">{row.body}</span> },
-    { key: 'target', header: 'Sent To', render: (row) => targetLabel(row.target) },
+    { key: 'target', header: t('Sent To'), render: (row) => t(targetLabel(row.target)) },
     { key: 'recipients', header: 'Recipients', render: (row) => row.recipientCount },
     { key: 'date', header: 'Date', render: (row) => new Date(row.createdAt).toLocaleString('en-GB') },
   ];
@@ -119,19 +121,19 @@ const CustomNotifications = () => {
           <BellRing className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Custom Notifications</h2>
-          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">Send an in-app notification to a group of users.</p>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Custom Notifications')}</h2>
+          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">{t('Send an in-app notification to a group of users.')}</p>
         </div>
       </div>
 
       <div className="glass-card p-6 rounded-2xl">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Send Notification</h3>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">{t('Send Notification')}</h3>
         <form onSubmit={handleSend} className="space-y-4 max-w-3xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Send To <span className="text-rose-500">*</span></label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Send To')} <span className="text-rose-500">*</span></label>
               <select value={form.target} onChange={(e) => setForm((p) => ({ ...p, target: e.target.value }))} className="input-field">
-                {TARGETS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                {TARGETS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
               </select>
             </div>
             <div>
@@ -148,7 +150,7 @@ const CustomNotifications = () => {
       </div>
 
       <div className="glass-card rounded-2xl p-4">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white px-2 pt-1 pb-3">List Notifications</h3>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white px-2 pt-1 pb-3">{t('List Notifications')}</h3>
         <DataTable
           data={rows}
           columns={columns}
@@ -160,8 +162,8 @@ const CustomNotifications = () => {
           pageSize={params.pageSize}
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
-          emptyTitle="No notifications sent yet"
-          emptyDescription="Notifications you send will be listed here."
+          emptyTitle={t('No notifications sent yet')}
+          emptyDescription={t('Notifications you send will be listed here.')}
         />
       </div>
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { Input, Checkbox } from '../../components/ui/Input';
+import { useT } from '@/i18n';
 
 export interface VehicleFormValues {
   registrationNumber: string;
@@ -23,6 +24,7 @@ interface VehicleModalProps {
 }
 
 export const VehicleModal: React.FC<VehicleModalProps> = ({ isOpen, initialValues, isEditing, isSaving, onClose, onSubmit }) => {
+  const t = useT();
   const [values, setValues] = useState<VehicleFormValues>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -59,7 +61,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({ isOpen, initialValue
         <>
           <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
           <Button type="submit" form="vehicle-form" variant="gradient" isLoading={isSaving}>
-            {isEditing ? 'Save Changes' : 'Add Vehicle'}
+            {isEditing ? t('Save Changes') : t('Add Vehicle')}
           </Button>
         </>
       }
@@ -90,7 +92,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({ isOpen, initialValue
             error={errors.capacity}
           />
           <Input
-            label="Driver Phone"
+            label={t('Driver Phone')}
             type="tel"
             helperText="Optional"
             value={values.driverPhone}

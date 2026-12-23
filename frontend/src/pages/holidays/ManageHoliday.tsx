@@ -17,6 +17,7 @@ import {
 } from '@/hooks/useHolidays';
 import type { Holiday, HolidayType } from '@/api/holiday.api';
 import HolidayMonthCalendar from './HolidayMonthCalendar';
+import { useT } from '@/i18n';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -76,6 +77,7 @@ interface FormState {
 const EMPTY_FORM: FormState = { date: '', endDate: '', title: '', description: '', type: 'SCHOOL' };
 
 export default function ManageHoliday() {
+  const t = useT();
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
 
@@ -204,7 +206,7 @@ export default function ManageHoliday() {
         <div className="flex flex-col gap-1">
           <span className="font-semibold text-slate-900 dark:text-white">{h.title}</span>
           <div className="flex flex-wrap gap-1">
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${TYPE_STYLES[h.type]}`}>{TYPE_LABELS[h.type]}</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${TYPE_STYLES[h.type]}`}>{t(TYPE_LABELS[h.type])}</span>
             {h.isTentative && (
               <span
                 title="This holiday depends on the moon sighting. The date may change by a day."
@@ -267,12 +269,12 @@ export default function ManageHoliday() {
         </div>
         <div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {isAdmin ? 'Manage Holiday' : 'Holiday Calendar'}
+            {isAdmin ? t('Manage Holiday') : t('Holiday Calendar')}
           </h2>
           <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">
             {isAdmin
-              ? 'Weekends and Bangladesh government holidays are added automatically for each session year. Edit or delete any of them, and add your own school holidays.'
-              : 'All the days the school is closed this session year.'}
+              ? t('Weekends and Bangladesh government holidays are added automatically for each session year. Edit or delete any of them, and add your own school holidays.')
+              : t('All the days the school is closed this session year.')}
           </p>
         </div>
       </div>
@@ -287,11 +289,11 @@ export default function ManageHoliday() {
             <PartyPopper className="w-6 h-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">Next holiday</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">{t('Next holiday')}</p>
             <p className="text-lg font-bold text-slate-900 dark:text-white truncate">{nextHoliday.title}</p>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               {formatHolidayDate(nextHoliday.date)} ·{' '}
-              <span className="font-semibold">{nextIn === 0 ? 'Today!' : nextIn === 1 ? 'Tomorrow!' : `in ${nextIn} days`}</span>
+              <span className="font-semibold">{nextIn === 0 ? t('Today!') : nextIn === 1 ? t('Tomorrow!') : t('in {n} days', { n: nextIn })}</span>
             </p>
           </div>
         </div>
@@ -299,12 +301,12 @@ export default function ManageHoliday() {
 
       {isAdmin && (
         <div className="glass-card p-6 rounded-2xl space-y-4">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">Create Holiday</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('Create Holiday')}</h3>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-1.5">
                 <label htmlFor="holiday-year" className="text-sm font-medium text-slate-700 dark:text-slate-400">
-                  Session Year<span className="text-red-500 ml-1">*</span>
+                  {t('Session Year')}<span className="text-red-500 ml-1">*</span>
                 </label>
                 <select id="holiday-year" value={year} onChange={(e) => changeYear(Number(e.target.value))} className="input-field">
                   {yearOptions.map((y) => (
@@ -329,7 +331,7 @@ export default function ManageHoliday() {
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="holiday-end-date" className="text-sm font-medium text-slate-700 dark:text-slate-400">
-                  To Date <span className="text-xs text-slate-400">(for vacations)</span>
+                  {t('To Date')} <span className="text-xs text-slate-400">{t('(for vacations)')}</span>
                 </label>
                 <input
                   id="holiday-end-date"
@@ -439,9 +441,9 @@ export default function ManageHoliday() {
 
       <div className="glass-card p-6 rounded-2xl space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">List Holiday</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('List Holiday')}</h3>
           <div className="flex items-center gap-2">
-            <label htmlFor="holiday-list-year" className="sr-only">Session Year</label>
+            <label htmlFor="holiday-list-year" className="sr-only">{t('Session Year')}</label>
             <select
               id="holiday-list-year"
               value={year}
@@ -521,7 +523,7 @@ export default function ManageHoliday() {
         {data?.governmentSource === 'FEED' && data.governmentSyncedAt && (
           <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Info className="w-3.5 h-3.5 flex-shrink-0" />
-            Government holidays follow the official Bangladesh holiday calendar. Last checked{' '}
+            {t('Government holidays follow the official Bangladesh holiday calendar. Last checked')}{' '}
             {new Date(data.governmentSyncedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}.
           </p>
         )}
@@ -570,8 +572,8 @@ export default function ManageHoliday() {
                 onChange={(e) => setEditForm((prev) => ({ ...prev, type: e.target.value as HolidayType }))}
                 className="input-field"
               >
-                <option value="SCHOOL">{TYPE_LABELS.SCHOOL}</option>
-                <option value="GOVERNMENT">{TYPE_LABELS.GOVERNMENT}</option>
+                <option value="SCHOOL">{t(TYPE_LABELS.SCHOOL)}</option>
+                <option value="GOVERNMENT">{t(TYPE_LABELS.GOVERNMENT)}</option>
                 <option value="WEEKLY">{TYPE_LABELS.WEEKLY}</option>
               </select>
             </div>
@@ -610,7 +612,7 @@ export default function ManageHoliday() {
               Cancel
             </Button>
             <Button type="submit" variant="primary" isLoading={updateMutation.isPending} className="py-2 px-5 text-sm">
-              Save Changes
+              {t('Save Changes')}
             </Button>
           </div>
         </form>

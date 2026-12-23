@@ -4,11 +4,13 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader, ErrorState, Skeleton } from '@/components/ui';
 import { useLeaveTypes, useLeaveReport } from '@/hooks/useLeave';
 import { ApplicantFilter, type UserOption } from './ApplicantFilter';
+import { useT } from '@/i18n';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => CURRENT_YEAR - 3 + i);
 
 export default function LeaveReport() {
+  const t = useT();
   const [applicant, setApplicant] = useState<UserOption | null>(null);
   const [year, setYear] = useState(CURRENT_YEAR);
 
@@ -32,8 +34,8 @@ export default function LeaveReport() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Leave Report"
-        description="Monthly leave usage for a teacher or staff member against the standard 2-day monthly allowance."
+        title={t('Leave Report')}
+        description={t('Monthly leave usage for a teacher or staff member against the standard 2-day monthly allowance.')}
       />
 
       <div className="glass-card rounded-2xl border border-slate-200/50 dark:border-white/5 shadow-xs p-4 flex flex-wrap items-center gap-3">
@@ -63,8 +65,8 @@ export default function LeaveReport() {
       {!applicant ? (
         <EmptyState
           icon={<CalendarClock className="w-8 h-8" />}
-          title="Select a staff member"
-          description="Search and pick a teacher or staff member above to see their monthly leave report."
+          title={t('Select a staff member')}
+          description={t('Search and pick a teacher or staff member above to see their monthly leave report.')}
         />
       ) : isError ? (
         <ErrorState message="Could not load the leave report." onRetry={() => refetch()} />

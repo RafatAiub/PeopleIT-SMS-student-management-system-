@@ -97,7 +97,7 @@ const FeeReportsPage: React.FC = () => {
               )}
               {def.filters.includes('method') && (
                 <Select id="rep-method" label={t('Method')} value={method} onChange={(e) => setMethod(e.target.value)}
-                  options={[{ value: '', label: t('All methods') }, ...(options.data?.methods ?? []).map((m) => ({ value: m, label: m }))]} />
+                  options={[{ value: '', label: t('All methods') }, ...(options.data?.methods ?? []).map((m) => ({ value: m, label: t(m) }))]} />
               )}
             </div>
             {def.filters.includes('student') && (

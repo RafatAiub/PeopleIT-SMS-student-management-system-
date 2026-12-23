@@ -23,6 +23,7 @@ interface LeaveTypeFormState {
 const EMPTY_LEAVE_TYPE_FORM: LeaveTypeFormState = { name: '', description: '', isPaid: true, color: '', isActive: true, annualEntitlementDays: '', carryForward: false };
 
 export default function LeaveSettings() {
+  const t = useT();
   const tr = useT();
   const { data: leaveTypes = [], isLoading, isError, refetch } = useLeaveTypes(true);
   const createLeaveTypeMutation = useCreateLeaveType();
@@ -132,7 +133,7 @@ export default function LeaveSettings() {
     },
     {
       key: 'isPaid',
-      header: 'Paid / Unpaid',
+      header: t('Paid / Unpaid'),
       sortable: false,
       render: (t) => <Badge variant={t.isPaid ? 'success' : 'neutral'}>{t.isPaid ? tr('Paid') : tr('Unpaid')}</Badge>,
     },
@@ -195,12 +196,12 @@ export default function LeaveSettings() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Leave Settings"
-        description="Manage the leave types staff and students can request against."
+        title={t('Leave Settings')}
+        description={t('Manage the leave types staff and students can request against.')}
         actions={
           <Button variant="gradient" onClick={openCreateLeaveTypeModal} className="px-4 py-2.5 text-sm">
             <Plus className="w-4 h-4" />
-            Add Leave Type
+            {t('Add Leave Type')}
           </Button>
         }
       />
@@ -213,14 +214,14 @@ export default function LeaveSettings() {
             data={leaveTypes}
             columns={leaveTypeColumns}
             isLoading={isLoading}
-            emptyTitle="No leave types yet"
-            emptyDescription="Add a leave type to let staff and students start requesting leave."
+            emptyTitle={t('No leave types yet')}
+            emptyDescription={t('Add a leave type to let staff and students start requesting leave.')}
           />
         </div>
       )}
 
       {/* Create / Edit Leave Type modal */}
-      <Modal isOpen={isLeaveTypeModalOpen} onClose={() => setIsLeaveTypeModalOpen(false)} title={editingLeaveType ? `Edit ${editingLeaveType.name}` : 'Add Leave Type'} size="md">
+      <Modal isOpen={isLeaveTypeModalOpen} onClose={() => setIsLeaveTypeModalOpen(false)} title={editingLeaveType ? `Edit ${editingLeaveType.name}` : t('Add Leave Type')} size="md">
         <form onSubmit={handleLeaveTypeSubmit} className="space-y-4">
           <Input
             label="Name"
@@ -263,7 +264,7 @@ export default function LeaveSettings() {
               Cancel
             </Button>
             <Button type="submit" variant="gradient" isLoading={leaveTypeSubmitting} className="py-2 px-5 text-sm">
-              {editingLeaveType ? 'Save Changes' : 'Create Leave Type'}
+              {editingLeaveType ? t('Save Changes') : t('Create Leave Type')}
             </Button>
           </div>
         </form>

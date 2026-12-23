@@ -18,6 +18,7 @@ import {
 } from '@/hooks/useLeave';
 import type { LeaveRequest, LeaveRequestFilters, LeaveRequestStatus, LeaveAudience } from '@/api/leave.api';
 import { ApplicantFilter, type UserOption } from './ApplicantFilter';
+import { useT } from '@/i18n';
 
 interface LeaveRequestManagementProps {
   audience: LeaveAudience;
@@ -39,6 +40,7 @@ const COPY: Record<LeaveAudience, { title: string; subtitle: string; placeholder
 };
 
 export default function LeaveRequestManagement({ audience }: LeaveRequestManagementProps) {
+  const t = useT();
   const copy = COPY[audience];
   // Student Leave has no leave-type concept — no type filter, no type column.
   const showLeaveType = audience === 'STAFF';
@@ -115,7 +117,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
     },
     ...(showLeaveType ? [{
       key: 'leaveType',
-      header: 'Leave Type',
+      header: t('Leave Type'),
       sortable: false,
       render: (r: LeaveRequest) => (
         <div className="flex items-center gap-2">
@@ -198,7 +200,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
 
   return (
     <div className="space-y-6">
-      <PageHeader title={copy.title} description={copy.subtitle} />
+      <PageHeader title={t(copy.title)} description={t(copy.subtitle)} />
 
       <div className="glass-card rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-xs">
         <div className="p-4 border-b border-slate-200/50 dark:border-white/5 flex flex-wrap items-center gap-3">
@@ -207,7 +209,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
             onChange={(e) => setFilter('status', e.target.value)}
             className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50 cursor-pointer transition-colors"
           >
-            <option value="">All Statuses</option>
+            <option value="">{t('All Statuses')}</option>
             <option value="PENDING">Pending</option>
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
@@ -219,7 +221,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
               onChange={(e) => setFilter('leaveTypeId', e.target.value)}
               className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50 cursor-pointer transition-colors"
             >
-              <option value="">All Leave Types</option>
+              <option value="">{t('All Leave Types')}</option>
               {leaveTypes.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
@@ -229,7 +231,7 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
             value={applicantFilter}
             onChange={handleApplicantFilterChange}
             role={audience === 'STUDENT' ? 'STUDENT' : undefined}
-            placeholder={copy.placeholder}
+            placeholder={t(copy.placeholder)}
           />
           <div className="flex items-center gap-2">
             <label className="text-xs text-slate-500 dark:text-slate-400">From</label>
@@ -264,8 +266,8 @@ export default function LeaveRequestManagement({ audience }: LeaveRequestManagem
               onPageChange={setPage}
               onPageSizeChange={setPageSize}
               exportFileName={`${audience.toLowerCase()}-leave-requests`}
-              emptyTitle={copy.emptyTitle}
-              emptyDescription="Try adjusting your filters."
+              emptyTitle={t(copy.emptyTitle)}
+              emptyDescription={t('Try adjusting your filters.')}
             />
           )}
         </div>

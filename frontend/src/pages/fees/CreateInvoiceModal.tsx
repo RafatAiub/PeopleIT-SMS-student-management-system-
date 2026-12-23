@@ -8,6 +8,7 @@ import { useCreateInvoice } from './hooks';
 import { StudentConcessionPreview } from './StudentConcessionPreview';
 import { AssignConcessionModal } from './ConcessionModals';
 import type { FeeCategory, StudentSearchResult } from './types';
+import { useT } from '@/i18n';
 
 interface LineItemDraft {
   key: string;
@@ -34,6 +35,7 @@ interface CreateInvoiceModalProps {
 }
 
 export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({ isOpen, onClose, categories, canAssignConcession = false }) => {
+  const t = useT();
   const createInvoice = useCreateInvoice();
   const activeCategories = categories.filter((c) => c.isActive !== false);
 
@@ -124,7 +126,7 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({ isOpen, 
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Create invoice" size="xl">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t('Create invoice')} size="xl">
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div>
           <label className="field-label">Student *</label>
@@ -239,7 +241,7 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({ isOpen, 
 
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
           <Button type="button" variant="secondary" onClick={handleClose}>Cancel</Button>
-          <Button type="submit" isLoading={createInvoice.isPending}>Create invoice</Button>
+          <Button type="submit" isLoading={createInvoice.isPending}>{t('Create invoice')}</Button>
         </div>
       </form>
       {canAssignConcession && (

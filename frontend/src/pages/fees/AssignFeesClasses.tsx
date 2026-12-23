@@ -4,6 +4,7 @@ import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { useT } from '@/i18n';
 
 interface ClassFee {
   id: string;
@@ -23,6 +24,7 @@ const emptyRow = (): FeeRow => ({ key: keySeq++, feeCategoryId: '', amount: '' }
 const money = (v: number) => v.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const AssignFeesClasses = () => {
+  const t = useT();
   const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string; amount: string; isActive?: boolean }[]>([]);
   const [assignments, setAssignments] = useState<ClassFee[]>([]);
@@ -142,13 +144,13 @@ const AssignFeesClasses = () => {
           <Layers className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Assign Fees Classes</h2>
-          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">Set which fee types each class pays, and how much.</p>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Assign Fees Classes')}</h2>
+          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">{t('Set which fee types each class pays, and how much.')}</p>
         </div>
       </div>
 
       <div className="glass-card p-6 rounded-2xl">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Assign Fees</h3>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">{t('Assign Fees')}</h3>
         {activeCategories.length === 0 && (
           <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">Create a fee type under Fees Type first.</p>
         )}
@@ -156,7 +158,7 @@ const AssignFeesClasses = () => {
           <div className="max-w-sm">
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class <span className="text-rose-500">*</span></label>
             <select value={classId} onChange={(e) => loadClassIntoForm(e.target.value)} className="input-field">
-              <option value="">Select Class</option>
+              <option value="">{t('Select Class')}</option>
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
@@ -165,7 +167,7 @@ const AssignFeesClasses = () => {
             {rows.map((row) => (
               <div key={row.key} className="grid grid-cols-[1fr_180px_auto] gap-3 items-center">
                 <select value={row.feeCategoryId} onChange={(e) => handleCategoryChange(row.key, e.target.value)} className="input-field">
-                  <option value="">Select Fee Type</option>
+                  <option value="">{t('Select Fee Type')}</option>
                   {activeCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
                 <input type="number" min="0" step="0.01" value={row.amount} placeholder="Amount"
@@ -181,7 +183,7 @@ const AssignFeesClasses = () => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button type="button" onClick={() => setRows((prev) => [...prev, emptyRow()])}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-dashed border-slate-300 dark:border-white/20 text-sm font-medium text-slate-600 dark:text-slate-300 hover:border-primary-400 hover:text-primary-600">
-              <Plus className="w-4 h-4" /> Add Fee Type
+              <Plus className="w-4 h-4" /> {t('Add Fee Type')}
             </button>
             <span className="text-sm text-slate-600 dark:text-slate-400">Total: <span className="font-semibold text-slate-900 dark:text-white">{money(formTotal)}</span></span>
           </div>

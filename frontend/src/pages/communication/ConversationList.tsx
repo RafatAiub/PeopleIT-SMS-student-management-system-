@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { formatDate } from '@/i18n';
 import type { Conversation } from './messages.types';
 import AuthedImage from '@/components/common/AuthedImage';
+import { useT } from '@/i18n';
 
 interface ConversationListProps {
   conversations: Conversation[];
@@ -27,11 +28,12 @@ export default function ConversationList({
   onRetry,
   className,
 }: ConversationListProps) {
+  const t = useT();
   return (
     <div className={`glass-card rounded-2xl flex flex-col overflow-hidden ${className || ''}`}>
       <div className="p-5 border-b border-slate-200/50 dark:border-white/5">
         <Button variant="gradient" onClick={onStartNewChat} fullWidth leftIcon={<Plus className="w-5 h-5" />}>
-          Start New Chat
+          {t('Start New Chat')}
         </Button>
       </div>
       <div className="flex-1 overflow-y-auto p-3 space-y-1">
@@ -48,7 +50,7 @@ export default function ConversationList({
             </div>
           ))
         ) : conversations.length === 0 ? (
-          <EmptyState compact title="No conversations yet" description="Start a new chat to reach a colleague, teacher, or guardian." />
+          <EmptyState compact title={t('No conversations yet')} description={t('Start a new chat to reach a colleague, teacher, or guardian.')} />
         ) : (
           conversations.map((conv) => (
             <button

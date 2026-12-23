@@ -7,10 +7,12 @@ import PayrollTab from './PayrollTab';
 import SalaryComponentsTab from './SalaryComponentsTab';
 import PayrollReportTab from './PayrollReportTab';
 import type { StaffProfile } from './hr.types';
+import { useT } from '@/i18n';
 
 type HrTab = 'staff' | 'payroll' | 'components' | 'report';
 
 export default function HrPayrollManagement() {
+  const t = useT();
   const { user } = useAuthStore();
   // ACCOUNTANT has read-only access to staff, payroll, salary components and
   // the payroll report (backend `ADMIN_AND_ACCOUNTANT_READ` on the GET routes
@@ -28,16 +30,16 @@ export default function HrPayrollManagement() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="HR & Payroll Management"
-        description="Manage staff records, departments, and payroll distributions."
+        title={t('HR & Payroll Management')}
+        description={t('Manage staff records, departments, and payroll distributions.')}
       />
 
       <Tabs
         tabs={[
           { id: 'staff', label: 'Staff', icon: <Users className="w-4 h-4" /> },
           { id: 'payroll', label: 'Payroll', icon: <DollarSign className="w-4 h-4" /> },
-          { id: 'components', label: 'Salary Components', icon: <Layers className="w-4 h-4" /> },
-          { id: 'report', label: 'Payroll Report', icon: <BarChart3 className="w-4 h-4" /> },
+          { id: 'components', label: t('Salary Components'), icon: <Layers className="w-4 h-4" /> },
+          { id: 'report', label: t('Payroll Report'), icon: <BarChart3 className="w-4 h-4" /> },
         ]}
         value={activeTab}
         onChange={(id) => setActiveTab(id as HrTab)}

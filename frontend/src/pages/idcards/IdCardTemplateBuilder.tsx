@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/Input';
 import { PageHeader } from '../../components/ui';
 import { IdCardPreview, IdCardTemplate, IdCardShowFields, CanvasElement } from './IdCardPreview';
+import { useT } from '@/i18n';
 
 // Sample data so the live preview always shows something meaningful while
 // the admin is still building the template, before any real cards exist.
@@ -200,6 +201,7 @@ function ImagePicker({
 }
 
 export default function IdCardTemplateBuilder() {
+  const t = useT();
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<IdCardTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -352,10 +354,10 @@ export default function IdCardTemplateBuilder() {
         title={
           <span className="flex items-center gap-2">
             <CreditCard className="w-6 h-6 text-primary-500" />
-            ID Card Template Builder
+            {t('ID Card Template Builder')}
           </span>
         }
-        description="Design student and staff ID card layouts, then generate cards from them."
+        description={t('Design student and staff ID card layouts, then generate cards from them.')}
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
@@ -363,7 +365,7 @@ export default function IdCardTemplateBuilder() {
         <form onSubmit={handleSubmit} className="xl:col-span-3 glass-card p-6 space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              {editingId ? 'Edit Template' : 'New Template'}
+              {editingId ? t('Edit Template') : t('New Template')}
             </h3>
             {editingId && (
               <button type="button" onClick={resetForm} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white">
@@ -373,7 +375,7 @@ export default function IdCardTemplateBuilder() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Design Mode</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">{t('Design Mode')}</label>
             <div className="inline-flex rounded-lg border border-slate-200 dark:border-white/10 overflow-hidden">
               <button
                 type="button"
@@ -387,7 +389,7 @@ export default function IdCardTemplateBuilder() {
                 onClick={() => setForm((p) => ({ ...p, layoutMode: 'ADVANCED' }))}
                 className={`px-4 py-1.5 text-xs font-semibold transition-colors ${form.layoutMode === 'ADVANCED' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-900/40 text-slate-600 dark:text-slate-300'}`}
               >
-                Advanced Design
+                {t('Advanced Design')}
               </button>
             </div>
           </div>
@@ -395,7 +397,7 @@ export default function IdCardTemplateBuilder() {
           <div className="grid grid-cols-2 gap-4">
             <Input
               containerClassName="col-span-2"
-              label="ID Card Title"
+              label={t('ID Card Title')}
               required
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
@@ -403,7 +405,7 @@ export default function IdCardTemplateBuilder() {
             />
 
             <Select
-              label="Applicable User"
+              label={t('Applicable User')}
               value={form.applicableTo}
               onChange={(e) => setForm((p) => ({ ...p, applicableTo: e.target.value as 'STUDENT' | 'STAFF' }))}
               options={[
@@ -423,7 +425,7 @@ export default function IdCardTemplateBuilder() {
             />
 
             <Input
-              label="Width (mm)"
+              label={t('Width (mm)')}
               type="number"
               min={1}
               max={200}
@@ -433,7 +435,7 @@ export default function IdCardTemplateBuilder() {
             />
 
             <Input
-              label="Height (mm)"
+              label={t('Height (mm)')}
               type="number"
               min={1}
               max={200}
@@ -443,7 +445,7 @@ export default function IdCardTemplateBuilder() {
             />
 
             <Select
-              label="Photo Style"
+              label={t('Photo Style')}
               value={form.photoStyle}
               onChange={(e) => setForm((p) => ({ ...p, photoStyle: e.target.value as FormState['photoStyle'] }))}
               options={[
@@ -454,7 +456,7 @@ export default function IdCardTemplateBuilder() {
             />
 
             <Input
-              label="Photo Width (mm)"
+              label={t('Photo Width (mm)')}
               type="number"
               min={1}
               max={100}
@@ -475,8 +477,8 @@ export default function IdCardTemplateBuilder() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-white/5">
-            <ImagePicker label="Background Image" value={form.backgroundImage} onChange={(v) => setForm((p) => ({ ...p, backgroundImage: v }))} />
-            <ImagePicker label="Logo Image" value={form.logoImage} onChange={(v) => setForm((p) => ({ ...p, logoImage: v }))} />
+            <ImagePicker label={t('Background Image')} value={form.backgroundImage} onChange={(v) => setForm((p) => ({ ...p, backgroundImage: v }))} />
+            <ImagePicker label={t('Logo Image')} value={form.logoImage} onChange={(v) => setForm((p) => ({ ...p, logoImage: v }))} />
             <ImagePicker label="Signature Image" value={form.signatureImage} onChange={(v) => setForm((p) => ({ ...p, signatureImage: v }))} />
           </div>
 
@@ -503,7 +505,7 @@ export default function IdCardTemplateBuilder() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="tpl-primary-color" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Header / Accent Color</label>
+                    <label htmlFor="tpl-primary-color" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">{t('Header / Accent Color')}</label>
                     <div className="flex items-center gap-2">
                       <input
                         id="tpl-primary-color"
@@ -523,7 +525,7 @@ export default function IdCardTemplateBuilder() {
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="tpl-secondary-color" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Footer Color</label>
+                    <label htmlFor="tpl-secondary-color" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">{t('Footer Color')}</label>
                     <div className="flex items-center gap-2">
                       <input
                         id="tpl-secondary-color"

@@ -275,7 +275,7 @@ export default function Events() {
           <span className="font-semibold text-slate-900 dark:text-white">{ev.title}</span>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${CATEGORY_BY_VALUE[ev.category].style}`}>
-              {CATEGORY_BY_VALUE[ev.category].label}
+              {t(CATEGORY_BY_VALUE[ev.category].label)}
             </span>
             {ev.venue && (
               <span className="flex items-center gap-0.5 text-[11px] text-slate-500">
@@ -291,7 +291,7 @@ export default function Events() {
       key: 'type',
       header: 'Type',
       sortable: false,
-      render: (ev) => <span className="text-xs">{ev.type === 'SINGLE' ? 'Single day' : 'Multiple days'}</span>,
+      render: (ev) => <span className="text-xs">{ev.type === 'SINGLE' ? t('Single day') : t('Multiple days')}</span>,
     },
     {
       key: 'date',
@@ -395,11 +395,11 @@ export default function Events() {
           <PartyPopper className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{isAdmin ? 'Manage Events' : 'School Events'}</h2>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{isAdmin ? t('Manage Events') : t('School Events')}</h2>
           <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">
             {isAdmin
-              ? 'Plan sports days, cultural programmes, parent meetings and more. The people you choose get a notification.'
-              : 'Sports days, programmes, trips and everything else happening at school.'}
+              ? t('Plan sports days, cultural programmes, parent meetings and more. The people you choose get a notification.')
+              : t('Sports days, programmes, trips and everything else happening at school.')}
           </p>
         </div>
       </div>
@@ -426,7 +426,7 @@ export default function Events() {
 
       {isAdmin && (
         <div ref={formRef} className="glass-card p-6 rounded-2xl space-y-4 scroll-mt-4">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">{editingId ? 'Edit Event' : 'Create Events'}</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">{editingId ? t('Edit Event') : t('Create Events')}</h3>
           {sessionYears.length === 0 ? (
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Create a session year first (Academics → Session Year), then you can add events to it.
@@ -451,7 +451,7 @@ export default function Events() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label htmlFor="event-session" className={labelClass}>Session Year<span className="text-red-500 ml-1">*</span></label>
+                      <label htmlFor="event-session" className={labelClass}>{t('Session Year')}<span className="text-red-500 ml-1">*</span></label>
                       <select
                         id="event-session"
                         required
@@ -473,7 +473,7 @@ export default function Events() {
                         className="input-field"
                       >
                         {CATEGORIES.map((c) => (
-                          <option key={c.value} value={c.value}>{c.label}</option>
+                          <option key={c.value} value={c.value}>{t(c.label)}</option>
                         ))}
                       </select>
                     </div>
@@ -512,16 +512,16 @@ export default function Events() {
               </div>
 
               <div className="flex items-center gap-5" role="radiogroup" aria-label="Event length">
-                {(['SINGLE', 'MULTIPLE'] as EventType[]).map((t) => (
-                  <label key={t} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+                {(['SINGLE', 'MULTIPLE'] as EventType[]).map((et) => (
+                  <label key={et} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="radio"
                       name="event-type"
-                      checked={form.type === t}
-                      onChange={() => setForm((prev) => ({ ...prev, type: t, endDate: '' }))}
+                      checked={form.type === et}
+                      onChange={() => setForm((prev) => ({ ...prev, type: et, endDate: '' }))}
                       className="accent-primary-600"
                     />
-                    {t === 'SINGLE' ? 'Single day' : 'Multiple days'}
+                    {et === 'SINGLE' ? t('Single day') : t('Multiple days')}
                   </label>
                 ))}
               </div>
@@ -530,7 +530,7 @@ export default function Events() {
                 <div className={`grid gap-4 ${form.type === 'MULTIPLE' ? 'grid-cols-2' : 'grid-cols-1'}`}>
                   <div className="space-y-1.5">
                     <label htmlFor="event-start" className={labelClass}>
-                      {form.type === 'MULTIPLE' ? 'Start Date' : 'Date'}<span className="text-red-500 ml-1">*</span>
+                      {form.type === 'MULTIPLE' ? t('Start Date') : t('Date')}<span className="text-red-500 ml-1">*</span>
                     </label>
                     <input
                       id="event-start"
@@ -545,7 +545,7 @@ export default function Events() {
                   </div>
                   {form.type === 'MULTIPLE' && (
                     <div className="space-y-1.5">
-                      <label htmlFor="event-end" className={labelClass}>End Date<span className="text-red-500 ml-1">*</span></label>
+                      <label htmlFor="event-end" className={labelClass}>{t('End Date')}<span className="text-red-500 ml-1">*</span></label>
                       <input
                         id="event-end"
                         type="date"
@@ -560,9 +560,9 @@ export default function Events() {
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <span className={labelClass}>Timing <span className="text-xs text-slate-400">(leave empty for all day)</span></span>
+                  <span className={labelClass}>Timing <span className="text-xs text-slate-400">{t('(leave empty for all day)')}</span></span>
                   <div className="flex items-center gap-2">
-                    <label htmlFor="event-start-time" className="sr-only">Start time</label>
+                    <label htmlFor="event-start-time" className="sr-only">{t('Start time')}</label>
                     <input
                       id="event-start-time"
                       type="time"
@@ -713,7 +713,7 @@ export default function Events() {
       <div className="glass-card p-6 rounded-2xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-            List Events {data?.sessionYear && <span className="text-sm font-medium text-slate-500">· {data.sessionYear.label}</span>}
+            {t('List Events')} {data?.sessionYear && <span className="text-sm font-medium text-slate-500">· {data.sessionYear.label}</span>}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex rounded-lg border border-slate-200 dark:border-white/10 overflow-hidden" role="group" aria-label="Show events">
@@ -738,12 +738,12 @@ export default function Events() {
               onChange={(e) => setCategory(e.target.value as EventCategory | '')}
               className="input-field py-2 text-sm w-44"
             >
-              <option value="">All categories</option>
+              <option value="">{t('All categories')}</option>
               {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
+                <option key={c.value} value={c.value}>{t(c.label)}</option>
               ))}
             </select>
-            <label htmlFor="events-session-filter" className="sr-only">Session Year</label>
+            <label htmlFor="events-session-filter" className="sr-only">{t('Session Year')}</label>
             <select
               id="events-session-filter"
               value={listSessionId}
@@ -789,8 +789,8 @@ export default function Events() {
             isLoading={isLoading}
             searchPlaceholder="Search events..."
             exportFileName="school-events"
-            emptyTitle={when === 'upcoming' ? 'No upcoming events' : 'No events found'}
-            emptyDescription={isAdmin ? 'Create an event above to let everyone know what’s coming up.' : 'Check back soon for new school events!'}
+            emptyTitle={when === 'upcoming' ? t('No upcoming events') : t('No events found')}
+            emptyDescription={isAdmin ? t('Create an event above to let everyone know what’s coming up.') : t('Check back soon for new school events!')}
           />
         )}
       </div>

@@ -14,6 +14,7 @@ import {
   useCancelLeaveRequest,
 } from '@/hooks/useLeave';
 import type { LeaveRequest, LeaveAudience } from '@/api/leave.api';
+import { useT } from '@/i18n';
 
 interface ApplyFormState {
   leaveTypeId: string;
@@ -31,6 +32,7 @@ interface MyLeaveRequestsProps {
 }
 
 export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsProps) {
+  const t = useT();
   const isStudent = audience === 'STUDENT';
   const { data: leaveTypes = [] } = useLeaveTypes(false, !isStudent);
   const { params, setPage } = useTableParams();
@@ -90,29 +92,29 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Leave Requests" description="Apply for leave and track the status of your requests." />
+      <PageHeader title={t('My Leave Requests')} description={t('Apply for leave and track the status of your requests.')} />
 
       {/* Apply for Leave form */}
       <div className="glass-card rounded-2xl border border-slate-200/50 dark:border-white/5 shadow-xs p-6">
         <div className="flex items-center gap-2 mb-4">
           <CalendarPlus className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Apply for Leave</h3>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('Apply for Leave')}</h3>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className={`grid grid-cols-1 gap-4 ${isStudent ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
             {!isStudent && (
               <Select
-                label="Leave Type"
+                label={t('Leave Type')}
                 required
                 value={form.leaveTypeId}
                 onChange={(e) => setForm((prev) => ({ ...prev, leaveTypeId: e.target.value }))}
                 error={errors.leaveTypeId}
-                placeholder="Select leave type"
+                placeholder={t('Select leave type')}
                 options={leaveTypes.map((lt) => ({ value: lt.id, label: `${lt.name} (${lt.isPaid ? 'Paid' : 'Unpaid'})` }))}
               />
             )}
             <div>
-              <label className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">Start Date *</label>
+              <label className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">{t('Start Date *')}</label>
               <input
                 type="date"
                 value={form.startDate}
@@ -122,7 +124,7 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
               {errors.startDate && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1">{errors.startDate}</p>}
             </div>
             <div>
-              <label className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">End Date *</label>
+              <label className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">{t('End Date *')}</label>
               <input
                 type="date"
                 value={form.endDate}
@@ -144,7 +146,7 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
           />
           <div className="flex justify-end">
             <Button type="submit" variant="gradient" isLoading={createMutation.isPending} className="py-2.5 px-5 text-sm">
-              Submit Request
+              {t('Submit Request')}
             </Button>
           </div>
         </form>
@@ -153,7 +155,7 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
       {/* My requests list */}
       <div className="glass-card rounded-2xl border border-slate-200/50 dark:border-white/5 shadow-xs">
         <div className="p-4 border-b border-slate-200/50 dark:border-white/5">
-          <h3 className="text-md font-semibold text-slate-900 dark:text-white">Request History</h3>
+          <h3 className="text-md font-semibold text-slate-900 dark:text-white">{t('Request History')}</h3>
         </div>
 
         {isError ? (
@@ -161,7 +163,7 @@ export default function MyLeaveRequests({ audience = 'STAFF' }: MyLeaveRequestsP
         ) : isLoading ? (
           <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-sm">Loading your leave requests...</div>
         ) : requests.length === 0 ? (
-          <EmptyState title="No leave requests yet" description="Requests you submit will show up here." />
+          <EmptyState title={t('No leave requests yet')} description={t('Requests you submit will show up here.')} />
         ) : (
           <>
             <div className="divide-y divide-slate-100 dark:divide-white/5">

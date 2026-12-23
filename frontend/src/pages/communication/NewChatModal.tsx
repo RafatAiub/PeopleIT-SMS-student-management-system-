@@ -3,6 +3,7 @@ import { Search, User } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import { useUserSearch, type UserSearchResult } from './messages.queries';
 import AuthedImage from '@/components/common/AuthedImage';
+import { useT } from '@/i18n';
 
 interface NewChatModalProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface NewChatModalProps {
 }
 
 export default function NewChatModal({ isOpen, onClose, currentUserId, onSelect }: NewChatModalProps) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
 
@@ -31,7 +33,7 @@ export default function NewChatModal({ isOpen, onClose, currentUserId, onSelect 
   const searching = isLoading || isFetching;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Start New Chat" size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('Start New Chat')} size="lg">
       <div className="relative mb-4">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
         <input

@@ -25,6 +25,7 @@ import { Button } from '../../components/ui/Button';
 import { PageHeader, Tabs } from '../../components/ui';
 import { IdCardPreview, IdCardTemplate, IdCardPreviewData } from './IdCardPreview';
 import { SAMPLE_STUDENT_DATA, SAMPLE_STAFF_DATA } from './IdCardTemplateBuilder';
+import { useT } from '@/i18n';
 
 interface StudentRow {
   id: string;
@@ -80,6 +81,7 @@ async function downloadCardPdf(id: string, filename: string) {
 }
 
 export default function IdCardGenerate() {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<'generate' | 'issued'>('generate');
 
   const [templates, setTemplates] = useState<IdCardTemplate[]>([]);
@@ -379,7 +381,7 @@ export default function IdCardGenerate() {
             ID Cards
           </span>
         }
-        description="Generate ID cards from a saved template, then manage everything that's already been issued."
+        description={t("Generate ID cards from a saved template, then manage everything that's already been issued.")}
       />
 
       <Tabs
@@ -387,8 +389,8 @@ export default function IdCardGenerate() {
         value={activeTab}
         onChange={(id) => setActiveTab(id as typeof activeTab)}
         tabs={[
-          { id: 'generate', label: 'Generate Cards', icon: <PlusCircle className="w-4 h-4" /> },
-          { id: 'issued', label: 'Issued Cards', icon: <ListChecks className="w-4 h-4" />, count: cardListTotal > 0 ? cardListTotal : undefined },
+          { id: 'generate', label: t('Generate Cards'), icon: <PlusCircle className="w-4 h-4" /> },
+          { id: 'issued', label: t('Issued Cards'), icon: <ListChecks className="w-4 h-4" />, count: cardListTotal > 0 ? cardListTotal : undefined },
         ]}
       />
 
@@ -398,13 +400,13 @@ export default function IdCardGenerate() {
             <div className="glass-card">
               <EmptyState
                 icon={<IdCardIcon className="w-10 h-10 text-slate-400 dark:text-slate-500" />}
-                title="No active templates yet"
-                description="Design a card layout in the Template Builder first, then come back here to issue it to students or staff."
+                title={t('No active templates yet')}
+                description={t('Design a card layout in the Template Builder first, then come back here to issue it to students or staff.')}
                 action={
                   <Link to="/id-cards/builder">
                     <Button type="button" variant="gradient">
                       <PlusCircle className="w-4 h-4" />
-                      Create a Template
+                      {t('Create a Template')}
                     </Button>
                   </Link>
                 }
@@ -548,7 +550,7 @@ export default function IdCardGenerate() {
                             {studentsLoading ? (
                               <tr><td colSpan={4} className="text-center py-8 text-slate-400 text-sm">Loading...</td></tr>
                             ) : students.length === 0 ? (
-                              <tr><td colSpan={4} className="text-center py-8 text-slate-400 text-sm">No students found</td></tr>
+                              <tr><td colSpan={4} className="text-center py-8 text-slate-400 text-sm">{t('No students found')}</td></tr>
                             ) : (
                               students.map((s) => (
                                 <tr

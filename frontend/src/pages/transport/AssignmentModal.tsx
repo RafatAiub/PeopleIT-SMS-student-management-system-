@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/Input';
 import { StudentSearchInput, StudentSearchResult } from './StudentSearchInput';
 import { useRouteStops } from './transport.queries';
+import { useT } from '@/i18n';
 
 export interface RouteOption {
   id: string;
@@ -46,6 +47,7 @@ interface AssignmentModalProps {
 }
 
 export const AssignmentModal: React.FC<AssignmentModalProps> = ({ isOpen, routes, vehicles, isSaving, onClose, onSubmit, editing }) => {
+  const t = useT();
   const [student, setStudent] = useState<StudentSearchResult | null>(null);
   const [routeId, setRouteId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
@@ -98,7 +100,7 @@ export const AssignmentModal: React.FC<AssignmentModalProps> = ({ isOpen, routes
       footer={
         <>
           <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="assignment-form" variant="gradient" isLoading={isSaving}>{editing ? 'Save Changes' : 'Create Assignment'}</Button>
+          <Button type="submit" form="assignment-form" variant="gradient" isLoading={isSaving}>{editing ? t('Save Changes') : t('Create Assignment')}</Button>
         </>
       }
     >

@@ -9,12 +9,14 @@ import { formatCurrency } from '../../i18n';
 import { useFeeCategoriesList, useUpdateFeeCategory, useDeleteFeeCategory } from './hooks';
 import { CategoryModal } from './CategoryModal';
 import type { FeeCategory } from './types';
+import { useT } from '@/i18n';
 
 interface CategoriesTabProps {
   canManage: boolean;
 }
 
 export const CategoriesTab: React.FC<CategoriesTabProps> = ({ canManage }) => {
+  const t = useT();
   const [includeInactive, setIncludeInactive] = useState(false);
   const { data, isLoading, isError, refetch } = useFeeCategoriesList(includeInactive);
   const updateCategory = useUpdateFeeCategory();
@@ -162,14 +164,14 @@ export const CategoriesTab: React.FC<CategoriesTabProps> = ({ canManage }) => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Total categories" value={summary?.totalCategories ?? 0} icon={<Layers />} tone="primary" hint={`${summary?.activeCount ?? 0} active`} />
-        <StatCard label="Active categories" value={summary?.activeCount ?? 0} icon={<Tag />} tone="success" />
-        <StatCard label="Revenue potential" value={formatCurrency(summary?.revenuePotential ?? 0)} icon={<DollarSign />} tone="warning" hint="Sum of active category fees" />
+        <StatCard label={t('Total categories')} value={summary?.totalCategories ?? 0} icon={<Layers />} tone="primary" hint={`${summary?.activeCount ?? 0} active`} />
+        <StatCard label={t('Active categories')} value={summary?.activeCount ?? 0} icon={<Tag />} tone="success" />
+        <StatCard label={t('Revenue potential')} value={formatCurrency(summary?.revenuePotential ?? 0)} icon={<DollarSign />} tone="warning" hint={t('Sum of active category fees')} />
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Checkbox
-          label="Show inactive categories"
+          label={t('Show inactive categories')}
           checked={includeInactive}
           onChange={(e) => setIncludeInactive(e.target.checked)}
         />

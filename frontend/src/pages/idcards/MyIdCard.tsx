@@ -9,6 +9,7 @@ import { PageHeader } from '../../components/ui';
 import { useUiStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { IdCardPreview, IdCardTemplate } from './IdCardPreview';
+import { useT } from '@/i18n';
 
 interface Guardian {
   relationship: string;
@@ -46,6 +47,7 @@ interface MyCardDetail {
 }
 
 export default function MyIdCard() {
+  const t = useT();
   const uiSchoolName = useUiStore((s) => s.institutionName);
   const authSchoolName = useAuthStore((s) => s.user?.institutionName);
   const schoolName = uiSchoolName || authSchoolName || null;
@@ -111,15 +113,15 @@ export default function MyIdCard() {
           title={
             <span className="flex items-center gap-2">
               <CreditCard className="w-6 h-6 text-primary-500" />
-              My ID Card
+              {t('My ID Card')}
             </span>
           }
         />
         <div className="glass-card">
           <EmptyState
             icon={<Inbox className="w-10 h-10 text-slate-400 dark:text-slate-500" />}
-            title="No ID card has been issued to you yet"
-            description="Once your institution's administrator generates an ID card for you, it will appear here."
+            title={t('No ID card has been issued to you yet')}
+            description={t("Once your institution's administrator generates an ID card for you, it will appear here.")}
           />
         </div>
       </div>
@@ -164,7 +166,7 @@ export default function MyIdCard() {
         title={
           <span className="flex items-center gap-2">
             <CreditCard className="w-6 h-6 text-primary-500" />
-            My ID Card
+            {t('My ID Card')}
           </span>
         }
         actions={

@@ -74,8 +74,8 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Fees & Billing"
-        description="Manage invoice collections, payments, and fee structures."
+        title={t('Fees & Billing')}
+        description={t('Manage invoice collections, payments, and fee structures.')}
         actions={
           canManage && activeTab === 'invoices' ? (
             <div className="flex flex-wrap gap-2">
@@ -87,14 +87,14 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
               </Button>
               {isAdmin && (
                 <Button variant="ghost" leftIcon={<CalendarClock className="w-4 h-4" />} onClick={() => setOverdueConfirm(true)}>
-                  Mark overdue
+                  {t('Mark overdue')}
                 </Button>
               )}
               <Button variant="outline" leftIcon={<Users className="w-4 h-4" />} onClick={() => setBulkOpen(true)}>
-                Bulk generate
+                {t('Bulk generate')}
               </Button>
               <Button variant="outline" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setCreateModalOpen(true)}>
-                Create invoice
+                {t('Create invoice')}
               </Button>
             </div>
           ) : null
@@ -117,7 +117,7 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
       <Tabs
         tabs={[
           { id: 'invoices', label: 'Invoices', icon: <FileText /> },
-          { id: 'categories', label: 'Fee categories', icon: <Layers /> },
+          { id: 'categories', label: t('Fee categories'), icon: <Layers /> },
           { id: 'concessions', label: 'Concessions', icon: <BadgePercent /> },
           { id: 'profiles', label: t('Custom fees'), icon: <UserCog /> },
           { id: 'reconciliation', label: 'Reconciliation', icon: <Scale /> },
@@ -176,7 +176,7 @@ const InvoiceList: React.FC<{ initialTab?: TabId }> = ({ initialTab = 'invoices'
           isOpen={overdueConfirm}
           title="Mark overdue invoices?"
           message="All unpaid and partially paid invoices whose due date has passed will be marked OVERDUE. This also runs automatically every day."
-          confirmLabel="Mark overdue"
+          confirmLabel={t('Mark overdue')}
           onConfirm={runMarkOverdue}
           onCancel={() => setOverdueConfirm(false)}
           isLoading={markOverdue.isPending}

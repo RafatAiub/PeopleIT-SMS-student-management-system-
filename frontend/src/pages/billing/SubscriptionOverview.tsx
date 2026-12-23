@@ -28,6 +28,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { useMySubscription, useBillingPlans, useMyPayments } from '@/hooks/useBilling';
+import { useT } from '@/i18n';
 
 const PAYMENT_STATUS_BADGE: Record<
   SubscriptionPaymentStatus,
@@ -151,6 +152,7 @@ const OverviewSkeleton: React.FC = () => (
 );
 
 const SubscriptionOverview: React.FC = () => {
+  const t = useT();
   const {
     data: subscription,
     isLoading: subLoading,
@@ -291,9 +293,9 @@ const SubscriptionOverview: React.FC = () => {
     <div className="space-y-8 max-w-5xl mx-auto pb-12">
       {/* Page header */}
       <div className="animate-fadeIn" style={{ animationDelay: '0ms' }}>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Subscription &amp; Billing</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">{t('Subscription & Billing')}</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Your institution's plan, renewals, and payment history.
+          {t("Your institution's plan, renewals, and payment history.")}
         </p>
       </div>
 
@@ -321,7 +323,7 @@ const SubscriptionOverview: React.FC = () => {
               <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-xs">
                 <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                   <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                  {subscription.plan?.name || 'No plan'} · {BILLING_CYCLE_LABELS[subscription.billingCycle]}
+                  {subscription.plan?.name || 'No plan'} · {t(BILLING_CYCLE_LABELS[subscription.billingCycle])}
                 </span>
                 {dateFact && (
                   <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
@@ -331,7 +333,7 @@ const SubscriptionOverview: React.FC = () => {
                 )}
                 <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                   <Users className="w-3.5 h-3.5 text-slate-400" />
-                  {subscription.plan?.studentCap ? `Up to ${subscription.plan.studentCap} students` : 'Unlimited students'}
+                  {subscription.plan?.studentCap ? `Up to ${subscription.plan.studentCap} students` : t('Unlimited students')}
                 </span>
               </div>
             </div>
@@ -339,7 +341,7 @@ const SubscriptionOverview: React.FC = () => {
             <div className="flex-shrink-0">
               <a href="#choose-plan">
                 <Button variant={toneStyle.cta === 'danger' ? 'danger' : 'gradient'} className="w-full lg:w-auto justify-center">
-                  {hero.tone === 'urgent' ? 'Renew now' : hero.tone === 'trial' ? 'Choose a plan' : 'Renew early'}
+                  {hero.tone === 'urgent' ? t('Renew now') : hero.tone === 'trial' ? t('Choose a plan') : t('Renew early')}
                 </Button>
               </a>
             </div>
@@ -358,7 +360,7 @@ const SubscriptionOverview: React.FC = () => {
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Payment requested by PeopleIT</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                 <strong className="text-slate-900 dark:text-white">{formatCurrency(pending.amount, pending.currency)}</strong> for{' '}
-                <strong className="text-slate-900 dark:text-white">{pending.planName || 'your subscription'}</strong> ({BILLING_CYCLE_LABELS[pending.billingCycle]}),
+                <strong className="text-slate-900 dark:text-white">{pending.planName || 'your subscription'}</strong> ({t(BILLING_CYCLE_LABELS[pending.billingCycle])}),
                 requested on {new Date(pending.requestedAt).toLocaleDateString()}.
               </p>
             </div>
@@ -373,8 +375,8 @@ const SubscriptionOverview: React.FC = () => {
       <div id="choose-plan" className="space-y-5 animate-fadeIn" style={{ animationDelay: '120ms' }}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Choose a plan</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Longer cycles bill less per month.</p>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('Choose a plan')}</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('Longer cycles bill less per month.')}</p>
           </div>
           <div className="inline-flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 self-start">
             {CYCLES.map((cycle) => (
@@ -388,7 +390,7 @@ const SubscriptionOverview: React.FC = () => {
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                {BILLING_CYCLE_LABELS[cycle]}
+                {t(BILLING_CYCLE_LABELS[cycle])}
               </button>
             ))}
           </div>
@@ -436,7 +438,7 @@ const SubscriptionOverview: React.FC = () => {
                           <span className="text-2xl font-bold text-slate-900 dark:text-white">
                             {formatCurrency(price.amount, price.currency)}
                           </span>
-                          <span className="text-xs text-slate-500">/ {BILLING_CYCLE_LABELS[selectedCycle].toLowerCase()}</span>
+                          <span className="text-xs text-slate-500">/ {t(BILLING_CYCLE_LABELS[selectedCycle]).toLowerCase()}</span>
                         </div>
                         {selectedCycle !== 'MONTHLY' && perMonth != null && (
                           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -448,13 +450,13 @@ const SubscriptionOverview: React.FC = () => {
                         )}
                       </>
                     ) : (
-                      <span className="text-xs italic text-slate-400">Not available for {BILLING_CYCLE_LABELS[selectedCycle]}</span>
+                      <span className="text-xs italic text-slate-400">{t('Not available for')} {t(BILLING_CYCLE_LABELS[selectedCycle])}</span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    {plan.studentCap ? `Up to ${plan.studentCap} students` : 'Unlimited students'}
+                    {plan.studentCap ? `Up to ${plan.studentCap} students` : t('Unlimited students')}
                   </div>
 
                   <div className="mt-auto pt-2">

@@ -207,7 +207,7 @@ const ParentsList = () => {
       ),
     },
     { key: 'gender', header: 'Gender', render: (row) => (row.gender ? row.gender.charAt(0) + row.gender.slice(1).toLowerCase() : '—') },
-    { key: 'dob', header: 'Date of Birth', render: (row) => formatDate(row.dateOfBirth) },
+    { key: 'dob', header: t('Date of Birth'), render: (row) => formatDate(row.dateOfBirth) },
     { key: 'occupation', header: 'Occupation', render: (row) => row.occupation || '—' },
     ...propertyCols.dataColumns<ParentRow>(),
   ];
@@ -257,7 +257,7 @@ const ParentsList = () => {
         </div>
         <div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Parents</h2>
-          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">List Parents</p>
+          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">{t('List Parents')}</p>
         </div>
         <div className="ml-auto">
           <ManagePropertiesLink object="GUARDIAN" />
@@ -302,11 +302,11 @@ const ParentsList = () => {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">First Name <span className="text-rose-500">*</span></label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('First Name')} <span className="text-rose-500">*</span></label>
               <input type="text" value={editData.firstName} onChange={(e) => setEditData((p) => ({ ...p, firstName: e.target.value }))} className="input-field" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Last Name <span className="text-rose-500">*</span></label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Last Name')} <span className="text-rose-500">*</span></label>
               <input type="text" value={editData.lastName} onChange={(e) => setEditData((p) => ({ ...p, lastName: e.target.value }))} className="input-field" />
             </div>
           </div>
@@ -360,7 +360,7 @@ const ParentsList = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Date of Birth</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Date of Birth')}</label>
               <input type="date" value={editData.dateOfBirth} onChange={(e) => setEditData((p) => ({ ...p, dateOfBirth: e.target.value }))} className="input-field" />
             </div>
             <div>
@@ -374,7 +374,7 @@ const ParentsList = () => {
           )}
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
-            <Button type="submit" variant="gradient" isLoading={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
+            <Button type="submit" variant="gradient" isLoading={saving}>{saving ? t('Saving…') : t('Save Changes')}</Button>
           </div>
         </form>
       </Modal>

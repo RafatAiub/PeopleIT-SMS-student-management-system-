@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { Input, Select, Checkbox } from '../../components/ui/Input';
+import { useT } from '@/i18n';
 
 export interface VehicleOption {
   id: string;
@@ -32,6 +33,7 @@ interface RouteModalProps {
 }
 
 export const RouteModal: React.FC<RouteModalProps> = ({ isOpen, vehicles, initialValues, isEditing, isSaving, onClose, onSubmit }) => {
+  const t = useT();
   const [values, setValues] = useState<RouteFormValues>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -66,7 +68,7 @@ export const RouteModal: React.FC<RouteModalProps> = ({ isOpen, vehicles, initia
         <>
           <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
           <Button type="submit" form="route-form" variant="gradient" isLoading={isSaving}>
-            {isEditing ? 'Save Changes' : 'Add Route'}
+            {isEditing ? t('Save Changes') : t('Add Route')}
           </Button>
         </>
       }

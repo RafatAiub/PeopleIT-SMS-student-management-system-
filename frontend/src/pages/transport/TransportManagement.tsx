@@ -18,6 +18,7 @@ import { VehicleLocationModal } from './VehicleLocationModal';
 import { RouteReport } from './RouteReport';
 import { TransportFees } from './TransportFees';
 import { StopsChips } from './StopsChips';
+import { useT } from '@/i18n';
 
 interface VehicleType {
   id: string;
@@ -59,6 +60,7 @@ interface AssignmentType {
 }
 
 export default function TransportManagement() {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<'vehicles' | 'routes' | 'assignments' | 'reports' | 'fees'>('vehicles');
   // Fee billing creates invoices — SUPER_ADMIN / ADMIN only (backend BILLING_ROLES).
   const role = useAuthStore((st) => st.user?.role);
@@ -339,7 +341,7 @@ export default function TransportManagement() {
   const vehicleColumns: Column<VehicleType>[] = [
     { key: 'registrationNumber', header: 'Registration', accessor: 'registrationNumber', primary: true },
     { key: 'driverName', header: 'Driver', accessor: 'driverName' },
-    { key: 'driverPhone', header: 'Driver Phone', render: (v) => v.driverPhone || '—', hideOnMobile: true },
+    { key: 'driverPhone', header: t('Driver Phone'), render: (v) => v.driverPhone || '—', hideOnMobile: true },
     { key: 'capacity', header: 'Capacity', align: 'right', render: (v) => `${v.capacity} seats`, exportValue: (v) => v.capacity },
     {
       key: 'status',
@@ -434,11 +436,11 @@ export default function TransportManagement() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Transport Management"
-        description="Manage vehicles, routes, and student transport assignments."
+        title={t('Transport Management')}
+        description={t('Manage vehicles, routes, and student transport assignments.')}
         actions={
           activeTab === 'vehicles' ? (
-            <Button variant="gradient" onClick={openAddVehicle}><Plus className="w-4 h-4" /> Add Vehicle</Button>
+            <Button variant="gradient" onClick={openAddVehicle}><Plus className="w-4 h-4" /> {t('Add Vehicle')}</Button>
           ) : activeTab === 'routes' ? (
             <Button variant="gradient" onClick={openAddRoute}><Plus className="w-4 h-4" /> Add Route</Button>
           ) : activeTab === 'assignments' ? (
@@ -456,8 +458,8 @@ export default function TransportManagement() {
           { id: 'vehicles', label: 'Vehicles', icon: <Bus className="w-4 h-4" /> },
           { id: 'routes', label: 'Routes', icon: <Map className="w-4 h-4" /> },
           { id: 'assignments', label: 'Assignments', icon: <Users className="w-4 h-4" /> },
-          { id: 'reports', label: 'Route Report', icon: <BarChart3 className="w-4 h-4" /> },
-          ...(canBill ? [{ id: 'fees', label: 'Transport Fees', icon: <Receipt className="w-4 h-4" /> }] : []),
+          { id: 'reports', label: t('Route Report'), icon: <BarChart3 className="w-4 h-4" /> },
+          ...(canBill ? [{ id: 'fees', label: t('Transport Fees'), icon: <Receipt className="w-4 h-4" /> }] : []),
         ]}
       />
 
@@ -471,8 +473,8 @@ export default function TransportManagement() {
         ) : (
           <div className="space-y-3">
           <IncompleteNotice
-            title="Live GPS tracking"
-            reason="Live GPS tracking needs a GPS device integration (planned). Until then, each vehicle shows its last-known location, updated manually with “Update location”."
+            title={t('Live GPS tracking')}
+            reason={t('Live GPS tracking needs a GPS device integration (planned). Until then, each vehicle shows its last-known location, updated manually with “Update location”.')}
           />
           <DataTable
             data={vehicles}
@@ -490,10 +492,10 @@ export default function TransportManagement() {
             exportFileName="transport-vehicles"
             emptyTitle="No vehicles yet"
             emptyDescription="Add a vehicle to assign it to a route."
-            emptyAction={<Button variant="gradient" size="sm" onClick={openAddVehicle}><Plus className="w-4 h-4" /> Add Vehicle</Button>}
+            emptyAction={<Button variant="gradient" size="sm" onClick={openAddVehicle}><Plus className="w-4 h-4" /> {t('Add Vehicle')}</Button>}
             actions={[
               { label: 'Edit', icon: 'edit', onClick: openEditVehicle },
-              { label: 'Update location', onClick: (v) => setLocationVehicle(v) },
+              { label: t('Update location'), onClick: (v) => setLocationVehicle(v) },
               { label: 'Delete', icon: 'delete', variant: 'danger', onClick: (v) => setVehicleToDelete(v) },
             ]}
           />

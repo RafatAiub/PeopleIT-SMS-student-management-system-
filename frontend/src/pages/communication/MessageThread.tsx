@@ -4,6 +4,7 @@ import { Skeleton, ErrorState } from '@/components/ui';
 import { formatDate } from '@/i18n';
 import { MESSAGE_MAX_LENGTH, type Message, type MessageUser, type PendingMessage } from './messages.types';
 import AuthedImage from '@/components/common/AuthedImage';
+import { useT } from '@/i18n';
 
 interface MessageThreadProps {
   activeUser: MessageUser | null;
@@ -34,6 +35,7 @@ export default function MessageThread({
   onBack,
   className,
 }: MessageThreadProps) {
+  const t = useT();
   const [draft, setDraft] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -69,8 +71,8 @@ export default function MessageThread({
           <div className="w-24 h-24 bg-slate-100 dark:bg-slate-800/50 rounded-full flex items-center justify-center mb-6 border border-slate-200 dark:border-white/5 shadow-inner">
             <MessageSquare className="w-10 h-10 text-slate-400 dark:text-slate-600" />
           </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Your Messages</h3>
-          <p className="max-w-xs text-sm leading-relaxed text-slate-500">Select a conversation from the list or start a new one to begin chatting.</p>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t('Your Messages')}</h3>
+          <p className="max-w-xs text-sm leading-relaxed text-slate-500">{t('Select a conversation from the list or start a new one to begin chatting.')}</p>
         </div>
       </div>
     );

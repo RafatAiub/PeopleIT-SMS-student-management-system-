@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useTableParams } from '../../hooks/useTableParams';
 import { DataTable, Column } from '../../components/DataTable/DataTable';
 import { Badge } from '../../components/ui/Badge';
+import { useT } from '@/i18n';
 
 interface PaymentRow {
   id: string;
@@ -28,6 +29,7 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'danger' | 'neutral
 };
 
 const FeesTransactionLogs = () => {
+  const t = useT();
   const [rows, setRows] = useState<PaymentRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -62,14 +64,14 @@ const FeesTransactionLogs = () => {
         <div>
           <div className="font-medium text-slate-900 dark:text-white">{row.invoice.student.firstName} {row.invoice.student.lastName}</div>
           <div className="text-xs text-slate-500 dark:text-slate-400">
-            GR Number: {row.invoice.student.studentId}{row.invoice.student.class ? ` · ${row.invoice.student.class.name}` : ''}
+            {t('GR Number:')} {row.invoice.student.studentId}{row.invoice.student.class ? ` · ${row.invoice.student.class.name}` : ''}
           </div>
         </div>
       ),
     },
     { key: 'invoice', header: 'Invoice', render: (row) => row.invoice.invoiceNo },
     { key: 'amount', header: 'Amount', render: (row) => Number(row.amount).toLocaleString('en-BD', { minimumFractionDigits: 2 }) },
-    { key: 'method', header: 'Payment Mode', render: (row) => row.method.replace('_', ' ') },
+    { key: 'method', header: t('Payment Mode'), render: (row) => t(row.method.replace('_', ' ')) },
     { key: 'ref', header: 'Transaction ID', render: (row) => row.transactionRef || '—' },
     { key: 'status', header: 'Status', render: (row) => <Badge variant={STATUS_VARIANT[row.status] ?? 'neutral'}>{row.status}</Badge> },
     { key: 'date', header: 'Date', render: (row) => new Date(row.paidAt).toLocaleString('en-GB') },
@@ -82,17 +84,17 @@ const FeesTransactionLogs = () => {
           <ReceiptText className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Fees Transactions Logs</h2>
-          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">Every fee payment recorded, online and offline.</p>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Fees Transactions Logs')}</h2>
+          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm">{t('Every fee payment recorded, online and offline.')}</p>
         </div>
       </div>
 
       <div className="glass-card rounded-2xl p-4 space-y-4">
         <div className="max-w-xs">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Payment Mode</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Payment Mode')}</label>
           <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }} className="input-field">
             <option value="">All</option>
-            {METHODS.map((m) => <option key={m} value={m}>{m.replace('_', ' ')}</option>)}
+            {METHODS.map((m) => <option key={m} value={m}>{t(m.replace('_', ' '))}</option>)}
           </select>
         </div>
         <DataTable

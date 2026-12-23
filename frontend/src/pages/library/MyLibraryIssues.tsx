@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader, ErrorState, Tabs, Skeleton, SkeletonText } from '../../components/ui';
 import { Badge } from '../../components/ui/Badge';
 import { formatCurrency, formatDate } from '../../i18n';
+import { useT } from '@/i18n';
 
 interface LibraryIssue {
   id: string;
@@ -44,6 +45,7 @@ const isOverdue = (issue: LibraryIssue) =>
   (issue.status === 'ISSUED' && new Date(issue.dueDate).getTime() < new Date().setHours(0, 0, 0, 0));
 
 const MyLibraryIssues: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const isGuardian = user?.role === 'GUARDIAN';
 
@@ -110,7 +112,7 @@ const MyLibraryIssues: React.FC = () => {
   if (isGuardian && childrenLoading) {
     return (
       <div className="space-y-6">
-        <PageHeader title="My Library Issues" description="Track your issued and returned books." />
+        <PageHeader title={t('My Library Issues')} description={t('Track your issued and returned books.')} />
         <SkeletonText lines={4} />
       </div>
     );
@@ -119,7 +121,7 @@ const MyLibraryIssues: React.FC = () => {
   if (isGuardian && children.length === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader title="My Library Issues" description="Track your issued and returned books." />
+        <PageHeader title={t('My Library Issues')} description={t('Track your issued and returned books.')} />
         <div className="glass-card p-8">
           <EmptyState
             title="No linked children found"
@@ -133,7 +135,7 @@ const MyLibraryIssues: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Library Issues" description="Track your issued and returned books." />
+      <PageHeader title={t('My Library Issues')} description={t('Track your issued and returned books.')} />
 
       {isGuardian && children.length > 1 && (
         <div className="flex gap-2 flex-wrap">
@@ -171,8 +173,8 @@ const MyLibraryIssues: React.FC = () => {
       ) : issues.length === 0 ? (
         <div className="glass-card p-8">
           <EmptyState
-            title="No library issues"
-            description="No book issues found for the selected filters."
+            title={t('No library issues')}
+            description={t('No book issues found for the selected filters.')}
             icon={<BookOpen className="w-10 h-10 text-slate-400 dark:text-slate-500" />}
           />
         </div>

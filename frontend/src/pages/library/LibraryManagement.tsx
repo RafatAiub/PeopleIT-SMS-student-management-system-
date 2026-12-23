@@ -16,6 +16,7 @@ import { IssueBookModal, IssueBookValues, BookOption } from './IssueBookModal';
 import { ReturnBookModal } from './ReturnBookModal';
 import { FineRuleModal } from './FineRuleModal';
 import { LibraryReports } from './LibraryReports';
+import { useT } from '@/i18n';
 
 interface BookType {
   id: string;
@@ -60,6 +61,7 @@ const isOverdue = (issue: IssueType) =>
 const isOut = (issue: IssueType) => issue.status === 'ISSUED' || issue.status === 'OVERDUE';
 
 export default function LibraryManagement() {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<'books' | 'issues' | 'reports'>('books');
   const [fineRuleOpen, setFineRuleOpen] = useState(false);
 
@@ -330,18 +332,18 @@ export default function LibraryManagement() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Library Management"
-        description="Manage the book catalog and track issues and returns."
+        title={t('Library Management')}
+        description={t('Manage the book catalog and track issues and returns.')}
         actions={
           <>
             <Button variant="outline" onClick={() => setFineRuleOpen(true)}>
-              <Settings2 className="w-4 h-4" /> Fine settings
+              <Settings2 className="w-4 h-4" /> {t('Fine settings')}
             </Button>
             {activeTab === 'reports' ? (
         <LibraryReports />
       ) : activeTab === 'books' ? (
               <Button variant="gradient" onClick={openAddBook}>
-                <Plus className="w-4 h-4" /> Add Book
+                <Plus className="w-4 h-4" /> {t('Add Book')}
               </Button>
             ) : activeTab === 'issues' ? (
               <Button variant="gradient" onClick={() => setIssueModalOpen(true)}>
@@ -384,7 +386,7 @@ export default function LibraryManagement() {
             exportFileName="library-books"
             emptyTitle="No books in the catalog yet"
             emptyDescription="Add a book to start building your library catalog."
-            emptyAction={<Button variant="gradient" size="sm" onClick={openAddBook}><Plus className="w-4 h-4" /> Add Book</Button>}
+            emptyAction={<Button variant="gradient" size="sm" onClick={openAddBook}><Plus className="w-4 h-4" /> {t('Add Book')}</Button>}
             actions={[
               { label: 'Edit', icon: 'edit', onClick: openEditBook },
               { label: 'Delete', icon: 'delete', variant: 'danger', onClick: (b) => setBookToDelete(b) },

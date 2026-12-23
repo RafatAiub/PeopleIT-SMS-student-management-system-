@@ -168,7 +168,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
     },
     {
       key: 'designation',
-      header: 'Role & Dept',
+      header: t('Role & Dept'),
       accessor: 'designation',
       render: (staff) => (
         <>
@@ -264,10 +264,10 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Staff" value={summary?.totalStaff ?? 0} icon={<Users />} tone="info"
-          hint={`${summary?.activeCount ?? 0} active / ${summary?.inactiveCount ?? 0} inactive`} />
-        <StatCard label="Active Staff" value={summary?.activeCount ?? 0} icon={<UserCheck />} tone="success" hint={`${summary?.inactiveCount ?? 0} inactive`} />
-        <StatCard label="Monthly Payroll Liability" value={formatCurrency(summary?.totalMonthlyPayroll ?? 0)} icon={<Landmark />} tone="warning" hint="Active staff base salary" />
+        <StatCard label={t('Total Staff')} value={summary?.totalStaff ?? 0} icon={<Users />} tone="info"
+          hint={t('{active} active / {inactive} inactive', { active: summary?.activeCount ?? 0, inactive: summary?.inactiveCount ?? 0 })} />
+        <StatCard label={t('Active Staff')} value={summary?.activeCount ?? 0} icon={<UserCheck />} tone="success" hint={t('{n} inactive', { n: summary?.inactiveCount ?? 0 })} />
+        <StatCard label={t('Monthly Payroll Liability')} value={formatCurrency(summary?.totalMonthlyPayroll ?? 0)} icon={<Landmark />} tone="warning" hint={t('Active staff base salary')} />
         <StatCard label="Departments" value={summary?.byDepartment?.length ?? 0} icon={<Building2 />} tone="accent"
           hint={summary?.byDepartment?.[0] ? `${summary.byDepartment[0].department}: ${summary.byDepartment[0].count}` : 'No data yet'} />
       </div>
@@ -299,7 +299,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
             toolbar={
               canWrite ? (
                 <Button size="sm" onClick={() => setIsAddOpen(true)} leftIcon={<Plus className="w-4 h-4" />}>
-                  Add Staff
+                  {t('Add Staff')}
                 </Button>
               ) : undefined
             }
@@ -386,7 +386,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
               error={newErrors.email}
             />
             <Input
-              label="Phone Number"
+              label={t('Phone Number')}
               required
               value={newStaff.phone}
               onChange={(e) => setNewStaff((prev) => ({ ...prev, phone: e.target.value }))}
@@ -454,7 +454,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
           </div>
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-white/5">
             <Button type="button" variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button type="submit" variant="gradient" isLoading={updateMutation.isPending}>Save Changes</Button>
+            <Button type="submit" variant="gradient" isLoading={updateMutation.isPending}>{t('Save Changes')}</Button>
           </div>
         </form>
       </Modal>

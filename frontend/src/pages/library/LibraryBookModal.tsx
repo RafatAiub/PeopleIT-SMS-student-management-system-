@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { useT } from '@/i18n';
 
 export interface BookFormValues {
   title: string;
@@ -25,6 +26,7 @@ interface LibraryBookModalProps {
 }
 
 export const LibraryBookModal: React.FC<LibraryBookModalProps> = ({ isOpen, initialValues, isEditing, isSaving, onClose, onSubmit }) => {
+  const t = useT();
   const [values, setValues] = useState<BookFormValues>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -61,7 +63,7 @@ export const LibraryBookModal: React.FC<LibraryBookModalProps> = ({ isOpen, init
         <>
           <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
           <Button type="submit" form="library-book-form" variant="gradient" isLoading={isSaving}>
-            {isEditing ? 'Save Changes' : 'Add Book'}
+            {isEditing ? t('Save Changes') : t('Add Book')}
           </Button>
         </>
       }

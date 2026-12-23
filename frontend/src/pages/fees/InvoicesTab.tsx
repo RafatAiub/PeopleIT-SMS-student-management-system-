@@ -126,10 +126,10 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total invoiced" value={formatCurrency(summary?.totalInvoiced ?? 0)} icon={<FileText />} tone="primary" hint="Matching current filters" />
-        <StatCard label="Collected" value={formatCurrency(summary?.totalCollected ?? 0)} icon={<DollarSign />} tone="success" hint="Payments received" />
-        <StatCard label="Outstanding" value={formatCurrency(summary?.totalOutstanding ?? 0)} icon={<Landmark />} tone="warning" hint="Still due" />
-        <StatCard label="Overdue invoices" value={summary?.overdueCount ?? 0} icon={<AlertCircle />} tone="danger" hint={summary?.overdueCount ? 'Needs follow-up' : 'None overdue'} />
+        <StatCard label={t('Total invoiced')} value={formatCurrency(summary?.totalInvoiced ?? 0)} icon={<FileText />} tone="primary" hint={t('Matching current filters')} />
+        <StatCard label="Collected" value={formatCurrency(summary?.totalCollected ?? 0)} icon={<DollarSign />} tone="success" hint={t('Payments received')} />
+        <StatCard label="Outstanding" value={formatCurrency(summary?.totalOutstanding ?? 0)} icon={<Landmark />} tone="warning" hint={t('Still due')} />
+        <StatCard label={t('Overdue invoices')} value={summary?.overdueCount ?? 0} icon={<AlertCircle />} tone="danger" hint={summary?.overdueCount ? t('Needs follow-up') : t('None overdue')} />
       </div>
 
       <DataTable
@@ -162,7 +162,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
           />
           </>
         }
-        emptyTitle="No invoices found"
+        emptyTitle={t('No invoices found')}
         emptyDescription="Generate an invoice to get started."
       />
     </div>

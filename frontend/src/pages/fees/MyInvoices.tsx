@@ -17,8 +17,10 @@ import { MyTrxSubmissions } from './manualPay/MyTrxSubmissions';
 import { FEE_MANUAL_MINE_KEY, feeManualPayApi } from './manualPay/feeManualPay.api';
 import { receivingNumbers, useFeeManualSettings } from './manualPay/feeManualPay.api';
 import type { InvoiceListItem, Payment } from './types';
+import { useT } from '@/i18n';
 
 const MyInvoices: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const isGuardian = user?.role === 'GUARDIAN';
   // Set by the backend's gateway redirect: /fees?payment=success|failed|cancelled|pending&txn=<id>
@@ -81,8 +83,8 @@ const MyInvoices: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={isGuardian ? "My Children's Fees" : 'My Fees & Billing'}
-        description="View your invoices and pay online."
+        title={isGuardian ? t("My Children's Fees") : t('My Fees & Billing')}
+        description={t('View your invoices and pay online.')}
         actions={
           totalDue > 0 ? (
             <div className="glass-card px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-500/20 bg-rose-50/50 dark:bg-rose-500/5">
@@ -124,7 +126,7 @@ const MyInvoices: React.FC = () => {
         </div>
       ) : invoices.length === 0 ? (
         <div className="glass-card">
-          <EmptyState title="No invoices found" description="You have no invoices yet." />
+          <EmptyState title={t('No invoices found')} description={t('You have no invoices yet.')} />
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

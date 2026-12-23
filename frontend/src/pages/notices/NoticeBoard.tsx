@@ -96,12 +96,12 @@ const NoticeBoard = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <PageHeader
-        title="Notice Board"
-        description="Stay updated with the latest official announcements, schedules, and important information for all members of the institution."
+        title={t('Notice Board')}
+        description={t('Stay updated with the latest official announcements, schedules, and important information for all members of the institution.')}
         actions={
           canWrite ? (
             <Button variant="gradient" onClick={openCreate} leftIcon={<Plus className="w-5 h-5" />}>
-              Post notice
+              {t('Post notice')}
             </Button>
           ) : undefined
         }
@@ -128,8 +128,8 @@ const NoticeBoard = () => {
             onChange={(e) => setFilter('audience', e.target.value)}
             className="input-field pl-11 pr-8 cursor-pointer"
           >
-            <option value="">All Audiences</option>
-            <option value="ALL">Public (All)</option>
+            <option value="">{t('All Audiences')}</option>
+            <option value="ALL">{t('Public (All)')}</option>
             <option value="TEACHERS">Teachers</option>
             <option value="GUARDIANS">Guardians</option>
             <option value="STUDENTS">Students</option>

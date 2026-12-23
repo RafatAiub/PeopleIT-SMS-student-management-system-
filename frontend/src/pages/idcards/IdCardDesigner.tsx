@@ -21,6 +21,7 @@ import {
   MM_TO_PX,
 } from './IdCardPreview';
 import { SAMPLE_STUDENT_DATA, SAMPLE_STAFF_DATA } from './IdCardTemplateBuilder';
+import { useT } from '@/i18n';
 
 // =============================================================================
 // Canva-style free-form canvas designer for ADVANCED-mode ID card templates.
@@ -170,6 +171,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
 type DragMode = { kind: 'move' | 'resize'; elementId: string; startX: number; startY: number; startEl: CanvasElement };
 
 export default function IdCardDesigner() {
+  const t = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const templateId = searchParams.get('templateId');
@@ -402,17 +404,17 @@ export default function IdCardDesigner() {
         title={
           <span className="flex items-center gap-2">
             <LayoutTemplate className="w-6 h-6 text-primary-500 shrink-0" />
-            Advanced ID Card Designer
+            {t('Advanced ID Card Designer')}
           </span>
         }
-        description="Drag, resize and bind data fields. The card below is exactly what will print."
+        description={t('Drag, resize and bind data fields. The card below is exactly what will print.')}
         actions={
           <>
             <Button type="button" variant="ghost" onClick={() => navigate('/id-cards/builder')}>
               Cancel
             </Button>
             <Button type="button" variant="gradient" onClick={handleSave} disabled={saving} isLoading={saving}>
-              Save Template
+              {t('Save Template')}
             </Button>
           </>
         }
@@ -420,7 +422,7 @@ export default function IdCardDesigner() {
 
       {/* Template-level fields */}
       <div className="glass-card p-4 sm:p-6 space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Template Details</h3>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t('Template Details')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Input
             containerClassName="sm:col-span-2"
@@ -430,7 +432,7 @@ export default function IdCardDesigner() {
             placeholder="e.g. Custom Student ID Card"
           />
           <Select
-            label="Applicable User"
+            label={t('Applicable User')}
             value={form.applicableTo}
             onChange={(e) => setForm((p) => ({ ...p, applicableTo: e.target.value as 'STUDENT' | 'STAFF' }))}
             options={[
@@ -455,7 +457,7 @@ export default function IdCardDesigner() {
           </div>
 
           <Input
-            label="Width (mm)"
+            label={t('Width (mm)')}
             type="number"
             min={20}
             max={200}
@@ -463,20 +465,20 @@ export default function IdCardDesigner() {
             onChange={(e) => setForm((p) => ({ ...p, widthMm: Number(e.target.value) }))}
           />
           <Input
-            label="Height (mm)"
+            label={t('Height (mm)')}
             type="number"
             min={20}
             max={200}
             value={form.heightMm}
             onChange={(e) => setForm((p) => ({ ...p, heightMm: Number(e.target.value) }))}
           />
-          <ColorField label="Header / Accent Color" value={form.primaryColor} onChange={(v) => setForm((p) => ({ ...p, primaryColor: v }))} />
-          <ColorField label="Footer Color" value={form.secondaryColor} onChange={(v) => setForm((p) => ({ ...p, secondaryColor: v }))} />
+          <ColorField label={t('Header / Accent Color')} value={form.primaryColor} onChange={(v) => setForm((p) => ({ ...p, primaryColor: v }))} />
+          <ColorField label={t('Footer Color')} value={form.secondaryColor} onChange={(v) => setForm((p) => ({ ...p, secondaryColor: v }))} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-white/5">
-          <ImagePicker label="Background Image" value={form.backgroundImage} onChange={(v) => setForm((p) => ({ ...p, backgroundImage: v }))} />
-          <ImagePicker label="Logo Image" value={form.logoImage} onChange={(v) => setForm((p) => ({ ...p, logoImage: v }))} />
+          <ImagePicker label={t('Background Image')} value={form.backgroundImage} onChange={(v) => setForm((p) => ({ ...p, backgroundImage: v }))} />
+          <ImagePicker label={t('Logo Image')} value={form.logoImage} onChange={(v) => setForm((p) => ({ ...p, logoImage: v }))} />
           <ImagePicker label="Signature Image" value={form.signatureImage} onChange={(v) => setForm((p) => ({ ...p, signatureImage: v }))} />
         </div>
       </div>
@@ -715,13 +717,14 @@ function ElementInspector({
   onChange: (patch: Partial<CanvasElement>) => void;
   onDelete: () => void;
 }) {
+  const t = useT();
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <NumberField label="X (mm)" value={element.xMm} min={0} max={cardWidthMm} onChange={(v) => onChange({ xMm: v })} />
         <NumberField label="Y (mm)" value={element.yMm} min={0} max={cardHeightMm} onChange={(v) => onChange({ yMm: v })} />
-        <NumberField label="Width (mm)" value={element.widthMm} min={MIN_ELEMENT_MM} max={cardWidthMm} onChange={(v) => onChange({ widthMm: v })} />
-        <NumberField label="Height (mm)" value={element.heightMm} min={MIN_ELEMENT_MM} max={cardHeightMm} onChange={(v) => onChange({ heightMm: v })} />
+        <NumberField label={t('Width (mm)')} value={element.widthMm} min={MIN_ELEMENT_MM} max={cardWidthMm} onChange={(v) => onChange({ widthMm: v })} />
+        <NumberField label={t('Height (mm)')} value={element.heightMm} min={MIN_ELEMENT_MM} max={cardHeightMm} onChange={(v) => onChange({ heightMm: v })} />
         <NumberField label="Rotation (deg)" value={element.rotationDeg} min={-180} max={180} onChange={(v) => onChange({ rotationDeg: v })} />
         <NumberField label="Z-Index" value={element.zIndex} min={0} max={999} onChange={(v) => onChange({ zIndex: v })} />
       </div>
