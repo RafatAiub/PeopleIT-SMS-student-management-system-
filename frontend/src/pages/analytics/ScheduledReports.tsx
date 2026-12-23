@@ -6,7 +6,7 @@ import { DataTable, type Column } from '@/components/DataTable/DataTable';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { useAuthStore } from '../../store/authStore';
 import { formatDate, useT } from '@/i18n';
-import { REPORT_LABELS } from './analytics.access';
+import { reportLabel } from './analytics.access';
 import { useDeleteSchedule, useRunSchedule, useSchedules, useToggleSchedule } from './analytics.queries';
 import { describeCron } from './cronBuilder';
 import { ScheduleFormModal } from './ScheduleFormModal';
@@ -43,7 +43,7 @@ export default function ScheduledReports() {
       render: (s) => (
         <div className="min-w-0">
           <p className="font-medium text-slate-900 dark:text-white truncate">{s.savedView.name}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t(REPORT_LABELS[s.savedView.reportKey])}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t(reportLabel(s.savedView.reportKey))}</p>
         </div>
       ),
       exportValue: (s) => s.savedView.name,

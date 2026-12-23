@@ -121,6 +121,16 @@ export const MODULE_REGISTRY = [
     description: "A feed per class: the class's teachers post notes, files and reminders to the class or one section; students and parents read and comment.",
     descriptionBn: 'প্রতিটি ক্লাসের নিজস্ব ফিড: ক্লাসের শিক্ষকরা পুরো ক্লাস বা একটি সেকশনে নোট, ফাইল ও রিমাইন্ডার পোস্ট করেন; শিক্ষার্থী ও অভিভাবকরা পড়েন ও মন্তব্য করেন।',
   },
+  {
+    // report-builder (spec 2026-12-23): on for every school; it only reads data the user may already see.
+    key: 'report_builder',
+    group: 'optional',
+    defaultEnabled: true,
+    label: 'Report builder',
+    labelBn: 'রিপোর্ট বিল্ডার',
+    description: 'Build your own reports: pick a source (students, staff, invoices, payments, attendance, results, enquiries), columns, filters and grouping; preview, export to CSV or Excel, save, share and email on a schedule.',
+    descriptionBn: 'নিজের মতো রিপোর্ট তৈরি করুন: উৎস (শিক্ষার্থী, কর্মী, ইনভয়েস, পেমেন্ট, উপস্থিতি, ফলাফল, ভর্তি জিজ্ঞাসা), কলাম, ফিল্টার ও গ্রুপ বেছে নিন; প্রিভিউ দেখুন, CSV বা Excel-এ নামান, সংরক্ষণ ও শেয়ার করুন, নির্দিষ্ট সময়ে ইমেইলে পাঠান।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

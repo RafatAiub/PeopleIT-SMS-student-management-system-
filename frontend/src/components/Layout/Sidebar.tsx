@@ -333,6 +333,8 @@ const NAV_ENTRIES: NavEntry[] = [
       // Analytics hub: tabs filtered by role; teachers limited to their own sections by the API
       { to: '/analytics', label: 'Analytics', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'MANAGEMENT', 'TEACHER'] },
       { to: '/analytics/schedules', label: 'Scheduled Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
+      // report-builder: custom reports (module report_builder; other staff once an admin ticks the boxes)
+      { to: '/reports/builder', label: 'Report builder', module: 'report_builder', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
       { to: '/data-export', label: 'Data Export', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/usage', label: 'Usage & Costs', roles: ['SUPER_ADMIN', 'ADMIN'] },
     ],

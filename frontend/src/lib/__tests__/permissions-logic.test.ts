@@ -67,7 +67,7 @@ test('catalogue mirrors the backend feature order', () => {
     FEATURES.map((f) => f.key),
     [
       'students', 'guardians', 'staff', 'attendance', 'exams', 'admitCards', 'fees', 'feeAdjustments', 'feeDues', 'aiFeeRecovery', 'printDesigns',
-      'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'coaching', 'tutorPayouts', 'classDiscussions', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports', 'properties',
+      'admissions', 'notices', 'events', 'website', 'donations', 'hifz', 'coaching', 'tutorPayouts', 'classDiscussions', 'families', 'trash', 'settings', 'smsCredits', 'billing', 'reports', 'reportBuilder', 'properties',
     ],
   );
   eq(getFeature('staff')?.elevatable, false);
@@ -95,6 +95,8 @@ test('routePerm: longest prefix wins; self-service pages are not gated', () => {
   eq(routePerm('/staff/roles'), ['staff', 'view']);
   eq(routePerm('/staff'), ['staff', 'view']);
   eq(routePerm('/staff-attendance/me'), null);
+  eq(routePerm('/reports/builder'), ['reportBuilder', 'view']);
+  eq(routePerm('/reports'), ['reports', 'view']);
   eq(routePerm('/'), null);
   eq(routePerm('/studentsX'), null);
 });

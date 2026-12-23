@@ -36,3 +36,7 @@ export const REPORT_LABELS: Record<ReportKey, string> = {
   academic: 'Academic',
   admissions: 'Admissions',
 };
+
+/** Label for any saved-view key, including report-builder `custom:<source>` ones. */
+export const reportLabel = (key: string): string =>
+  REPORT_LABELS[key as ReportKey] ?? (key.startsWith('custom:') ? 'Custom report' : key);
