@@ -351,7 +351,7 @@ export default function TransportManagement() {
     },
     {
       key: 'lastLocation',
-      header: 'Last Location',
+      header: t('Last Location'),
       sortable: false,
       hideOnMobile: true,
       exportValue: (v) => (v.lastLat != null && v.lastLng != null ? `${v.lastLat},${v.lastLng} @ ${v.lastLocationAt ?? ''}` : ''),
@@ -368,7 +368,7 @@ export default function TransportManagement() {
             <span className="block text-xs text-slate-500 dark:text-slate-400">{v.lastLocationAt ? formatDate(v.lastLocationAt, true) : ''}</span>
           </a>
         ) : (
-          <span className="text-slate-400 text-sm">Never reported</span>
+          <span className="text-slate-400 text-sm">{t('Never reported')}</span>
         ),
     },
   ];

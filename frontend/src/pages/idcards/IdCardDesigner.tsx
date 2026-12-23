@@ -479,7 +479,7 @@ export default function IdCardDesigner() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-white/5">
           <ImagePicker label={t('Background Image')} value={form.backgroundImage} onChange={(v) => setForm((p) => ({ ...p, backgroundImage: v }))} />
           <ImagePicker label={t('Logo Image')} value={form.logoImage} onChange={(v) => setForm((p) => ({ ...p, logoImage: v }))} />
-          <ImagePicker label="Signature Image" value={form.signatureImage} onChange={(v) => setForm((p) => ({ ...p, signatureImage: v }))} />
+          <ImagePicker label={t('Signature Image')} value={form.signatureImage} onChange={(v) => setForm((p) => ({ ...p, signatureImage: v }))} />
         </div>
       </div>
 
@@ -501,15 +501,15 @@ export default function IdCardDesigner() {
             </select>
             <Button type="button" size="sm" variant="secondary" onClick={addTextElement}>
               <Type className="w-3.5 h-3.5" />
-              Add Text Field
+              {t('Add Text Field')}
             </Button>
             <Button type="button" size="sm" variant="secondary" disabled={hasPhoto} onClick={() => addSingletonElement('PHOTO')}>
               <User className="w-3.5 h-3.5" />
-              Add Photo
+              {t('Add Photo')}
             </Button>
             <Button type="button" size="sm" variant="secondary" disabled={hasLogo} onClick={() => addSingletonElement('LOGO')}>
               <ImageIcon className="w-3.5 h-3.5" />
-              Add Logo
+              {t('Add Logo')}
             </Button>
             <Button type="button" size="sm" variant="secondary" disabled={hasSignature} onClick={() => addSingletonElement('SIGNATURE')}>
               <PenTool className="w-3.5 h-3.5" />

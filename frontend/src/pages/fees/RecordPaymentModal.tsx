@@ -4,6 +4,7 @@ import { Modal, Button, Input, Select } from '../../components/ui';
 import { formatCurrency } from '../../i18n';
 import { useRecordOfflinePayment } from './hooks';
 import type { InvoiceDetail, InvoiceListItem, PaymentMethod } from './types';
+import { useT } from '@/i18n';
 
 // Offline recording only — CASH / BANK_TRANSFER — matches
 // RecordPaymentSchema.method used by POST /fees/invoices/:id/payments/offline.
@@ -20,6 +21,7 @@ interface RecordPaymentModalProps {
 }
 
 export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({ invoice, onClose }) => {
+  const t = useT();
   const recordPayment = useRecordOfflinePayment();
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('CASH');
@@ -116,7 +118,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({ invoice,
           />
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
             <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button type="submit" isLoading={recordPayment.isPending}>Record payment</Button>
+            <Button type="submit" isLoading={recordPayment.isPending}>{t('Record payment')}</Button>
           </div>
         </form>
       )}

@@ -109,7 +109,7 @@ const ResetPassword = () => {
             onClick={() => navigate('/login')}
             className="btn-primary w-full justify-center py-3 text-sm"
           >
-            Sign in
+            {t('Sign in')}
           </button>
         </div>
       </AuthShell>
@@ -146,7 +146,7 @@ const ResetPassword = () => {
             htmlFor="new-password"
             className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
           >
-            New password
+            {t('New password')}
           </label>
           <div className="relative">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />

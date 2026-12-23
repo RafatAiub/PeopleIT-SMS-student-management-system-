@@ -130,7 +130,7 @@ export const AuditLogsPortal: React.FC = () => {
     },
     {
       key: 'user',
-      header: 'Actor user',
+      header: t('Actor user'),
       render: (log) =>
         log.user ? (
           <div>
@@ -269,7 +269,7 @@ export const AuditLogsPortal: React.FC = () => {
             <DescriptionList
               columns={1}
               items={[
-                { label: 'Actor user', value: detailTarget.user ? `${detailTarget.user.firstName} ${detailTarget.user.lastName} (${detailTarget.user.email})` : 'System process' },
+                { label: t('Actor user'), value: detailTarget.user ? `${detailTarget.user.firstName} ${detailTarget.user.lastName} (${detailTarget.user.email})` : 'System process' },
                 { label: 'Institution', value: detailTarget.institution ? `${detailTarget.institution.name} (${detailTarget.institution.slug})` : 'Global platform' },
                 { label: 'Resource', value: detailTarget.resource },
                 { label: 'Resource ID', value: detailTarget.resourceId ? <span className="font-mono text-xs">{detailTarget.resourceId}</span> : null },

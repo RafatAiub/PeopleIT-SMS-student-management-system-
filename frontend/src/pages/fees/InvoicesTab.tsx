@@ -41,7 +41,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
   const summary = data?.summary;
 
   const columns: Column<InvoiceListItem>[] = [
-    { key: 'invoiceNo', header: 'Invoice no.', accessor: 'invoiceNo', primary: true },
+    { key: 'invoiceNo', header: t('Invoice no.'), accessor: 'invoiceNo', primary: true },
     {
       key: 'student',
       header: 'Student',
@@ -55,14 +55,14 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
     },
     {
       key: 'issueDate',
-      header: 'Issue date',
+      header: t('Issue date'),
       sortable: false,
       hideOnMobile: true,
       render: (invoice) => formatDate(invoice.createdAt),
     },
     {
       key: 'dueDate',
-      header: 'Due date',
+      header: t('Due date'),
       sortable: false,
       render: (invoice) => formatDate(invoice.dueDate),
     },
@@ -112,7 +112,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
             onClick={(e) => { e.stopPropagation(); onRecordPayment(invoice); }}
             className="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
           >
-            <DollarSign className="w-3.5 h-3.5" /> Record payment
+            <DollarSign className="w-3.5 h-3.5" /> {t('Record payment')}
           </button>
         ) : null
       ),
@@ -156,8 +156,8 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({ canRecordPayment, onRo
             aria-label="Filter by status"
             value={status}
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-            options={STATUS_OPTIONS.filter((o) => o.value !== '')}
-            placeholder="All statuses"
+            options={STATUS_OPTIONS.filter((o) => o.value !== '').map((o) => ({ ...o, label: t(o.label) }))}
+            placeholder={t('All statuses')}
             className="w-auto min-w-40"
           />
           </>

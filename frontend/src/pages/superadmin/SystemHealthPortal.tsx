@@ -159,8 +159,8 @@ export const SystemHealthPortal: React.FC = () => {
                     <Zap className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Redis cache &amp; queues</h4>
-                    <span className="text-[11px] text-slate-400">In-memory store</span>
+                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{t('Redis cache & queues')}</h4>
+                    <span className="text-[11px] text-slate-400">{t('In-memory store')}</span>
                   </div>
                 </div>
                 <Badge variant={health?.cache?.status === 'ONLINE' ? 'success' : 'warning'}>
@@ -170,14 +170,14 @@ export const SystemHealthPortal: React.FC = () => {
 
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl space-y-2 border border-slate-200 dark:border-white/5">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500">Cache memory usage:</span>
+                  <span className="text-slate-500">{t('Cache memory usage:')}</span>
                   <span className="font-mono font-semibold text-slate-900 dark:text-white">
                     {health?.cache?.status === 'ONLINE' ? metric(health?.cache?.memory) : 'Unknown'}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500">Cache strategy:</span>
-                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">High speed key-value</span>
+                  <span className="text-slate-500">{t('Cache strategy:')}</span>
+                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">{t('High speed key-value')}</span>
                 </div>
               </div>
             </Card>
@@ -189,8 +189,8 @@ export const SystemHealthPortal: React.FC = () => {
                     <Cpu className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Node.js process</h4>
-                    <span className="text-[11px] text-slate-400">V8 memory &amp; heap</span>
+                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{t('Node.js process')}</h4>
+                    <span className="text-[11px] text-slate-400">{t('V8 memory & heap')}</span>
                   </div>
                 </div>
                 <Badge variant="info">{formatUptime(health?.uptimeSeconds)} uptime</Badge>
@@ -198,7 +198,7 @@ export const SystemHealthPortal: React.FC = () => {
 
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl space-y-2 border border-slate-200 dark:border-white/5">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500">Heap allocation:</span>
+                  <span className="text-slate-500">{t('Heap allocation:')}</span>
                   <span className="font-mono font-semibold text-slate-900 dark:text-white">
                     {health?.systemMetrics
                       ? `${metric(health.systemMetrics.heapUsedMb)} MB / ${metric(health.systemMetrics.heapTotalMb)} MB (${metric(health.systemMetrics.heapUsagePercent)}%)`
@@ -218,7 +218,7 @@ export const SystemHealthPortal: React.FC = () => {
           {/* Platform performance summary */}
           <Card>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wide flex items-center gap-2 mb-4">
-              <Server className="w-4 h-4 text-emerald-500" /> Platform infrastructure metrics
+              <Server className="w-4 h-4 text-emerald-500" /> {t('Platform infrastructure metrics')}
             </h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

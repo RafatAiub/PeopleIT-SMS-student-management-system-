@@ -69,7 +69,7 @@ export function ChangePasswordCard() {
         <Input
           id="change-password-old"
           type="password"
-          label="Current password"
+          label={t('Current password')}
           autoComplete="current-password"
           value={oldPassword}
           onChange={(e) => setOldPassword(e.target.value)}
@@ -79,18 +79,18 @@ export function ChangePasswordCard() {
         <Input
           id="change-password-new"
           type="password"
-          label="New password"
+          label={t('New password')}
           autoComplete="new-password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, next: true }))}
           error={newError}
-          helperText={!newError ? 'At least 8 characters.' : undefined}
+          helperText={!newError ? t('At least 8 characters.') : undefined}
         />
         <Input
           id="change-password-confirm"
           type="password"
-          label="Confirm new password"
+          label={t('Confirm new password')}
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
@@ -99,7 +99,7 @@ export function ChangePasswordCard() {
         />
         <div className="flex justify-end">
           <Button type="submit" variant="gradient" isLoading={submitting} disabled={submitting}>
-            {submitting ? 'Updating…' : 'Update password'}
+            {submitting ? t('Updating…') : t('Update password')}
           </Button>
         </div>
       </form>

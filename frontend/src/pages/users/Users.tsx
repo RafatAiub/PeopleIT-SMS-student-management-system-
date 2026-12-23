@@ -118,7 +118,7 @@ export default function Users() {
       key: 'role',
       header: 'Role',
       accessor: 'role',
-      render: (row) => <Badge variant="neutral">{row.role}</Badge>,
+      render: (row) => <Badge variant="neutral">{t(row.role)}</Badge>,
       exportValue: (row) => row.role,
     },
     {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Badge, type BadgeVariant } from '@/components/ui';
+import { translate } from '@/i18n';
 import type { CampaignChannel, CampaignStatus, DeliveryStatus } from './campaigns.types';
 
 // The shared <StatusBadge> component's status map doesn't cover every
@@ -36,5 +37,5 @@ export const DeliveryStatusBadge: React.FC<{ status: DeliveryStatus }> = ({ stat
 const CHANNEL_LABEL: Record<CampaignChannel, string> = { SMS: 'SMS', EMAIL: 'Email', IN_APP: 'In-app' };
 
 export const ChannelBadge: React.FC<{ channel: CampaignChannel }> = ({ channel }) => (
-  <Badge variant="accent">{CHANNEL_LABEL[channel] ?? channel}</Badge>
+  <Badge variant="accent">{translate(CHANNEL_LABEL[channel] ?? channel)}</Badge>
 );

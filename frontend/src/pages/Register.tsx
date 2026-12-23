@@ -399,16 +399,16 @@ const Register = () => {
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
-        Already have an account?{' '}
+        {t('Already have an account?')}{' '}
         <Link to="/login" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-          Sign in
+          {t('Sign in')}
         </Link>
       </p>
 
       <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
-        Registering an institution instead?{' '}
+        {t('Registering an institution instead?')}{' '}
         <Link to="/apply" className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
-          Apply here
+          {t('Apply here')}
         </Link>
       </p>
 

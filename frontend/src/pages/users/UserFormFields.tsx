@@ -178,7 +178,7 @@ export default function UserFormFields({
               options={sections.map((s) => ({ value: s.id, label: s.name }))}
             />
             <Input label="Roll Number" name="rollNumber" placeholder="e.g. 15" value={values.rollNumber} onChange={onChange} />
-            <Input label="Admission Date" type="date" name="admissionDate" value={values.admissionDate} onChange={onChange} />
+            <Input label={t('Admission Date')} type="date" name="admissionDate" value={values.admissionDate} onChange={onChange} />
             <Input label={t('Date of Birth')} type="date" name="dateOfBirth" value={values.dateOfBirth} onChange={onChange} />
             <Select label="Gender" name="gender" value={values.gender} onChange={onChange} options={GENDER_OPTIONS.map((g) => ({ value: g, label: g }))} />
             <Select label={t('Blood Group')} name="bloodGroup" value={values.bloodGroup} onChange={onChange} options={BLOOD_GROUP_OPTIONS.map((g) => ({ value: g, label: g }))} />

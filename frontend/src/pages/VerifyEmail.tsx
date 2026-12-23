@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, Clock, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthShell } from '../components/auth/AuthShell';
 import { authApi } from '../api/auth.api';
+import { useT } from '@/i18n';
 
 type State =
   | { kind: 'verifying' }
@@ -16,6 +17,7 @@ type State =
  * because clicking the link *is* the user's confirmation.
  */
 const VerifyEmail = () => {
+  const t = useT();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = params.get('token');
@@ -119,7 +121,7 @@ const VerifyEmail = () => {
               onClick={() => navigate('/login')}
               className="btn-primary w-full justify-center py-3 text-sm"
             >
-              {state.pendingApproval ? 'Back to sign in' : 'Sign in'}
+              {state.pendingApproval ? t('Back to sign in') : t('Sign in')}
             </button>
           </>
         )}

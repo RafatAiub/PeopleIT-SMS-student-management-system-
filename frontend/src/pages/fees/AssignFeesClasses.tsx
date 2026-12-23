@@ -196,11 +196,11 @@ const AssignFeesClasses = () => {
       </div>
 
       <div className="glass-card p-6 rounded-2xl">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">List Fees Classes</h3>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">{t('List Fees Classes')}</h3>
         {loading ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
         ) : grouped.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">No fees assigned to any class yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('No fees assigned to any class yet.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

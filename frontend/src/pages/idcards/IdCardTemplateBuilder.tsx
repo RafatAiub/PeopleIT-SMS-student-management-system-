@@ -466,7 +466,7 @@ export default function IdCardTemplateBuilder() {
             />
 
             <Input
-              label="Photo Height (mm)"
+              label={t('Photo Height (mm)')}
               type="number"
               min={1}
               max={100}
@@ -479,13 +479,13 @@ export default function IdCardTemplateBuilder() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-white/5">
             <ImagePicker label={t('Background Image')} value={form.backgroundImage} onChange={(v) => setForm((p) => ({ ...p, backgroundImage: v }))} />
             <ImagePicker label={t('Logo Image')} value={form.logoImage} onChange={(v) => setForm((p) => ({ ...p, logoImage: v }))} />
-            <ImagePicker label="Signature Image" value={form.signatureImage} onChange={(v) => setForm((p) => ({ ...p, signatureImage: v }))} />
+            <ImagePicker label={t('Signature Image')} value={form.signatureImage} onChange={(v) => setForm((p) => ({ ...p, signatureImage: v }))} />
           </div>
 
           {form.layoutMode === 'SIMPLE' ? (
             <>
               <div className="pt-2 border-t border-slate-100 dark:border-white/5 space-y-3">
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Card Colors</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">{t('Card Colors')}</p>
                 <div className="flex flex-wrap gap-2">
                   {COLOR_PRESETS.map((preset) => {
                     const active = form.primaryColor === preset.primaryColor && form.secondaryColor === preset.secondaryColor;
@@ -548,11 +548,11 @@ export default function IdCardTemplateBuilder() {
               </div>
 
               <div className="pt-2 border-t border-slate-100 dark:border-white/5">
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-3">Fields to Show</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-3">{t('Fields to Show')}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {SHOW_FIELD_OPTIONS.map((opt) => (
                     <label key={opt.key} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-white/5 cursor-pointer">
-                      <span className="text-xs text-slate-700 dark:text-slate-300">{opt.label}</span>
+                      <span className="text-xs text-slate-700 dark:text-slate-300">{t(opt.label)}</span>
                       <input
                         type="checkbox"
                         checked={!!form.showFields[opt.key]}
@@ -588,9 +588,9 @@ export default function IdCardTemplateBuilder() {
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
             <div>
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Active Template</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t('Active Template')}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Activating this template automatically deactivates any other {form.applicableTo.toLowerCase()} template. Only one active {form.applicableTo.toLowerCase()} template is used at a time.
+                {t('Activating this template automatically deactivates any other {type} template. Only one active {type} template is used at a time.', { type: t(form.applicableTo === 'STAFF' ? 'staff' : 'student') })}
               </p>
             </div>
             <button

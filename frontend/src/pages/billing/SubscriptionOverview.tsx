@@ -333,7 +333,7 @@ const SubscriptionOverview: React.FC = () => {
                 )}
                 <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                   <Users className="w-3.5 h-3.5 text-slate-400" />
-                  {subscription.plan?.studentCap ? `Up to ${subscription.plan.studentCap} students` : t('Unlimited students')}
+                  {subscription.plan?.studentCap ? t('Up to {n} students', { n: subscription.plan.studentCap }) : t('Unlimited students')}
                 </span>
               </div>
             </div>
@@ -456,7 +456,7 @@ const SubscriptionOverview: React.FC = () => {
 
                   <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    {plan.studentCap ? `Up to ${plan.studentCap} students` : t('Unlimited students')}
+                    {plan.studentCap ? t('Up to {n} students', { n: plan.studentCap }) : t('Unlimited students')}
                   </div>
 
                   <div className="mt-auto pt-2">
@@ -488,15 +488,15 @@ const SubscriptionOverview: React.FC = () => {
       {/* Payment history */}
       <div className="space-y-4 animate-fadeIn" style={{ animationDelay: '180ms' }}>
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-          <Receipt className="w-4 h-4 text-slate-400" /> Payment history
+          <Receipt className="w-4 h-4 text-slate-400" /> {t('Payment history')}
         </h2>
         <div className="glass-card rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden">
           <DataTable
             data={payments}
             columns={paymentColumns}
             pageSize={8}
-            emptyTitle="No payments yet"
-            emptyDescription="Your subscription payments will appear here once you complete a checkout."
+            emptyTitle={t('No payments yet')}
+            emptyDescription={t('Your subscription payments will appear here once you complete a checkout.')}
           />
         </div>
       </div>

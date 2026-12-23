@@ -217,7 +217,7 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({ isOpen, 
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
-            label="Due date"
+            label={t('Due date')}
             type="date"
             required
             value={dueDate}

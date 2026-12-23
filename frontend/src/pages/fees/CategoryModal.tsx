@@ -90,7 +90,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({ isOpen, onClose, c
     <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit fee category' : 'Create fee category'} size="md">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
-          label="Category name"
+          label={t('Category name')}
           required
           placeholder="e.g. Tuition Fee Q1, Exam Fee"
           value={name}

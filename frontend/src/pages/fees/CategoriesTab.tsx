@@ -59,7 +59,7 @@ export const CategoriesTab: React.FC<CategoriesTabProps> = ({ canManage }) => {
   const columns: Column<FeeCategory>[] = [
     {
       key: 'name',
-      header: 'Category name',
+      header: t('Category name'),
       accessor: 'name',
       primary: true,
       render: (cat) => (
@@ -92,7 +92,7 @@ export const CategoriesTab: React.FC<CategoriesTabProps> = ({ canManage }) => {
     },
     {
       key: 'amount',
-      header: 'Default amount',
+      header: t('Default amount'),
       sortable: false,
       align: 'right',
       render: (cat) => <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{formatCurrency(cat.amount)}</span>,
@@ -177,7 +177,7 @@ export const CategoriesTab: React.FC<CategoriesTabProps> = ({ canManage }) => {
         />
         {canManage && (
           <Button leftIcon={<Plus className="w-4 h-4" />} onClick={openCreate}>
-            Add category
+            {t('Add category')}
           </Button>
         )}
       </div>

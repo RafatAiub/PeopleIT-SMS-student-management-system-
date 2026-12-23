@@ -320,7 +320,7 @@ export default function IdCardGenerate() {
 
   const cardListColumns: Column<IdCardListItem>[] = useMemo(
     () => [
-      { key: 'cardNumber', header: 'Card Number', accessor: 'cardNumber' },
+      { key: 'cardNumber', header: t('Card Number'), accessor: 'cardNumber' },
       {
         key: 'holder',
         header: 'Holder',
@@ -331,7 +331,7 @@ export default function IdCardGenerate() {
       },
       {
         key: 'detail',
-        header: 'Class / Designation',
+        header: t('Class / Designation'),
         render: (row) =>
           row.userType === 'STUDENT'
             ? `${row.student?.class?.name ?? ''}${row.student?.section?.name ? ' - ' + row.student.section.name : ''}` || '—'
@@ -422,7 +422,7 @@ export default function IdCardGenerate() {
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2 space-y-1.5">
-                    <label htmlFor="generate-active-template" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Active Template</label>
+                    <label htmlFor="generate-active-template" className="text-xs font-semibold text-slate-700 dark:text-slate-400 uppercase tracking-wider">{t('Active Template')}</label>
                     <select
                       id="generate-active-template"
                       value={selectedTemplateId}
@@ -517,7 +517,7 @@ export default function IdCardGenerate() {
                           aria-label="Filter students by class"
                           className="input-field max-w-45 text-sm"
                         >
-                          <option value="">All classes</option>
+                          <option value="">{t('All classes')}</option>
                           {classes.map((c) => (
                             <option key={c.id} value={c.id}>{c.name}</option>
                           ))}
@@ -693,7 +693,7 @@ export default function IdCardGenerate() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-emerald-100 dark:border-emerald-500/10 bg-emerald-50/60 dark:bg-emerald-500/5">
-                          <th className="table-header">Card Number</th>
+                          <th className="table-header">{t('Card Number')}</th>
                           <th className="table-header">Holder</th>
                           <th className="table-header text-right">Action</th>
                         </tr>
@@ -749,7 +749,7 @@ export default function IdCardGenerate() {
                 aria-label="Filter issued cards by status"
                 className="input-field text-sm py-1.5"
               >
-                <option value="">All statuses</option>
+                <option value="">{t('All statuses')}</option>
                 <option value="ACTIVE">Active</option>
                 <option value="REVOKED">Revoked</option>
               </select>

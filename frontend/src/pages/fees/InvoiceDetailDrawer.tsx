@@ -53,8 +53,8 @@ export const InvoiceDetailDrawer: React.FC<InvoiceDetailDrawerProps> = ({
               items={[
                 { label: 'Student', value: invoice.student ? `${invoice.student.firstName} ${invoice.student.lastName}` : '—' },
                 { label: 'Student ID', value: invoice.student?.studentId ?? '—' },
-                { label: 'Issue date', value: formatDate(invoice.createdAt) },
-                { label: 'Due date', value: formatDate(invoice.dueDate) },
+                { label: t('Issue date'), value: formatDate(invoice.createdAt) },
+                { label: t('Due date'), value: formatDate(invoice.dueDate) },
                 ...(invoice.feePeriod?.period ? [{ label: t('Month'), value: monthLabel(invoice.feePeriod.period, lang) }] : []),
               ]}
             />
@@ -87,7 +87,7 @@ export const InvoiceDetailDrawer: React.FC<InvoiceDetailDrawerProps> = ({
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Payment history</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">{t('Payment history')}</p>
             {invoice.payments.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">No payments recorded yet.</p>
             ) : (
@@ -136,7 +136,7 @@ export const InvoiceDetailDrawer: React.FC<InvoiceDetailDrawerProps> = ({
             </Button>
             {canRecordPayment && invoice.status !== 'PAID' && Number(invoice.dueAmount) > 0 && (
               <Button size="sm" leftIcon={<DollarSign className="w-3.5 h-3.5" />} onClick={() => onRecordPayment(invoice)}>
-                Record payment
+                {t('Record payment')}
               </Button>
             )}
             {canRecordPayment && canTrashInvoice(invoice) && (

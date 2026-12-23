@@ -414,7 +414,7 @@ export default function LibraryManagement() {
             <Select
               value={issueStatusFilter}
               onChange={(e) => { setIssueStatusFilter(e.target.value); issuesParams.setPage(1); }}
-              placeholder="All statuses"
+              placeholder={t('All statuses')}
               options={ISSUE_STATUS_OPTIONS}
               className="max-w-45"
               aria-label="Filter issues by status"

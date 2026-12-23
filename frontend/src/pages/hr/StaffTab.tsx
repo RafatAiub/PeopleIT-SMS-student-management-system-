@@ -147,7 +147,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
   const columns: Column<StaffProfile>[] = [
     {
       key: 'name',
-      header: 'Staff Member',
+      header: t('Staff Member'),
       accessor: 'name',
       primary: true,
       render: (staff) => (
@@ -191,7 +191,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
     },
     {
       key: 'salary',
-      header: 'Monthly Base Salary',
+      header: t('Monthly Base Salary'),
       sortable: false,
       align: 'right',
       exportValue: (staff) => staff.baseSalary ?? 0,
@@ -348,7 +348,7 @@ export default function StaffTab({ canWrite, onOpenPayroll }: StaffTabProps) {
         <form onSubmit={handleAddStaff} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Full Name"
+              label={t('Full Name')}
               required
               containerClassName="sm:col-span-2"
               value={newStaff.name}
