@@ -175,7 +175,10 @@ export const NOTIFICATION_TYPE_GROUPS: NotificationTypeGroup[] = [
   },
   {
     label: 'Events',
-    types: [{ type: 'EVENT_PUBLISHED', label: 'Event published' }],
+    types: [
+      { type: 'EVENT_PUBLISHED', label: 'Event published' },
+      { type: 'EVENT_RSVP_REMINDER', label: 'Event RSVP reminder' }, // event-rsvp
+    ],
   },
   {
     label: 'Messages',

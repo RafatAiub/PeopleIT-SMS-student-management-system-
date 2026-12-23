@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { PartyPopper, Edit2, Trash2, ImagePlus, X, MapPin, Clock, CalendarDays, Sparkles, List } from 'lucide-react';
+import { PartyPopper, Edit2, Trash2, ImagePlus, X, MapPin, Clock, CalendarDays, Sparkles, List, Users, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { DataTable, Column } from '@/components/DataTable/DataTable';
 import { Modal } from '@/components/ui/Modal';
@@ -15,6 +15,9 @@ import EventMonthCalendar from './EventMonthCalendar';
 import FileUrlField from '@/components/common/FileUrlField';
 import AuthedImage from '@/components/common/AuthedImage';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
+import { useT } from '@/i18n';
+import RsvpPanel, { ANSWER_LABEL } from './RsvpPanel';
+import RsvpManagePanel from './RsvpManagePanel';
 
 const CATEGORIES: { value: EventCategory; label: string; style: string }[] = [
   { value: 'ACADEMIC', label: 'Academic', style: 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/20' },
@@ -43,6 +46,22 @@ const WHEN_TABS: { value: EventWhen; label: string }[] = [
 ];
 
 const isoDay = (date: string) => date.slice(0, 10);
+
+// event-rsvp: <input type="datetime-local"> works in local time; the API takes ISO.
+function toLocalInput(iso: string | null) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+const hasRsvp = (e: SchoolEvent) => e.rsvpEnabled || (e.volunteerSlots?.length ?? 0) > 0;
+
+interface SlotForm {
+  id?: string;
+  title: string;
+  needed: string;
+}
 
 function todayIso() {
   return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
@@ -92,6 +111,11 @@ interface FormState {
   audience: EventAudience[];
   imageUrl: string | null;
   notify: boolean;
+  // event-rsvp
+  rsvpEnabled: boolean;
+  rsvpDeadline: string; // datetime-local value
+  capacity: string;
+  slots: SlotForm[];
 }
 
 const emptyForm = (academicYearId = ''): FormState => ({
@@ -108,9 +132,14 @@ const emptyForm = (academicYearId = ''): FormState => ({
   audience: ['STUDENTS', 'GUARDIANS', 'TEACHERS'],
   imageUrl: null,
   notify: true,
+  rsvpEnabled: false,
+  rsvpDeadline: '',
+  capacity: '',
+  slots: [],
 });
 
 export default function Events() {
+  const t = useT();
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
 
@@ -136,6 +165,9 @@ export default function Events() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<SchoolEvent | null>(null);
   const [preview, setPreview] = useState<SchoolEvent | null>(null);
+  // event-rsvp: the event whose answer panel (audience) or answers list (admin) is open.
+  const [rsvpFor, setRsvpFor] = useState<string | null>(null);
+  const rsvpEvent = events.find((e) => e.id === rsvpFor) ?? null;
   const formRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -184,6 +216,10 @@ export default function Events() {
       audience: ev.audience,
       imageUrl: ev.imageUrl,
       notify: false,
+      rsvpEnabled: ev.rsvpEnabled,
+      rsvpDeadline: toLocalInput(ev.rsvpDeadline),
+      capacity: ev.capacity != null ? String(ev.capacity) : '',
+      slots: (ev.volunteerSlots ?? []).map((sl) => ({ id: sl.id, title: sl.title, needed: String(sl.needed) })),
     });
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -207,6 +243,12 @@ export default function Events() {
       venue: form.venue.trim() || null,
       audience: form.audience,
       imageUrl: form.imageUrl,
+      rsvpEnabled: form.rsvpEnabled,
+      rsvpDeadline: form.rsvpEnabled && form.rsvpDeadline ? new Date(form.rsvpDeadline).toISOString() : null,
+      capacity: form.rsvpEnabled && form.capacity ? Math.max(1, Math.floor(Number(form.capacity))) : null,
+      volunteerSlots: form.slots
+        .filter((sl) => sl.title.trim())
+        .map((sl) => ({ ...(sl.id ? { id: sl.id } : {}), title: sl.title.trim(), needed: Math.max(1, Math.floor(Number(sl.needed) || 1)) })),
     };
     if (editingId) {
       await updateMutation.mutateAsync({ id: editingId, data: payload });
@@ -287,6 +329,30 @@ export default function Events() {
           <span className="text-xs text-slate-400">—</span>
         ),
     },
+    {
+      key: 'rsvp',
+      header: t('RSVP'),
+      sortable: false,
+      render: (ev: SchoolEvent) => {
+        if (!hasRsvp(ev)) return <span className="text-xs text-slate-400">—</span>;
+        if (isAdmin) {
+          return (
+            <Button size="xs" variant="outline" onClick={() => setRsvpFor(ev.id)} aria-label={t('Answers for {title}', { title: ev.title })}>
+              <Users className="w-3.5 h-3.5" aria-hidden />
+              {ev.capacity != null
+                ? `${ev.rsvp?.goingHeadcount ?? 0}/${ev.capacity}`
+                : String(ev.rsvp?.goingHeadcount ?? 0)}
+            </Button>
+          );
+        }
+        const mine = ev.rsvp?.mine;
+        return (
+          <Button size="xs" variant={mine ? 'outline' : 'primary'} onClick={() => setRsvpFor(ev.id)}>
+            {mine ? t(ANSWER_LABEL[mine.answer]) : ev.rsvpEnabled && !ev.rsvp?.closed ? t('Answer') : t('View')}
+          </Button>
+        );
+      },
+    } as Column<SchoolEvent>,
     ...(isAdmin
       ? [
           {
@@ -543,6 +609,85 @@ export default function Events() {
                 </div>
               </div>
 
+              <fieldset className="space-y-3 rounded-xl border border-slate-200 dark:border-white/10 p-4">
+                <legend className="px-1 text-sm font-semibold text-slate-800 dark:text-slate-200">{t('RSVP and volunteers')}</legend>
+                <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                  <input type="checkbox" checked={form.rsvpEnabled} onChange={(e) => set('rsvpEnabled', e.target.checked)} className="rounded-sm" />
+                  {t('Ask people to answer Going / Maybe / Not going')}
+                </label>
+                {form.rsvpEnabled && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="event-rsvp-deadline" className={labelClass}>{t('Answer by')}</label>
+                      <input
+                        id="event-rsvp-deadline"
+                        type="datetime-local"
+                        value={form.rsvpDeadline}
+                        onChange={(e) => set('rsvpDeadline', e.target.value)}
+                        className="input-field"
+                      />
+                      <p className="text-xs text-slate-500">{t('Leave empty to accept answers until the event.')}</p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="event-capacity" className={labelClass}>{t('Places (people going)')}</label>
+                      <input
+                        id="event-capacity"
+                        type="number"
+                        min={1}
+                        value={form.capacity}
+                        onChange={(e) => set('capacity', e.target.value)}
+                        placeholder={t('No limit')}
+                        className="input-field"
+                      />
+                      <p className="text-xs text-slate-500">{t('Counts adults and children who answer Going.')}</p>
+                    </div>
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <span className={labelClass}>{t('Volunteer slots')}</span>
+                  {form.slots.map((sl, i) => (
+                    <div key={sl.id ?? `new-${i}`} className="flex items-center gap-2">
+                      <label htmlFor={`slot-title-${i}`} className="sr-only">{t('Slot name')}</label>
+                      <input
+                        id={`slot-title-${i}`}
+                        type="text"
+                        maxLength={100}
+                        value={sl.title}
+                        placeholder={t('e.g. Snacks stall')}
+                        onChange={(e) => set('slots', form.slots.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
+                        className="input-field flex-1"
+                      />
+                      <label htmlFor={`slot-needed-${i}`} className="sr-only">{t('People needed')}</label>
+                      <input
+                        id={`slot-needed-${i}`}
+                        type="number"
+                        min={1}
+                        max={1000}
+                        value={sl.needed}
+                        onChange={(e) => set('slots', form.slots.map((x, j) => (j === i ? { ...x, needed: e.target.value } : x)))}
+                        className="input-field w-24"
+                        title={t('People needed')}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => set('slots', form.slots.filter((_, j) => j !== i))}
+                        aria-label={t('Remove slot')}
+                        className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-white/10"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  <Button type="button" size="sm" variant="outline" onClick={() => set('slots', [...form.slots, { title: '', needed: '1' }])} disabled={form.slots.length >= 30}>
+                    <Plus className="w-4 h-4" aria-hidden />
+                    {t('Add volunteer slot')}
+                  </Button>
+                  {editingId && form.slots.some((sl) => sl.id) && (
+                    <p className="text-xs text-slate-500">{t('Removing a slot also removes the people who signed up for it.')}</p>
+                  )}
+                </div>
+              </fieldset>
+
               {!editingId && (
                 <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <input type="checkbox" checked={form.notify} onChange={(e) => set('notify', e.target.checked)} className="rounded-sm" />
@@ -662,6 +807,23 @@ export default function Events() {
               </p>
               {preview.description && <p className="text-sm text-slate-700 dark:text-slate-300 pt-2 whitespace-pre-line">{preview.description}</p>}
             </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={!!rsvpEvent}
+        onClose={() => setRsvpFor(null)}
+        title={rsvpEvent ? (isAdmin ? t('Answers: {title}', { title: rsvpEvent.title }) : rsvpEvent.title) : ''}
+        className="max-w-2xl"
+      >
+        {rsvpEvent && (
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {formatEventDates(rsvpEvent)} · {formatTiming(rsvpEvent)}
+              {rsvpEvent.venue ? ` · ${rsvpEvent.venue}` : ''}
+            </p>
+            {isAdmin ? <RsvpManagePanel event={rsvpEvent} /> : <RsvpPanel event={rsvpEvent} />}
           </div>
         )}
       </Modal>

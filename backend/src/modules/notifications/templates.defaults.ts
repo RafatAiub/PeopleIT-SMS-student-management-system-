@@ -423,6 +423,11 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     subject: 'New event: {{eventTitle}}',
     body: '{{eventTitle}}: {{eventWhen}} at {{venue}}.',
   },
+  // ── EVENT_RSVP_REMINDER (event-rsvp) ────────────────────────────────────
+  'EVENT_RSVP_REMINDER:IN_APP': {
+    subject: 'Will you come? {{eventTitle}}',
+    body: 'Please answer Going, Maybe or Not going for {{eventTitle}} ({{eventWhen}}) before {{deadline}}.',
+  },
 
   // ── SUPPORT_TICKET_CREATED ──────────────────────────────────────────────
   'SUPPORT_TICKET_CREATED:IN_APP': {

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { eventApi, type EventFilters, type EventInput } from '@/api/event.api';
+import { eventApi, type EventFilters, type EventInput, type RsvpAnswer } from '@/api/event.api';
 import toast from 'react-hot-toast';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
@@ -69,6 +69,62 @@ export function useDeleteEvent() {
     },
     onError: (error: any) => {
       toast.error(errorMessage(error, 'Failed to delete event.'));
+    },
+  });
+}
+
+// ── event-rsvp ──────────────────────────────────────────────────────────────
+
+export function useAnswerRsvp() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, answer, adults, children }: { id: string; answer: RsvpAnswer; adults: number; children: number }) =>
+      eventApi.answer(id, { answer, adults, children }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [EVENTS_KEY] });
+      toast.success(translate('Your answer is saved.'));
+    },
+    onError: (error: any) => {
+      toast.error(errorMessage(error, translate('Could not save your answer.')));
+    },
+  });
+}
+
+export function useVolunteerSignup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, slotId, join }: { id: string; slotId: string; join: boolean }) =>
+      join ? eventApi.signUp(id, slotId) : eventApi.cancelSignUp(id, slotId),
+    onSuccess: (_res, vars) => {
+      qc.invalidateQueries({ queryKey: [EVENTS_KEY] });
+      toast.success(translate(vars.join ? 'You are signed up. Thank you!' : 'Your sign-up is cancelled.'));
+    },
+    onError: (error: any) => {
+      toast.error(errorMessage(error, translate('Could not update your sign-up.')));
+    },
+  });
+}
+
+export function useEventRsvps(id: string | null) {
+  return useQuery({
+    queryKey: [EVENTS_KEY, 'rsvps', id],
+    queryFn: () => eventApi.rsvps(id as string),
+    enabled: !!id,
+  });
+}
+
+export function useRsvpReminder() {
+  return useMutation({
+    mutationFn: (id: string) => eventApi.remind(id),
+    onSuccess: (res) => {
+      toast.success(
+        res.sent === 0
+          ? translate('Everyone has already answered.')
+          : translate('Reminder sent to {count} people.', { count: res.sent }),
+      );
+    },
+    onError: (error: any) => {
+      toast.error(errorMessage(error, translate('Could not send the reminder.')));
     },
   });
 }
