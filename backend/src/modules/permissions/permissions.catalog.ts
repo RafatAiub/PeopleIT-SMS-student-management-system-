@@ -157,6 +157,19 @@ export const FEATURES = [
     module: 'coaching',
   },
   {
+    // Tutor sessions & payouts (module tutor_payouts). Tutors: own sessions.
+    key: 'tutorPayouts',
+    label: 'Tutor sessions & payouts',
+    labelBn: 'টিউটর সেশন ও পেমেন্ট',
+    actions: ['view', 'create', 'edit', 'delete', 'approve'],
+    actionLabels: {
+      create: { en: 'Record sessions', bn: 'সেশন যোগ' },
+      edit: { en: 'Edit sessions, build & adjust payouts', bn: 'সেশন সম্পাদনা, পেমেন্ট তৈরি ও সমন্বয়' },
+      approve: { en: 'Approve sessions & payouts, mark paid', bn: 'সেশন ও পেমেন্ট অনুমোদন, পরিশোধ' },
+    },
+    module: 'tutor_payouts',
+  },
+  {
     key: 'families',
     label: 'Families',
     labelBn: 'পরিবার',
@@ -258,6 +271,7 @@ export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
     families: ['view'],
     hifz: ['view', 'create', 'edit', 'delete', 'export'],
     coaching: ['view'],
+    tutorPayouts: ['view', 'create', 'edit', 'delete'],
     trash: ['edit'],
     reports: ['view', 'export'],
   },
@@ -275,6 +289,7 @@ export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
     events: ['view'],
     donations: ['view', 'create', 'edit', 'delete', 'export'],
     coaching: ['view', 'create', 'edit', 'export'],
+    tutorPayouts: ['view', 'create', 'edit', 'delete', 'approve'],
     families: ['view', 'create', 'edit', 'approve'],
     trash: ['edit'],
     reports: ['view', 'export'],
@@ -297,6 +312,7 @@ export const SYSTEM_DEFAULTS: Record<StaffRole, Rights> = {
     families: ['view', 'create', 'edit'],
     hifz: ['view', 'create', 'edit', 'export'],
     coaching: ['view', 'create', 'edit', 'export'],
+    tutorPayouts: ['view', 'create', 'edit', 'delete', 'approve'],
     trash: ['edit'],
     reports: ['view', 'export'],
   },

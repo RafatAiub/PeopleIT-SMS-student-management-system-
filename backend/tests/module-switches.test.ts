@@ -28,7 +28,8 @@ describe('module registry (pure)', () => {
     expect(MODULE_KEYS).toEqual(['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'coaching', 'admit_cards', 'push_notifications']);
     for (const m of MODULE_REGISTRY) {
       // Coaching mode is optional but starts off (schools don't need batches; the coaching quick start switches it on).
-      expect(m.defaultEnabled).toBe(m.group === 'optional' && m.key !== 'coaching');
+      // Tutor payouts also starts off (spec 2026-12-23; it needs coaching).
+      expect(m.defaultEnabled).toBe(m.group === 'optional' && m.key !== 'coaching' && m.key !== 'tutor_payouts');
       expect(m.labelBn.length).toBeGreaterThan(0);
       expect(m.descriptionBn.length).toBeGreaterThan(0);
     }
