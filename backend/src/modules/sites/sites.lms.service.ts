@@ -10,7 +10,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '.
 import { sanitizeHtml, slugify, uniqueSlug } from './sites.logic';
 import { getOrCreateSite, type SitesCtx } from './sites.service';
 import { visibleSite } from './sites.public.service';
-import { currentCustomer, sendSiteCustomerMail, siteUrl } from './sites.commerce.service';
+import { currentCustomer, sendSetPasswordLink, sendSiteCustomerMail, siteUrl } from './sites.commerce.service';
 import { unclaimedPasswordHash } from './sites.customer.auth';
 import { siteCourseEnrollmentEmail } from '../email/templates/site-customer.templates';
 import type {
@@ -260,12 +260,27 @@ function notifyCourseEnrollment(
 export async function grantEnrollment(ctx: SitesCtx, courseId: string, data: GrantEnrollmentDtoType) {
   const site = await getOrCreateSite(ctx.institutionId);
   const course = await courseOrThrow(ctx, courseId);
-  let customer = await prisma.siteCustomer.findUnique({ where: { siteId_email: { siteId: site.id, email: data.email } } });
+  let customer = await prisma.siteCustomer.findFirst({ where: { siteId: site.id, institutionId: ctx.institutionId, email: data.email } });
+  // sec-fixes-2: anyone can self-register any address, so a record whose
+  // owner never proved the inbox is not trusted with granted access. A new
+  // record is created unclaimed; an existing unverified one is reclaimed —
+  // password cleared and every session killed (tokenVersion bump), so a
+  // squatter who registered the victim's email loses it. Either way the
+  // mailbox owner gets a set-password link (which verifies the email).
+  let needsSetPasswordLink = false;
   if (!customer) {
     customer = await prisma.siteCustomer.create({
       data: { siteId: site.id, institutionId: ctx.institutionId, email: data.email, name: data.name || data.email, passwordHash: unclaimedPasswordHash() },
     });
+    needsSetPasswordLink = true;
+  } else if (!customer.emailVerifiedAt) {
+    customer = await prisma.siteCustomer.update({
+      where: { id: customer.id },
+      data: { passwordHash: unclaimedPasswordHash(), tokenVersion: { increment: 1 } },
+    });
+    needsSetPasswordLink = true;
   }
+  if (needsSetPasswordLink) await sendSetPasswordLink(site, customer);
   const existing = await prisma.siteEnrollment.findUnique({ where: { courseId_customerId: { courseId: course.id, customerId: customer.id } } });
   if (existing) {
     if (existing.status === 'ACTIVE') throw new ConflictError('This learner already has access to the course');

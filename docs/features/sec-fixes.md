@@ -18,7 +18,7 @@ No schema change, no new module switch, no new permission key (these are hardeni
 
 ## Measuring the real proxy hop count (S2) — for the lead
 
-`render.yaml` now says `TRUST_PROXY=1`, but the live Render service keeps whatever is set in its dashboard until someone changes it. Before changing production:
+`render.yaml` is back on `TRUST_PROXY: "true"` (sec-fixes-2) until the hop count has been measured; then set it to that number. The live Render service keeps whatever is set in its dashboard until someone changes it, and the live Render service keeps whatever is set in its dashboard until someone changes it. Before changing production:
 
 1. Sign in on the live app as a SUPER_ADMIN, open DevTools → Console, and run
    `fetch('/api/v1/platform/debug/client-ip', { headers: { Authorization: 'Bearer ' + <access token> } }).then(r => r.json()).then(console.log)`
@@ -52,3 +52,22 @@ Related existing suites re-run and passing: students-phase2, p0-security, uat-tr
 - S3 message is server English (as the other site account errors are).
 - S7: tokens minted before session ids existed sign out the current device too (at its next refresh, ≤15 min).
 - S9 (access tokens not checked against revoked sessions for up to 15 min) is unchanged, so revoked sessions in S1/S7 stop at the next refresh, not instantly.
+
+## Follow-up (sec-fixes-2)
+
+Reviewer findings on the merged sec-fixes, fixed test-first in `backend/tests/sec-fixes-2.test.ts`.
+
+| # | Fix | Files |
+|---|---|---|
+| 1 | **S3 the other way round.** Someone could self-register `victim@x.com` first; when an admin later granted that email a course, the squatter's record got the access, and the squatter's 30-day customer token outlived a password reset. Now `SiteCustomer` has `emailVerifiedAt`, `tokenVersion` (and `setPasswordSentAt`, see 5). The customer JWT carries `ver`; `currentCustomer` / `optionalCustomerId` refuse a token whose `ver` ≠ the row's `tokenVersion` (tokens without `ver` count as 0, so existing sessions keep working). Completing a set/reset-password link sets `emailVerifiedAt` and bumps `tokenVersion`. `grantEnrollment` on an existing **unverified** record reclaims it: password replaced by the unclaimed placeholder, `tokenVersion` bumped (squatter signed out), then enrolled and a set-password link mailed. A brand-new granted learner now also gets the set-password link (closes the old "course email has no set-password link" limit). Verified customers are untouched. | `sites/sites.customer.auth.ts` (`verifyCustomerTokenClaims`, `ver`), `sites/sites.commerce.service.ts`, `sites/sites.lms.service.ts`, `prisma/schema.prisma`, migration `20261223160000_site_customer_verify` |
+| 2 | `render.yaml` `TRUST_PROXY` back to `"true"` with a note to set the measured hop count. The numeric parsing (`config/trustProxy.ts`) stays. | `render.yaml` |
+| 3 | Audit log, session device records and data-export download logs use `req.ip` (honours `TRUST_PROXY`) via `utils/clientIp.ts` `requestIp(req)` instead of the client-forgeable left-most `X-Forwarded-For`. The SUPER_ADMIN debug endpoint still reads the header on purpose. | `utils/clientIp.ts`, `middleware/audit.middleware.ts`, `auth/sessions.service.ts`, `data-export/dataExport.controller.ts` |
+| 4 | S7: own password change keeps **every** refresh token of the current session's family (`familyId` of the token named by the access token's `sessionId`), so an access token minted before the last refresh rotation no longer signs out the current device. | `users/user.service.ts` |
+| 5 | Register-on-existing-email sends the set-password mail at most once per customer per 5 minutes (atomic conditional update on `SiteCustomer.setPasswordSentAt`; the 409 answer is unchanged). | `sites/sites.commerce.service.ts` |
+
+Migration `20261223160000_site_customer_verify` is additive (3 columns) and then marks every existing customer whose password is real (not the `unclaimed:` placeholder) as verified (`emailVerifiedAt = createdAt`), so current learners are not reclaimed by a later grant.
+
+Known limits:
+- Rows a squatter claimed through register **before** sec-fixes S3 shipped have a real password, so the migration marks them verified too; they are not detectable from the data.
+- A self-registered customer who never used a reset link stays unverified; if an admin then grants them a course they are signed out and must set a password from the emailed link (by design: that is the proof of inbox).
+- `forgot password` mails are not rate-limited by this change (only the register path); the route's IP limiter still applies.

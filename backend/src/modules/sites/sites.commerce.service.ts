@@ -56,7 +56,7 @@ import {
   hashPassword,
   signCustomerToken,
   unclaimedPasswordHash,
-  verifyCustomerToken,
+  verifyCustomerTokenClaims,
   verifyPassword,
 } from './sites.customer.auth';
 import { getSslCommerzConfig, isDemoPaymentsAllowed, isGatewayLive } from '../fees/gateways/config';
@@ -567,6 +567,9 @@ export function sendSiteCustomerMail(
 export const EXISTING_ACCOUNT_MESSAGE =
   'An account with this email already exists. Log in, or use "Forgot password". We have emailed this address a link to set a password.';
 
+/** sec-fixes-2: register-on-existing-email sends the set-password link at most this often. */
+const REGISTER_LINK_COOLDOWN_MS = 5 * 60 * 1000;
+
 export async function registerCustomer(siteId: string, data: RegisterCustomerDtoType) {
   const { site } = await visibleSite(siteId, null);
   const existing = await prisma.siteCustomer.findUnique({ where: { siteId_email: { siteId: site.id, email: data.email } } });
@@ -575,7 +578,20 @@ export async function registerCustomer(siteId: string, data: RegisterCustomerDto
     // created unclaimed when granting course access. Proving the address is
     // the only way in: the set-password link goes to the mailbox, not to the
     // visitor. The same link goes to claimed accounts so both look alike.
-    await sendSetPasswordLink(site, existing);
+    // sec-fixes-2: at most one such mail per customer per 5 minutes, so the
+    // register form can't be used to flood someone's inbox. The claim is an
+    // atomic conditional update — two racing requests can't both send.
+    const cutoff = new Date(Date.now() - REGISTER_LINK_COOLDOWN_MS);
+    const claimed = await prisma.siteCustomer.updateMany({
+      where: {
+        id: existing.id,
+        siteId: site.id,
+        institutionId: site.institutionId,
+        OR: [{ setPasswordSentAt: null }, { setPasswordSentAt: { lt: cutoff } }],
+      },
+      data: { setPasswordSentAt: new Date() },
+    });
+    if (claimed.count === 1) await sendSetPasswordLink(site, existing);
     throw new ConflictError(EXISTING_ACCOUNT_MESSAGE);
   }
   const passwordHash = await hashPassword(data.password);
@@ -590,7 +606,7 @@ export async function registerCustomer(siteId: string, data: RegisterCustomerDto
       lastLoginAt: new Date(),
     },
   });
-  const token = signCustomerToken(customer.id, site.id);
+  const token = signCustomerToken(customer.id, site.id, undefined, customer.tokenVersion);
 
   const url = await siteUrl(site);
   sendSiteCustomerMail(site.institutionId, (branding) => {
@@ -661,8 +677,8 @@ export async function forgotPassword(siteId: string, email: string): Promise<{ r
   return { requested: true };
 }
 
-/** Emails a single-use, 1-hour set/reset-password link to the customer's own address. */
-async function sendSetPasswordLink(
+/** Emails a single-use, 1-hour set/reset-password link to the customer's own address. Exported for sites.lms.service.ts (grant). */
+export async function sendSetPasswordLink(
   site: { id: string; subdomain: string; institutionId: string },
   customer: { id: string; name: string; email: string },
 ): Promise<void> {
@@ -705,7 +721,12 @@ export async function resetPassword(siteId: string, token: string, newPassword: 
   if (!customer) throw new BadRequestError('This reset link is invalid or has expired');
 
   const passwordHash = await hashPassword(newPassword);
-  await prisma.siteCustomer.update({ where: { id: customer.id }, data: { passwordHash } });
+  // sec-fixes-2: using the link proves the inbox → the email is verified; the
+  // version bump signs out every token issued before (incl. an attacker's).
+  await prisma.siteCustomer.update({
+    where: { id: customer.id },
+    data: { passwordHash, tokenVersion: { increment: 1 }, emailVerifiedAt: customer.emailVerifiedAt ?? new Date() },
+  });
   return { reset: true };
 }
 
@@ -718,27 +739,29 @@ export async function loginCustomer(siteId: string, data: LoginCustomerDtoType) 
     throw new UnauthorizedError(INVALID_LOGIN);
   }
   await prisma.siteCustomer.update({ where: { id: customer.id }, data: { lastLoginAt: new Date() } });
-  const token = signCustomerToken(customer.id, site.id);
+  const token = signCustomerToken(customer.id, site.id, undefined, customer.tokenVersion);
   return { token, customer: toPublicCustomer(customer) };
 }
 
 /** Verified customer (throws 401), scoped to this exact site. Exported for sites.lms.service.ts. */
 export async function currentCustomer(siteId: string, authHeader: string | undefined) {
   const token = bearerToken(authHeader);
-  const customerId = token ? verifyCustomerToken(token, siteId) : null;
-  if (!customerId) throw new UnauthorizedError('Sign in to continue');
-  const customer = await prisma.siteCustomer.findFirst({ where: { id: customerId, siteId } });
-  if (!customer) throw new UnauthorizedError('Sign in to continue');
+  const claims = token ? verifyCustomerTokenClaims(token, siteId) : null;
+  if (!claims) throw new UnauthorizedError('Sign in to continue');
+  const customer = await prisma.siteCustomer.findFirst({ where: { id: claims.customerId, siteId } });
+  // sec-fixes-2: a token from before a password reset / reclaim is dead.
+  if (!customer || customer.tokenVersion !== claims.tokenVersion) throw new UnauthorizedError('Sign in to continue');
   return customer;
 }
 
 /** Same as currentCustomer, but null instead of throwing — used where a Bearer token is optional. */
 export async function optionalCustomerId(siteId: string, authHeader: string | undefined): Promise<string | null> {
   const token = bearerToken(authHeader);
-  const customerId = token ? verifyCustomerToken(token, siteId) : null;
-  if (!customerId) return null;
-  const found = await prisma.siteCustomer.findFirst({ where: { id: customerId, siteId }, select: { id: true } });
-  return found?.id ?? null;
+  const claims = token ? verifyCustomerTokenClaims(token, siteId) : null;
+  if (!claims) return null;
+  const found = await prisma.siteCustomer.findFirst({ where: { id: claims.customerId, siteId }, select: { id: true, tokenVersion: true } });
+  if (!found || found.tokenVersion !== claims.tokenVersion) return null;
+  return found.id;
 }
 
 export async function accountMe(siteId: string, authHeader: string | undefined) {

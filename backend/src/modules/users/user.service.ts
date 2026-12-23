@@ -368,8 +368,26 @@ export class UserService {
         data: { passwordHash },
       });
       if (updated.count !== 1) throw new NotFoundError('User not found');
+      // sec-fixes-2: the access token may name an older token of this login
+      // (it was minted before the latest refresh rotation), so keep every
+      // token of the current session's family, not only that one id.
+      // (Ids are listed explicitly: NOT(familyId = x) is NULL in SQL for rows
+      // without a familyId, which would wrongly skip them.)
+      let keepIds: string[] = [];
+      if (currentSessionId) {
+        const current = await tx.refreshToken.findFirst({
+          where: { id: currentSessionId, userId },
+          select: { id: true, familyId: true },
+        });
+        const family = current ? (current.familyId ?? current.id) : currentSessionId;
+        const members = await tx.refreshToken.findMany({
+          where: { userId, OR: [{ id: family }, { familyId: family }] },
+          select: { id: true },
+        });
+        keepIds = [currentSessionId, ...members.map((m) => m.id)];
+      }
       await tx.refreshToken.updateMany({
-        where: { userId, isRevoked: false, ...(currentSessionId ? { id: { not: currentSessionId } } : {}) },
+        where: { userId, isRevoked: false, ...(keepIds.length ? { id: { notIn: keepIds } } : {}) },
         data: { isRevoked: true },
       });
     });

@@ -3623,10 +3623,20 @@ model SiteCustomer {
   name          String
   phone         String?
   // Set to an unguessable random hash when an admin grants access before the
-  // learner has registered; register() then sets the real password and
-  // "claims" the account (sites.customer.auth.ts).
+  // learner has registered; the learner claims it only through the emailed
+  // set-password link (sec-fixes S3, sites.customer.auth.ts).
   passwordHash  String
   lastLoginAt   DateTime?
+  // sec-fixes-2: set when the customer completes a set/reset-password link
+  // (proof they own the inbox). An admin grant on an unverified record
+  // reclaims it (password cleared, sessions killed, link mailed).
+  emailVerifiedAt DateTime?
+  // sec-fixes-2: carried in the customer JWT as `ver`; bumping it signs every
+  // existing token out (password reset, reclaim on grant).
+  tokenVersion  Int              @default(0)
+  // sec-fixes-2: last set-password link sent from register-on-existing-email
+  // (one per 5 minutes).
+  setPasswordSentAt DateTime?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   orders        SiteOrder[]

@@ -9,6 +9,7 @@ import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/prisma';
 import { logger } from '../utils/logger';
 import { redactSensitive } from '../utils/redact';
+import { requestIp } from '../utils/clientIp';
 
 const AUDITABLE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -48,14 +49,11 @@ function extractResourceId(path: string): string | undefined {
 }
 
 /**
- * Gets the real client IP, accounting for proxies.
+ * The client IP from req.ip (honours TRUST_PROXY) — never the raw
+ * X-Forwarded-For header, which a client can forge (sec-fixes-2).
  */
-function getClientIp(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string') {
-    return forwarded.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress ?? 'unknown';
+export function getClientIp(req: Request): string {
+  return requestIp(req) ?? 'unknown';
 }
 
 /**
