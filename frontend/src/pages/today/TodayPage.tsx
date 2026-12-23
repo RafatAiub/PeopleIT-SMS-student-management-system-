@@ -3,6 +3,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useLocaleStore, useT } from '@/i18n';
 import { AdmissionsCard, AiRiskCard, ApprovalsCard, AttendanceCard, MoneyCard, TrxCard, useCanReviewTrx, useReach } from './TodayCards';
 import { hourIn, longDate, periodForHour } from './today.logic';
+import { FeeRecoveryTodayCard } from './FeeRecoveryTodayCard';
 
 // =============================================================================
 // Principal "Today" screen — what needs doing today, with a one-tap action each.
@@ -39,6 +40,7 @@ const TodayPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
         {reach('/fees/dues') && <MoneyCard />}
+        {reach('/ai/fee-recovery') && <FeeRecoveryTodayCard />}
         {canReviewTrx && <TrxCard />}
         {reach('/attendance/report') && <AttendanceCard />}
         {reach('/admissions/enquiries') && <AdmissionsCard />}

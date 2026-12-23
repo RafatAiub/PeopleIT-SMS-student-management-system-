@@ -109,6 +109,7 @@ const AiHub = lazyWithRetry(() => import('./pages/ai/AiHub'));
 const AiDrafts = lazyWithRetry(() => import('./pages/ai/AiDrafts'));
 const KnowledgeBase = lazyWithRetry(() => import('./pages/ai/KnowledgeBase'));
 const AiSettingsPage = lazyWithRetry(() => import('./pages/ai/AiSettingsPage')); // Track H
+const FeeRecoveryPage = lazyWithRetry(() => import('./pages/ai/FeeRecoveryPage')); // ai-fee-recovery
 const AiUsagePage = lazyWithRetry(() => import('./pages/ai/AiUsagePage')); // Track H
 const GuardianChat = lazyWithRetry(() => import('./pages/ai/GuardianChat'));
 const AdmissionAssistant = lazyWithRetry(() => import('./pages/ai/AdmissionAssistant'));
@@ -1455,6 +1456,15 @@ const App = () => {
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER']}>
             <DashboardLayout>
               <AiDrafts />
+            </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* ai-fee-recovery: one SMS per family with overdue fees, staff approve and send */}
+        <Route path="/ai/fee-recovery" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT']}>
+            <DashboardLayout>
+              <FeeRecoveryPage />
             </DashboardLayout>
           </ProtectedRoute>
         } />

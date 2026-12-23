@@ -339,6 +339,7 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/ai', label: 'AI Assistant', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT'] },
       { to: '/ai-insights', label: 'AI Insights', roles: ['ADMIN', 'TEACHER'] },
       { to: '/ai/review', label: 'AI Review Queue', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/ai/fee-recovery', label: 'Fee recovery', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
       { to: '/ai/knowledge', label: 'Knowledge Base', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/ai/settings', label: 'AI Settings', roles: ['SUPER_ADMIN', 'ADMIN'] },
       { to: '/ai/usage', label: 'AI Usage', roles: ['SUPER_ADMIN', 'ADMIN'] },
