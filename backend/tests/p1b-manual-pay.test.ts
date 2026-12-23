@@ -160,7 +160,8 @@ describe('P1b integration', () => {
 
   it('submit validation: TrxID format, provider, amount, time, sender', async () => {
     expect((await submit(invoiceBody(invA, 3000, { trxId: 'ABC' }))).status).toBe(422);
-    expect((await submit(invoiceBody(invA, 3000, { trxId: 'ABCDEFGHIJ' }))).status).toBe(400); // no digit
+    // trx-receipt: an odd shape (e.g. no digit) is now a warning (tests/trx-receipt.test.ts); junk is still refused.
+    expect((await submit(invoiceBody(invA, 3000, { trxId: 'ABC#DEF$12' }))).status).toBe(400);
     expect((await submit(invoiceBody(invA, 3000, { provider: 'NAGAD', trxId: '123' }))).status).toBe(422);
     expect((await submit(invoiceBody(invA, 3000, { provider: 'ROCKET', trxId: '1234567890' }))).status).toBe(400); // no Rocket number set
     expect((await submit(invoiceBody(invA, 3000.5))).status).toBe(400); // above the due

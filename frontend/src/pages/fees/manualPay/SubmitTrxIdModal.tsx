@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Copy } from 'lucide-react';
+import { AlertTriangle, Copy, Paperclip, X } from 'lucide-react';
 import { Alert, Button, Input, Modal, Select, Textarea } from '../../../components/ui';
 import { formatCurrency, useT } from '../../../i18n';
-import { BD_MOBILE, dhakaNow, manualApiError, normalizeTrx, trxLooksValid } from '../../../components/billing/manualPay.logic';
+import { BD_MOBILE, dhakaNow, manualApiError } from '../../../components/billing/manualPay.logic';
+import { useFileUpload } from '../../../hooks/useFileUpload';
+import { checkTrxId, isPlausibleTrxId, receiptFileProblem, RECEIPT_ACCEPT, TRX_EXPECTED } from './trxFormat';
 import type { InvoiceListItem } from '../types';
 import {
   FEE_MANUAL_MINE_KEY,
@@ -15,8 +17,6 @@ import {
   type FeeManualSettings,
   type ManualProvider,
 } from './feeManualPay.api';
-
-const TRX_HINT: Record<ManualProvider, string> = { BKASH: '10 letters/digits', NAGAD: '8–10 letters/digits', ROCKET: '8–12 digits' };
 
 interface Props {
   invoice: InvoiceListItem | null;
@@ -43,12 +43,17 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
   const [note, setNote] = useState('');
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [receipt, setReceipt] = useState<{ id: string; name: string } | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploader = useFileUpload({ purpose: 'fee_receipt' });
+  const uploading = uploader.status === 'uploading';
 
   const receiver = numbers.find((n) => n.provider === provider)?.number ?? '';
   const amountNum = Number(amount);
   const errors = {
     sender: !BD_MOBILE.test(sender.trim()) ? t('Enter the number you paid from (01XXXXXXXXX)') : undefined,
-    trx: !trxLooksValid(provider, trx) ? t('This does not look like a TrxID ({hint})', { hint: t(TRX_HINT[provider]) }) : undefined,
+    trx: !isPlausibleTrxId(trx) ? t('Enter the TrxID from the payment SMS (letters and numbers only)') : undefined,
     amount: !(amountNum > 0)
       ? t('Enter the amount you sent')
       : amountNum > due + 0.001
@@ -57,6 +62,31 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
     paidAt: !paidAt ? t('Enter when you paid (date and time)') : undefined,
   };
   const valid = !Object.values(errors).some(Boolean);
+  // trx-receipt: an unusual shape is only a warning; the parent can still submit.
+  const trxCheck = checkTrxId(provider, trx);
+  const trxWarning =
+    trx.trim() && !errors.trx && !trxCheck.ok
+      ? t("This doesn't look like a {provider} TrxID ({expected}). Check the SMS from {provider}.", {
+          provider: PROVIDER_LABEL[provider],
+          expected: t(TRX_EXPECTED[provider]),
+        })
+      : undefined;
+
+  const pickReceipt = async (file: File | undefined) => {
+    if (!file) return;
+    setReceiptError(null);
+    const problem = receiptFileProblem(file);
+    if (problem) {
+      setReceiptError(problem === 'type' ? t('Attach a photo or a PDF') : t('The file is larger than 5 MB'));
+      return;
+    }
+    try {
+      const dto = await uploader.upload(file);
+      setReceipt({ id: dto.id, name: file.name });
+    } catch (err) {
+      setReceiptError((err as Error).message || t('Could not upload the screenshot'));
+    }
+  };
 
   const copy = async (text: string) => {
     try {
@@ -69,17 +99,18 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
 
   const submit = async () => {
     setTouched(true);
-    if (!valid) return;
+    if (!valid || uploading) return;
     setSaving(true);
     try {
       await feeManualPayApi.submit({
         invoiceId: invoice.id,
         provider,
         senderNumber: sender.trim(),
-        trxId: normalizeTrx(trx),
+        trxId: trxCheck.normalized,
         amount: amountNum,
         paidAt: dhakaLocalToIso(paidAt),
         note: note.trim() || undefined,
+        screenshotFileId: receipt?.id,
       });
       toast.success(t('Submitted. The school will check your payment soon.'));
       qc.invalidateQueries({ queryKey: [FEE_MANUAL_MINE_KEY] });
@@ -100,7 +131,7 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>
-          <Button onClick={submit} isLoading={saving}>{t('Submit for verification')}</Button>
+          <Button onClick={submit} isLoading={saving} disabled={uploading}>{t('Submit for verification')}</Button>
         </>
       }
     >
@@ -146,6 +177,14 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
           value={trx}
           onChange={(e) => setTrx(e.target.value)}
           error={touched ? errors.trx : undefined}
+          helperText={
+            trxWarning ? (
+              <span className="flex items-start gap-1.5 text-amber-800 dark:text-amber-300">
+                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+                {trxWarning}
+              </span>
+            ) : undefined
+          }
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
@@ -170,6 +209,44 @@ const Form: React.FC<{ invoice: InvoiceListItem; settings: FeeManualSettings; on
           />
         </div>
         {amountNum > 0 && amountNum < due && <Alert tone="warning">{t('You are paying less than the due. The rest stays unpaid.')}</Alert>}
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{t('Payment screenshot (optional)')}</p>
+          <input
+            ref={fileInput}
+            type="file"
+            accept={RECEIPT_ACCEPT}
+            className="sr-only"
+            aria-label={t('Attach payment screenshot')}
+            onChange={(e) => {
+              void pickReceipt(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          {receipt ? (
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2 text-sm">
+              <Paperclip className="w-4 h-4 text-slate-500" aria-hidden="true" />
+              <span className="flex-1 min-w-0 truncate text-slate-800 dark:text-slate-200">{receipt.name}</span>
+              <Button size="sm" variant="ghost" leftIcon={<X className="w-3.5 h-3.5" />} onClick={() => setReceipt(null)}>
+                {t('Remove')}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              size="sm"
+              variant="secondary"
+              leftIcon={<Paperclip className="w-3.5 h-3.5" />}
+              isLoading={uploading}
+              onClick={() => fileInput.current?.click()}
+            >
+              {uploading ? t('Uploading… {pct}%', { pct: uploader.progress }) : t('Attach payment screenshot')}
+            </Button>
+          )}
+          {receiptError ? (
+            <p className="field-error">{receiptError}</p>
+          ) : (
+            <p className="field-hint">{t('A photo or PDF of the payment message, up to 5 MB. It helps the school find your payment.')}</p>
+          )}
+        </div>
         <Textarea id="fee-trx-note" label={t('Note (optional)')} rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
     </Modal>

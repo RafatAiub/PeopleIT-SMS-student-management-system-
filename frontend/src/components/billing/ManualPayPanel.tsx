@@ -7,6 +7,7 @@ import { Alert, Badge, Button, Input, Skeleton, Textarea } from '@/components/ui
 import { PLATFORM_STATUS_KEY } from '@/hooks/usePlatformBilling';
 import { ENTITLEMENTS_KEY } from '@/components/saas/saas.api';
 import { BD_MOBILE, dhakaNow, MANUAL_PAY_KEY, manualApiError as apiError, manualStatusVariant, normalizeTrx, providerLabel, trxLooksValid } from './manualPay.logic';
+import { checkTrxId, isPlausibleTrxId, TRX_EXPECTED } from '../../pages/fees/manualPay/trxFormat';
 import { formatCurrency, formatDate, useLocaleStore, useT } from '@/i18n';
 
 // =============================================================================
@@ -71,7 +72,9 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
     if (isBank) {
       if (sender.trim().length < 2 || sender.trim().length > 80) e.sender = t("Enter the sender's name or account");
     } else if (!BD_MOBILE.test(sender.replace(/[\s-]/g, ''))) e.sender = t('Enter the number you paid from (01XXXXXXXXX)');
-    if (provider && !trxLooksValid(provider, trx)) e.trx = isBank ? t('Enter the bank reference (4–30 letters or digits)') : t('This does not look like a TrxID ({hint})', { hint: chosen?.trxHint ?? '' });
+    if (provider && isBank && !trxLooksValid(provider, trx)) e.trx = t('Enter the bank reference (4–30 letters or digits)');
+    // trx-receipt: a wallet TrxID outside the usual shape is only a warning (shown under the field).
+    if (provider && !isBank && !isPlausibleTrxId(trx)) e.trx = t('Enter the TrxID from the payment SMS (letters and numbers only)');
     if (!(amountNum > 0)) e.amount = t('Enter the amount you sent');
     else if (target.kind === 'SMS_PACK' && amountNum !== target.amount) e.amount = t('Send exactly {amount} for this pack', { amount: formatCurrency(target.amount) });
     else if (amountNum > target.amount) e.amount = t('Amount is more than the due of {amount}', { amount: formatCurrency(target.amount) });
@@ -80,6 +83,14 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
     setErrors(e);
     return Object.keys(e).length === 0;
   };
+
+  const walletTrxWarning =
+    provider && provider !== 'BANK' && trx.trim() && isPlausibleTrxId(trx) && !checkTrxId(provider, trx).ok
+      ? t("This doesn't look like a {provider} TrxID ({expected}). Check the SMS from {provider}.", {
+          provider: providerLabel(provider),
+          expected: t(TRX_EXPECTED[provider]),
+        })
+      : undefined;
 
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -213,6 +224,7 @@ export const ManualPayPanel: React.FC<{ target: ManualPayTarget; onDone?: () => 
             value={trx}
             onChange={(e) => setTrx(e.target.value.toUpperCase())}
             error={errors.trx}
+            helperText={walletTrxWarning ? <span className="text-amber-800 dark:text-amber-300">{walletTrxWarning}</span> : undefined}
             required
             className="font-mono"
           />

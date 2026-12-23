@@ -1,5 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Paperclip } from 'lucide-react';
 import { Badge, Card } from '../../../components/ui';
 import { formatCurrency, formatDate, useT } from '../../../i18n';
 import { manualStatusVariant } from '../../../components/billing/manualPay.logic';
@@ -28,7 +29,15 @@ export const MyTrxSubmissions: React.FC = () => {
                   {' · '}
                   {PROVIDER_LABEL[s.provider]} <span className="font-mono">{s.trxId}</span>
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">{t('Submitted {date}', { date: formatDate(s.createdAt, true) })}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {t('Submitted {date}', { date: formatDate(s.createdAt, true) })}
+                  {s.screenshot && (
+                    <span className="inline-flex items-center gap-1 ml-2">
+                      <Paperclip className="w-3 h-3" aria-hidden="true" />
+                      {t('Screenshot attached')}
+                    </span>
+                  )}
+                </p>
                 {s.status === 'REJECTED' && s.rejectReason && (
                   <p className="text-xs text-rose-700 dark:text-rose-300">{t('Reason: {reason}', { reason: s.rejectReason })}</p>
                 )}

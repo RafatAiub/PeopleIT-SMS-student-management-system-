@@ -318,6 +318,8 @@ export interface ManualSubmission {
   partial: boolean;
   paidAt: string;
   screenshotUrl: string | null;
+  /** trx-receipt: the TrxID did not match the provider's usual shape. */
+  formatWarning?: boolean;
   note: string | null;
   status: ManualPayStatus;
   rejectReason: string | null;

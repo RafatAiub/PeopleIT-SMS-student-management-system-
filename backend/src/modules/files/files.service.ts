@@ -25,6 +25,8 @@ import {
   MB,
   PENDING_TTL_MS,
   PURPOSE_RULES,
+  purposeAllowsType,
+  purposeMaxBytes,
   RESTRICTED_CATEGORIES,
   signRawToken,
   verifyRawToken,
@@ -191,8 +193,9 @@ export async function getUsage(institutionId: string) {
 // ── Upload ───────────────────────────────────────────────────────────────────
 
 export async function createUploadUrl(institutionId: string, actor: Actor, body: UploadUrlBody) {
-  const check = checkFile({ fileName: body.fileName, contentType: body.contentType, size: body.size }, maxFileBytes());
+  const check = checkFile({ fileName: body.fileName, contentType: body.contentType, size: body.size }, purposeMaxBytes(body.purpose, maxFileBytes()));
   if (!check.ok) throw new AppError(check.message, check.status);
+  if (!purposeAllowsType(body.purpose, check.contentType)) throw new AppError("This file type isn't allowed", 415);
 
   const purpose = body.purpose as FilePurpose;
   if (!canUpload(purpose, actor)) throw new PermissionDeniedError('files', purpose);
@@ -247,7 +250,7 @@ export async function createUploadUrl(institutionId: string, actor: Actor, body:
     uploadUrl: signed ? signed.url : `${FILES_BASE}/${row.id}/content`,
     headers: signed ? signed.headers : { 'Content-Type': check.contentType },
     expiresAt,
-    maxBytes: maxFileBytes(),
+    maxBytes: purposeMaxBytes(purpose, maxFileBytes()),
   };
 }
 
@@ -257,7 +260,7 @@ export async function receiveContent(institutionId: string, actor: Actor, id: st
   if (storage.supportsDirectUpload) throw new NotFoundError('File not found');
   const f = await findOwn(institutionId, id, { status: FileStatus.PENDING });
   if (f.uploadedById !== actor.userId) throw new NotFoundError('File not found');
-  const max = maxFileBytes();
+  const max = purposeMaxBytes(f.purpose, maxFileBytes());
   if (contentLength !== undefined && contentLength > max) throw new AppError(`File is larger than ${Math.round(max / MB)} MB`, 413);
   try {
     await storage.put(f.key, body, { contentType: f.contentType, maxBytes: max });
@@ -276,7 +279,7 @@ export async function completeUpload(institutionId: string, actor: Actor, id: st
   const storage = getStorage();
   const head = await storage.head(f.key);
   if (!head) throw new BadRequestError('The upload did not arrive. Please try again.');
-  const max = maxFileBytes();
+  const max = purposeMaxBytes(f.purpose, maxFileBytes());
   const reject = async (status: number, message: string) => {
     await storage.delete(f.key).catch(() => undefined);
     await prisma.fileObject.delete({ where: { id: f.id } }).catch(() => undefined);

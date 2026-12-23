@@ -17,6 +17,8 @@ import {
   type FeeManualSettings,
   type FeeSubmission,
 } from './feeManualPay.api';
+import { ReceiptThumb } from './ReceiptThumb';
+import { CheckTrxChip } from './CheckTrxChip';
 
 const STATUS_TEXT = { PENDING: 'Waiting for verification', APPROVED: 'Approved', REJECTED: 'Rejected' } as const;
 
@@ -112,12 +114,18 @@ export const TrxApprovalsTab: React.FC<{ canReview: boolean; canConfigure: boole
                         <div>
                           <dt className="text-slate-500 dark:text-slate-400">{t('TrxID')}</dt>
                           <dd className="font-mono font-semibold text-slate-900 dark:text-white break-all">{r.trxId}</dd>
+                          {r.formatWarning && <CheckTrxChip provider={r.provider} className="mt-1" />}
                         </div>
                         <div>
                           <dt className="text-slate-500 dark:text-slate-400">{t('Paid at')}</dt>
                           <dd className="text-slate-800 dark:text-slate-200">{formatDate(r.paidAt, true)}</dd>
                         </div>
                       </dl>
+                      {r.screenshot && (
+                        <div className="pt-1">
+                          <ReceiptThumb shot={r.screenshot} label={`${name} · ${t('Invoice')} ${r.invoice.invoiceNo} · ${r.trxId}`} />
+                        </div>
+                      )}
                       {r.note && <p className="text-xs text-slate-600 dark:text-slate-400">“{r.note}”</p>}
                       {mismatch && (
                         <p className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300">
@@ -194,6 +202,10 @@ const ApproveModal: React.FC<{ row: FeeSubmission; onClose: () => void; onDone: 
         <p className="text-sm text-slate-700 dark:text-slate-300">
           {t('Parent says they sent {amount} from {sender}.', { amount: formatCurrency(row.amount), sender: row.senderNumber })}
         </p>
+        {row.formatWarning && (
+          <Alert tone="warning">{t("This TrxID doesn't look like a usual {provider} TrxID. Check it carefully in the statement.", { provider: PROVIDER_LABEL[row.provider] })}</Alert>
+        )}
+        {row.screenshot && <ReceiptThumb shot={row.screenshot} label={`${t('Invoice')} ${row.invoice.invoiceNo} · ${row.trxId}`} />}
         {row.amount > row.invoice.dueAmount && (
           <Alert tone="warning">{t('More than the current due ({due}). Only the due is credited; the extra is flagged for refund.', { due: formatCurrency(row.invoice.dueAmount) })}</Alert>
         )}

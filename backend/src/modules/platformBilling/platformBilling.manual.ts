@@ -17,6 +17,7 @@ import { afterSettlement } from './platformBilling.service';
 import { downgradeIfStillUnpaid, restoreAfterPayment } from './selfServe.service';
 import { sendPaymentReceipt, resolveBillingContacts } from './platformBilling.reminders';
 import { actorName, isUniqueViolation, writeAudit } from './platformBilling.shared';
+import { checkTrxId, isPlausibleTrxId } from '../fees/manual/trxFormat';
 import {
   amountProblem,
   availableProviders,
@@ -174,6 +175,7 @@ function view(s: SubmissionWithSchool) {
     partial: s.kind === 'INVOICE' && amount < expected,
     paidAt: s.paidAt,
     screenshotUrl: s.screenshotUrl,
+    formatWarning: s.formatWarning,
     note: s.note,
     status: s.status,
     rejectReason: s.rejectReason,
@@ -247,7 +249,15 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
     throw new BadRequestError(`${PROVIDER_LABEL[provider]} manual payment is not available. Please contact PeopleNIT`);
   }
   const trxId = normalizeTrxId(dto.trxId);
-  if (!isValidTrxId(provider, trxId)) throw new BadRequestError(`This does not look like a ${PROVIDER_LABEL[provider]} TrxID (${TRX_HINT[provider]})`);
+  // trx-receipt: a wallet TrxID outside the usual shape is a warning for the reviewer, not a block.
+  // Bank references keep their own check.
+  let formatWarning = false;
+  if (provider === 'BANK') {
+    if (!isValidTrxId(provider, trxId)) throw new BadRequestError(`This does not look like a ${PROVIDER_LABEL[provider]} TrxID (${TRX_HINT[provider]})`);
+  } else {
+    if (!isPlausibleTrxId(trxId)) throw new BadRequestError('Enter the TrxID from the payment SMS (letters and numbers only)');
+    formatWarning = !checkTrxId(provider, trxId).ok;
+  }
   let sender: string | null;
   if (provider === 'BANK') {
     const problem = bankSenderProblem(dto.senderNumber);
@@ -314,6 +324,7 @@ export async function submit(institutionId: string, userId: string, dto: ManualP
         expectedAmount: MONEY(target.expected),
         paidAt,
         screenshotUrl: dto.screenshotUrl ?? null,
+        formatWarning,
         note: dto.note ?? null,
         submittedById: userId,
       },
