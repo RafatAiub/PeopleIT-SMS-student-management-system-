@@ -55,6 +55,7 @@ export const FEATURE_CATALOG = {
   data_tools: 'List tools: filters, saved views, bulk edit & import',
   coaching: 'Coaching mode (batches, course fees, tutor pay)',
   push_notifications: 'Push notifications (app and browser)',
+  class_discussions: 'Class discussions',
   // Pricing and plans (2026-12-19): the free plan switches these core parts off.
   fees: 'Fees & billing',
   exams: 'Exams & results',

@@ -21,6 +21,7 @@ import { donationsRouter } from '../src/modules/donations/donations.routes';
 import { hifzRouter } from '../src/modules/hifz/hifz.routes';
 import { coachingRouter } from '../src/modules/coaching/coaching.routes';
 import { tutorPayoutsRouter } from '../src/modules/coaching/tutorPayouts.routes';
+import { classDiscussionsRouter } from '../src/modules/class-discussions/classDiscussions.routes';
 import { familiesRouter } from '../src/modules/families/families.routes';
 import { trashRouter } from '../src/modules/trash/trash.routes';
 import institutionRouter from '../src/modules/institution/institution.routes';
@@ -80,6 +81,7 @@ const ROUTERS: [string, Router][] = [
   ['hifz', hifzRouter],
   ['coaching', coachingRouter],
   ['tutor-payouts', tutorPayoutsRouter],
+  ['class-discussions', classDiscussionsRouter],
   ['families', familiesRouter],
   ['trash', trashRouter],
   ['institution', institutionRouter],

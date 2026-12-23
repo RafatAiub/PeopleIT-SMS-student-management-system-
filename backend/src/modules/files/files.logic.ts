@@ -160,7 +160,7 @@ export function keyBelongsTo(key: string, institutionId: string): boolean {
 export const FILE_PURPOSES = [
   'general', 'student_document', 'staff_document', 'avatar', 'logo', 'lecture', 'assignment', 'submission', 'notice', 'event',
   'website_media', 'website_download', 'course_lesson', 'ledger_attachment', 'support', 'message', 'hifz', 'import',
-  'fee_receipt',
+  'fee_receipt', 'class_post',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
@@ -249,6 +249,14 @@ export const PURPOSE_RULES: Record<FilePurpose, PurposeRule> = {
     studentAndGuardians: true,
     kinds: ['image', 'pdf'],
     maxMb: 5,
+  },
+  // class-discussions: a post's attachment. Before it joins a post only the uploader (and admins) can open it;
+  // once attached (entityType 'class_post', entityId = post id) files.service asks the class feed who may read it.
+  class_post: {
+    visibility: 'PRIVATE', audience: 'restricted',
+    uploadRoles: ['TEACHER'], uploadRight: { feature: 'classDiscussions', action: 'create' },
+    viewRoles: [],
+    maxMb: 10,
   },
 };
 

@@ -25,7 +25,7 @@ import { createTestInstitution, cleanupInstitution, disconnectFixtures, prisma, 
 
 describe('module registry (pure)', () => {
   it('has the brief’s keys and defaults: Islamic off, optional on', () => {
-    expect(MODULE_KEYS).toEqual(['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'coaching', 'admit_cards', 'push_notifications']);
+    expect(MODULE_KEYS).toEqual(['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'coaching', 'admit_cards', 'push_notifications', 'class_discussions']);
     for (const m of MODULE_REGISTRY) {
       // Coaching mode is optional but starts off (schools don't need batches; the coaching quick start switches it on).
       // Tutor payouts also starts off (spec 2026-12-23; it needs coaching).

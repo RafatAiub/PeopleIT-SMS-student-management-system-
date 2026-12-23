@@ -2,6 +2,7 @@ import type { Readable } from 'stream';
 import crypto from 'crypto';
 import { FileStatus, FileVisibility, Prisma, type FileObject } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { canOpenClassPostFile } from '../class-discussions/classDiscussions.access';
 import { env } from '../../config/env';
 import { logger } from '../../utils/logger';
 import { AppError, BadRequestError, NotFoundError, PermissionDeniedError, ValidationError } from '../../utils/AppError';
@@ -126,7 +127,12 @@ async function relationTo(file: Pick<FileObject, 'institutionId' | 'entityType' 
 export async function canActorOpen(file: FileObject, actor: Actor, institutionId: string): Promise<boolean> {
   if (file.institutionId !== institutionId || !keyBelongsTo(file.key, institutionId)) return false;
   if (file.visibility === FileVisibility.PUBLIC) return true;
-  return canOpenPrivate(file, actor, await relationTo(file, actor));
+  if (canOpenPrivate(file, actor, await relationTo(file, actor))) return true;
+  // class-discussions: an attachment opens for whoever can read its post.
+  if (file.purpose === 'class_post' && file.entityType === 'class_post' && file.entityId) {
+    return canOpenClassPostFile(institutionId, { userId: actor.userId, role: actor.role }, file.entityId);
+  }
+  return false;
 }
 
 /** The attached record must exist in this school (students and staff are checked). */

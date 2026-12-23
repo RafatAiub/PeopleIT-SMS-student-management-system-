@@ -59,6 +59,8 @@ export const NOTIFICATION_TYPES = [
   'FEE_TRX_REJECTED',
   // B014/B107: a direct message arrived (in-app bell only)
   'MESSAGE_RECEIVED',
+  // class-discussions: a teacher posted in the student's class feed
+  'CLASS_POST',
 ] as const;
 
 // Subset that concerns platform subscription billing — used by the frontend

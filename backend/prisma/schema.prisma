@@ -6722,3 +6722,53 @@ model TutorPayout {
   @@unique([institutionId, tutorUserId, month])
   @@index([institutionId, month])
 }
+
+// ── class-discussions ──
+// Module `class_discussions` (default ON), T6 key `classDiscussions`.
+// A feed per class: the class's teachers (section class teacher or a
+// timetable slot in the class) and admins post to the whole class or one
+// section; students of the class (and parents through the student login, or
+// guardians with their own login) read and comment. Teachers/admins pin,
+// turn comments off, hide comments; anyone who reads can report a comment.
+// Like the coaching section, no relations to existing models: classId,
+// sectionId and user ids are tenant-checked in the service. Attachments are
+// T16 files (purpose `class_post`, entityType `class_post`, entityId = post id).
+// See docs/features/class-discussions.md.
+model ClassPost {
+  id                String             @id @default(cuid())
+  institutionId     String
+  classId           String
+  /// null = the whole class; otherwise only that section's students see it.
+  sectionId         String?
+  authorUserId      String
+  body              String             @db.Text
+  attachmentFileIds String[]           @default([])
+  pinned            Boolean            @default(false)
+  commentsOff       Boolean            @default(false)
+  editedAt          DateTime?
+  deletedAt         DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  comments          ClassPostComment[]
+
+  @@index([institutionId, classId, createdAt])
+  @@index([institutionId, authorUserId, createdAt])
+}
+
+model ClassPostComment {
+  id               String    @id @default(cuid())
+  institutionId    String
+  postId           String
+  post             ClassPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorUserId     String
+  body             String    @db.Text
+  hidden           Boolean   @default(false)
+  hiddenById       String?
+  reportedAt       DateTime?
+  reportedByUserId String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([institutionId, postId, createdAt])
+  @@index([institutionId, authorUserId, createdAt])
+}
