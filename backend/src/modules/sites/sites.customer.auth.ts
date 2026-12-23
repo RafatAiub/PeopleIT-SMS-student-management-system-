@@ -6,7 +6,8 @@
 //     directly) always rejects a customer token — the signature won't match.
 //   - a customer token can never be handed to a staff-only endpoint.
 // The token also carries `sid` (siteId) and `aud: 'site-customer'`, so a token
-// issued for site X is refused when presented to site Y.
+// issued for site X is refused when presented to site Y, and `ver` (the
+// customer's tokenVersion): bumping the column revokes every older token.
 // =============================================================================
 
 import bcrypt from 'bcryptjs';
@@ -26,28 +27,60 @@ export interface CustomerTokenPayload {
   sub: string; // SiteCustomer id
   sid: string; // Site id
   aud: typeof AUDIENCE;
+  // sec-fixes-2: SiteCustomer.tokenVersion at signing time. Absent on tokens
+  // minted before this field existed — read as 0.
+  ver?: number;
   iat?: number;
   exp?: number;
 }
 
-export function signCustomerToken(customerId: string, siteId: string, secret: string = deriveCustomerSecret()): string {
-  return jwt.sign({ sub: customerId, sid: siteId }, secret, {
+export function signCustomerToken(
+  customerId: string,
+  siteId: string,
+  secret: string = deriveCustomerSecret(),
+  tokenVersion = 0,
+): string {
+  return jwt.sign({ sub: customerId, sid: siteId, ver: tokenVersion }, secret, {
     algorithm: 'HS256',
     audience: AUDIENCE,
     expiresIn: CUSTOMER_TOKEN_TTL_SECONDS,
   });
 }
 
-/** Verified customer id, or null (expired/invalid/wrong site/wrong audience). Never throws. */
-export function verifyCustomerToken(token: string | undefined | null, siteId: string, secret: string = deriveCustomerSecret()): string | null {
+/** Verified claims (customer id + token version), or null. Never throws. */
+export function verifyCustomerTokenClaims(
+  token: string | undefined | null,
+  siteId: string,
+  secret: string = deriveCustomerSecret(),
+): { customerId: string; tokenVersion: number } | null {
   if (!token) return null;
   try {
     const decoded = jwt.verify(token, secret, { audience: AUDIENCE }) as CustomerTokenPayload;
     if (decoded.sid !== siteId || typeof decoded.sub !== 'string') return null;
-    return decoded.sub;
+    const tokenVersion = decoded.ver === undefined ? 0 : decoded.ver;
+    if (!Number.isInteger(tokenVersion)) return null;
+    return { customerId: decoded.sub, tokenVersion };
   } catch {
     return null;
   }
+}
+
+/**
+ * Verified customer id, or null (expired/invalid/wrong site/wrong audience).
+ * With `expectedVersion` (the customer's current SiteCustomer.tokenVersion) a
+ * token signed for another version is refused too (sec-fixes-2: password
+ * reset / reclaim signs every old token out). Never throws.
+ */
+export function verifyCustomerToken(
+  token: string | undefined | null,
+  siteId: string,
+  secret: string = deriveCustomerSecret(),
+  expectedVersion?: number,
+): string | null {
+  const claims = verifyCustomerTokenClaims(token, siteId, secret);
+  if (!claims) return null;
+  if (expectedVersion !== undefined && claims.tokenVersion !== expectedVersion) return null;
+  return claims.customerId;
 }
 
 export function bearerToken(header: string | undefined): string | null {
@@ -64,7 +97,9 @@ const UNCLAIMED_PREFIX = 'unclaimed:';
 /**
  * An unusable hash — bcrypt.compare against it always fails. The learner
  * claims the account only through the emailed set-password link (forgot
- * password, or the link register() sends) — never by registering (sec-fixes S3).
+ * password, the link register() sends, or the link an admin grant sends) —
+ * never by registering (sec-fixes S3). A grant on an unverified record puts
+ * this hash back (sec-fixes-2).
  */
 export function unclaimedPasswordHash(): string {
   return `${UNCLAIMED_PREFIX}${crypto.randomBytes(24).toString('hex')}`;

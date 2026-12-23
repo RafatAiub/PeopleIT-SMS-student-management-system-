@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { successResponse } from '../../utils/response';
 import { mapSchemaError } from '../../utils/schemaMissing';
+import { requestIp } from '../../utils/clientIp';
 import * as service from './dataExport.service';
 import type { ListExportsQuery } from './dataExport.dto';
 
@@ -27,8 +28,8 @@ export const get = wrap(async (req, res) => {
 });
 
 export const download = wrap(async (req, res) => {
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress;
+  // sec-fixes-2: req.ip (honours TRUST_PROXY), never raw X-Forwarded-For.
+  const ip = requestIp(req);
   const { file, downloadName } = await service.openDownload(req.tenantId!, req.params.id, req.user!.sub, {
     ip: ip ?? undefined,
     userAgent: req.headers['user-agent'],

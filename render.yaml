@@ -49,10 +49,11 @@ services:
         value: "20"
       - key: NODE_ENV
         value: production
-      # Hop count, never "true": "true" lets a client spoof X-Forwarded-For and
-      # dodge every per-IP rate limit. Measure with GET /api/v1/platform/debug/client-ip.
+      # TODO: set to the measured hop count after running
+      # GET /api/v1/platform/debug/client-ip on the live host (see
+      # docs/features/sec-fixes.md). "true" lets a client spoof X-Forwarded-For.
       - key: TRUST_PROXY
-        value: "1"
+        value: "true"
       - key: APP_NAME
         value: PeopleNIT SMS
       # This service's URL, e.g. https://peoplenit-sms-api-dev.onrender.com

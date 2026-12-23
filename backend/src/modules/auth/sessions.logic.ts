@@ -23,7 +23,11 @@ export function sanitizeUserAgent(ua: unknown): string | null {
   return trimmed ? trimmed.slice(0, MAX_UA_LENGTH) : null;
 }
 
-/** First X-Forwarded-For hop (the app runs behind a proxy), else the socket address. */
+/**
+ * First X-Forwarded-For hop, else the socket address. Not used for requests
+ * any more — the left-most hop is client-controlled; use utils/clientIp
+ * `requestIp(req)` (req.ip, honours TRUST_PROXY) instead (sec-fixes-2).
+ */
 export function clientIpFrom(forwarded: string | string[] | undefined, remoteAddress: string | undefined): string | null {
   const header = Array.isArray(forwarded) ? forwarded[0] : forwarded;
   const first = header?.split(',')[0]?.trim();

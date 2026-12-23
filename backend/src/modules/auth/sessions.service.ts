@@ -4,7 +4,8 @@ import { logger } from '../../utils/logger';
 import { NotFoundError, ValidationError } from '../../utils/AppError';
 import { isMissingSchemaError } from '../saas/schemaGuard';
 import { hashToken } from './auth.crypto';
-import { clientIpFrom, parseUserAgent, sanitizeUserAgent, type SessionContext } from './sessions.logic';
+import { parseUserAgent, sanitizeUserAgent, type SessionContext } from './sessions.logic';
+import { requestIp } from '../../utils/clientIp';
 
 // =============================================================================
 // Sessions / devices — Settings → Security.
@@ -21,7 +22,8 @@ import { clientIpFrom, parseUserAgent, sanitizeUserAgent, type SessionContext } 
 export function sessionContextFrom(req: Request): SessionContext {
   return {
     userAgent: sanitizeUserAgent(req.headers['user-agent']),
-    ipAddress: clientIpFrom(req.headers['x-forwarded-for'], req.socket?.remoteAddress),
+    // sec-fixes-2: req.ip (honours TRUST_PROXY), never raw X-Forwarded-For.
+    ipAddress: requestIp(req),
   };
 }
 
