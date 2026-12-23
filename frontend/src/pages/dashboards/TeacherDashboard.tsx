@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Layers, ClipboardCheck, FileEdit, CalendarClock, Sparkles } from 'lucide-react';
 import apiClient from '../../api/client';
@@ -17,25 +17,31 @@ interface TeacherSection {
 const TeacherDashboard: React.FC = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
+  // This page is the teacher's own dashboard; admins who open /teacher go to their home instead
+  // of an error box (the "my sections" call is teacher-only).
+  const isTeacher = user?.role === 'TEACHER';
 
   const sectionsQuery = useQuery({
     queryKey: ['attendance', 'my-sections'],
     queryFn: async () => (await apiClient.get<{ data: TeacherSection[] }>('/attendance/my-sections')).data.data ?? [],
+    enabled: isTeacher,
   });
 
   const assignmentsQuery = useQuery({
     queryKey: ['assignments', 'mine', user?.id],
     queryFn: async () =>
       (await apiClient.get('/assignments', { params: { createdByUserId: user?.id, page: 1, pageSize: 5 } })).data,
-    enabled: !!user?.id,
+    enabled: isTeacher && !!user?.id,
   });
 
   const insightsQuery = useQuery({
     queryKey: ['ai', 'dashboard-insights'],
     queryFn: async () => (await apiClient.get('/ai/dashboard-insights')).data.data,
     retry: false,
+    enabled: isTeacher,
   });
 
+  if (user && !isTeacher) return <Navigate to="/" replace />;
   if (sectionsQuery.isLoading) return <DashboardSkeleton />;
   if (sectionsQuery.isError) {
     return <ErrorState onRetry={() => sectionsQuery.refetch()} message="Could not load your sections." />;
