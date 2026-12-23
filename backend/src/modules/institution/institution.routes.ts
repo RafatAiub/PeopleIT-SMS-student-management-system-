@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware';
 import { UserRole } from '@prisma/client';
 import { CreateInstitutionDto, UpdateWebsiteConfigDto, UpdateInstitutionAdminDto, SetInstitutionStatusDto, StartSupportSessionDto, AdminUserActionDto } from './institution.dto';
 import * as institutionController from './institution.controller';
@@ -128,8 +129,9 @@ const WRITE_ROLES = requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN);
 // public contact email/phone) are non-sensitive branding/contact info that
 // role-specific dashboards (e.g. GuardianDashboard) legitimately read to
 // display the school's name and contact details. Writes are Admin-only.
-router.get('/website', institutionController.getWebsiteConfig);
-router.put('/website', WRITE_ROLES, validate({ body: UpdateWebsiteConfigDto }), institutionController.updateWebsiteConfig);
+// requireTenant: a super admin with no school selected gets 400, not a 500 from findUnique(id undefined).
+router.get('/website', requireTenant, institutionController.getWebsiteConfig);
+router.put('/website', requireTenant, WRITE_ROLES, validate({ body: UpdateWebsiteConfigDto }), institutionController.updateWebsiteConfig);
 
 // Locale defaults (timezone, date format, numerals, currency, language).
 // Read by every role so the UI can apply them; writes are Admin-only.

@@ -396,6 +396,7 @@ describe('S8 tenant-scoped routers need an institution', () => {
     ['GET', '/api/v1/subject-attendance/report'],
     ['GET', '/api/v1/notifications/custom'],
     ['POST', '/api/v1/notifications/custom'],
+    ['GET', '/api/v1/institution/website'], // audit 2026-12-23: was a 500 (findUnique with id undefined)
   ])('super admin without X-Institution-Id: %s %s → 400', async (method, path) => {
     const req = method === 'GET' ? request(app).get(path) : request(app).post(path).send({ title: 't', body: 'b', target: 'ALL' });
     const res = await req.set(sa());
