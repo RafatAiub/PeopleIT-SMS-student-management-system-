@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { reportsController } from './reports.controller';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // sec-fixes S8
 import { requireFeature } from '../saas/entitlements.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { rights } from '../../middleware/permission.middleware';
@@ -35,6 +36,7 @@ const router = Router();
 router.use(
   authenticate,
   setTenant,
+  requireTenant, // sec-fixes S8
   auditLog,
   // T6 role grid (reports): CSV downloads are "export"; everything else here,
   // including saved views and schedules, is "view".

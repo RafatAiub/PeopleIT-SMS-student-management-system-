@@ -90,7 +90,7 @@ export class UserController {
 
   static async changePassword(req: Request, res: Response, next: NextFunction) {
     try {
-      await UserService.changePassword(req.tenantId!, req.user!.sub, req.body);
+      await UserService.changePassword(req.tenantId!, req.user!.sub, req.body, req.user!.sessionId);
       return successResponse(res, null, 'Password changed successfully');
     } catch (error) {
       next(error);

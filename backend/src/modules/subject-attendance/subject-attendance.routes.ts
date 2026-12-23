@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@prisma/client';
 import { authenticate } from '../../middleware/auth.middleware';
 import { setTenant } from '../../middleware/tenant.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // sec-fixes S8
 import { validate } from '../../middleware/validate.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
@@ -17,7 +18,7 @@ import {
 import * as controller from './subject-attendance.controller';
 
 const router = Router();
-router.use(authenticate, setTenant, auditLog, rights('attendance'));
+router.use(authenticate, setTenant, requireTenant, auditLog, rights('attendance'));
 
 // TEACHER is further scoped in the service to subjects they teach (timetable)
 // or every subject of a section they are class teacher of.

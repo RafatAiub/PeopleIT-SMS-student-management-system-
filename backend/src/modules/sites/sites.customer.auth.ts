@@ -61,7 +61,11 @@ export function bearerToken(header: string | undefined): string | null {
 /** Prefix for a placeholder hash set on a customer an admin granted access to before they registered. */
 const UNCLAIMED_PREFIX = 'unclaimed:';
 
-/** An unusable hash — bcrypt.compare against it always fails; register() recognises the prefix and claims the account. */
+/**
+ * An unusable hash — bcrypt.compare against it always fails. The learner
+ * claims the account only through the emailed set-password link (forgot
+ * password, or the link register() sends) — never by registering (sec-fixes S3).
+ */
 export function unclaimedPasswordHash(): string {
   return `${UNCLAIMED_PREFIX}${crypto.randomBytes(24).toString('hex')}`;
 }

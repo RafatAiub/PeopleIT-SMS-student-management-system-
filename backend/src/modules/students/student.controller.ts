@@ -210,7 +210,10 @@ export async function resetStudentPassword(
     // request on this router, and the plaintext password must never be
     // persisted anywhere, including audit logs.
     req.body = { passwordReset: true };
-    const result = await studentService.resetStudentPassword(req.tenantId!, req.params.id, password);
+    const result = await studentService.resetStudentPassword(req.tenantId!, req.params.id, password, {
+      sub: req.user!.sub,
+      role: req.user!.role,
+    });
     successResponse(res, result, 'Password reset successfully');
   } catch (error) {
     next(error);

@@ -1,9 +1,10 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import * as studentRepository from './student.repository';
 import { studentDetailSelect } from './student.repository';
-import { NotFoundError, ConflictError, ValidationError } from '../../utils/AppError';
+import { NotFoundError, ConflictError, ValidationError, ForbiddenError } from '../../utils/AppError';
+import { teacherSectionIds } from '../reports/analytics.scope';
 import { logger } from '../../utils/logger';
 import { prisma } from '../../config/prisma';
 import { moveToTrash } from '../trash/trash.service';
@@ -660,14 +661,34 @@ function generateRandomPassword(): string {
  * POST /students/:id/reset-password — resets the password on the Student's
  * linked login User. Returns the plaintext password once for the caller to
  * display/copy; never logged or persisted in plaintext anywhere.
+ *
+ * sec-fixes S1: ADMIN / SUPER_ADMIN may reset any student of the school; a
+ * TEACHER only a student in a section they teach (class teacher or weekly
+ * timetable — the same scope reports and attendance use). Every existing
+ * session of the student (refresh tokens; push subscriptions follow them) is
+ * revoked in the same transaction as the new password.
  */
-export async function resetStudentPassword(institutionId: string, id: string, password: string | undefined) {
+export async function resetStudentPassword(
+  institutionId: string,
+  id: string,
+  password: string | undefined,
+  requester: { sub: string; role: string },
+) {
+  if (requester.role !== UserRole.ADMIN && requester.role !== UserRole.SUPER_ADMIN && requester.role !== UserRole.TEACHER) {
+    throw new ForbiddenError('You do not have permission to reset student passwords');
+  }
   const student = await prisma.student.findFirst({
     where: { id, institutionId },
-    select: { id: true, userId: true },
+    select: { id: true, userId: true, sectionId: true },
   });
   if (!student) {
     throw new NotFoundError(`Student with ID '${id}' not found`);
+  }
+  if (requester.role === UserRole.TEACHER) {
+    const allowed = await teacherSectionIds(institutionId, requester.sub);
+    if (!student.sectionId || !allowed.has(student.sectionId)) {
+      throw new ForbiddenError('You can only reset passwords for students in your own sections');
+    }
   }
   if (!student.userId) {
     throw new NotFoundError(`Student with ID '${id}' has no linked login account`);
@@ -677,10 +698,16 @@ export async function resetStudentPassword(institutionId: string, id: string, pa
   const rounds = env.BCRYPT_ROUNDS ?? 12;
   const passwordHash = await bcrypt.hash(plaintextPassword, rounds);
 
-  await prisma.user.update({
-    where: { id: student.userId },
-    data: { passwordHash },
-  });
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: student.userId },
+      data: { passwordHash },
+    }),
+    prisma.refreshToken.updateMany({
+      where: { userId: student.userId, isRevoked: false },
+      data: { isRevoked: true },
+    }),
+  ]);
 
   // Never log the plaintext password — only the fact that a reset happened.
   logger.info('Student password reset', { studentId: id, institutionId });

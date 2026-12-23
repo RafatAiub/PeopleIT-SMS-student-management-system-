@@ -218,8 +218,9 @@ async function factualAnswer(institutionId: string, userId: string, intent: Guar
     case 'RESULTS': {
       const lines: string[] = [];
       for (const c of children) {
+        // sec-fixes S5: a guardian only ever hears marks of published exams.
         const latest = await prisma.examResult.findFirst({
-          where: { institutionId, studentId: c.id },
+          where: { institutionId, studentId: c.id, exam: { isPublished: true } },
           orderBy: { exam: { startDate: 'desc' } },
           select: { examId: true, exam: { select: { name: true } } },
         });

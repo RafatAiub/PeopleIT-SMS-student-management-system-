@@ -12,6 +12,9 @@ const localDefaults: Record<string, string> = {
   JWT_ACCESS_SECRET: 'test-access-secret-not-for-production-000000001',
   JWT_REFRESH_SECRET: 'test-refresh-secret-not-for-production-00000002',
   BACKGROUND_JOBS: 'false',
+  // sec-fixes S4: platform-bill / SMS-pack demo checkout has its own flag
+  // (default off). The billing and SMS-credit suites drive the demo checkout.
+  PLATFORM_DEMO_PAYMENTS_ENABLED: 'true',
 };
 for (const [name, value] of Object.entries(localDefaults)) {
   if (!process.env[name]) process.env[name] = value;
