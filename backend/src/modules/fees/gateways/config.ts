@@ -136,6 +136,18 @@ export function isDemoPaymentsAllowed(): boolean {
 }
 
 /**
+ * sec-fixes S4: demo-confirm for money schools pay PeopleNIT (platform bills,
+ * SMS credit packs) has its own switch, PLATFORM_DEMO_PAYMENTS_ENABLED
+ * (default off), and is NEVER allowed in production whatever the flag says —
+ * a simulated "success" there would hand out paid service for free.
+ * FEE_DEMO_PAYMENTS_ENABLED keeps controlling school fee demo payments only.
+ */
+export function isPlatformDemoPaymentsAllowed(): boolean {
+  if (process.env.NODE_ENV === 'production') return false;
+  return (process.env.PLATFORM_DEMO_PAYMENTS_ENABLED ?? '').trim().toLowerCase() === 'true';
+}
+
+/**
  * P0: one human-readable line for the startup log, e.g.
  *   "Fee payment gateways — SSLCommerz: LIVE (https://securepay.sslcommerz.com), bKash: DEMO, Nagad: OFF; demo payments: DISABLED"
  * LIVE = real credentials; DEMO = no credentials and demo checkout allowed;

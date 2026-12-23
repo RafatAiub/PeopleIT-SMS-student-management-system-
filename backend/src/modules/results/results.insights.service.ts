@@ -228,7 +228,15 @@ export async function getClassAnalytics(institutionId: string, query: ClassAnaly
 
 // ── Transcript + progress ───────────────────────────────────────────────────
 
-async function loadStudentHistory(institutionId: string, studentId: string) {
+/**
+ * sec-fixes S5: STUDENT and GUARDIAN callers only ever see marks of exams the
+ * school has published (same rule as /results/me and the report card).
+ */
+function publishedOnlyFor(requester: Requester): boolean {
+  return requester.role === UserRole.STUDENT || requester.role === UserRole.GUARDIAN;
+}
+
+async function loadStudentHistory(institutionId: string, studentId: string, publishedOnly: boolean) {
   const [student, results, sessions, institution] = await Promise.all([
     prisma.student.findFirst({
       where: { id: studentId, institutionId },
@@ -253,7 +261,7 @@ async function loadStudentHistory(institutionId: string, studentId: string) {
       },
     }),
     prisma.examResult.findMany({
-      where: { institutionId, studentId },
+      where: { institutionId, studentId, ...(publishedOnly ? { exam: { isPublished: true } } : {}) },
       select: {
         examId: true,
         subject: true,
@@ -302,7 +310,7 @@ async function loadStudentHistory(institutionId: string, studentId: string) {
 
 export async function getTranscript(institutionId: string, studentIdParam: string, requester: Requester) {
   const studentId = await resolveStudentForRequester(institutionId, studentIdParam, requester);
-  const [history, scale] = await Promise.all([loadStudentHistory(institutionId, studentId), getDefaultScale(institutionId)]);
+  const [history, scale] = await Promise.all([loadStudentHistory(institutionId, studentId, publishedOnlyFor(requester)), getDefaultScale(institutionId)]);
   const transcript = buildTranscript(history.rows, history.exams, history.sessions, scale?.bands ?? null);
   return {
     institution: history.institution,
@@ -315,7 +323,7 @@ export async function getTranscript(institutionId: string, studentIdParam: strin
 
 export async function getProgress(institutionId: string, studentIdParam: string, requester: Requester) {
   const studentId = await resolveStudentForRequester(institutionId, studentIdParam, requester);
-  const [history, scale] = await Promise.all([loadStudentHistory(institutionId, studentId), getDefaultScale(institutionId)]);
+  const [history, scale] = await Promise.all([loadStudentHistory(institutionId, studentId, publishedOnlyFor(requester)), getDefaultScale(institutionId)]);
   return {
     student: {
       id: history.student.id,

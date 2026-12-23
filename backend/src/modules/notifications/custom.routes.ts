@@ -4,6 +4,7 @@ import { UserRole } from '@prisma/client';
 import { validate } from '../../middleware/validate.middleware';
 import { requireRole } from '../../middleware/rbac.middleware';
 import { auditLog } from '../../middleware/audit.middleware';
+import { requireTenant } from '../../middleware/requireTenant.middleware'; // sec-fixes S8
 import { successResponse, paginatedResponse } from '../../utils/response';
 import { prisma } from '../../config/prisma';
 import { logger } from '../../utils/logger';
@@ -14,7 +15,9 @@ import * as notificationRepository from './notifications.repository';
 // notifications.routes.ts (which already applies authenticate + setTenant).
 const router = Router();
 
-router.use(requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
+// sec-fixes S8: a SUPER_ADMIN must pick a school first — without it a
+// broadcast to "ALL" would reach every user on the platform.
+router.use(requireTenant, requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN));
 
 const TARGET_ROLES: Record<string, UserRole[] | null> = {
   ALL: null,

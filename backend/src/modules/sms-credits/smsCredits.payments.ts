@@ -5,7 +5,7 @@ import { logger } from '../../utils/logger';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/AppError';
 import { SslCommerzClient } from '../billing/gateways/sslcommerz.client';
 import { createBkashClient } from '../fees/gateways/bkash.adapter';
-import { getPlatformBkashConfig, isDemoPaymentsAllowed } from '../fees/gateways/config';
+import { getPlatformBkashConfig, isPlatformDemoPaymentsAllowed } from '../fees/gateways/config';
 import { decideVerification, verifySslCommerzSignature } from '../fees/gateways/verify';
 import type { GatewayVerifyResult } from '../fees/gateways/types';
 import { dhakaMonthKey, generateSmsTranId, nextSequence, receiptNumberFor } from './smsCredits.logic';
@@ -16,7 +16,7 @@ import { isUniqueViolation, writeAudit, type Tx } from './smsCredits.shared';
 // P5 SMS credit packs — schools pay PeopleNIT's own merchant (the same
 // SSLCommerz client and PLATFORM_BKASH_* bKash merchant platform billing uses;
 // both imported read-only). Demo checkout when a gateway has no keys and demo
-// payments are allowed (never in production unless FEE_DEMO_PAYMENTS_ENABLED).
+// payments are allowed (PLATFORM_DEMO_PAYMENTS_ENABLED=true, never in production).
 //
 // Crediting is idempotent: an atomic status claim (only one caller moves a
 // purchase to SUCCESS), gatewayValId unique (a val_id/trxID can't be replayed
@@ -36,7 +36,7 @@ export function isCreditGatewayLive(gateway: CreditGateway): boolean {
 }
 
 export function listCreditGateways() {
-  const demo = isDemoPaymentsAllowed();
+  const demo = isPlatformDemoPaymentsAllowed();
   return (['BKASH', 'SSLCOMMERZ'] as CreditGateway[]).map((gateway) => {
     const live = isCreditGatewayLive(gateway);
     return { gateway, label: LABEL[gateway], live, demo: !live && demo, available: live || demo };
@@ -54,7 +54,7 @@ export async function startCheckout(tenantId: string, user: { sub: string; email
   const pack = await prisma.smsCreditPack.findFirst({ where: { id: dto.packId, isActive: true } });
   if (!pack) throw new NotFoundError('This SMS pack is not available');
   const live = isCreditGatewayLive(dto.gateway);
-  if (!live && !isDemoPaymentsAllowed()) {
+  if (!live && !isPlatformDemoPaymentsAllowed()) {
     throw new BadRequestError(`${LABEL[dto.gateway]} payment is not available yet. Please contact PeopleNIT`);
   }
 
@@ -149,7 +149,7 @@ function purchaseView(p: Prisma.SmsCreditPurchaseGetPayload<{ include: { pack: {
     isDemo: p.isDemo,
     paidAt: p.paidAt,
     createdAt: p.createdAt,
-    demoAllowed: p.isDemo && p.method !== 'MANUAL' && !isCreditGatewayLive(p.method as CreditGateway) && isDemoPaymentsAllowed(),
+    demoAllowed: p.isDemo && p.method !== 'MANUAL' && !isCreditGatewayLive(p.method as CreditGateway) && isPlatformDemoPaymentsAllowed(),
   };
 }
 
@@ -175,7 +175,7 @@ export async function listPurchases(institutionId: string | null, take = 100) {
 export async function confirmDemoPurchase(tenantId: string, purchaseId: string, outcome: 'success' | 'failure', userId: string) {
   const p = await prisma.smsCreditPurchase.findFirst({ where: { id: purchaseId, institutionId: tenantId } });
   if (!p) throw new NotFoundError('Purchase not found');
-  if (!p.isDemo || p.method === 'MANUAL' || isCreditGatewayLive(p.method as CreditGateway) || !isDemoPaymentsAllowed()) {
+  if (!p.isDemo || p.method === 'MANUAL' || isCreditGatewayLive(p.method as CreditGateway) || !isPlatformDemoPaymentsAllowed()) {
     throw new ForbiddenError('Demo confirmation is disabled. This gateway takes real payments');
   }
   if (p.status === 'SUCCESS') return { status: 'SUCCESS', receiptNumber: p.receiptNumber, alreadyProcessed: true };

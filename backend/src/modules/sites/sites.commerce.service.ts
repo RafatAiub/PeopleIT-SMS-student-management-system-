@@ -54,7 +54,6 @@ import {
 import {
   bearerToken,
   hashPassword,
-  isUnclaimedPasswordHash,
   signCustomerToken,
   unclaimedPasswordHash,
   verifyCustomerToken,
@@ -563,29 +562,34 @@ export function sendSiteCustomerMail(
     });
 }
 
+// sec-fixes S3: one answer for every address that already has a customer
+// record, claimed or not, so the response never tells the two apart.
+export const EXISTING_ACCOUNT_MESSAGE =
+  'An account with this email already exists. Log in, or use "Forgot password". We have emailed this address a link to set a password.';
+
 export async function registerCustomer(siteId: string, data: RegisterCustomerDtoType) {
   const { site } = await visibleSite(siteId, null);
   const existing = await prisma.siteCustomer.findUnique({ where: { siteId_email: { siteId: site.id, email: data.email } } });
-  if (existing && !isUnclaimedPasswordHash(existing.passwordHash)) {
-    throw new ConflictError('An account with this email already exists. Try logging in instead');
+  if (existing) {
+    // sec-fixes S3: registration never claims a record — not even one an admin
+    // created unclaimed when granting course access. Proving the address is
+    // the only way in: the set-password link goes to the mailbox, not to the
+    // visitor. The same link goes to claimed accounts so both look alike.
+    await sendSetPasswordLink(site, existing);
+    throw new ConflictError(EXISTING_ACCOUNT_MESSAGE);
   }
   const passwordHash = await hashPassword(data.password);
-  const customer = existing
-    ? await prisma.siteCustomer.update({
-        where: { id: existing.id },
-        data: { passwordHash, name: data.name, phone: data.phone ?? existing.phone, lastLoginAt: new Date() },
-      })
-    : await prisma.siteCustomer.create({
-        data: {
-          siteId: site.id,
-          institutionId: site.institutionId,
-          email: data.email,
-          name: data.name,
-          phone: data.phone ?? null,
-          passwordHash,
-          lastLoginAt: new Date(),
-        },
-      });
+  const customer = await prisma.siteCustomer.create({
+    data: {
+      siteId: site.id,
+      institutionId: site.institutionId,
+      email: data.email,
+      name: data.name,
+      phone: data.phone ?? null,
+      passwordHash,
+      lastLoginAt: new Date(),
+    },
+  });
   const token = signCustomerToken(customer.id, site.id);
 
   const url = await siteUrl(site);
@@ -650,8 +654,18 @@ export async function forgotPassword(siteId: string, email: string): Promise<{ r
   const { site } = await visibleSite(siteId, null);
   const customer = await prisma.siteCustomer.findUnique({ where: { siteId_email: { siteId: site.id, email: email.toLowerCase().trim() } } });
   // Always the same response — do not disclose whether the address has an account.
-  if (!customer || isUnclaimedPasswordHash(customer.passwordHash)) return { requested: true };
+  // An unclaimed (admin-granted) learner gets the link too: it is how they
+  // set their first password (sec-fixes S3).
+  if (!customer) return { requested: true };
+  await sendSetPasswordLink(site, customer);
+  return { requested: true };
+}
 
+/** Emails a single-use, 1-hour set/reset-password link to the customer's own address. */
+async function sendSetPasswordLink(
+  site: { id: string; subdomain: string; institutionId: string },
+  customer: { id: string; name: string; email: string },
+): Promise<void> {
   const expiresAt = Date.now() + RESET_TOKEN_TTL_SECONDS * 1000;
   const token = signResetToken(customer.id, site.id, expiresAt);
   const resetUrl = `${await siteUrl(site)}/account/reset-password?token=${encodeURIComponent(token)}`;
@@ -666,8 +680,6 @@ export async function forgotPassword(siteId: string, email: string): Promise<{ r
     });
     return { to: customer.email, subject: mail.subject, html: mail.html, text: mail.text, template: 'site-customer.password-reset', priority: EmailPriority.P0_SECURITY };
   });
-
-  return { requested: true };
 }
 
 export async function resetPassword(siteId: string, token: string, newPassword: string): Promise<{ reset: true }> {

@@ -7,6 +7,7 @@ import { notifySafe } from '../notifications/notifications.service';
 import { notifyGuardiansOnPaymentsSafe } from '../fees/student-fees/studentFees.guardianNotify';
 import { FeeRepository } from '../fees/fee.repository';
 import { isReceiptNoCollision, nextReceiptNumber } from '../fees/receipts/receiptNumber';
+import { overpaymentMarker } from '../fees/reconciliation/reconciliation.service';
 import { getSslCommerzConfig, isDemoPaymentsAllowed, isGatewayLive } from '../fees/gateways/config';
 import { SslCommerzFeeAdapter } from '../fees/gateways/sslcommerz.adapter';
 import { BkashFeeAdapter } from '../fees/gateways/bkash.adapter';
@@ -252,7 +253,7 @@ export async function creditFamilyPayment(
 
   const recordedBy = fp.initiatedByUserId ?? 'SYSTEM';
   const label = fp.gateway ? LABEL[fp.gateway as FeeGatewayName] : fp.method;
-  let created: Array<{ paymentId: string; allocationIndex: number }> | null = null;
+  let created: Array<{ paymentId: string; allocationIndex: number; applied: number; excess: number; dueAfter: number }> | null = null;
   try {
     created = await withReceiptNumbers(fp.institutionId, fp.allocations.length, (receiptNos) =>
       prisma.$transaction(async (tx) => {
@@ -267,12 +268,25 @@ export async function creditFamilyPayment(
           },
         });
         if (claim.count !== 1) return null; // lost the race to a concurrent callback
-        const out: Array<{ paymentId: string; allocationIndex: number }> = [];
+        const out: Array<{ paymentId: string; allocationIndex: number; applied: number; excess: number; dueAfter: number }> = [];
         for (const [i, a] of fp.allocations.entries()) {
           const amount = num(a.amount);
-          if (amount > num(a.invoice.dueAmount) + 0.001) {
-            logger.warn('Family payment allocation exceeds the invoice due at credit time (possible double payment)', { familyPaymentId: fp.id, invoiceId: a.invoiceId, amount });
-          }
+          // sec-fixes S6: re-read the invoice under a row lock. Since checkout
+          // it may have been cancelled, paid at the counter or part-paid. The
+          // money was really taken, so the Payment keeps the full amount, but
+          // the invoice is credited at most its current due (nothing on a
+          // cancelled or settled one) and the rest is tagged [OVERPAYMENT x]
+          // for reconciliation / refund — the single-invoice online rule (P0).
+          const locked = await FeeRepository.lockInvoiceForUpdate(tx, fp.institutionId, a.invoiceId);
+          const due = locked && locked.status !== 'CANCELLED' && locked.status !== 'PAID'
+            ? Math.max(toPaisa(Number(locked.totalAmount)) - toPaisa(Number(locked.paidAmount)), 0)
+            : 0;
+          const appliedPaisa = Math.min(toPaisa(amount), due);
+          const applied = fromPaisa(appliedPaisa);
+          const excess = fromPaisa(toPaisa(amount) - appliedPaisa);
+          const baseNote = fp.isDemo
+            ? `DEMO MODE — simulated ${label} family payment, no money was charged (${fp.gatewayTransactionId})`
+            : `Family payment via ${label} (${fp.gatewayTransactionId})`;
           const p = await tx.payment.create({
             data: {
               invoiceId: a.invoiceId,
@@ -282,15 +296,13 @@ export async function creditFamilyPayment(
               recordedBy,
               status: 'COMPLETED',
               receiptNo: receiptNos[i],
-              notes: fp.isDemo
-                ? `DEMO MODE — simulated ${label} family payment, no money was charged (${fp.gatewayTransactionId})`
-                : `Family payment via ${label} (${fp.gatewayTransactionId})`,
+              notes: excess > 0 ? `${baseNote} ${overpaymentMarker(excess)}` : baseNote,
             },
             select: { id: true },
           });
-          await FeeRepository.applyPaymentToInvoice(tx, a.invoiceId, amount);
+          if (applied > 0) await FeeRepository.applyPaymentToInvoice(tx, a.invoiceId, applied);
           await tx.familyPaymentAllocation.update({ where: { id: a.id }, data: { paymentId: p.id } });
-          out.push({ paymentId: p.id, allocationIndex: i });
+          out.push({ paymentId: p.id, allocationIndex: i, applied, excess, dueAfter: fromPaisa(due - appliedPaisa) });
         }
         return out;
       }),
@@ -305,9 +317,18 @@ export async function creditFamilyPayment(
   if (!created) return { credited: false };
 
   logger.info('Family payment credited', { familyPaymentId: fp.id, invoices: created.length, isDemo: fp.isDemo });
+  for (const c of created.filter((x) => x.excess > 0)) {
+    logger.error('OVERPAYMENT: family payment allocation exceeded the invoice due at credit time — excess needs a manual refund/adjustment', {
+      institutionId: fp.institutionId,
+      familyPaymentId: fp.id,
+      paymentId: c.paymentId,
+      invoiceId: fp.allocations[c.allocationIndex].invoiceId,
+      excess: c.excess,
+    });
+  }
   notifyPayments(
     fp.institutionId,
-    created.map(({ paymentId, allocationIndex }) => {
+    created.map(({ paymentId, allocationIndex, dueAfter }) => {
       const a = fp.allocations[allocationIndex];
       return {
         paymentId,
@@ -316,7 +337,7 @@ export async function creditFamilyPayment(
         studentName: `${a.invoice.student.firstName} ${a.invoice.student.lastName}`.trim(),
         studentUserId: a.invoice.student.userId,
         amount: num(a.amount),
-        dueAfter: num(a.invoice.dueAmount) - num(a.amount),
+        dueAfter,
       };
     }),
   );

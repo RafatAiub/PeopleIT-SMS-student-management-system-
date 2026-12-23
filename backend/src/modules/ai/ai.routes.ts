@@ -65,6 +65,13 @@ router.post('/admission-assistant', admissionLimiter, validate({ body: Admission
 // ── Everything below requires a logged-in tenant user ───────────────────────
 router.use(authenticate, setTenant, requireFeature('ai'), auditLog);
 
+// sec-fixes S8: every AI route reads or writes one school's data, so a
+// SUPER_ADMIN must pick a school (X-Institution-Id) first. Exceptions: the
+// settings/usage routes, which deliberately serve the platform defaults and
+// platform-wide usage when no school is selected.
+const PLATFORM_LEVEL_PATHS = /^\/(settings(\/platform)?|usage)\/?$/;
+router.use((req, res, next) => (PLATFORM_LEVEL_PATHS.test(req.path) ? next() : requireTenant(req, res, next)));
+
 const SA = UserRole.SUPER_ADMIN;
 const A = UserRole.ADMIN;
 const T = UserRole.TEACHER;

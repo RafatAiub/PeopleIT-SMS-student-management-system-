@@ -341,7 +341,8 @@ export class UserService {
     data: {
       oldPassword: UserPassword;
       newPassword: UserPassword;
-    } & any
+    } & any,
+    currentSessionId?: string,
   ) {
     const user = await UserRepository.getUserById(tenantId, userId);
     if (!user) throw new NotFoundError('User not found');
@@ -354,7 +355,24 @@ export class UserService {
     const rounds = env.BCRYPT_ROUNDS ?? 12;
     const passwordHash = await bcrypt.hash(data.newPassword, rounds);
 
-    await UserRepository.updatePassword(tenantId, userId, passwordHash);
+    // sec-fixes S7: a password change signs out every OTHER device (refresh
+    // tokens; push subscriptions follow them). The current session — the
+    // refresh token id carried in the access token — stays signed in. A token
+    // minted before session ids existed can't name its session, so then all
+    // sessions are revoked and this device signs in again at its next refresh.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { prisma } = require('../../config/prisma') as typeof import('../../config/prisma');
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.user.updateMany({
+        where: { id: userId, ...(tenantId ? { institutionId: tenantId } : {}) },
+        data: { passwordHash },
+      });
+      if (updated.count !== 1) throw new NotFoundError('User not found');
+      await tx.refreshToken.updateMany({
+        where: { userId, isRevoked: false, ...(currentSessionId ? { id: { not: currentSessionId } } : {}) },
+        data: { isRevoked: true },
+      });
+    });
   }
 
   /**

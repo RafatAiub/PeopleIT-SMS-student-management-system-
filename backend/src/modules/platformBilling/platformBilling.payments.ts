@@ -5,7 +5,7 @@ import { logger } from '../../utils/logger';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/AppError';
 import { SslCommerzClient } from '../billing/gateways/sslcommerz.client';
 import { createBkashClient } from '../fees/gateways/bkash.adapter';
-import { getPlatformBkashConfig, isDemoPaymentsAllowed } from '../fees/gateways/config';
+import { getPlatformBkashConfig, isPlatformDemoPaymentsAllowed } from '../fees/gateways/config';
 import { decideVerification, verifySslCommerzSignature } from '../fees/gateways/verify';
 import type { GatewayVerifyResult } from '../fees/gateways/types';
 import {
@@ -35,7 +35,7 @@ import type { CheckoutDtoType, ManualPaymentDtoType } from './platformBilling.dt
 //    partial online payments: one invoice's full due, or every unpaid invoice
 //    in one checkout ("pay all").
 //  - Demo checkout when the gateway has no keys and demo payments are allowed
-//    (never in production unless FEE_DEMO_PAYMENTS_ENABLED=true).
+//    (PLATFORM_DEMO_PAYMENTS_ENABLED=true, never in production).
 //  - Manual (SUPER_ADMIN): cash, bank transfer, personal bKash/Nagad, other —
 //    partial allowed, never more than the due.
 //
@@ -59,7 +59,7 @@ export function isPlatformGatewayLive(gateway: OnlineGateway): boolean {
 }
 
 export function listPlatformGateways() {
-  const demo = isDemoPaymentsAllowed();
+  const demo = isPlatformDemoPaymentsAllowed();
   return (['BKASH', 'SSLCOMMERZ'] as OnlineGateway[]).map((gateway) => {
     const live = isPlatformGatewayLive(gateway);
     return { gateway, label: LABEL[gateway], live, demo: !live && demo, available: live || demo };
@@ -89,7 +89,7 @@ export async function startCheckout(tenantId: string, user: { sub: string; email
   const amount = payable.reduce((s, x) => s + x.due, 0);
 
   const live = isPlatformGatewayLive(gateway);
-  if (!live && !isDemoPaymentsAllowed()) {
+  if (!live && !isPlatformDemoPaymentsAllowed()) {
     throw new BadRequestError(`${LABEL[gateway]} payment is not available yet. Please contact PeopleNIT`);
   }
 
@@ -185,7 +185,7 @@ export async function getMyPayment(tenantId: string, paymentId: string) {
     receiptNumber: p.receiptNumber,
     paidAt: p.paidAt,
     createdAt: p.createdAt,
-    demoAllowed: p.isDemo && !isPlatformGatewayLive(p.method as OnlineGateway) && isDemoPaymentsAllowed(),
+    demoAllowed: p.isDemo && !isPlatformGatewayLive(p.method as OnlineGateway) && isPlatformDemoPaymentsAllowed(),
     invoices: p.allocations.map((a) => ({ ...a.invoice, amount: Number(a.amount) })),
   };
 }
@@ -193,7 +193,7 @@ export async function getMyPayment(tenantId: string, paymentId: string) {
 export async function confirmDemoPayment(tenantId: string, paymentId: string, outcome: 'success' | 'failure', userId: string) {
   const p = await prisma.platformPayment.findFirst({ where: { id: paymentId, institutionId: tenantId } });
   if (!p) throw new NotFoundError('Payment not found');
-  if (!p.isDemo || !['BKASH', 'SSLCOMMERZ'].includes(p.method) || isPlatformGatewayLive(p.method as OnlineGateway) || !isDemoPaymentsAllowed()) {
+  if (!p.isDemo || !['BKASH', 'SSLCOMMERZ'].includes(p.method) || isPlatformGatewayLive(p.method as OnlineGateway) || !isPlatformDemoPaymentsAllowed()) {
     throw new ForbiddenError('Demo confirmation is disabled. This gateway takes real payments');
   }
   if (p.status === 'SUCCESS') return { status: 'SUCCESS', receiptNumber: p.receiptNumber, alreadyProcessed: true };

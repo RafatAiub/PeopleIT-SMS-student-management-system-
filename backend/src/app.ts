@@ -87,17 +87,18 @@ import { filesPublicRouter, filesRouter } from './modules/files/files.routes'; /
 import { errorTrackingHandler } from './config/errorTracking';
 import { requestContextMiddleware } from './config/requestContext';
 import { meRouter, permissionsRouter } from './modules/permissions/permissions.routes';
+import { parseTrustProxy } from './config/trustProxy'; // sec-fixes S2
+import platformDebugRouter from './modules/system/platformDebug.routes'; // sec-fixes S2
 
 const app = express();
 
 // Opt-in: behind a reverse proxy / tunnel every request arrives from the proxy's
 // IP, so all users would share one rate-limit bucket. TRUST_PROXY (e.g.
 // "loopback", "1", or a CIDR list) makes req.ip the real client address.
+// Prefer a hop count ("1"): "true" lets a client spoof X-Forwarded-For (S2).
 // Unset = unchanged behaviour.
-if (process.env.TRUST_PROXY) {
-  const tp = process.env.TRUST_PROXY;
-  app.set('trust proxy', /^\d+$/.test(tp) ? Number(tp) : tp === 'true' ? true : tp);
-}
+const trustProxy = parseTrustProxy(process.env.TRUST_PROXY);
+if (trustProxy !== undefined) app.set('trust proxy', trustProxy);
 
 // P6: security headers + CORS (unknown origin -> 403, localhost only outside
 // production) live in config/httpSecurity.ts.
@@ -226,6 +227,8 @@ app.use('/api/v1/staff-record', staffRecordRouter); // Track E record pages
 app.use('/api/v1/staff-attendance', staffAttendanceRouter);
 app.use('/api/v1/fee-setup', feeSetupRouter);
 app.use('/api/v1/system', systemRouter);
+// sec-fixes S2: SUPER_ADMIN-only view of how the app sees the client IP (to measure the proxy hop count).
+app.use('/api/v1/platform/debug', platformDebugRouter);
 app.use('/api/v1/exams', examsRouter);
 // Admit cards + seat plans — gated by requireFeature('exams') + requireModule('admit_cards').
 // Public QR verify link first (no login), like the id-cards pair below.
