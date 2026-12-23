@@ -29,6 +29,8 @@ export const NOTIFICATION_TYPES = [
   'LEAVE_REJECTED',
   // School events published to an audience
   'EVENT_PUBLISHED',
+  // event-rsvp: staff reminded audience members who have not answered
+  'EVENT_RSVP_REMINDER',
   // Support tickets
   'SUPPORT_TICKET_CREATED',
   'SUPPORT_TICKET_REPLIED',

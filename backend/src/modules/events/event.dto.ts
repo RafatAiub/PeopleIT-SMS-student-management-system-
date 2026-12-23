@@ -28,6 +28,13 @@ const imageDataUrl = z
     'Image must be a PNG, JPEG or WebP picture',
   );
 
+// event-rsvp: a volunteer slot as sent by the event form. id = existing slot.
+export const VolunteerSlotDto = z.object({
+  id: z.string().min(1).optional(),
+  title: z.string().trim().min(1).max(100),
+  needed: z.number().int().min(1).max(1000),
+});
+
 const EventFields = z.object({
   title: z.string().trim().min(2).max(150),
   description: z.string().trim().max(2000).nullable().optional(),
@@ -42,6 +49,11 @@ const EventFields = z.object({
   venue: z.string().trim().max(150).nullable().optional(),
   audience: z.array(EventAudienceEnum).min(1, 'Choose at least one audience'),
   imageUrl: imageDataUrl.nullable().optional(),
+  // event-rsvp. Left out on update = unchanged (older clients).
+  rsvpEnabled: z.boolean().optional(),
+  rsvpDeadline: z.string().datetime({ offset: true }).nullable().optional(),
+  capacity: z.number().int().min(1).max(100_000).nullable().optional(),
+  volunteerSlots: z.array(VolunteerSlotDto).max(30).optional(),
 });
 
 interface RangeFields {

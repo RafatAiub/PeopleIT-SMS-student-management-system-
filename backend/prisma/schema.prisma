@@ -816,7 +816,9 @@ model User {
   notifications            Notification[]
   notificationPrefs        NotificationPreference[]
   pushSubscriptions        PushSubscription[]
-  leaveRequests            LeaveRequest[]           @relation("LeaveApplicant")
+  eventRsvps               EventRsvp[] // event-rsvp
+  eventVolunteerSignups    EventVolunteerSignup[] // event-rsvp
+  leaveRequests           LeaveRequest[]           @relation("LeaveApplicant")
   leaveReviews             LeaveRequest[]           @relation("LeaveReviewer")
 
   // ── Wave C feature foundation relations ────────────────────────────
@@ -2184,6 +2186,14 @@ model Event {
 
   // T17 property engine: custom property values { key: value }
   customFields Json?
+
+  // event-rsvp: audience answers Going / Maybe / Not going; staff may cap the
+  // GOING headcount and add volunteer slots. Closes at rsvpDeadline.
+  rsvpEnabled     Boolean              @default(false)
+  rsvpDeadline    DateTime?
+  capacity        Int?
+  rsvps           EventRsvp[]
+  volunteerSlots  EventVolunteerSlot[]
 
   @@index([institutionId, startDate])
   @@index([academicYearId])
@@ -6560,4 +6570,61 @@ model PushSubscription {
 
   @@index([institutionId, userId])
   @@index([sessionFamilyId])
+}
+
+// ── event-rsvp ──
+// One answer per event per user account. Parents usually sign in with the
+// student's login, so a student account's answer is the family's answer
+// (adults + children headcount). Capacity counts GOING headcount.
+enum EventRsvpAnswer {
+  GOING
+  MAYBE
+  NOT_GOING
+}
+
+model EventRsvp {
+  id            String          @id @default(cuid())
+  institutionId String
+  eventId       String
+  event         Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answer        EventRsvpAnswer
+  adults        Int             @default(1)
+  children      Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([eventId, userId])
+  @@index([institutionId, eventId])
+}
+
+// "filled" is kept in step with the signups by a conditional update
+// (filled = filled + 1 WHERE filled < needed), so the last place can't be
+// taken twice.
+model EventVolunteerSlot {
+  id            String                 @id @default(cuid())
+  institutionId String
+  eventId       String
+  event         Event                  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title         String
+  needed        Int
+  filled        Int                    @default(0)
+  createdAt     DateTime               @default(now())
+  signups       EventVolunteerSignup[]
+
+  @@index([institutionId, eventId])
+}
+
+model EventVolunteerSignup {
+  id            String             @id @default(cuid())
+  institutionId String
+  slotId        String
+  slot          EventVolunteerSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime           @default(now())
+
+  @@unique([slotId, userId])
+  @@index([institutionId])
 }

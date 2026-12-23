@@ -40,6 +40,23 @@ export function rolesForAudience(audience: EventAudience[]): UserRole[] {
   return [...new Set(audience.flatMap((a) => AUDIENCE_ROLES[a]))];
 }
 
+// event-rsvp: parents usually sign in with the student's login, so a student
+// account also sees (and may answer) GUARDIANS events.
+// undefined = every audience (admins); [] = none.
+export function visibleAudiences(role: string): EventAudience[] | undefined {
+  const own = audienceForRole(role);
+  if (own === undefined) return undefined;
+  if (own === null) return [];
+  return own === 'STUDENTS' ? ['STUDENTS', 'GUARDIANS'] : [own];
+}
+
+/** Roles that may see and answer an event with this audience (event-rsvp). */
+export function answerRoles(audience: EventAudience[]): UserRole[] {
+  const roles = new Set(rolesForAudience(audience));
+  if (audience.includes('GUARDIANS')) roles.add('STUDENT');
+  return [...roles];
+}
+
 function formatDate(date: Date) {
   return date.toISOString().slice(0, 10);
 }
@@ -88,15 +105,19 @@ async function buildEventData(institutionId: string, data: CreateEventDtoType | 
     venue: data.venue || null,
     audience: [...new Set(data.audience)] as EventAudience[],
     imageUrl: data.imageUrl ?? null,
+    // event-rsvp: undefined leaves the stored value alone on update.
+    rsvpEnabled: data.rsvpEnabled,
+    rsvpDeadline: data.rsvpDeadline === undefined ? undefined : data.rsvpDeadline ? new Date(data.rsvpDeadline) : null,
+    capacity: data.capacity,
   };
 }
 
 export async function listEvents(institutionId: string, role: string, query: EventQueryDtoType) {
-  const audience = audienceForRole(role);
+  const audience = visibleAudiences(role);
   const sessionYear = query.academicYearId
     ? await eventRepository.findAcademicYear(institutionId, query.academicYearId)
     : await getDefaultSessionYear(institutionId);
-  if (!sessionYear || audience === null) {
+  if (!sessionYear || audience?.length === 0) {
     return { sessionYear: sessionYear ?? null, events: [] };
   }
 
@@ -117,8 +138,8 @@ export async function listEvents(institutionId: string, role: string, query: Eve
 
 // Next events for the viewer across all session years — for dashboards.
 export async function listUpcomingEvents(institutionId: string, role: string, limit: number) {
-  const audience = audienceForRole(role);
-  if (audience === null) return [];
+  const audience = visibleAudiences(role);
+  if (audience?.length === 0) return [];
   return eventRepository.findEvents(
     institutionId,
     { audience, endingFrom: toDbDate(todayIso()) },
@@ -128,8 +149,8 @@ export async function listUpcomingEvents(institutionId: string, role: string, li
 
 export async function getEvent(institutionId: string, role: string, id: string) {
   const event = await eventRepository.findEventById(institutionId, id);
-  const audience = audienceForRole(role);
-  if (!event || audience === null || (audience && !event.audience.includes(audience))) {
+  const audience = visibleAudiences(role);
+  if (!event || (audience && !audience.some((a) => event.audience.includes(a)))) {
     throw new NotFoundError(`Event with ID '${id}' not found`);
   }
   return event;
@@ -137,11 +158,11 @@ export async function getEvent(institutionId: string, role: string, id: string) 
 
 export async function createEvent(institutionId: string, userId: string, data: CreateEventDtoType) {
   const eventData = await buildEventData(institutionId, data);
-  const event = await eventRepository.createEvent(institutionId, userId, eventData);
+  const event = await eventRepository.createEvent(institutionId, userId, eventData, data.volunteerSlots ?? []);
   logger.info('Event created', { eventId: event.id, institutionId });
 
   if (data.notify) {
-    const recipientUserIds = (await eventRepository.findActiveUserIdsByRoles(institutionId, rolesForAudience(event.audience)))
+    const recipientUserIds = (await eventRepository.findActiveUserIdsByRoles(institutionId, answerRoles(event.audience)))
       .filter((id) => id !== userId);
     if (recipientUserIds.length > 0) {
       notifySafe({
@@ -167,7 +188,19 @@ export async function updateEvent(institutionId: string, id: string, data: Updat
     throw new NotFoundError(`Event with ID '${id}' not found`);
   }
   const eventData = await buildEventData(institutionId, data);
-  const event = await eventRepository.updateEvent(institutionId, id, eventData);
+  if (data.volunteerSlots) {
+    const current = await eventRepository.findSlots(institutionId, id);
+    const byId = new Map(current.map((s) => [s.id, s]));
+    for (const slot of data.volunteerSlots) {
+      if (!slot.id) continue;
+      const existingSlot = byId.get(slot.id);
+      if (!existingSlot) throw new NotFoundError(`Volunteer slot with ID '${slot.id}' not found`);
+      if (slot.needed < existingSlot.filled) {
+        throw new ValidationError(`"${slot.title}" already has ${existingSlot.filled} volunteers; it can't need fewer`);
+      }
+    }
+  }
+  const event = await eventRepository.updateEvent(institutionId, id, eventData, data.volunteerSlots);
   logger.info('Event updated', { eventId: id, institutionId });
   return event;
 }

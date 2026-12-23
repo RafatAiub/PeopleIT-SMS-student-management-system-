@@ -56,6 +56,8 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   // In-app only: an event can go to every student and guardian at once, and
   // a bulk email/SMS blast per event would be costly and noisy.
   EVENT_PUBLISHED: ['IN_APP', 'PUSH'],
+  // event-rsvp: same reasoning as EVENT_PUBLISHED (bulk, so no email/SMS).
+  EVENT_RSVP_REMINDER: ['IN_APP', 'PUSH'],
   // Support tickets — requester + assigned staff.
   SUPPORT_TICKET_CREATED: ['IN_APP', 'EMAIL'],
   SUPPORT_TICKET_REPLIED: ['IN_APP', 'EMAIL'],
