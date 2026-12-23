@@ -6,6 +6,8 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
+- **Receipt screenshot + TrxID check (`feat/trx-receipt`, merged `9b78c78`, 2026-12-23; migration replay + drift exit 0, tsc both, vite build, check-brand clean, 9 + 10 + 12 API tests).** Parents can attach a bKash/Nagad/Rocket receipt screenshot (image or PDF, max 5 MB) when they submit a TrxID; staff see a thumbnail in the approvals list. A TrxID that doesn't look like the provider's format (bKash 10, Nagad 8 letters/digits, Rocket 10 digits) is accepted but flagged "Check this TrxID" for staff; the same warning shows for schools paying PeopleNIT. Only the submitter's own `fee_receipt` file can be attached. Migration `20261223130000_trx_receipt` (add-only). Doc: [features/trx-receipt.md](docs/features/trx-receipt.md).
+
 ## Released to production 2026-12-23 (main `e8f675b`)
 
 Backend (Render `peoplenit-sms-prod`, migration `20261221170000_web_push` applied on start; `/ready` database + redis ok) and frontend (Vercel `peoplenit-sms-live` → school.takesolutiontoday.com). Live checks: assetlinks served as JSON with the app's fingerprint, manifest + service worker with push, new FAQ, no offline pop-up for visitors. Push stays off until `VAPID_*` are set on Render; alerts need `BACKGROUND_JOBS` on.

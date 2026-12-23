@@ -329,9 +329,10 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **API:** `/api/v1/fees/manual` (settings, submissions, submissions/mine, :id/approve, :id/reject)
 - **Backend:** [backend/src/modules/fees/manual/](../backend/src/modules/fees/manual): [manualFee.routes.ts](../backend/src/modules/fees/manual/manualFee.routes.ts), [manualFee.service.ts](../backend/src/modules/fees/manual/manualFee.service.ts), [manualFee.dto.ts](../backend/src/modules/fees/manual/manualFee.dto.ts); mounted in [fee.routes.ts](../backend/src/modules/fees/fee.routes.ts)
 - **Frontend:** [pages/fees/manualPay/](../frontend/src/pages/fees/manualPay): [SubmitTrxIdModal.tsx](../frontend/src/pages/fees/manualPay/SubmitTrxIdModal.tsx), [MyTrxSubmissions.tsx](../frontend/src/pages/fees/manualPay/MyTrxSubmissions.tsx), [TrxApprovalsTab.tsx](../frontend/src/pages/fees/manualPay/TrxApprovalsTab.tsx), [feeManualPay.api.ts](../frontend/src/pages/fees/manualPay/feeManualPay.api.ts); Bangla in [bn.feeManualPay.ts](../frontend/src/i18n/bn.feeManualPay.ts)
-- **DB models:** `FeeManualPaySettings`, `StudentFeeSubmission` (creates a `Payment` on approve)
+- **Receipt + TrxID check:** [trxFormat.ts](../backend/src/modules/fees/manual/trxFormat.ts) (backend), [trxFormat.ts](../frontend/src/pages/fees/manualPay/trxFormat.ts), [CheckTrxChip.tsx](../frontend/src/pages/fees/manualPay/CheckTrxChip.tsx), [ReceiptThumb.tsx](../frontend/src/pages/fees/manualPay/ReceiptThumb.tsx); file purpose `fee_receipt` in [files.logic.ts](../backend/src/modules/files/files.logic.ts); doc [features/trx-receipt.md](features/trx-receipt.md)
+- **DB models:** `FeeManualPaySettings`, `StudentFeeSubmission` (creates a `Payment` on approve; `screenshotFileId`, `formatWarning`)
 - **Permission:** `fees` → approve (Collect payments) for approve/reject; ADMIN for the receiving numbers
-- **Tests:** [p1b-fee-trx-submissions.test.ts](../backend/tests/p1b-fee-trx-submissions.test.ts)
+- **Tests:** [p1b-fee-trx-submissions.test.ts](../backend/tests/p1b-fee-trx-submissions.test.ts), [trx-receipt.test.ts](../backend/tests/trx-receipt.test.ts)
 - **Feature doc:** [features/P1b-fee-trx-submissions.md](features/P1b-fee-trx-submissions.md)
 - **Note:** Not the same as platform billing's manual pay (schools paying PeopleNIT, `ManualPaymentSubmission`).
 
