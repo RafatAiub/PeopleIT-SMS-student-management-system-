@@ -37,8 +37,9 @@ function ok(cond: unknown, msg = 'expected truthy') {
 
 test('registry mirrors the backend keys, in order', () => {
   eq(MODULE_KEYS, ['islamic.donations', 'islamic.character', 'islamic.hifz', 'tutor_payouts', 'appointments', 'mailbox', 'data_tools', 'coaching', 'admit_cards', 'push_notifications']);
-  // Coaching mode is optional but starts off.
-  for (const m of MODULE_REGISTRY) eq(m.defaultEnabled, m.group === 'optional' && m.key !== 'coaching', m.key);
+  // Coaching mode and tutor payouts are optional but start off.
+  for (const m of MODULE_REGISTRY) eq(m.defaultEnabled, m.group === 'optional' && m.key !== 'coaching' && m.key !== 'tutor_payouts', m.key);
+  ok(!isModuleOn('tutor_payouts', undefined), 'tutor payouts default off');
   ok(!isModuleOn('coaching', undefined), 'coaching default off');
 });
 

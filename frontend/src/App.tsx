@@ -214,6 +214,10 @@ const MyHifz = lazyWithRetry(() => import('./pages/hifz/MyHifz'));
 const CoachingBatches = lazyWithRetry(() => import('./pages/coaching/BatchesPage'));
 const CoachingBatchDetail = lazyWithRetry(() => import('./pages/coaching/BatchDetailPage'));
 const CoachingTutorPay = lazyWithRetry(() => import('./pages/coaching/TutorPayPage'));
+// Tutor sessions & payouts (module tutor_payouts)
+const TutorSessionsPage = lazyWithRetry(() => import('./pages/coaching/TutorSessionsPage'));
+const TutorPayoutsPage = lazyWithRetry(() => import('./pages/coaching/PayoutsPage'));
+const MyPayoutsPage = lazyWithRetry(() => import('./pages/coaching/MyPayoutsPage'));
 // T9 parent-teacher appointments (module appointments)
 const AppointmentsPage = lazyWithRetry(() => import('./pages/appointments/AppointmentsPage'));
 // T3 family profile (all schools)
@@ -1796,6 +1800,22 @@ const App = () => {
         <Route path="/coaching/tutor-pay" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT']} module="coaching">
             <DashboardLayout><CoachingTutorPay /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        {/* Tutor sessions & payouts (module tutor_payouts, off by default; lives inside coaching) */}
+        <Route path="/coaching/sessions" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER']} module="tutor_payouts">
+            <DashboardLayout><TutorSessionsPage /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/coaching/payouts" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT']} module="tutor_payouts">
+            <DashboardLayout><TutorPayoutsPage /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/coaching/my-payouts" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER']} module="tutor_payouts">
+            <DashboardLayout><MyPayoutsPage /></DashboardLayout>
           </ProtectedRoute>
         } />
 

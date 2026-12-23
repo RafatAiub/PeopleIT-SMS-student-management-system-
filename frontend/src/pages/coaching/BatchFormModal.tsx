@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button, Checkbox, Input, Modal, Select } from '@/components/ui';
 import { formatCurrency, useT } from '@/i18n';
+import { useModuleEnabled } from '@/hooks/useModules';
 import {
   WEEKDAYS, apiMessage, useCoachingOptions, useSaveBatch,
   type Batch, type FeeType, type Instalment, type TutorPayType, type Weekday,
@@ -30,6 +31,7 @@ function splitEvenly(total: number, n: number, firstDue: string): Instalment[] {
 
 export const BatchFormModal: React.FC<{ batch: Batch | null; open: boolean; onClose: () => void }> = ({ batch, open, onClose }) => {
   const t = useT();
+  const sessionPay = useModuleEnabled('tutor_payouts');
   const save = useSaveBatch();
   const opts = useCoachingOptions(open);
   const [name, setName] = React.useState('');
@@ -224,6 +226,13 @@ export const BatchFormModal: React.FC<{ batch: Batch | null; open: boolean; onCl
                 { value: 'NONE', label: t('Not paid per batch') },
                 { value: 'PER_STUDENT', label: t('Per student per month') },
                 { value: 'FIXED', label: t('Fixed per month') },
+                // Paid from recorded sessions: only with Tutor sessions & payouts on (or already set).
+                ...(sessionPay || payType === 'PER_SESSION' || payType === 'PER_HOUR'
+                  ? [
+                      { value: 'PER_SESSION', label: t('Per session taught') },
+                      { value: 'PER_HOUR', label: t('Per hour taught') },
+                    ]
+                  : []),
               ]}
             />
             {payType !== 'NONE' && <Input label={t('Rate')} type="number" min={0} step="0.01" value={payRate} onChange={(e) => setPayRate(e.target.value)} />}

@@ -150,6 +150,18 @@ export const FEATURES = [
     module: 'coaching',
   },
   {
+    key: 'tutorPayouts',
+    label: 'Tutor sessions & payouts',
+    labelBn: 'টিউটর সেশন ও পেমেন্ট',
+    actions: ['view', 'create', 'edit', 'delete', 'approve'],
+    actionLabels: {
+      create: { en: 'Record sessions', bn: 'সেশন যোগ' },
+      edit: { en: 'Edit sessions, build & adjust payouts', bn: 'সেশন সম্পাদনা, পেমেন্ট তৈরি ও সমন্বয়' },
+      approve: { en: 'Approve sessions & payouts, mark paid', bn: 'সেশন ও পেমেন্ট অনুমোদন, পরিশোধ' },
+    },
+    module: 'tutor_payouts',
+  },
+  {
     key: 'families',
     label: 'Families',
     labelBn: 'পরিবার',
@@ -289,6 +301,9 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/donations', ['donations', 'view']],
   ['/hifz/mine', null],
   ['/hifz', ['hifz', 'view']],
+  ['/coaching/sessions', ['tutorPayouts', 'view']],
+  ['/coaching/payouts', ['tutorPayouts', 'view']],
+  ['/coaching/my-payouts', ['tutorPayouts', 'view']],
   ['/coaching', ['coaching', 'view']],
   ['/reports', ['reports', 'view']],
   ['/analytics', ['reports', 'view']],

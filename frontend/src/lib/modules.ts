@@ -50,11 +50,12 @@ export const MODULE_REGISTRY = [
   {
     key: 'tutor_payouts',
     group: 'optional',
-    defaultEnabled: true,
+    // Off until a school turns it on (spec 2026-12-23). Needs Coaching mode for batches.
+    defaultEnabled: false,
     label: 'Tutor sessions & payouts',
     labelBn: 'টিউটর সেশন ও পেমেন্ট',
-    description: 'Pay part-time tutors per session or hour, with timesheets and payout statements.',
-    descriptionBn: 'খণ্ডকালীন শিক্ষকদের সেশন বা ঘণ্টা হিসেবে পেমেন্ট, টাইমশিট ও পেমেন্ট বিবরণী।',
+    description: 'Pay coaching tutors per session, per hour, per student or a fixed amount: session timesheets, monthly payouts, mark paid, statements. Needs Coaching mode.',
+    descriptionBn: 'কোচিং শিক্ষকদের সেশন, ঘণ্টা, শিক্ষার্থী বা নির্দিষ্ট অঙ্কে সম্মানী: সেশনের টাইমশিট, মাসিক পেমেন্ট, পরিশোধ ও বিবরণী। কোচিং মোড চালু থাকতে হবে।',
   },
   {
     key: 'appointments',

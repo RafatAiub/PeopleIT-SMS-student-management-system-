@@ -156,6 +156,9 @@ const NAV_ENTRIES: NavEntry[] = [
     children: [
       { to: '/coaching', label: 'Batches', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER'] },
       { to: '/coaching/tutor-pay', label: 'Tutor pay', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT'] },
+      { to: '/coaching/sessions', label: 'Tutor sessions', module: 'tutor_payouts', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER'] },
+      { to: '/coaching/payouts', label: 'Tutor payouts', module: 'tutor_payouts', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT'] },
+      { to: '/coaching/my-payouts', label: 'My payouts', module: 'tutor_payouts', roles: ['TEACHER', 'MANAGEMENT'] },
     ],
   },
   { kind: 'link', to: '/parents', icon: <UsersRound className="w-4.5 h-4.5" />, label: 'Parents', roles: ['SUPER_ADMIN', 'ADMIN'] },
