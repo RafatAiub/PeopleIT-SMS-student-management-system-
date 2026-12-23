@@ -31,6 +31,7 @@ import { bnPush } from './bn.push'; // web push + Android app
 import { bnFeeRecovery } from './bn.feeRecovery'; // ai-fee-recovery
 import { bnEventRsvp } from './bn.eventRsvp'; // event-rsvp
 import { bnTutorPayouts } from './bn.tutorPayouts'; // tutor-payouts
+import { bnClassDiscussions } from './bn.classDiscussions'; // class-discussions
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
@@ -39,6 +40,7 @@ export const bn: Record<string, string> = {
   ...bnFeeRecovery, // ai-fee-recovery
   ...bnEventRsvp, // event-rsvp
   ...bnTutorPayouts, // tutor-payouts
+  ...bnClassDiscussions, // class-discussions
   ...bnAdmitCard, // admit cards + seat plans
   ...bnAppointments,
   ...bnManualPay, // P1b

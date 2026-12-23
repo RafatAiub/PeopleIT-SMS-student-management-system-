@@ -303,6 +303,9 @@ const NAV_ENTRIES: NavEntry[] = [
       { to: '/notices', label: 'Announcement', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
       // Messages: Admin Full, everyone else Own conversations only (Super Admin excluded)
       { to: '/messages', label: 'Messages', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'STUDENT', 'GUARDIAN'] },
+      // class-discussions: a feed per class (teachers of the class + admins post; students and parents read and comment)
+      { to: '/class-discussions', label: 'Class discussions', module: 'class_discussions', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
+      { to: '/class-discussions', label: 'My class', module: 'class_discussions', roles: ['STUDENT', 'GUARDIAN'] },
       // Bulk SMS/email/in-app campaigns + message groups (teachers: own sections only, enforced by API)
       { to: '/communication/campaigns', label: 'Campaigns', roles: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'] },
       { to: '/custom-notifications', label: 'Custom Notifications', roles: ['SUPER_ADMIN', 'ADMIN'] },

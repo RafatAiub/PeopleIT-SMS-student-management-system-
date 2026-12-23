@@ -220,6 +220,8 @@ const TutorPayoutsPage = lazyWithRetry(() => import('./pages/coaching/PayoutsPag
 const MyPayoutsPage = lazyWithRetry(() => import('./pages/coaching/MyPayoutsPage'));
 // T9 parent-teacher appointments (module appointments)
 const AppointmentsPage = lazyWithRetry(() => import('./pages/appointments/AppointmentsPage'));
+// class-discussions (module class_discussions)
+const ClassFeedPage = lazyWithRetry(() => import('./pages/class-discussions/ClassFeedPage'));
 // T3 family profile (all schools)
 const FamilyPage = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamilyPage })));
 const FamiliesList = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamiliesList })));
@@ -1816,6 +1818,13 @@ const App = () => {
         <Route path="/coaching/my-payouts" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER']} module="tutor_payouts">
             <DashboardLayout><MyPayoutsPage /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* class-discussions: a feed per class (module class_discussions, on by default) */}
+        <Route path="/class-discussions" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'STUDENT', 'GUARDIAN']} module="class_discussions">
+            <DashboardLayout><ClassFeedPage /></DashboardLayout>
           </ProtectedRoute>
         } />
 

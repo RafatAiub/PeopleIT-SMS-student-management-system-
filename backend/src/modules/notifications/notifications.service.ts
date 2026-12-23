@@ -92,6 +92,8 @@ export const DEFAULT_CHANNELS: Record<NotificationType, NotificationChannel[]> =
   // B014/B107: direct messages ring the bell only. Chats are frequent, so an
   // email or SMS per message would be noisy and costly.
   MESSAGE_RECEIVED: ['IN_APP', 'PUSH'],
+  // class-discussions: bell + phone only; a post per class must never cost SMS.
+  CLASS_POST: ['IN_APP', 'PUSH'],
 };
 
 /**

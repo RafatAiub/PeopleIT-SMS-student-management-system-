@@ -111,6 +111,16 @@ export const MODULE_REGISTRY = [
     description: 'Free alerts on phones and computers (the Android app and Chrome): absence, fees, payments, results, notices and messages. SMS keeps working as before.',
     descriptionBn: 'ফোন ও কম্পিউটারে বিনামূল্যে নোটিফিকেশন (অ্যান্ড্রয়েড অ্যাপ ও ক্রোম): অনুপস্থিতি, ফি, পেমেন্ট, ফলাফল, নোটিশ ও মেসেজ। এসএমএস আগের মতোই চলবে।',
   },
+  {
+    // class-discussions (spec 2026-12-23): on for every school; nothing is sent until a teacher posts.
+    key: 'class_discussions',
+    group: 'optional',
+    defaultEnabled: true,
+    label: 'Class discussions',
+    labelBn: 'ক্লাস আলোচনা',
+    description: "A feed per class: the class's teachers post notes, files and reminders to the class or one section; students and parents read and comment.",
+    descriptionBn: 'প্রতিটি ক্লাসের নিজস্ব ফিড: ক্লাসের শিক্ষকরা পুরো ক্লাস বা একটি সেকশনে নোট, ফাইল ও রিমাইন্ডার পোস্ট করেন; শিক্ষার্থী ও অভিভাবকরা পড়েন ও মন্তব্য করেন।',
+  },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleKey = (typeof MODULE_REGISTRY)[number]['key'];

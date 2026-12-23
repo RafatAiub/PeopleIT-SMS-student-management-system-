@@ -589,6 +589,11 @@ export const DEFAULT_TEMPLATES: Record<string, DefaultTemplate> = {
     subject: 'New message from {{senderName}} / {{senderName}}-এর নতুন বার্তা',
     body: '{{preview}}',
   },
+  // ── CLASS_POST (class-discussions) — bilingual (English, then Bangla) ──
+  'CLASS_POST:IN_APP': {
+    subject: 'New post in {{className}} / {{className}}-এ নতুন পোস্ট',
+    body: '{{authorName}}: {{excerpt}}',
+  },
   // ── HIFZ_PARA_COMPLETED (T15) — bilingual (English, then Bangla) ───────
   'HIFZ_PARA_COMPLETED:IN_APP': {
     subject: 'Para {{para}} completed / পারা {{para}} সম্পন্ন',

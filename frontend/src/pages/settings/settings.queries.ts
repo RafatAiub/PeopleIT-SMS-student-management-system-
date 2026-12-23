@@ -182,7 +182,10 @@ export const NOTIFICATION_TYPE_GROUPS: NotificationTypeGroup[] = [
   },
   {
     label: 'Messages',
-    types: [{ type: 'MESSAGE_RECEIVED', label: 'New direct message' }],
+    types: [
+      { type: 'MESSAGE_RECEIVED', label: 'New direct message' },
+      { type: 'CLASS_POST', label: 'Class discussion post' }, // class-discussions
+    ],
   },
   {
     label: 'Subscription & billing',
