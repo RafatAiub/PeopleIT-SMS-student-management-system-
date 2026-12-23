@@ -1458,6 +1458,16 @@ Keep this file current: when a feature is added or moved, update its block here,
 - **Permission key:** `reports`
 - **Note:** Runs every 5 min via startReportScheduleJob in server.ts; log-only when email is not configured.
 
+### Report builder (custom reports: source, columns, filters, group-by, export, schedule)
+
+- **App URL:** /reports/builder
+- **API:** `/api/v1/reports/builder` (sources, preview, export, saved reports, recipients); mounted inside [reports.routes.ts](../backend/src/modules/reports/reports.routes.ts) before its `reports` gate
+- **Backend:** [backend/src/modules/reports/builder/](../backend/src/modules/reports/builder) (whitelisted sources and fields, query, CSV/Excel with formula-injection guard); saved as `SavedReportView` (`reportKey = custom:<source>`), schedules as `ReportSchedule`
+- **Frontend:** [pages/reports/builder/](../frontend/src/pages/reports/builder) (incl. `ScheduleReportModal.tsx`, `reportBuilder.api.ts`); Bangla in `i18n/bn.reportBuilder.ts`
+- **Module switch:** `report_builder` (on by default); **Permission key:** `reportBuilder` (view / create / export / approve = share + schedule)
+- **Tests:** [report-builder-logic.test.ts](../backend/tests/report-builder-logic.test.ts), [report-builder.test.ts](../backend/tests/report-builder.test.ts)
+- **Feature doc:** [features/report-builder.md](features/report-builder.md)
+
 ### Data export (download all school data)
 
 - **App URL:** /data-export
