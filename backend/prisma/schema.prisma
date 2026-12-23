@@ -3182,11 +3182,14 @@ model AiDraft {
   reviewedByUserId String?
   reviewedBy       User?         @relation("AiDraftReviewer", fields: [reviewedByUserId], references: [id])
   reviewedAt       DateTime?
+  sendError        String?       @db.Text // ai-fee-recovery: last failed send (draft stays APPROVED for a retry)
+  meta             Json? // ai-fee-recovery: family snapshot (students, phone, amount, days overdue)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
   @@index([institutionId])
   @@index([status])
+  @@index([institutionId, feature, status]) // ai-fee-recovery
 }
 
 model KnowledgeDocument {
@@ -6289,6 +6292,8 @@ model AiSettings {
   tasks             Json         @default("{}")
   monthlyRequestCap Int?
   monthlyTokenCap   Int?
+  /// ai-fee-recovery: { autoPrepare, minDaysBetween, minAmount, language, tone }
+  feeRecovery       Json?
   updatedById       String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
