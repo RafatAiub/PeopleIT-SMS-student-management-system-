@@ -230,6 +230,9 @@ const FamiliesList = lazyWithRetry(() => import('./pages/families/FamilyPages').
 const MyFamily = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.MyFamily })));
 const FamilyDemoCheckout = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamilyDemoCheckout })));
 const SubscriptionBillingPortal = lazyWithRetry(() => import('./pages/superadmin/SubscriptionBillingPortal'));
+// school-groups: super admin portal + members' numbers-only dashboard
+const SchoolGroupsPortal = lazyWithRetry(() => import('./pages/superadmin/SchoolGroupsPortal'));
+const GroupDashboardPage = lazyWithRetry(() => import('./pages/school-groups/GroupDashboardPage'));
 const Medium = lazyWithRetry(() => import('./pages/academics/Medium'));
 const Stream = lazyWithRetry(() => import('./pages/academics/Stream'));
 const Shift = lazyWithRetry(() => import('./pages/academics/Shift'));
@@ -313,6 +316,7 @@ const ProtectedRoute = ({ children, allowedRoles, module }: { children: React.Re
       '/super-admin/authorized-emails',
       '/super-admin/leads',
       '/super-admin/sms',
+      '/super-admin/school-groups', // school-groups
     ];
     if (!allowedSuperAdminPaths.some((path) => location.pathname === path || location.pathname.startsWith(path))) {
       return <Navigate to="/" replace />;
@@ -1642,6 +1646,18 @@ const App = () => {
             <DashboardLayout>
               <AuditLogsPortal />
             </DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* school-groups: super admin manages groups; members (staff) see the numbers-only dashboard */}
+        <Route path="/super-admin/school-groups" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+            <DashboardLayout><SchoolGroupsPortal /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/school-groups" element={
+          <ProtectedRoute allowedRoles={['ADMIN', 'TEACHER', 'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_OFFICER', 'MANAGEMENT']}>
+            <DashboardLayout><GroupDashboardPage /></DashboardLayout>
           </ProtectedRoute>
         } />
 

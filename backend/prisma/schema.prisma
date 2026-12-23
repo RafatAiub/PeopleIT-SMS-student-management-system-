@@ -228,6 +228,7 @@ model Institution {
   smsWallet              SmsWallet? // P5
   smsCreditLedger        SmsCreditLedger[] // P5
   smsMessages            SmsMessage[] // P5
+  schoolGroups           SchoolGroupInstitution[] // school-groups
   smsSenderIdRequests    SmsSenderIdRequest[] // P5
   smsCreditPurchases     SmsCreditPurchase[] // P5
   printTemplates         PrintTemplate[] // P3
@@ -796,6 +797,7 @@ model User {
   updatedAt                DateTime                 @updatedAt
   verificationTokens       VerificationToken[]
   otpCodes                 OtpCode[]
+  schoolGroupMemberships   SchoolGroupMember[] // school-groups
   studentProfile           Student?                 @relation("StudentUser")
   teacherProfile           Teacher?
   guardianProfile          Guardian?
@@ -6781,4 +6783,53 @@ model ClassPostComment {
 
   @@index([institutionId, postId, createdAt])
   @@index([institutionId, authorUserId, createdAt])
+}
+
+// ── school-groups ──
+// A super admin groups schools (a trust or chain). A school joins only after
+// its admin accepts (INVITED -> ACCEPTED); it can decline or leave at any time.
+// Group members (existing staff users) see summary numbers of ACCEPTED schools
+// only: counts and money totals, never individual records.
+enum SchoolGroupSchoolStatus {
+  INVITED
+  ACCEPTED
+  DECLINED
+  LEFT
+}
+
+model SchoolGroup {
+  id          String                   @id @default(cuid())
+  name        String
+  createdById String?
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  schools     SchoolGroupInstitution[]
+  members     SchoolGroupMember[]
+}
+
+model SchoolGroupInstitution {
+  id            String                  @id @default(cuid())
+  groupId       String
+  group         SchoolGroup             @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  institutionId String
+  institution   Institution             @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  status        SchoolGroupSchoolStatus @default(INVITED)
+  invitedAt     DateTime                @default(now())
+  respondedAt   DateTime?
+  respondedById String?
+
+  @@unique([groupId, institutionId])
+  @@index([institutionId, status])
+}
+
+model SchoolGroupMember {
+  id      String      @id @default(cuid())
+  groupId String
+  group   SchoolGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addedAt DateTime    @default(now())
+
+  @@unique([groupId, userId])
+  @@index([userId])
 }

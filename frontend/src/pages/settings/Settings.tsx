@@ -23,6 +23,7 @@ import PermissionsTab from './permissions/PermissionsTab';
 import { useT } from '@/i18n';
 import AppointmentsSettingsTab from '../appointments/AppointmentsSettingsTab'; // T9
 import { useModuleEnabled } from '@/hooks/useModules';
+import GroupSharingCard from './tabs/GroupSharingCard'; // school-groups
 
 type TabId = 'profile' | 'branding' | 'exams' | 'grading' | 'security' | 'notifications' | 'email-templates' | 'locale' | 'plan' | 'branches' | 'modules' | 'trash' | 'fees' | 'print' | 'permissions' | 'appointments';
 
@@ -94,6 +95,8 @@ const Settings = () => {
 
         <div className="md:col-span-3">
           <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-white/5">
+            {/* school-groups: invitations to share summary numbers (the school's own ADMIN only) */}
+            {activeTab === 'profile' && user?.role === 'ADMIN' && <GroupSharingCard enabled />}
             {activeTab === 'profile' && (isAdmin ? <InstitutionProfileTab /> : <ProfileTab />)}
             {activeTab === 'branding' && isAdmin && <BrandingTab />}
             {activeTab === 'exams' && isAdmin && <ManageExamsTab />}

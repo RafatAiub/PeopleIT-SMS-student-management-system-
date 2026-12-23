@@ -75,6 +75,7 @@ import { coachingRouter } from './modules/coaching/coaching.routes';
 import { tutorPayoutsRouter } from './modules/coaching/tutorPayouts.routes';
 import { appointmentsRouter } from './modules/appointments/appointments.routes'; // T9
 import { classDiscussionsRouter } from './modules/class-discussions/classDiscussions.routes'; // class-discussions
+import { schoolGroupsRouter } from './modules/school-groups/schoolGroups.routes'; // school-groups
 import { admitCardsRouter } from './modules/admit-cards/admitCard.routes'; // gap review F
 import admitCardPublicRouter from './modules/admit-cards/admitCard.public.routes'; // public QR verify link
 import { familiesRouter, familyGatewayRouter } from './modules/families/families.routes';
@@ -197,6 +198,8 @@ app.use('/api/v1/coaching', coachingRouter);
 app.use('/api/v1/appointments', appointmentsRouter);
 // Class discussions (feed per class) - gated by requireModule('class_discussions').
 app.use('/api/v1/class-discussions', classDiscussionsRouter);
+// School groups: super admin groups schools; a school shares summary numbers only after its admin accepts.
+app.use('/api/v1/school-groups', schoolGroupsRouter);
 // T3 family profile (every school).
 app.use('/api/v1/families', familiesRouter);
 // T4 admissions CRM extras (every school): stages, tasks, timeline, contacts, merge, report.
