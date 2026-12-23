@@ -6,6 +6,7 @@ Hashes are short commit IDs on branch `Habib`. Merge commits are collapsed into 
 
 ## Unreleased
 
+- **Super admin without a school (`bd3c515`, `e8eb65a`).** School pages now send them to the platform home instead of failing with 400s; the website config no longer returns a 500; Settings shows only personal tabs. Re-walk: 148 pages, 0 errors.
 - **Admin opening `/teacher` (`4e79906`).** Goes to the admin home instead of showing "Could not load your sections" (found by the 2026-12-23 audit walk).
 - **School groups (`feat/school-groups`, merged `b70f5fa`, 2026-12-23; migration replay + drift exit 0, tsc both, vite build, check-brand clean, 20 new tests incl. cross-school leak checks).** A super admin creates a group (trust or chain), invites schools and adds staff members by email (`/super-admin/school-groups`). A school shares nothing until its own admin accepts in Settings → Institution profile, and can leave at any time (sharing stops at once). Members see a numbers-only Group dashboard (`/school-groups`): students, staff, today's attendance %, fees collected / outstanding / overdue, admissions, per school and in total; no names or record ids. No module switch or permission key: consent is per school and the dashboard is membership-gated (ruling recorded in the feature doc). Migration `20261223170000_school_groups` (add-only). Doc: [features/school-groups.md](docs/features/school-groups.md).
 
