@@ -5,8 +5,10 @@ import { useMarksData } from './marks/useMarksData';
 import { UploadTab } from './marks/UploadTab';
 import { ResultSheetTab } from './marks/ResultSheetTab';
 import { StudentMarksheetTab } from './marks/StudentMarksheetTab';
+import { useT } from '@/i18n';
 
 const MarksEntry = () => {
+  const t = useT();
   const data = useMarksData();
   const { initialLoading, activeTab, setActiveTab, unsavedChanges, uploadSummary, handleSave, loading } = data;
 
@@ -23,7 +25,7 @@ const MarksEntry = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Grade Book Portal" description="Upload and view examination grades, reports and remarks." />
+      <PageHeader title={t('Grade Book Portal')} description={t('Upload and view examination grades, reports and remarks.')} />
 
       <Tabs
         label="Grade Book Portal tabs"
@@ -31,9 +33,9 @@ const MarksEntry = () => {
         value={activeTab}
         onChange={(id) => setActiveTab(id as 'upload' | 'sheet' | 'marksheet')}
         tabs={[
-          { id: 'upload', label: 'Grade Sheet Upload' },
-          { id: 'sheet', label: 'Complete Result Sheet' },
-          { id: 'marksheet', label: 'Student Marksheet' },
+          { id: 'upload', label: t('Grade Sheet Upload') },
+          { id: 'sheet', label: t('Complete Result Sheet') },
+          { id: 'marksheet', label: t('Student Marksheet') },
         ]}
       />
 

@@ -14,6 +14,7 @@ import {
   fetchSections,
 } from '../../api/exams.api';
 import AuthedImage from '@/components/common/AuthedImage';
+import { useT } from '@/i18n';
 
 /** "classId|sectionId" — sectionId is empty for a class with no sections. */
 interface ClassSectionOption {
@@ -26,6 +27,7 @@ interface ClassSectionOption {
 /** Exam > Exam Result — pick a class/section + exam, list each student's
  *  totals, percentage and grade, with their report card as the action. */
 const ExamResult = () => {
+  const t = useT();
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [sections, setSections] = useState<SectionOption[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
@@ -151,7 +153,7 @@ const ExamResult = () => {
         </div>
       ),
     },
-    { key: 'totalMarks', header: 'Total Marks', accessor: 'totalMarks', render: (r) => r.totalMarks ?? dash },
+    { key: 'totalMarks', header: t('Total Marks'), accessor: 'totalMarks', render: (r) => r.totalMarks ?? dash },
     { key: 'obtainedMarks', header: 'Obtained Marks', accessor: 'obtainedMarks', render: (r) => r.obtainedMarks ?? dash },
     {
       key: 'percentage',
@@ -199,10 +201,10 @@ const ExamResult = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Exam Result</h2>
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Exam Result')}</h2>
 
       <div className="glass-card p-6 rounded-2xl space-y-5">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">View Result</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('View Result')}</h3>
 
         <form onSubmit={handleSearch} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -214,7 +216,7 @@ const ExamResult = () => {
                 onChange={(e) => setClassValue(e.target.value)}
                 className="input-field cursor-pointer"
               >
-                <option value="">Select Class</option>
+                <option value="">{t('Select Class')}</option>
                 {classOptions.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
@@ -228,7 +230,7 @@ const ExamResult = () => {
                 onChange={(e) => setExamId(e.target.value)}
                 className="input-field cursor-pointer"
               >
-                <option value="">Select Exam</option>
+                <option value="">{t('Select Exam')}</option>
                 {classExams.map((x) => (
                   <option key={x.id} value={x.id}>{x.name}</option>
                 ))}
@@ -249,7 +251,7 @@ const ExamResult = () => {
               actions={actions}
               isLoading={searching}
               searchPlaceholder="Search"
-              emptyTitle="No students found"
+              emptyTitle={t('No students found')}
               emptyDescription="There are no students in this class/section."
             />
           </div>

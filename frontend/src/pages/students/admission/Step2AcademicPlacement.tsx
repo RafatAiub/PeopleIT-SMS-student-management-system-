@@ -2,6 +2,7 @@ import React from 'react';
 import { Input, ErrorState } from '@/components/ui';
 import { PropertyFieldsForm } from '@/components/properties/PropertyFieldsForm';
 import type { AdmissionFormApi } from './useAdmissionForm';
+import { useT } from '@/i18n';
 
 // Previous schooling + institution-defined custom fields. Rendered even when
 // the class list fails to load, so a required custom field is never hidden.
@@ -47,6 +48,7 @@ const AdditionalDetails: React.FC<{ form: AdmissionFormApi }> = ({ form }) => {
 // (conditional on class 9/10) and admission date — the same "academic
 // placement" fields from the original form, grouped together.
 export const Step2AcademicPlacement: React.FC<{ form: AdmissionFormApi }> = ({ form }) => {
+  const t = useT();
   const {
     createFormData: data,
     createErrors: errors,
@@ -95,7 +97,7 @@ export const Step2AcademicPlacement: React.FC<{ form: AdmissionFormApi }> = ({ f
             aria-invalid={Boolean(errors.sectionId)}
             className={`input-field ${errors.sectionId ? 'border-rose-500 focus:ring-rose-500' : ''}`}
           >
-            <option value="">{sectionsLoading ? 'Loading…' : '-- Select Class Section --'}</option>
+            <option value="">{sectionsLoading ? t('Loading…') : t('-- Select Class Section --')}</option>
             {allSections.map((s) => (
               <option key={s.id} value={s.id}>{s.class?.name} - {s.name}</option>
             ))}

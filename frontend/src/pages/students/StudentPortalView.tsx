@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button';
 import { Skeleton, SkeletonText } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/Feedback';
 import { StudentEditDrawer } from './StudentEditDrawer';
+import { useT } from '@/i18n';
 
 const QUICK_LINKS = [
   { to: '/attendance', icon: UserCheck, label: 'Attendance', desc: 'My attendance history & fines', color: 'from-emerald-500 to-accent-500' },
@@ -22,6 +23,7 @@ const QUICK_LINKS = [
 ];
 
 const StudentPortalView = () => {
+  const t = useT();
   const [student, setStudent] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -106,7 +108,7 @@ const StudentPortalView = () => {
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
               Student ID {student.studentId} · {student.class?.name || 'No class'} {student.section?.name ? `- ${student.section.name}` : ''} · Roll {student.rollNumber || 'N/A'}
             </p>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-2">Welcome back.</p>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-2">{t('Welcome back.')}</p>
           </div>
           <Button
             variant="primary"
@@ -114,14 +116,14 @@ const StudentPortalView = () => {
             className="w-full sm:w-auto shrink-0"
           >
             <Edit2 className="w-4 h-4" />
-            Edit Personal Data
+            {t('Edit Personal Data')}
           </Button>
         </div>
       </div>
 
       {/* Quick access grid — mobile-first: 2 columns on phones, scaling up */}
       <div>
-        <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Quick Access</h3>
+        <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">{t('Quick Access')}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {QUICK_LINKS.map(({ to, icon: Icon, label, desc, color }) => (
             <Link
@@ -133,8 +135,8 @@ const StudentPortalView = () => {
                 <Icon className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">{label}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{desc}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t(label)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t(desc)}</p>
               </div>
             </Link>
           ))}
@@ -148,9 +150,9 @@ const StudentPortalView = () => {
           {[
             { icon: Users, label: 'Full Name', value: `${student.firstName} ${student.lastName}` },
             { icon: Mail, label: 'Email Address', value: student.email || 'N/A' },
-            { icon: Phone, label: 'Phone Number', value: student.phone || 'N/A' },
+            { icon: Phone, label: t('Phone Number'), value: student.phone || 'N/A' },
             { icon: Users, label: 'Gender', value: student.gender ? student.gender.charAt(0) + student.gender.slice(1).toLowerCase() : 'N/A' },
-            { icon: Droplet, label: 'Blood Group', value: student.bloodGroup || 'N/A' },
+            { icon: Droplet, label: t('Blood Group'), value: student.bloodGroup || 'N/A' },
             { icon: MapPin, label: 'Address', value: student.address || 'N/A' },
             { icon: Cake, label: 'Admission Date', value: student.admissionDate ? new Date(student.admissionDate).toLocaleDateString() : 'N/A' },
             { icon: Users, label: 'Branch', value: student.branch?.name || 'Main Branch' },

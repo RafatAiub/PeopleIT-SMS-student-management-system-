@@ -22,6 +22,7 @@ import { AttendanceDailyTable } from './AttendanceDailyTable';
 import { AttendanceWeeklyMatrix, type WeekDayInfo } from './AttendanceWeeklyMatrix';
 import { STATUS_BY_KEY } from './attendanceStatus';
 import { todayStr, ymd, parseYmd } from './dates';
+import { useT } from '@/i18n';
 
 export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'HALF_DAY';
 
@@ -94,6 +95,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
   isDirty,
   saveError,
 }) => {
+  const t = useT();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | AttendanceStatus | 'UNMARKED'>('ALL');
   // Default to mobile touch cards on screens <768px, or weekly calendar on larger screens
@@ -380,7 +382,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
       {/* ── MOBILE HORIZONTAL DAY CAROUSEL (SINGLE-THUMB DATE TAP) ───────────── */}
       <div className="block md:hidden no-print">
         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2 px-1 flex items-center justify-between">
-          <span>Tap day to view/take attendance:</span>
+          <span>{t('Tap day to view/take attendance:')}</span>
           <span className="font-mono text-primary-600 dark:text-primary-400">{selectedDate}</span>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none snap-x">
@@ -415,7 +417,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
             <CalendarDays className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[10px] font-bold text-primary-600 dark:text-primary-400 tracking-wider uppercase">ATTENDANCE REGISTER</div>
+            <div className="text-[10px] font-bold text-primary-600 dark:text-primary-400 tracking-wider uppercase">{t('ATTENDANCE REGISTER')}</div>
             <div className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
               {weekStartDateStr && weekEndDateStr ? (
                 <>
@@ -427,7 +429,7 @@ export const AttendanceRegisterSheet: React.FC<AttendanceRegisterSheetProps> = (
               )}
               {isToday && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                  CURRENT WEEK
+                  {t('CURRENT WEEK')}
                 </span>
               )}
             </div>

@@ -20,7 +20,7 @@ const Subjects = () => {
     apiBasePath="/curriculum/subjects"
     listPath="/curriculum/subjects/catalog"
     getDisplayName={(item) => item.name ?? ''}
-    description="Create and manage the subject catalogue offered by the institution."
+    description={t('Create and manage the subject catalogue offered by the institution.')}
   />
   );
 };

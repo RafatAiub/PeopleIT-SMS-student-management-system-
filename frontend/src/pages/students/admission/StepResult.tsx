@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Button, Alert, DescriptionList } from '@/components/ui';
 import { PrintLayout } from '@/components/print/PrintLayout';
 import type { AdmissionResult } from './types';
+import { useT } from '@/i18n';
 
 // Result screen shown right after a successful submit. Everything shown here
 // is data the admissions clerk just typed in on the previous steps (student
@@ -11,6 +12,7 @@ import type { AdmissionResult } from './types';
 // PrintLayout, plus "Add Another Student" to continue the admissions-desk
 // flow (the original form's behaviour of clearing itself for the next entry).
 export const StepResult: React.FC<{ result: AdmissionResult; onAddAnother: () => void }> = ({ result, onAddAnother }) => {
+  const t = useT();
   return (
     <div className="space-y-4">
       <Alert tone="success" title="Student added successfully">
@@ -29,7 +31,7 @@ export const StepResult: React.FC<{ result: AdmissionResult; onAddAnother: () =>
           columns={2}
           items={[
             { label: 'GR Number', value: result.studentId },
-            { label: 'Class Section', value: result.sectionLabel || '—' },
+            { label: t('Class Section'), value: result.sectionLabel || '—' },
             { label: 'Category', value: result.categoryLabel || '—' },
             { label: 'Guardian', value: result.guardianName || '—' },
             { label: 'Login Email', value: result.email },

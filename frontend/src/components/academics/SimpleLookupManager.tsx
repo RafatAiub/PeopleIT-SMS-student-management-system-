@@ -6,6 +6,7 @@ import apiClient from '../../api/client';
 import { ConfirmModal } from '../common/ConfirmModal';
 import { Button, Modal, Input, PageHeader, ErrorState } from '../ui';
 import { DataTable, Column, RowAction } from '../DataTable/DataTable';
+import { useT } from '@/i18n';
 
 interface LookupItem {
   id: string;
@@ -60,6 +61,10 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
   description,
   extraFields = [],
 }) => {
+  const t = useT();
+  // Bangla keeps the translated noun as is; English lower-cases it mid-sentence.
+  const item = t(title);
+  const itemLc = item === title ? title.toLowerCase() : item;
   const [extra, setExtra] = useState<Record<string, string>>({});
   const [extraErrors, setExtraErrors] = useState<Record<string, string>>({});
   const fetchPath = listPath || apiBasePath;
@@ -177,7 +182,7 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
   const columns: Column<LookupItem>[] = [
     {
       key: 'name',
-      header: 'Name',
+      header: t('Name'),
       accessor: 'name',
       primary: true,
       render: (item) => <span className="font-medium text-slate-900 dark:text-white">{displayName(item)}</span>,
@@ -200,12 +205,12 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Manage ${title}`}
+        title={t('Manage {item}', { item })}
         description={description}
         actions={
           <Button variant="gradient" onClick={openCreate}>
             <Plus className="w-4 h-4" />
-            Add {title}
+            {t('Add {item}', { item })}
           </Button>
         }
       />
@@ -223,13 +228,13 @@ export const SimpleLookupManager: React.FC<SimpleLookupManagerProps> = ({
             columns={columns}
             actions={actions}
             isLoading={isLoading}
-            searchPlaceholder={`Search ${title.toLowerCase()}...`}
-            emptyTitle={`No ${title.toLowerCase()} records found`}
-            emptyDescription={`Create your first ${title.toLowerCase()} to get started.`}
+            searchPlaceholder={t('Search {item}...', { item: itemLc })}
+            emptyTitle={t('No {item} records found', { item: itemLc })}
+            emptyDescription={t('Create your first {item} to get started.', { item: itemLc })}
             emptyAction={
               <Button variant="primary" size="sm" onClick={openCreate}>
                 <Plus className="w-4 h-4" />
-                Add {title}
+                {t('Add {item}', { item })}
               </Button>
             }
           />

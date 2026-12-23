@@ -3,6 +3,7 @@ import { CalendarClock, Plus, Trash2 } from 'lucide-react';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui/Button';
+import { useT } from '@/i18n';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
 type Day = typeof DAYS[number];
@@ -20,6 +21,7 @@ let rowKeySeq = 0;
 const emptyRow = (): PeriodRow => ({ key: rowKeySeq++, subjectName: '', teacherId: '', startTime: '', endTime: '', roomNumber: '' });
 
 const CreateTimetable = () => {
+  const t = useT();
   const [sections, setSections] = useState<any[]>([]);
   const [classes, setClasses] = useState<{ id: string; branchId: string }[]>([]);
   const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
@@ -106,15 +108,15 @@ const CreateTimetable = () => {
         <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0">
           <CalendarClock className="w-5 h-5" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Create Timetable</h2>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Create Timetable')}</h2>
       </div>
 
       <div className="glass-card p-6 rounded-2xl space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class Section <span className="text-rose-500">*</span></label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Class Section')} <span className="text-rose-500">*</span></label>
             <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} className="input-field">
-              <option value="">-- Select Class Section --</option>
+              <option value="">{t('-- Select Class Section --')}</option>
               {sections.map((s) => <option key={s.id} value={s.id}>{s.class?.name} - {s.name}</option>)}
             </select>
           </div>
@@ -138,8 +140,8 @@ const CreateTimetable = () => {
               <tr className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
                 <th className="pb-2 pr-3">Subject *</th>
                 <th className="pb-2 pr-3">Teacher</th>
-                <th className="pb-2 pr-3">Start Time *</th>
-                <th className="pb-2 pr-3">End Time *</th>
+                <th className="pb-2 pr-3">{t('Start Time *')}</th>
+                <th className="pb-2 pr-3">{t('End Time *')}</th>
                 <th className="pb-2 pr-3">Room</th>
                 <th className="pb-2" />
               </tr>
@@ -149,13 +151,13 @@ const CreateTimetable = () => {
                 <tr key={row.key} className="border-t border-slate-100 dark:border-white/5">
                   <td className="py-2 pr-3">
                     <select value={row.subjectName} onChange={(e) => updateRow(activeDay, row.key, { subjectName: e.target.value })} className="input-field">
-                      <option value="">Select Subject</option>
+                      <option value="">{t('Select Subject')}</option>
                       {subjects.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
                     </select>
                   </td>
                   <td className="py-2 pr-3">
                     <select value={row.teacherId} onChange={(e) => updateRow(activeDay, row.key, { teacherId: e.target.value })} className="input-field">
-                      <option value="">Select Teacher</option>
+                      <option value="">{t('Select Teacher')}</option>
                       {teachers.map((t) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}
                     </select>
                   </td>
@@ -176,7 +178,7 @@ const CreateTimetable = () => {
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => addRow(activeDay)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-dashed border-slate-300 dark:border-white/20 text-sm font-medium text-slate-600 dark:text-slate-300 hover:border-primary-400 hover:text-primary-600">
-            <Plus className="w-4 h-4" /> Add Period
+            <Plus className="w-4 h-4" /> {t('Add Period')}
           </button>
           <Button variant="gradient" onClick={handleSubmit} isLoading={submitting}>{submitting ? 'Submitting…' : 'Submit'}</Button>
         </div>

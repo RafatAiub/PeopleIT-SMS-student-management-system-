@@ -8,12 +8,14 @@ import { Button } from '../../../components/ui';
 import { MarksToolbar } from './MarksToolbar';
 import { ReportCardDrawer } from './ReportCardDrawer';
 import { MarksheetRow, UseMarksData } from './useMarksData';
+import { useT } from '@/i18n';
 
 interface StudentMarksheetTabProps {
   data: UseMarksData;
 }
 
 export const StudentMarksheetTab: React.FC<StudentMarksheetTabProps> = ({ data }) => {
+  const t = useT();
   const {
     students,
     selectedStudentId,
@@ -58,7 +60,7 @@ export const StudentMarksheetTab: React.FC<StudentMarksheetTabProps> = ({ data }
                     ))
                   ) : (
                     <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      No students found
+                      {t('No students found')}
                     </option>
                   )}
                 </select>
@@ -87,7 +89,7 @@ export const StudentMarksheetTab: React.FC<StudentMarksheetTabProps> = ({ data }
       ) : students.length === 0 ? (
         <div className="glass-card p-8">
           <EmptyState
-            title="No students found"
+            title={t('No students found')}
             description={`No students found under ${selectedClass} Section ${selectedSection}.`}
             icon={<Users className="w-10 h-10 text-slate-400 dark:text-slate-500" />}
           />
@@ -151,7 +153,7 @@ export const StudentMarksheetTab: React.FC<StudentMarksheetTabProps> = ({ data }
             isLoading={marksheetLoading}
             searchPlaceholder="Search subject..."
             pageSize={25}
-            emptyTitle="No results yet"
+            emptyTitle={t('No results yet')}
             emptyDescription={`No marks have been recorded for ${selectedStudent ? `${selectedStudent.firstName} ${selectedStudent.lastName}` : 'this student'} in ${selectedExamName || 'this exam'} yet.`}
           />
         </div>

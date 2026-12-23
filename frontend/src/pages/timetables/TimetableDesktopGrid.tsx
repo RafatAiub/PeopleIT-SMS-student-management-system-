@@ -156,7 +156,7 @@ export default function TimetableDesktopGrid({ days, periods, routine, isEditor,
               style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
             >
               <div className="p-4 flex flex-col justify-center items-center bg-slate-50/50 dark:bg-slate-900/20">
-                <div className="font-bold text-slate-900 dark:text-white text-xs">{period.label}</div>
+                <div className="font-bold text-slate-900 dark:text-white text-xs">{t(period.label)}</div>
                 {/* B113: a slot-derived row's label is already its time. */}
                 {!isSlotDerivedPeriod(period) && (
                   <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 font-medium bg-slate-100 dark:bg-slate-950/50 px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/5">

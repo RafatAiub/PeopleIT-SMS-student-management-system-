@@ -21,6 +21,7 @@ import React, { useRef } from 'react';
 import { Users } from 'lucide-react';
 import { RemarksField } from '../RemarksField';
 import { UseMarksData } from './useMarksData';
+import { useT } from '@/i18n';
 
 interface MarksGridProps {
   data: UseMarksData;
@@ -32,6 +33,7 @@ type NavCtx = {
 };
 
 export const MarksGrid: React.FC<MarksGridProps> = ({ data }) => {
+  const t = useT();
   const {
     entryMode,
     loading,
@@ -230,7 +232,7 @@ export const MarksGrid: React.FC<MarksGridProps> = ({ data }) => {
                   <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ID: {student.studentId}</div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Marks</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">{t('Total Marks')}</span>
                   <span className="font-extrabold text-blue-600 dark:text-blue-400 text-sm">
                     {summary.totalObtained} <span className="text-xs font-medium text-slate-400">/ {summary.totalMax}</span>
                   </span>

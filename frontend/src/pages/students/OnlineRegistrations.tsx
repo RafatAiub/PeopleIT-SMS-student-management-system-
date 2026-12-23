@@ -14,6 +14,7 @@ import { Badge } from '../../components/ui/Badge';
 import { showUndoToast } from '@/components/common/undoToast';
 import { translate } from '@/i18n';
 import AuthedImage from '@/components/common/AuthedImage';
+import { useT } from '@/i18n';
 
 interface GuardianInfo {
   relationship: string;
@@ -36,6 +37,7 @@ interface PendingStudentRow {
 }
 
 const OnlineRegistrations = () => {
+  const t = useT();
   const [classes, setClasses] = useState<any[]>([]);
   const [classFilter, setClassFilter] = useState('');
   const [rows, setRows] = useState<PendingStudentRow[]>([]);
@@ -170,14 +172,14 @@ const OnlineRegistrations = () => {
           )}
           <div className="min-w-0">
             <div className="font-medium text-slate-900 dark:text-white truncate">{row.firstName} {row.lastName}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">GR Number: {row.studentId}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{t('GR Number:')} {row.studentId}</div>
           </div>
         </div>
       ),
     },
     {
       key: 'dateOfBirth',
-      header: 'Date of Birth',
+      header: t('Date of Birth'),
       exportValue: (r) => (r.dateOfBirth ? new Date(r.dateOfBirth).toLocaleDateString('en-GB') : ''),
       render: (row) => (row.dateOfBirth ? new Date(row.dateOfBirth).toLocaleDateString('en-GB').replace(/\//g, '-') : '—'),
     },
@@ -203,7 +205,7 @@ const OnlineRegistrations = () => {
     },
     {
       key: 'guardian',
-      header: 'Father/Guardian',
+      header: t('Father/Guardian'),
       sortable: false,
       exportValue: (r) => {
         const g = r.guardians?.[0]?.guardian;
@@ -249,7 +251,7 @@ const OnlineRegistrations = () => {
       value={classFilter}
       onChange={(e) => { setClassFilter(e.target.value); setPage(1); }}
       className="w-auto min-w-40"
-      placeholder="All Classes"
+      placeholder={t('All Classes')}
       options={classes.map((c) => ({ value: c.id, label: c.name }))}
     />
   );
@@ -257,8 +259,8 @@ const OnlineRegistrations = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Online Registrations"
-        description="Review student applications submitted through the public Online Registration form."
+        title={t('Online Registrations')}
+        description={t('Review student applications submitted through the public Online Registration form.')}
       />
 
       {loadError ? (
@@ -277,8 +279,8 @@ const OnlineRegistrations = () => {
           onPageSizeChange={setPageSize}
           toolbar={toolbar}
           exportFileName="online-registrations"
-          emptyTitle="No pending registrations"
-          emptyDescription="Applications submitted through the public Online Registration form will show up here."
+          emptyTitle={t('No pending registrations')}
+          emptyDescription={t('Applications submitted through the public Online Registration form will show up here.')}
         />
       )}
 

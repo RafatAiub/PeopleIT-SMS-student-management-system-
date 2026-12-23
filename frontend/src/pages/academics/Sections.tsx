@@ -6,6 +6,7 @@ import apiClient from '../../api/client';
 import { DataTable, Column, RowAction } from '../../components/DataTable/DataTable';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { Modal, Button, Input, Select, PageHeader, ErrorState } from '../../components/ui';
+import { useT } from '@/i18n';
 
 interface ClassOption {
   id: string;
@@ -33,6 +34,7 @@ interface SectionRow {
 const emptyForm = { name: '', classTeacherId: '' };
 
 const Sections = () => {
+  const t = useT();
   const queryClient = useQueryClient();
   const [selectedClassId, setSelectedClassId] = useState('');
 
@@ -157,13 +159,13 @@ const Sections = () => {
     { key: 'name', header: 'Name', accessor: 'name', primary: true },
     {
       key: 'classTeacher',
-      header: 'Class Teacher',
+      header: t('Class Teacher'),
       sortable: false,
       render: (row) => (row.classTeacher?.user ? `${row.classTeacher.user.firstName} ${row.classTeacher.user.lastName}` : 'Unassigned'),
     },
     {
       key: 'students',
-      header: 'Student Count',
+      header: t('Student Count'),
       sortable: false,
       render: (row) => row._count?.students ?? row.students?.length ?? '—',
     },
@@ -177,12 +179,12 @@ const Sections = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Manage Section"
-        description="Create sections per class and assign an optional class teacher."
+        title={t('Manage Section')}
+        description={t('Create sections per class and assign an optional class teacher.')}
         actions={
           <Button variant="gradient" onClick={openCreate} disabled={!selectedClassId}>
             <Plus className="w-4 h-4" />
-            Add Section
+            {t('Add Section')}
           </Button>
         }
       />
@@ -213,7 +215,7 @@ const Sections = () => {
             emptyAction={
               <Button variant="primary" size="sm" onClick={openCreate} disabled={!selectedClassId}>
                 <Plus className="w-4 h-4" />
-                Add Section
+                {t('Add Section')}
               </Button>
             }
           />
@@ -223,7 +225,7 @@ const Sections = () => {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? 'Edit Section' : 'Add Section'}
+        title={editingId ? t('Edit Section') : t('Add Section')}
         footer={
           <>
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>
@@ -253,7 +255,7 @@ const Sections = () => {
 
           <Select
             id="section-teacher"
-            label="Class Teacher"
+            label={t('Class Teacher')}
             placeholder="Unassigned"
             value={form.classTeacherId}
             onChange={(e) => setForm({ ...form, classTeacherId: e.target.value })}

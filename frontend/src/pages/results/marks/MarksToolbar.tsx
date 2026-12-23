@@ -5,6 +5,7 @@
 // exam + class + section" for the Grade Book Portal.
 import React from 'react';
 import { UseMarksData } from './useMarksData';
+import { useT } from '@/i18n';
 
 interface MarksToolbarProps {
   data: UseMarksData;
@@ -15,6 +16,7 @@ interface MarksToolbarProps {
 }
 
 export const MarksToolbar: React.FC<MarksToolbarProps> = ({ data, extra }) => {
+  const t = useT();
   const {
     exams,
     selectedExam,
@@ -36,7 +38,7 @@ export const MarksToolbar: React.FC<MarksToolbarProps> = ({ data, extra }) => {
   return (
     <>
       <div className="flex flex-col">
-        <label className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-1">Select Exam</label>
+        <label className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-1">{t('Select Exam')}</label>
         <div className="relative">
           <select
             value={selectedExam}
@@ -60,7 +62,7 @@ export const MarksToolbar: React.FC<MarksToolbarProps> = ({ data, extra }) => {
 
       {isTeacher ? (
         <div className="flex flex-col">
-          <label className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-1">Assigned Class-Section</label>
+          <label className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-1">{t('Assigned Class-Section')}</label>
           <div className="relative">
             <select
               value={`${selectedClass}-${selectedSection}`}

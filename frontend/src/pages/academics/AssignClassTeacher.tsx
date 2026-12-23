@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import apiClient from '../../api/client';
 import { DataTable, Column } from '../../components/DataTable/DataTable';
 import { PageHeader, ErrorState, Alert } from '../../components/ui';
+import { useT } from '@/i18n';
 
 interface TeacherOption {
   id: string;
@@ -24,6 +25,7 @@ interface SectionRow {
 const SECTIONS_KEY = ['academics', 'all-sections'];
 
 const AssignClassTeacher = () => {
+  const t = useT();
   const queryClient = useQueryClient();
   const [savingRowId, setSavingRowId] = useState<string | null>(null);
 
@@ -89,7 +91,7 @@ const AssignClassTeacher = () => {
     },
     {
       key: 'classTeacher',
-      header: 'Class Teacher',
+      header: t('Class Teacher'),
       sortable: false,
       hideOnMobile: false,
       render: (row) => {
@@ -117,8 +119,8 @@ const AssignClassTeacher = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Assign Class Teacher"
-        description="Assign a class teacher to every section institution-wide. Changes save automatically."
+        title={t('Assign Class Teacher')}
+        description={t('Assign a class teacher to every section institution-wide. Changes save automatically.')}
       />
 
       {teachersTruncated && (

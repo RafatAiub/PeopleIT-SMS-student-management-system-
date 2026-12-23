@@ -57,7 +57,7 @@ export default function TimetableMobileDayView({ days, periods, routine, isEdito
               if (period.isBreak) {
                 return (
                   <div key={period.id} className="glass-card p-3 flex items-center justify-between opacity-60">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{period.label}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t(period.label)}</span>
                     <span className="text-[11px] text-slate-400">{formatTime12(period.start)}–{formatTime12(period.end)}</span>
                   </div>
                 );
@@ -67,7 +67,7 @@ export default function TimetableMobileDayView({ days, periods, routine, isEdito
                 <div key={period.id} className="glass-card p-4 rounded-2xl border border-slate-200/50 dark:border-white/10">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{period.label}</div>
+                      <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(period.label)}</div>
                       {/* B113: a slot-derived row's label is already its time. */}
                       {!isSlotDerivedPeriod(period) && (
                         <div className="text-[11px] text-slate-400 dark:text-slate-500">{formatTime12(period.start)}–{formatTime12(period.end)}</div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Users } from 'lucide-react';
 import { Modal, Select, Button } from '../../components/ui';
 import type { ClassMeta, SectionMeta } from '../../utils/classSections';
+import { useT } from '@/i18n';
 
 interface TeacherOption {
   id: string;
@@ -39,14 +40,16 @@ export const AssignTeacherModal: React.FC<AssignTeacherModalProps> = ({
   onFormChange,
   onSubmit,
   assigning,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <Modal
     isOpen={isOpen}
     onClose={onClose}
     title={
       <span className="flex items-center gap-2.5">
         <Users className="w-5 h-5 text-primary-500" />
-        Assign Class Teacher
+        {t('Assign Class Teacher')}
       </span>
     }
     size="md"
@@ -88,3 +91,4 @@ export const AssignTeacherModal: React.FC<AssignTeacherModalProps> = ({
     </form>
   </Modal>
 );
+};

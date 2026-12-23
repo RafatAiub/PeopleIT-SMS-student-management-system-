@@ -8,6 +8,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { PageHeader } from '../../components/ui/Display';
 import { ErrorState } from '../../components/ui/Feedback';
 import { EmptyState } from '../../components/common/EmptyState';
+import { useT } from '@/i18n';
 
 interface StudentRow {
   id: string;
@@ -18,6 +19,7 @@ interface StudentRow {
 }
 
 const AssignRollNo = () => {
+  const t = useT();
   const [classes, setClasses] = useState<any[]>([]);
   const [selectedClassId, setSelectedClassId] = useState('');
   const [sections, setSections] = useState<any[]>([]);
@@ -144,8 +146,8 @@ const AssignRollNo = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Assign Roll No."
-        description="Pick a class and section, then edit each student's roll number and save all at once."
+        title={t('Assign Roll No.')}
+        description={t("Pick a class and section, then edit each student's roll number and save all at once.")}
       />
 
       <div className="glass-card p-5 sm:p-6 rounded-2xl space-y-5">
@@ -154,7 +156,7 @@ const AssignRollNo = () => {
             label="Class"
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            placeholder="-- Select Class --"
+            placeholder={t('-- Select Class --')}
             options={classes.map((c) => ({ value: c.id, label: c.name }))}
           />
           <Select
@@ -162,7 +164,7 @@ const AssignRollNo = () => {
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
             disabled={!selectedClassId}
-            placeholder="-- Select Section --"
+            placeholder={t('-- Select Section --')}
             options={sections.map((s) => ({ value: s.id, label: s.name }))}
           />
         </div>
@@ -179,8 +181,8 @@ const AssignRollNo = () => {
           <div className="rounded-xl border border-slate-200 dark:border-white/8">
             <EmptyState
               compact
-              title="No students found"
-              description="Select a class and section with students to assign roll numbers."
+              title={t('No students found')}
+              description={t('Select a class and section with students to assign roll numbers.')}
             />
           </div>
         ) : (
@@ -188,7 +190,7 @@ const AssignRollNo = () => {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-white/8 bg-slate-50 dark:bg-white/3">
-                  <th scope="col" className="table-header">Student Name</th>
+                  <th scope="col" className="table-header">{t('Student Name')}</th>
                   <th scope="col" className="table-header">Roll Number</th>
                 </tr>
               </thead>
@@ -227,7 +229,7 @@ const AssignRollNo = () => {
             disabled={!selectedSectionId || students.length === 0 || saving}
             leftIcon={<Save className="w-4 h-4" />}
           >
-            {saving ? 'Saving...' : 'Save All'}
+            {saving ? t('Saving...') : t('Save All')}
           </Button>
         </div>
       </div>

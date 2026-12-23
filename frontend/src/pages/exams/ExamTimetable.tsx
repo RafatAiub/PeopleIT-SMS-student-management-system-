@@ -17,6 +17,7 @@ import {
   fetchSessionYears,
   fetchSubjects,
 } from '../../api/exams.api';
+import { useT } from '@/i18n';
 
 interface EntryRow {
   key: number;
@@ -60,6 +61,7 @@ interface GroupRow {
 
 /** Exam > Create Exam Timetable — eSchool "Manage Exam Timetable". */
 const ExamTimetable = () => {
+  const t = useT();
   const [sessionYears, setSessionYears] = useState<SessionYear[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
@@ -244,7 +246,7 @@ const ExamTimetable = () => {
 
   const columns: Column<GroupRow>[] = [
     { key: 'no', header: 'No.', accessor: 'no', width: '60px' },
-    { key: 'examName', header: 'Exam Name', accessor: 'examName' },
+    { key: 'examName', header: t('Exam Name'), accessor: 'examName' },
     { key: 'class', header: 'Class', sortable: false, render: (g) => [g.cls.name, g.cls.medium?.name].filter(Boolean).join(' - ') },
     { key: 'stream', header: 'Stream', sortable: false, render: (g) => g.cls.stream?.name || '—' },
     {
@@ -262,7 +264,7 @@ const ExamTimetable = () => {
         </ul>
       ),
     },
-    { key: 'sessionYear', header: 'Session Year', accessor: 'sessionYear' },
+    { key: 'sessionYear', header: t('Session Year'), accessor: 'sessionYear' },
   ];
 
   const actions: RowAction<GroupRow>[] = [
@@ -275,17 +277,17 @@ const ExamTimetable = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Manage Exam Timetable</h2>
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Manage Exam Timetable')}</h2>
 
       <div className="glass-card p-6 rounded-2xl space-y-5">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-          {loadedEntries.length > 0 ? 'Edit Exam Timetable' : 'Create Exam Timetable'}
+          {loadedEntries.length > 0 ? t('Edit Exam Timetable') : t('Create Exam Timetable')}
         </h3>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="space-y-1.5">
-              <label htmlFor="tt-session" className={labelClass}>Session Year{req}</label>
+              <label htmlFor="tt-session" className={labelClass}>{t('Session Year')}{req}</label>
               <select
                 id="tt-session"
                 value={yearId}
@@ -355,7 +357,7 @@ const ExamTimetable = () => {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor={`tt-total-${row.key}`} className={labelClass}>Total Marks{req}</label>
+                  <label htmlFor={`tt-total-${row.key}`} className={labelClass}>{t('Total Marks')}{req}</label>
                   <input
                     id={`tt-total-${row.key}`}
                     type="number"
@@ -365,11 +367,11 @@ const ExamTimetable = () => {
                     value={row.totalMarks}
                     onChange={(e) => updateRow(row.key, { totalMarks: e.target.value })}
                     className="input-field"
-                    placeholder="Total Marks"
+                    placeholder={t('Total Marks')}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor={`tt-passing-${row.key}`} className={labelClass}>Passing Marks{req}</label>
+                  <label htmlFor={`tt-passing-${row.key}`} className={labelClass}>{t('Passing Marks')}{req}</label>
                   <input
                     id={`tt-passing-${row.key}`}
                     type="number"
@@ -379,11 +381,11 @@ const ExamTimetable = () => {
                     value={row.passingMarks}
                     onChange={(e) => updateRow(row.key, { passingMarks: e.target.value })}
                     className="input-field"
-                    placeholder="Passing Marks"
+                    placeholder={t('Passing Marks')}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor={`tt-start-${row.key}`} className={labelClass}>Start Time{req}</label>
+                  <label htmlFor={`tt-start-${row.key}`} className={labelClass}>{t('Start Time')}{req}</label>
                   <input
                     id={`tt-start-${row.key}`}
                     type="time"
@@ -393,7 +395,7 @@ const ExamTimetable = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor={`tt-end-${row.key}`} className={labelClass}>End Time{req}</label>
+                  <label htmlFor={`tt-end-${row.key}`} className={labelClass}>{t('End Time')}{req}</label>
                   <input
                     id={`tt-end-${row.key}`}
                     type="time"

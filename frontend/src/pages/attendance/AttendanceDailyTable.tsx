@@ -3,6 +3,7 @@ import { Table, TableHead, TableHeaderCell, TableRow, TableCell } from '../../co
 import { STATUS_OPTIONS } from './attendanceStatus';
 import type { AttendanceStatus, StudentRecord } from './AttendanceRegisterSheet';
 import { cn } from '../../lib/cn';
+import { useT } from '@/i18n';
 
 interface AttendanceDailyTableProps {
   students: StudentRecord[];
@@ -22,12 +23,14 @@ export const AttendanceDailyTable: React.FC<AttendanceDailyTableProps> = ({
   onFocusRow,
   onStatusChange,
   bodyRef,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <Table>
     <TableHead>
       <TableHeaderCell className="w-12 text-center">#</TableHeaderCell>
       <TableHeaderCell className="w-20">Roll</TableHeaderCell>
-      <TableHeaderCell>Student Details</TableHeaderCell>
+      <TableHeaderCell>{t('Student Details')}</TableHeaderCell>
       <TableHeaderCell className="text-center">Attendance Status</TableHeaderCell>
     </TableHead>
     <tbody ref={bodyRef} className="divide-y divide-slate-100 dark:divide-white/5" role="rowgroup" aria-label="Attendance register grid">
@@ -76,3 +79,4 @@ export const AttendanceDailyTable: React.FC<AttendanceDailyTableProps> = ({
     </tbody>
   </Table>
 );
+};

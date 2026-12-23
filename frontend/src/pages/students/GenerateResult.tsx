@@ -3,6 +3,7 @@ import { PageHeader } from '../../components/ui/Display';
 import { Tabs, TabPanel } from '../../components/ui/Tabs';
 import GenerateResultByClass from './GenerateResultByClass';
 import GenerateResultSingleStudent from './GenerateResultSingleStudent';
+import { useT } from '@/i18n';
 
 type ViewTab = 'class' | 'student';
 
@@ -15,19 +16,20 @@ type ViewTab = 'class' | 'student';
  *                        download their report card (GenerateResultSingleStudent).
  */
 const GenerateResult = () => {
+  const t = useT();
   const [tab, setTab] = useState<ViewTab>('class');
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Generate Result"
-        description="Find a class's results, or a single student's report card."
+        title={t('Generate Result')}
+        description={t("Find a class's results, or a single student's report card.")}
       />
 
       <Tabs
         tabs={[
-          { id: 'class', label: 'By class' },
-          { id: 'student', label: 'Single student' },
+          { id: 'class', label: t('By class') },
+          { id: 'student', label: t('Single student') },
         ]}
         value={tab}
         onChange={(id) => setTab(id as ViewTab)}

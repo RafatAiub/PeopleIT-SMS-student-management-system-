@@ -28,6 +28,7 @@ import {
 } from '../../lib/bdFields';
 import FileUrlField from '@/components/common/FileUrlField';
 import { ACCEPT_IMAGES } from '@/lib/files.logic';
+import { useT } from '@/i18n';
 
 interface SectionMeta {
   id: string;
@@ -71,6 +72,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
   classes = [],
   onSaved,
 }) => {
+  const t = useT();
   const isStudentMode = mode === 'student';
   // Track D: Bangladesh details (staff mode only).
   const [bd, setBd] = useState<BdStudentValues>(emptyBdStudent);
@@ -274,7 +276,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
     <Drawer
       isOpen={isOpen && !!student}
       onClose={onClose}
-      title={isStudentMode ? 'Edit Personal Data' : 'Edit Student Profile'}
+      title={isStudentMode ? t('Edit Personal Data') : t('Edit Student Profile')}
       width="lg"
       footer={
         <>
@@ -290,7 +292,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
       <form id="student-edit-form" onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
-            label="First Name"
+            label={t('First Name')}
             name="firstName"
             required={!isStudentMode}
             disabled={isStudentMode}
@@ -300,7 +302,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
             error={errors.firstName}
           />
           <Input
-            label="Last Name"
+            label={t('Last Name')}
             name="lastName"
             required={!isStudentMode}
             disabled={isStudentMode}
@@ -332,7 +334,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
               value={formData.sectionId}
               onChange={handleChange}
               disabled={!formData.classId}
-              placeholder="-- Select Section --"
+              placeholder={t('-- Select Section --')}
               options={availableSections.map((s) => ({ value: s.id, label: s.name }))}
             />
           </div>
@@ -419,7 +421,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Select
-            label="Blood Group"
+            label={t('Blood Group')}
             name="bloodGroup"
             value={formData.bloodGroup}
             disabled={isStudentMode}
@@ -462,7 +464,7 @@ export const StudentEditDrawer: React.FC<StudentEditDrawerProps> = ({
         {isStudentMode && (
           <>
             <Textarea
-              label="Permanent Address"
+              label={t('Permanent Address')}
               name="permanentAddress"
               rows={2}
               maxLength={500}

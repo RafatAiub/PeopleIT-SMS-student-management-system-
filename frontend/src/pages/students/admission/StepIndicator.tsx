@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { translate } from '@/i18n';
 import { STEP_TITLES, WIZARD_STEP_COUNT, WizardStep } from './types';
 
 export const StepIndicator: React.FC<{
@@ -14,7 +15,7 @@ export const StepIndicator: React.FC<{
       {/* Mobile: collapsed "Step X of 5" */}
       <div className="sm:hidden flex items-center justify-between mb-1">
         <p className="text-sm font-semibold text-slate-900 dark:text-white">
-          Step {step} of {WIZARD_STEP_COUNT}: {STEP_TITLES[step]}
+          Step {step} of {WIZARD_STEP_COUNT}: {translate(STEP_TITLES[step])}
         </p>
       </div>
       <div className="sm:hidden h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 mb-4">
@@ -57,7 +58,7 @@ export const StepIndicator: React.FC<{
                 >
                   {isCompleted ? <Check className="w-3 h-3" /> : s}
                 </span>
-                <span className="hidden md:inline whitespace-nowrap">{STEP_TITLES[s]}</span>
+                <span className="hidden md:inline whitespace-nowrap">{translate(STEP_TITLES[s])}</span>
               </button>
               {i < steps.length - 1 && <span className="flex-1 h-px bg-slate-200 dark:bg-white/10 mx-1" />}
             </li>

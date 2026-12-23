@@ -6,6 +6,7 @@ import { Select } from '../../components/ui/Input';
 import { ErrorState } from '../../components/ui/Feedback';
 import { DataTable, Column, RowAction } from '../../components/DataTable/DataTable';
 import { useClassSectionMeta } from '../../utils/classSections';
+import { useT } from '@/i18n';
 
 interface MarksheetRow {
   studentId: string;
@@ -36,6 +37,7 @@ interface StudentResultSummary {
  * GenerateResult.tsx, alongside the original single-student flow.
  */
 const GenerateResultByClass = () => {
+  const t = useT();
   const [selectedClassName, setSelectedClassName] = useState('');
   const [selectedSectionId, setSelectedSectionId] = useState('');
   const { classes, sections, loadingClasses, loadingSections, classesError } = useClassSectionMeta(selectedClassName);
@@ -162,7 +164,7 @@ const GenerateResultByClass = () => {
     },
     {
       key: 'studentName',
-      header: 'Student Name',
+      header: t('Student Name'),
       accessor: 'studentName',
       primary: true,
     },
@@ -203,7 +205,7 @@ const GenerateResultByClass = () => {
           label="Class"
           value={selectedClassName}
           onChange={(e) => setSelectedClassName(e.target.value)}
-          placeholder={loadingClasses ? 'Loading…' : '-- Select Class --'}
+          placeholder={loadingClasses ? t('Loading…') : t('-- Select Class --')}
           disabled={loadingClasses}
           options={classes.map((c) => ({ value: c.name, label: c.name }))}
         />
@@ -211,7 +213,7 @@ const GenerateResultByClass = () => {
           label="Section"
           value={selectedSectionId}
           onChange={(e) => setSelectedSectionId(e.target.value)}
-          placeholder={loadingSections ? 'Loading…' : 'All Sections'}
+          placeholder={loadingSections ? t('Loading…') : t('All Sections')}
           disabled={!selectedClassName || loadingSections}
           options={sections.map((s) => ({ value: s.id, label: s.name }))}
         />
@@ -237,7 +239,7 @@ const GenerateResultByClass = () => {
         <ErrorState message="Failed to load results for this class/exam." onRetry={fetchResults} compact />
       ) : !selectedClassName || !selectedExamId ? (
         <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/15 px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-          Select a class and an exam to see the results list.
+          {t('Select a class and an exam to see the results list.')}
         </div>
       ) : (
         <DataTable

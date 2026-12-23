@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { AttendanceHeatmap, type HeatmapDay } from '../../components/Charts/AttendanceHeatmap';
 import { formatDate } from '../../i18n';
 import { STATUS_OPTIONS, statusToRate } from './attendanceStatus';
+import { useT } from '@/i18n';
 
 export interface AttendanceHistoryRecord {
   id: string;
@@ -37,6 +38,7 @@ export const AttendanceMyView: React.FC<AttendanceMyViewProps> = ({
   onRetry,
   headerActions,
 }) => {
+  const t = useT();
   const [month, setMonth] = useState(() => monthKey(new Date()));
 
   const monthRecords = useMemo(
@@ -110,13 +112,13 @@ export const AttendanceMyView: React.FC<AttendanceMyViewProps> = ({
       </div>
 
       {records.length === 0 ? (
-        <EmptyState title="No attendance records found" description="Your attendance history will appear here once your teacher starts marking it." />
+        <EmptyState title={t('No attendance records found')} description={t('Your attendance history will appear here once your teacher starts marking it.')} />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard label="Attendance rate" value={`${stats.percentage}%`} icon={<UserCheck />} tone="primary" hint="This month" />
+            <StatCard label={t('Attendance rate')} value={`${stats.percentage}%`} icon={<UserCheck />} tone="primary" hint="This month" />
             <StatCard label="Days present" value={stats.present} icon={<UserCheck />} tone="success" />
-            <StatCard label="Days absent" value={stats.absent} icon={<XCircle />} tone="danger" />
+            <StatCard label={t('Days absent')} value={stats.absent} icon={<XCircle />} tone="danger" />
             <StatCard label="Days late" value={stats.late} icon={<Clock3 />} tone="warning" />
           </div>
 

@@ -15,6 +15,7 @@ import { OfflineBanner } from '../../components/saas/OfflineBanner';
 import { todayStr, ymd, parseYmd } from './dates';
 import { AbsentSmsPrompt } from '../../components/parentLoop/ParentLoopPrompts';
 import type { RegisterRef } from '../../components/parentLoop/parentLoop.api';
+import { useT } from '@/i18n';
 
 
 interface ChildSummary {
@@ -25,6 +26,7 @@ interface ChildSummary {
 }
 
 const AttendanceEntry = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const isStudent = user?.role === 'STUDENT';
   const isTeacher = user?.role === 'TEACHER';
@@ -460,7 +462,7 @@ const AttendanceEntry = () => {
   if (isStudent) {
     return (
       <div className="max-w-5xl mx-auto">
-        <PageHeader title="My Attendance Portal" description="Review your attendance stats, history, and absentee fines." />
+        <PageHeader title={t('My Attendance Portal')} description={t('Review your attendance stats, history, and absentee fines.')} />
         <AttendanceMyView
           records={myRecords}
           finesDue={finesDue}
@@ -477,7 +479,7 @@ const AttendanceEntry = () => {
     const selectedChild = children.find((c) => c.id === selectedChildId);
     return (
       <div className="max-w-5xl mx-auto">
-        <PageHeader title="Child's Attendance" description="Review your child's attendance stats, history, and absentee fines." />
+        <PageHeader title={t("Child's Attendance")} description={t("Review your child's attendance stats, history, and absentee fines.")} />
         {childrenLoading ? (
           <Skeleton className="h-64 rounded-2xl" />
         ) : children.length === 0 ? (
@@ -503,7 +505,7 @@ const AttendanceEntry = () => {
                 />
               ) : selectedChild ? (
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Showing attendance for <span className="font-semibold text-slate-900 dark:text-white">{selectedChild.firstName} {selectedChild.lastName}</span>
+                  {t('Showing attendance for')} <span className="font-semibold text-slate-900 dark:text-white">{selectedChild.firstName} {selectedChild.lastName}</span>
                 </p>
               ) : null
             }
@@ -516,12 +518,12 @@ const AttendanceEntry = () => {
   if (isAccountant) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Monthly Attendance Summary" description="Per-student monthly attendance with chronic-absentee highlighting." />
+        <PageHeader title={t('Monthly Attendance Summary')} description={t('Per-student monthly attendance with chronic-absentee highlighting.')} />
         <AttendanceMonthlySummary isTeacher={false} />
         <div className="glass-card p-6 rounded-2xl border border-slate-200/50 dark:border-white/5 text-center text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
           <UserCheck className="w-10 h-10 mx-auto mb-3 opacity-40 text-primary-500" />
-          <p>Institution-wide attendance trends are available on the Reports page.</p>
-          <a href="/reports" className="inline-block mt-4 text-primary-600 dark:text-primary-400 font-semibold text-sm hover:underline">Go to Reports →</a>
+          <p>{t('Institution-wide attendance trends are available on the Reports page.')}</p>
+          <a href="/reports" className="inline-block mt-4 text-primary-600 dark:text-primary-400 font-semibold text-sm hover:underline">{t('Go to Reports →')}</a>
         </div>
       </div>
     );
@@ -531,12 +533,12 @@ const AttendanceEntry = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Digital Attendance Register"
-        description="Record daily or review full week calendar matrix attendance with holiday protection."
+        title={t('Digital Attendance Register')}
+        description={t('Record daily or review full week calendar matrix attendance with holiday protection.')}
         actions={
           isAdmin ? (
             <Button onClick={() => setIsAssignModalOpen(true)} leftIcon={<Users className="w-4 h-4" />}>
-              Assign Class Teacher
+              {t('Assign Class Teacher')}
             </Button>
           ) : undefined
         }
@@ -544,8 +546,8 @@ const AttendanceEntry = () => {
 
       <Tabs
         tabs={[
-          { id: 'register', label: 'Daily register', icon: <ClipboardCheck className="w-4 h-4" /> },
-          { id: 'summary', label: 'Monthly summary', icon: <BarChart3 className="w-4 h-4" /> },
+          { id: 'register', label: t('Daily register'), icon: <ClipboardCheck className="w-4 h-4" /> },
+          { id: 'summary', label: t('Monthly summary'), icon: <BarChart3 className="w-4 h-4" /> },
         ]}
         value={activeView}
         onChange={(id) => setActiveView(id as 'register' | 'summary')}
@@ -572,7 +574,7 @@ const AttendanceEntry = () => {
           <div className="glass-card p-5 rounded-2xl flex flex-wrap items-center gap-4 border border-slate-200/60 dark:border-white/5 shadow-xs no-print">
             {isTeacher ? (
               <Select
-                label="Assigned section"
+                label={t('Assigned section')}
                 value={`${selectedClass}-${selectedSection}`}
                 onChange={(e) => handleTeacherSectionChange(e.target.value)}
                 options={assignedSections.map((s) => ({ value: `${s.class.name}-${s.name}`, label: `${s.class.name}, Section ${s.name}` }))}

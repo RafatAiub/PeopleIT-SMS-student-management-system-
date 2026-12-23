@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CalendarClock, Clock } from 'lucide-react';
 import apiClient from '../../api/client';
 import { useAuthStore } from '@/store/authStore';
+import { useT } from '@/i18n';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
@@ -16,6 +17,7 @@ interface Slot {
 }
 
 const TeacherTimetable = () => {
+  const t = useT();
   const me = useAuthStore((s) => s.user);
   // A teacher can't list other staff (/users is admin-only), so they see their own timetable.
   const isTeacher = me?.role === 'TEACHER';
@@ -51,7 +53,7 @@ const TeacherTimetable = () => {
         <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0">
           <CalendarClock className="w-5 h-5" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">List Teacher Timetable</h2>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('List Teacher Timetable')}</h2>
       </div>
 
       <div className="glass-card p-6 rounded-2xl">
@@ -59,7 +61,7 @@ const TeacherTimetable = () => {
           <div className="max-w-xs mb-6">
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Teacher</label>
             <select value={teacherUserId} onChange={(e) => setTeacherUserId(e.target.value)} className="input-field">
-              <option value="">-- Select Teacher --</option>
+              <option value="">{t('-- Select Teacher --')}</option>
               {teachers.map((t) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}
             </select>
           </div>
@@ -68,9 +70,9 @@ const TeacherTimetable = () => {
         {loading ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
         ) : !teacherUserId ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">Select a teacher to view their timetable.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Select a teacher to view their timetable.')}</p>
         ) : byDay.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">No periods scheduled for this teacher yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('No periods scheduled for this teacher yet.')}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {byDay.map(({ day, items }) => (

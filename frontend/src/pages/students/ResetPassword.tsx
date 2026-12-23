@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { PageHeader } from '../../components/ui/Display';
 import { ErrorState } from '../../components/ui/Feedback';
+import { useT } from '@/i18n';
 
 interface StudentRow {
   id: string;
@@ -33,6 +34,7 @@ const generateRandomPassword = (): string => {
 };
 
 const ResetPassword = () => {
+  const t = useT();
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [totalStudents, setTotalStudents] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -182,7 +184,7 @@ const ResetPassword = () => {
           pageSize={params.pageSize}
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
-          emptyTitle="No students found"
+          emptyTitle={t('No students found')}
           emptyDescription="Try adjusting your search."
         />
       )}

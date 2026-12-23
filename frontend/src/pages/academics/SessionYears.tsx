@@ -15,6 +15,7 @@ import {
   useDeleteSessionYear,
 } from '@/hooks/useSessionYears';
 import type { SessionYear, SessionYearStatus } from '@/api/sessionYear.api';
+import { useT } from '@/i18n';
 
 const STATUS_LABELS: Record<SessionYearStatus, string> = {
   CURRENT: 'Running',
@@ -52,6 +53,7 @@ function suggestLabel(startDate: string, endDate: string) {
 }
 
 export default function SessionYears() {
+  const t = useT();
   const { data: years = [], isLoading, isError, refetch } = useSessionYears();
   const createMutation = useCreateSessionYear();
   const updateMutation = useUpdateSessionYear();
@@ -112,8 +114,8 @@ export default function SessionYears() {
       accessor: 'label',
       render: (y) => <span className="font-semibold text-slate-900 dark:text-white">{y.label}</span>,
     },
-    { key: 'startDate', header: 'Start Date', accessor: 'startDate', render: (y) => formatDate(y.startDate) },
-    { key: 'endDate', header: 'End Date', accessor: 'endDate', render: (y) => formatDate(y.endDate) },
+    { key: 'startDate', header: t('Start Date'), accessor: 'startDate', render: (y) => formatDate(y.startDate) },
+    { key: 'endDate', header: t('End Date'), accessor: 'endDate', render: (y) => formatDate(y.endDate) },
     {
       key: 'status',
       header: 'Status',
@@ -139,7 +141,7 @@ export default function SessionYears() {
     },
     {
       key: 'usage',
-      header: 'Students / Events',
+      header: t('Students / Events'),
       sortable: false,
       render: (y) => (
         <span className="text-xs text-slate-600 dark:text-slate-400">
@@ -191,12 +193,12 @@ export default function SessionYears() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Manage Session Year"
-        description="Set up your school's academic sessions. The default session is used for new admissions and events."
+        title={t('Manage Session Year')}
+        description={t("Set up your school's academic sessions. The default session is used for new admissions and events.")}
         actions={
           <Button variant="gradient" onClick={openCreate}>
             <Plus className="w-4 h-4" />
-            Create Session Year
+            {t('Create Session Year')}
           </Button>
         }
       />
@@ -215,7 +217,7 @@ export default function SessionYears() {
             emptyAction={
               <Button variant="primary" size="sm" onClick={openCreate}>
                 <Plus className="w-4 h-4" />
-                Create Session Year
+                {t('Create Session Year')}
               </Button>
             }
           />
@@ -225,13 +227,13 @@ export default function SessionYears() {
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} className="max-w-lg p-0">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-slate-900/50 rounded-t-2xl">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {editing ? `Edit ${editing.label}` : 'Create Session Year'}
+            {editing ? `Edit ${editing.label}` : t('Create Session Year')}
           </h3>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="session-start" className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">Start Date *</label>
+              <label htmlFor="session-start" className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">{t('Start Date *')}</label>
               <input
                 id="session-start"
                 type="date"
@@ -242,7 +244,7 @@ export default function SessionYears() {
               />
             </div>
             <div>
-              <label htmlFor="session-end" className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">End Date *</label>
+              <label htmlFor="session-end" className="text-xs text-slate-700 dark:text-slate-400 font-medium mb-1 block">{t('End Date *')}</label>
               <input
                 id="session-end"
                 type="date"
@@ -289,7 +291,7 @@ export default function SessionYears() {
               Cancel
             </Button>
             <Button type="submit" variant="primary" isLoading={saving} className="py-2 px-5 text-sm">
-              {editing ? 'Save Changes' : 'Create'}
+              {editing ? t('Save Changes') : t('Create')}
             </Button>
           </div>
         </form>

@@ -6,6 +6,7 @@ import apiClient from '../../api/client';
 import { DataTable, Column, RowAction } from '../../components/DataTable/DataTable';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { Modal, Button, Input, Select, PageHeader, ErrorState } from '../../components/ui';
+import { useT } from '@/i18n';
 
 interface LookupRef {
   id: string;
@@ -48,6 +49,7 @@ const fetchLookupList = async (path: string): Promise<LookupRef[]> => {
 const CLASSES_KEY = ['academics', 'classes'];
 
 const Classes = () => {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const { data: classes = [], isLoading, isError, refetch } = useQuery({
@@ -174,12 +176,12 @@ const Classes = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Manage Class"
-        description="Create classes and tag them with a medium, stream, shift, or semester."
+        title={t('Manage Class')}
+        description={t('Create classes and tag them with a medium, stream, shift, or semester.')}
         actions={
           <Button variant="gradient" onClick={openCreate}>
             <Plus className="w-4 h-4" />
-            Add Class
+            {t('Add Class')}
           </Button>
         }
       />
@@ -199,7 +201,7 @@ const Classes = () => {
             emptyAction={
               <Button variant="primary" size="sm" onClick={openCreate}>
                 <Plus className="w-4 h-4" />
-                Add Class
+                {t('Add Class')}
               </Button>
             }
           />
@@ -209,7 +211,7 @@ const Classes = () => {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? 'Edit Class' : 'Add Class'}
+        title={editingId ? t('Edit Class') : t('Add Class')}
         size="lg"
         footer={
           <>

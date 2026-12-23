@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DataTable, Column } from '../../components/DataTable/DataTable';
 import { Button, PageHeader, Select, ErrorState } from '../../components/ui';
+import { useT } from '@/i18n';
 
 interface ClassOption {
   id: string;
@@ -26,6 +27,7 @@ interface StudentRow {
 }
 
 const AssignStudentClass = () => {
+  const t = useT();
   const queryClient = useQueryClient();
   const [targetClassId, setTargetClassId] = useState('');
   const [targetSectionId, setTargetSectionId] = useState('');
@@ -97,7 +99,7 @@ const AssignStudentClass = () => {
   const columns: Column<StudentRow>[] = [
     {
       key: 'name',
-      header: 'Student Name',
+      header: t('Student Name'),
       primary: true,
       render: (row) => (
         <div>
@@ -108,7 +110,7 @@ const AssignStudentClass = () => {
     },
     {
       key: 'currentClass',
-      header: 'Current Class / Section',
+      header: t('Current Class / Section'),
       sortable: false,
       render: (row) => `${row.class?.name || 'N/A'}${row.section?.name ? ` - ${row.section.name}` : ''}`,
     },
@@ -117,24 +119,24 @@ const AssignStudentClass = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Assign New Student Class"
-        description="Search and select students, choose their target class/section, then move them in bulk."
+        title={t('Assign New Student Class')}
+        description={t('Search and select students, choose their target class/section, then move them in bulk.')}
       />
 
       <div className="glass-card p-4 sm:p-6 rounded-2xl space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
           <Select
             id="assign-target-class"
-            label="Target Class"
-            placeholder="-- Select Class --"
+            label={t('Target Class')}
+            placeholder={t('-- Select Class --')}
             value={targetClassId}
             onChange={(e) => setTargetClassId(e.target.value)}
             options={classes.map((c) => ({ value: c.id, label: c.name }))}
           />
           <Select
             id="assign-target-section"
-            label="Target Section"
-            placeholder="-- Select Section --"
+            label={t('Target Section')}
+            placeholder={t('-- Select Section --')}
             value={targetSectionId}
             onChange={(e) => setTargetSectionId(e.target.value)}
             disabled={!targetClassId}
@@ -154,7 +156,7 @@ const AssignStudentClass = () => {
             onSearch={setSearch}
             selectable
             onSelectionChange={setSelectedStudents}
-            emptyTitle="No students found"
+            emptyTitle={t('No students found')}
             emptyDescription="Try a different search."
             bulkActions={(selected, clear) => (
               <Button

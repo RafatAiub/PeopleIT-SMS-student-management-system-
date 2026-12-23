@@ -10,6 +10,7 @@ import { Step4PhotoDocuments } from './admission/Step4PhotoDocuments';
 import { Step5Review } from './admission/Step5Review';
 import { StepResult } from './admission/StepResult';
 import { STEP_TITLES } from './admission/types';
+import { useT } from '@/i18n';
 
 /**
  * Students Admission — multi-step wizard.
@@ -20,6 +21,7 @@ import { STEP_TITLES } from './admission/types';
  * useAdmissionForm so this file stays a thin page shell.
  */
 const StudentsAdmission = () => {
+  const t = useT();
   const form = useAdmissionForm();
 
   const pageTitle = (
@@ -27,7 +29,7 @@ const StudentsAdmission = () => {
       <span className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
         <UserPlus className="w-5 h-5" />
       </span>
-      Students Admission
+      {t('Students Admission')}
     </span>
   );
 
@@ -57,7 +59,7 @@ const StudentsAdmission = () => {
     <div className="space-y-6 pb-20">
       <PageHeader
         title={pageTitle}
-        description="Register a new student. The form clears itself after each submission so you can add the next one right away."
+        description={t('Register a new student. The form clears itself after each submission so you can add the next one right away.')}
       />
 
       <Card>
@@ -68,7 +70,7 @@ const StudentsAdmission = () => {
             Previously Next turned into type="submit" mid-click on step 4 and
             saved the student before the review was shown. */}
         <form onSubmit={(e) => e.preventDefault()} onKeyDown={handleFormKeyDown} className="max-w-5xl mt-2">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">{STEP_TITLES[form.step]}</h3>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">{t(STEP_TITLES[form.step])}</h3>
 
           {form.step === 1 && <Step1StudentDetails form={form} />}
           {form.step === 2 && <Step2AcademicPlacement form={form} />}

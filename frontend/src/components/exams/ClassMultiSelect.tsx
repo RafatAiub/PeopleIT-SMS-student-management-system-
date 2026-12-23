@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { ClassOption, classLabel } from '../../api/exams.api';
+import { useT } from '@/i18n';
 
 interface ClassMultiSelectProps {
   id?: string;
@@ -12,6 +13,7 @@ interface ClassMultiSelectProps {
 /** Tag-style multi-select (selected classes as removable chips, checkbox
  *  dropdown with a filter box) — the eSchool "Class" field on Create Exam. */
 export const ClassMultiSelect: React.FC<ClassMultiSelectProps> = ({ id, classes, value, onChange }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -50,7 +52,7 @@ export const ClassMultiSelect: React.FC<ClassMultiSelectProps> = ({ id, classes,
         }}
         className="input-field min-h-[42px] flex flex-wrap items-center gap-1.5 cursor-pointer pr-9"
       >
-        {selected.length === 0 && <span className="text-slate-400 text-sm">Select classes</span>}
+        {selected.length === 0 && <span className="text-slate-400 text-sm">{t('Select classes')}</span>}
         {selected.map((c) => (
           <span
             key={c.id}

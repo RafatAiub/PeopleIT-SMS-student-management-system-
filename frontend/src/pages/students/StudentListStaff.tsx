@@ -22,6 +22,7 @@ import { usePropertyColumns } from '@/components/properties/PropertyColumns';
 import { ManagePropertiesLink } from '@/components/properties/ManagePropertiesLink';
 import { useListTools } from '@/components/datatools/useListTools';
 import { ListToolsBar, useBulkActions } from '@/components/datatools/ListToolsBar';
+import { useT } from '@/i18n';
 
 const STATUS_OPTIONS = [
   { value: 'ACTIVE', label: 'Active' },
@@ -31,6 +32,7 @@ const STATUS_OPTIONS = [
 ];
 
 const StudentListStaff = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const navigate = useNavigate();
   // T6: the role grid decides (admins, or staff given "Students: create").
@@ -139,7 +141,7 @@ const StudentListStaff = () => {
   const studentColumns: Column<any>[] = [
     {
       key: 'name',
-      header: 'Student Name',
+      header: t('Student Name'),
       accessor: 'firstName',
       primary: true,
       exportValue: (s) => `${s.firstName} ${s.lastName}`,
@@ -165,12 +167,12 @@ const StudentListStaff = () => {
     },
     {
       key: 'studentId',
-      header: 'Admission No',
+      header: t('Admission No'),
       accessor: 'studentId',
     },
     {
       key: 'class',
-      header: 'Class / Roll',
+      header: t('Class / Roll'),
       sortable: false,
       exportValue: (s) => `${s.class?.name || 'N/A'} (Roll: ${s.rollNumber || 'N/A'})`,
       render: (student) => (
@@ -206,11 +208,11 @@ const StudentListStaff = () => {
   });
 
   const studentActions: RowAction<any>[] = [
-    { label: 'View profile', icon: 'view', onClick: (student) => navigate(`/students/${student.id}`) },
+    { label: t('View profile'), icon: 'view', onClick: (student) => navigate(`/students/${student.id}`) },
     // T3: open the student's family (siblings, guardians, combined fees)
     ...(canOpenFamily ? [{ label: 'Family', icon: 'view' as const, onClick: (student: { id: string }) => { void openFamily({ studentId: student.id }); } }] : []),
-    ...(canEdit ? [{ label: 'Edit student', icon: 'edit' as const, onClick: handleOpenEdit }] : []),
-    ...(canDelete ? [{ label: 'Delete student', icon: 'delete' as const, variant: 'danger' as const, onClick: (student: any) => setStudentToDelete(student) }] : []),
+    ...(canEdit ? [{ label: t('Edit student'), icon: 'edit' as const, onClick: handleOpenEdit }] : []),
+    ...(canDelete ? [{ label: t('Delete student'), icon: 'delete' as const, variant: 'danger' as const, onClick: (student: any) => setStudentToDelete(student) }] : []),
   ];
 
   const toolbar = (
@@ -230,7 +232,7 @@ const StudentListStaff = () => {
         value={params.filters.classId || ''}
         onChange={(e) => setFilter('classId', e.target.value)}
         className="w-auto min-w-40"
-        placeholder="All Classes"
+        placeholder={t('All Classes')}
         options={classes.map((c) => ({ value: c.id, label: c.name }))}
       />
       <Select
@@ -238,7 +240,7 @@ const StudentListStaff = () => {
         value={params.filters.status || ''}
         onChange={(e) => setFilter('status', e.target.value)}
         className="w-auto min-w-36"
-        placeholder="All Statuses"
+        placeholder={t('All Statuses')}
         options={STATUS_OPTIONS}
       />
     </>
@@ -248,7 +250,7 @@ const StudentListStaff = () => {
     <div className="space-y-6">
       <PageHeader
         title="Students"
-        description="Manage student enrollments and profiles."
+        description={t('Manage student enrollments and profiles.')}
         actions={
           <div className="flex items-center gap-3">
             <ManagePropertiesLink object="STUDENT" />
@@ -293,7 +295,7 @@ const StudentListStaff = () => {
           onHiddenColumnsChange={listTools.setHiddenColumns}
           // B052: the librarian gets a lookup (name, ID, class), never a bulk export.
           exportFileName={user?.role === 'LIBRARIAN' ? undefined : 'students'}
-          emptyTitle="No students found"
+          emptyTitle={t('No students found')}
           emptyDescription="Try adjusting your search or filters, or add a new student."
         />
       )}
@@ -311,7 +313,7 @@ const StudentListStaff = () => {
 
       <ConfirmModal
         isOpen={!!studentToDelete}
-        title="Delete student"
+        title={t('Delete student')}
         message={`Move ${studentToDelete?.firstName} ${studentToDelete?.lastName} to the trash? You can restore them within 30 days.`}
         confirmLabel="Delete"
         variant="danger"

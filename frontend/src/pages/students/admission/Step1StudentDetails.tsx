@@ -3,12 +3,14 @@ import { Input, Textarea } from '@/components/ui';
 import { HOBBY_OPTIONS } from './validation';
 import { BdStudentFields } from '@/components/bd/BdStudentFields';
 import type { AdmissionFormApi } from './useAdmissionForm';
+import { useT } from '@/i18n';
 
 // Step 1: student's own identity + personal details + portal login. Same
 // fields as the original form's first rows plus the "Login Credentials"
 // section — only the class/section/category/roll/GR-number/documents fields
 // moved to their own steps.
 export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form }) => {
+  const t = useT();
   const { createFormData: data, createErrors: errors, handleCreateChange, handleCreateBlur, toggleHobby } = form;
 
   return (
@@ -16,20 +18,20 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
       {/* Row: First Name | Last Name | Mobile */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Input
-          label="First Name"
+          label={t('First Name')}
           required
           name="firstName"
-          placeholder="First Name"
+          placeholder={t('First Name')}
           value={data.firstName}
           onChange={handleCreateChange}
           onBlur={handleCreateBlur}
           error={errors.firstName}
         />
         <Input
-          label="Last Name"
+          label={t('Last Name')}
           required
           name="lastName"
-          placeholder="Last Name"
+          placeholder={t('Last Name')}
           value={data.lastName}
           onChange={handleCreateChange}
           onBlur={handleCreateBlur}
@@ -69,7 +71,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
           </div>
         </div>
         <Input
-          label="Date of Birth"
+          label={t('Date of Birth')}
           required
           type="date"
           name="dateOfBirth"
@@ -80,8 +82,8 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
 
       {/* Login Credentials (not in the reference — required to create this app's student portal login) */}
       <div className="pt-1">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Login Credentials</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Sets up the student's portal login. This account also appears under User Management.</p>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{t('Login Credentials')}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t("Sets up the student's portal login. This account also appears under User Management.")}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             label="Email"
@@ -128,7 +130,7 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Blood Group <span className="text-rose-500">*</span>
+            {t('Blood Group')} <span className="text-rose-500">*</span>
           </label>
           <select name="bloodGroup" value={data.bloodGroup} onChange={handleCreateChange} className="input-field">
             <option value="">Select Blood Group</option>
@@ -148,20 +150,20 @@ export const Step1StudentDetails: React.FC<{ form: AdmissionFormApi }> = ({ form
 
       {/* Current Address (full width) */}
       <Input
-        label="Current Address"
+        label={t('Current Address')}
         required
         name="address"
-        placeholder="Current Address"
+        placeholder={t('Current Address')}
         value={data.address}
         onChange={handleCreateChange}
       />
 
       {/* Permanent Address (full width) */}
       <Input
-        label="Permanent Address"
+        label={t('Permanent Address')}
         required
         name="permanentAddress"
-        placeholder="Permanent Address"
+        placeholder={t('Permanent Address')}
         value={data.permanentAddress}
         onChange={handleCreateChange}
       />

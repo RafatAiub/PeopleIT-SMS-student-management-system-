@@ -17,12 +17,14 @@ import {
   fetchSessionYears,
 } from '../../api/exams.api';
 import { ResultsNoticePrompt } from '../../components/parentLoop/ParentLoopPrompts';
+import { useT } from '@/i18n';
 
 const emptyForm = { name: '', academicYearId: '', semesterId: '', classIds: [] as string[], description: '' };
 
 /** Exam > Create Exam — eSchool "Manage Exam": Create Exams form card over a
  *  List Exams table with an inline publish toggle. */
 const ManageExam = () => {
+  const t = useT();
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState<ClassOption[]>([]);
@@ -205,7 +207,7 @@ const ManageExam = () => {
     },
     {
       key: 'sessionYear',
-      header: 'Session Year',
+      header: t('Session Year'),
       sortable: false,
       render: (row) => row.academicYear?.label || '—',
     },
@@ -220,16 +222,16 @@ const ManageExam = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Manage Exam</h2>
+      <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Manage Exam')}</h2>
 
       <div className="glass-card p-6 rounded-2xl space-y-5">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{editingId ? 'Edit Exam' : 'Create Exams'}</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{editingId ? t('Edit Exam') : t('Create Exams')}</h3>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
               <label htmlFor="exam-name" className={labelClass}>
-                Exam Name<span className="text-red-500 ml-1">*</span>
+                {t('Exam Name')}<span className="text-red-500 ml-1">*</span>
               </label>
               <input
                 id="exam-name"
@@ -237,14 +239,14 @@ const ManageExam = () => {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="input-field"
-                placeholder="Exam Name"
+                placeholder={t('Exam Name')}
                 maxLength={100}
                 required
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="exam-session" className={labelClass}>
-                Session Year<span className="text-red-500 ml-1">*</span>
+                {t('Session Year')}<span className="text-red-500 ml-1">*</span>
               </label>
               <select
                 id="exam-session"
@@ -274,7 +276,7 @@ const ManageExam = () => {
               </select>
               <p className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400">
                 <Info className="w-3.5 h-3.5" />
-                Leave unselected to create exam for non-semester classes.
+                {t('Leave unselected to create exam for non-semester classes.')}
               </p>
             </div>
             <div className="space-y-1.5">
@@ -291,13 +293,13 @@ const ManageExam = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="exam-description" className={labelClass}>Exam Description</label>
+            <label htmlFor="exam-description" className={labelClass}>{t('Exam Description')}</label>
             <textarea
               id="exam-description"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="input-field min-h-[70px]"
-              placeholder="Exam Description"
+              placeholder={t('Exam Description')}
               maxLength={500}
             />
           </div>

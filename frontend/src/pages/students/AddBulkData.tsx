@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/ui/Display';
 import { Badge } from '../../components/ui/Badge';
 import { cn } from '../../lib/cn';
 import { IMPORT_COLUMNS, parseBulkImportFile, PreviewRow } from './bulkImportPreview';
+import { useT, translate } from '@/i18n';
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -47,7 +48,7 @@ const StepIndicator: React.FC<{ current: Step }> = ({ current }) => (
             >
               {state === 'done' ? <CheckCircle2 className="w-3 h-3" /> : step.id}
             </span>
-            <span className="hidden sm:inline">{step.label}</span>
+            <span className="hidden sm:inline">{translate(step.label)}</span>
           </span>
           {i < STEPS.length - 1 && <span className="w-4 sm:w-6 h-px bg-slate-300 dark:bg-white/15" aria-hidden />}
         </li>
@@ -57,6 +58,7 @@ const StepIndicator: React.FC<{ current: Step }> = ({ current }) => (
 );
 
 const AddBulkData = () => {
+  const t = useT();
   const [step, setStep] = useState<Step>(1);
 
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -165,8 +167,8 @@ const AddBulkData = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Add Bulk Data"
-        description="Upload an Excel (.xlsx) or CSV file. Each row becomes one student. Rows that fail validation are reported back individually. The valid rows still import."
+        title={t('Add Bulk Data')}
+        description={t('Upload an Excel (.xlsx) or CSV file. Each row becomes one student. Rows that fail validation are reported back individually. The valid rows still import.')}
       />
 
       <div className="glass-card p-5 sm:p-6 rounded-2xl space-y-6">
@@ -176,13 +178,13 @@ const AddBulkData = () => {
         {step === 1 && (
           <div className="space-y-4">
             <div className="rounded-xl border border-slate-200/70 dark:border-white/10 p-4">
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Download the template</p>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{t('Download the template')}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Columns: {IMPORT_COLUMNS.join(', ')}. <span className="font-medium">studentId, firstName, lastName</span> are required.
+                Columns: {IMPORT_COLUMNS.join(', ')}. <span className="font-medium">studentId, firstName, lastName</span> {t('are required.')}
               </p>
               <Button type="button" variant="secondary" onClick={downloadImportTemplate} className="mt-3">
                 <Download className="w-4 h-4" />
-                Download Template
+                {t('Download Template')}
               </Button>
             </div>
             <div className="flex justify-end">

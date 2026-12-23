@@ -7,12 +7,14 @@ import { Button } from '../../../components/ui';
 import { MarksToolbar } from './MarksToolbar';
 import { MarksGrid } from './MarksGrid';
 import { UseMarksData } from './useMarksData';
+import { useT } from '@/i18n';
 
 interface UploadTabProps {
   data: UseMarksData;
 }
 
 export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
+  const t = useT();
   const {
     isTeacher,
     hasAssignments,
@@ -60,7 +62,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
           data={data}
           extra={
             <div className="flex flex-col">
-              <label className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-1">Focus Subject</label>
+              <label className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-1">{t('Focus Subject')}</label>
               <div className="relative">
                 <select
                   value={focusedSubject}
@@ -68,7 +70,7 @@ export const UploadTab: React.FC<UploadTabProps> = ({ data }) => {
                   className="input-field pr-10 min-w-[160px]"
                 >
                   <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                    All Subjects ({availableSubjects.length})
+                    {t('All Subjects (')}{availableSubjects.length})
                   </option>
                   {availableSubjects.map((sub) => (
                     <option key={sub} value={sub} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarClock, Clock, User } from 'lucide-react';
 import apiClient from '../../api/client';
+import { useT } from '@/i18n';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
@@ -17,6 +18,7 @@ interface Slot {
 const badgeClass = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400';
 
 const ClassTimetable = () => {
+  const t = useT();
   const [sections, setSections] = useState<any[]>([]);
   const [sectionId, setSectionId] = useState('');
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -47,14 +49,14 @@ const ClassTimetable = () => {
         <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0">
           <CalendarClock className="w-5 h-5" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Manage Class Timetable</h2>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Manage Class Timetable')}</h2>
       </div>
 
       <div className="glass-card p-6 rounded-2xl">
         <div className="max-w-xs mb-6">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class Section</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Class Section')}</label>
           <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} className="input-field">
-            <option value="">-- Select Class Section --</option>
+            <option value="">{t('-- Select Class Section --')}</option>
             {sections.map((s) => <option key={s.id} value={s.id}>{s.class?.name} - {s.name}</option>)}
           </select>
         </div>
@@ -62,7 +64,7 @@ const ClassTimetable = () => {
         {loading ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
         ) : !sectionId ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">Select a class section to view its timetable.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Select a class section to view its timetable.')}</p>
         ) : byDay.length === 0 ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">No periods scheduled for this class section yet.</p>
         ) : (

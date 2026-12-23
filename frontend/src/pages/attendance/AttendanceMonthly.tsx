@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
 import { ym } from './dates';
+import { useT } from '@/i18n';
 
 interface StudentSheetRow {
   id: string;
@@ -23,6 +24,7 @@ const STATUS_DOT: Record<string, string> = {
 const currentMonthStr = () => ym(new Date());
 
 const AttendanceMonthly = () => {
+  const t = useT();
   const [sections, setSections] = useState<any[]>([]);
   const [sectionId, setSectionId] = useState('');
   const [month, setMonth] = useState(currentMonthStr());
@@ -59,16 +61,16 @@ const AttendanceMonthly = () => {
         <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0">
           <CalendarDays className="w-5 h-5" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Manage Attendance</h2>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('Manage Attendance')}</h2>
       </div>
 
       <div className="glass-card p-6 rounded-2xl space-y-5">
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Attendance</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-lg">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class Section</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('Class Section')}</label>
             <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} className="input-field">
-              <option value="">-- Select Class Section --</option>
+              <option value="">{t('-- Select Class Section --')}</option>
               {sections.map((s) => <option key={s.id} value={s.id}>{s.class?.name} - {s.name}</option>)}
             </select>
           </div>
@@ -94,13 +96,13 @@ const AttendanceMonthly = () => {
         {loading ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
         ) : !sectionId ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">Select a class section and month to view attendance.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Select a class section and month to view attendance.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="text-sm">
               <thead>
                 <tr>
-                  <th className="text-left px-3 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase sticky left-0 bg-white dark:bg-surface-900">Student Details</th>
+                  <th className="text-left px-3 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase sticky left-0 bg-white dark:bg-surface-900">{t('Student Details')}</th>
                   {days.map((d) => <th key={d} className="px-1.5 py-2 text-xs font-medium text-slate-500 dark:text-slate-400">{d}</th>)}
                 </tr>
               </thead>

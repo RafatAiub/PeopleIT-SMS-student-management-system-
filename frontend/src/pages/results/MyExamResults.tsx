@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader, Button, Select, Skeleton, SkeletonStatGrid, ErrorState, StatCard } from '../../components/ui';
 import { ReportCardDrawer } from './marks/ReportCardDrawer';
 import { computeGpa } from './gradePoints';
+import { useT } from '@/i18n';
 
 interface ExamResult {
   id: string;
@@ -41,6 +42,7 @@ interface ExamGroup {
 }
 
 const MyExamResults: React.FC = () => {
+  const t = useT();
   const { user } = useAuthStore();
   const isGuardian = user?.role === 'GUARDIAN';
 
@@ -181,7 +183,7 @@ const MyExamResults: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Exam Results" description="View your exam marks, grades and report cards." />
+      <PageHeader title={t('My Exam Results')} description={t('View your exam marks, grades and report cards.')} />
 
       {isGuardian && children.length > 1 && (
         <div className="flex gap-2 flex-wrap">
@@ -216,8 +218,8 @@ const MyExamResults: React.FC = () => {
       ) : examGroups.length === 0 ? (
         <div className="glass-card p-8">
           <EmptyState
-            title="No results yet"
-            description="Results will appear here once your teachers publish exam grades."
+            title={t('No results yet')}
+            description={t('Results will appear here once your teachers publish exam grades.')}
             icon={<BookOpen className="w-10 h-10 text-slate-400 dark:text-slate-500" />}
           />
         </div>
@@ -254,7 +256,7 @@ const MyExamResults: React.FC = () => {
                   this page. */}
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <StatCard
-                  label="Total Marks"
+                  label={t('Total Marks')}
                   value={`${summary.totalObtained}/${summary.totalPossible}`}
                   icon={<BookOpen />}
                   tone="info"
