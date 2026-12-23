@@ -28,11 +28,13 @@ import { bnMobileNav } from './bn.mobilenav'; // phone bottom bar + parent loop
 import { bnAdmitCard } from './bn.admitcard'; // gap review F admit cards + seat plans
 import { bnAuth } from './bn.auth'; // 2026-12-21 sign-in page redesign
 import { bnPush } from './bn.push'; // web push + Android app
+import { bnEventRsvp } from './bn.eventRsvp'; // event-rsvp
 
 export const bn: Record<string, string> = {
   // T9 first, so any key already defined below wins.
   ...bnBdFields, // Track D (first, so every other dictionary wins on a shared key)
   ...bnPush, // web push + Android app
+  ...bnEventRsvp, // event-rsvp
   ...bnAdmitCard, // admit cards + seat plans
   ...bnAppointments,
   ...bnManualPay, // P1b
