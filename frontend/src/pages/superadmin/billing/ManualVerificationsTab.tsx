@@ -10,6 +10,7 @@ import {
   type ReceiverType,
 } from '@/api/platformBilling.api';
 import { Alert, Badge, Button, Card, Checkbox, ErrorState, Input, Modal, Select, Skeleton, Textarea } from '@/components/ui';
+import { CheckTrxChip } from '@/pages/fees/manualPay/CheckTrxChip';
 import { formatCurrency, formatDate, useT } from '@/i18n';
 import { manualApiError as apiError, manualStatusVariant } from '@/components/billing/manualPay.logic';
 import { invalidatePlatformAdmin } from './PlatformBillingModals';
@@ -145,6 +146,7 @@ const ManualVerificationsTab: React.FC = () => {
                         <div>
                           <dt className="text-slate-500 dark:text-slate-400">{t('TrxID')}</dt>
                           <dd className="font-mono font-semibold text-slate-900 dark:text-white break-all">{r.trxId}</dd>
+                          {r.formatWarning && <CheckTrxChip provider={r.provider} className="mt-1" />}
                         </div>
                         <div>
                           <dt className="text-slate-500 dark:text-slate-400">{t('Paid at')}</dt>

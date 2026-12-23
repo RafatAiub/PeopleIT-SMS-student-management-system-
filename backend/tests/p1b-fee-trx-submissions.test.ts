@@ -111,7 +111,10 @@ describe('P1b fee TrxID — integration', () => {
     expect((await submit(body(strangerInv.id, 800))).status).toBe(404);
 
     const inv = await makeInvoice(p, p.fx.studentId, 1000);
-    expect((await submit(body(inv.id, 1000, { trxId: 'ABCDEFGHIJ' }))).status).toBe(422); // no digit
+    // trx-receipt: an odd shape (no digit) is accepted with a warning for staff; junk is still 422.
+    const odd = await submit(body(inv.id, 1000, { trxId: 'ABCDEFGHIJ' }));
+    expect(odd.status).toBe(201);
+    expect(odd.body.data.formatWarning).toBe(true);
     expect((await submit(body(inv.id, 1000, { trxId: '123' }))).status).toBe(422);
     expect((await submit(body(inv.id, 1000, { paidAt: new Date(Date.now() + 86_400_000).toISOString() }))).status).toBe(422);
     expect((await submit(body(inv.id, 1000.5))).status).toBe(400);

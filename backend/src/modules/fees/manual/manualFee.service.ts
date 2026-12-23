@@ -1,6 +1,6 @@
 import { ManualPayStatus, Prisma, UserRole } from '@prisma/client';
 import { prisma } from '../../../config/prisma';
-import { BadRequestError, ConflictError, NotFoundError } from '../../../utils/AppError';
+import { BadRequestError, ConflictError, NotFoundError, ValidationError } from '../../../utils/AppError';
 import { logger } from '../../../utils/logger';
 import { withReceiptNumber } from '../receipts/receiptNumber';
 import { FeeRepository } from '../fee.repository';
@@ -10,6 +10,9 @@ import { notify, notifySafe } from '../../notifications/notifications.service';
 import { notifyGuardiansOnPaymentsSafe } from '../student-fees/studentFees.guardianNotify';
 import * as studentRepository from '../../students/student.repository';
 import * as guardianRepository from '../../guardians/guardian.repository';
+import { FILES_BASE } from '../../files/files.service';
+import { keyBelongsTo } from '../../files/files.logic';
+import { checkTrxId } from './trxFormat';
 import type {
   ListSubmissionsQueryDto,
   RejectSubmissionDto,
@@ -92,29 +95,62 @@ export async function submitPayment(tenantId: string, requester: Requester, dto:
     throw new BadRequestError(`Amount is more than what is due (৳${Number(invoice.dueAmount).toFixed(2)})`);
   }
 
+  const screenshotFileId = dto.screenshotFileId
+    ? await assertReceiptFile(tenantId, dto.screenshotFileId, requester.sub, invoice.studentId)
+    : null;
+  const formatWarning = !checkTrxId(dto.provider, dto.trxId).ok;
+
   try {
-    const submission = await prisma.studentFeeSubmission.create({
-      data: {
-        institutionId: tenantId,
-        invoiceId: invoice.id,
-        studentId: invoice.studentId,
-        provider: dto.provider,
-        senderNumber: normalizeBdMobile(dto.senderNumber),
-        trxId: dto.trxId,
-        trxKey: dto.trxId,
-        amount: new Prisma.Decimal(dto.amount),
-        paidAt: new Date(dto.paidAt),
-        note: dto.note ?? null,
-        submittedById: requester.sub,
-      },
-      select: { id: true, status: true },
+    const submission = await prisma.$transaction(async (tx) => {
+      const created = await tx.studentFeeSubmission.create({
+        data: {
+          institutionId: tenantId,
+          invoiceId: invoice.id,
+          studentId: invoice.studentId,
+          provider: dto.provider,
+          senderNumber: normalizeBdMobile(dto.senderNumber),
+          trxId: dto.trxId,
+          trxKey: dto.trxId,
+          amount: new Prisma.Decimal(dto.amount),
+          paidAt: new Date(dto.paidAt),
+          note: dto.note ?? null,
+          submittedById: requester.sub,
+          screenshotFileId,
+          formatWarning,
+        },
+        select: { id: true, status: true, formatWarning: true },
+      });
+      // Tie the screenshot to the child so the family and fee staff can open it.
+      if (screenshotFileId) {
+        await tx.fileObject.updateMany({
+          where: { id: screenshotFileId, institutionId: tenantId, entityId: null },
+          data: { entityType: 'student', entityId: invoice.studentId },
+        });
+      }
+      return created;
     });
-    logger.info('Student fee TrxID submitted', { submissionId: submission.id, invoiceId: invoice.id, provider: dto.provider });
+    logger.info('Student fee TrxID submitted', { submissionId: submission.id, invoiceId: invoice.id, provider: dto.provider, formatWarning, screenshot: !!screenshotFileId });
     return submission;
   } catch (error) {
     if (isUniqueOn(error, 'trxKey')) throw new ConflictError('This TrxID has already been submitted');
     throw error;
   }
+}
+
+/**
+ * trx-receipt: the screenshot must be a READY fee_receipt file of this school,
+ * uploaded by the person submitting, and not tied to another student. A file
+ * someone else uploaded is reported as not found (404), never as forbidden.
+ */
+async function assertReceiptFile(tenantId: string, fileId: string, submitterId: string, studentId: string): Promise<string> {
+  const f = await prisma.fileObject.findFirst({
+    where: { id: fileId, institutionId: tenantId, status: 'READY' },
+    select: { id: true, key: true, purpose: true, uploadedById: true, entityType: true, entityId: true },
+  });
+  if (!f || !keyBelongsTo(f.key, tenantId) || f.uploadedById !== submitterId) throw new NotFoundError('Screenshot not found');
+  if (f.purpose !== 'fee_receipt') throw new ValidationError('This file is not a payment screenshot');
+  if ((f.entityType || f.entityId) && !(f.entityType === 'student' && f.entityId === studentId)) throw new NotFoundError('Screenshot not found');
+  return f.id;
 }
 
 // ── Lists ─────────────────────────────────────────────────────────────────────
@@ -133,6 +169,8 @@ const LIST_SELECT = {
   reviewedAt: true,
   paymentId: true,
   studentId: true,
+  formatWarning: true,
+  screenshotFileId: true,
   invoice: {
     select: {
       id: true,
@@ -146,10 +184,27 @@ const LIST_SELECT = {
 
 type ListRow = Prisma.StudentFeeSubmissionGetPayload<{ select: typeof LIST_SELECT }>;
 
-function toDto(r: ListRow) {
+type Screenshot = { fileId: string; url: string; contentType: string };
+
+/** READY screenshot files for these rows (same school only). */
+async function screenshotsFor(tenantId: string, rows: ListRow[]): Promise<Map<string, Screenshot>> {
+  const ids = [...new Set(rows.map((r) => r.screenshotFileId).filter((v): v is string => !!v))];
+  if (!ids.length) return new Map();
+  const files = await prisma.fileObject.findMany({
+    where: { id: { in: ids }, institutionId: tenantId, status: 'READY' },
+    select: { id: true, key: true, contentType: true },
+  });
+  return new Map(
+    files.filter((f) => keyBelongsTo(f.key, tenantId)).map((f) => [f.id, { fileId: f.id, url: `${FILES_BASE}/${f.id}/open`, contentType: f.contentType }]),
+  );
+}
+
+function toDto(r: ListRow, shots: Map<string, Screenshot>) {
+  const { screenshotFileId, ...rest } = r;
   return {
-    ...r,
+    ...rest,
     amount: Number(r.amount),
+    screenshot: (screenshotFileId && shots.get(screenshotFileId)) || null,
     invoice: { ...r.invoice, dueAmount: Number(r.invoice.dueAmount), totalAmount: Number(r.invoice.totalAmount) },
   };
 }
@@ -171,7 +226,8 @@ export async function listSubmissions(tenantId: string, query: ListSubmissionsQu
     prisma.studentFeeSubmission.count({ where }),
     prisma.studentFeeSubmission.count({ where: { institutionId: tenantId, status: 'PENDING' } }),
   ]);
-  return { rows: rows.map(toDto), total, pending, page: query.page, pageSize: query.pageSize };
+  const shots = await screenshotsFor(tenantId, rows);
+  return { rows: rows.map((r) => toDto(r, shots)), total, pending, page: query.page, pageSize: query.pageSize };
 }
 
 /** The guardian's / student's own submissions, so they can see status and any reject reason. */
@@ -194,7 +250,8 @@ export async function listMySubmissions(tenantId: string, requester: Requester) 
     take: 50,
     select: LIST_SELECT,
   });
-  return rows.map(toDto);
+  const shots = await screenshotsFor(tenantId, rows);
+  return rows.map((r) => toDto(r, shots));
 }
 
 // ── Approve ───────────────────────────────────────────────────────────────────

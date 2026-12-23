@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isPlausibleTrxId } from './trxFormat';
 
 const PROVIDERS = ['BKASH', 'NAGAD', 'ROCKET'] as const;
 
@@ -15,13 +16,8 @@ export type UpdateFeeManualPaySettingsDto = z.infer<typeof UpdateFeeManualPaySet
 
 // ── Submit ────────────────────────────────────────────────────────────────────
 
-// Same shapes as the platform-billing TrxID check (components/billing/manualPay.logic.ts).
-const TRX_RE: Record<(typeof PROVIDERS)[number], RegExp> = {
-  BKASH: /^[A-Z0-9]{10}$/,
-  NAGAD: /^[A-Z0-9]{8,10}$/,
-  ROCKET: /^[0-9]{8,12}$/,
-};
-
+// trx-receipt: the provider's usual shape is only a warning (checkTrxId in the
+// service). Here we refuse only what cannot be a TrxID at all.
 export const SubmitFeePaymentSchema = z
   .object({
     invoiceId: z.string().min(1),
@@ -36,10 +32,11 @@ export const SubmitFeePaymentSchema = z
     amount: z.number().positive().max(1_000_000),
     paidAt: z.string().datetime(),
     note: z.string().trim().max(500).optional(),
+    screenshotFileId: z.string().trim().min(1).max(60).optional(),
   })
   .superRefine((v, ctx) => {
-    if (!TRX_RE[v.provider].test(v.trxId) || !/\d/.test(v.trxId)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['trxId'], message: 'This does not look like a valid TrxID' });
+    if (!isPlausibleTrxId(v.trxId)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['trxId'], message: 'Enter the TrxID from the payment SMS (letters and numbers only)' });
     }
     if (new Date(v.paidAt).getTime() > Date.now() + 10 * 60_000) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['paidAt'], message: 'Payment time cannot be in the future' });

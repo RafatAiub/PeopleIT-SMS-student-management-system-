@@ -5969,6 +5969,7 @@ model ManualPaymentSubmission {
   expectedAmount    Decimal           @db.Decimal(12, 2)
   paidAt            DateTime
   screenshotUrl     String?
+  formatWarning     Boolean @default(false) // trx-receipt: TrxID did not match the provider's usual shape
   note              String?           @db.Text
   status            ManualPayStatus   @default(PENDING)
   rejectReason      String?           @db.Text
@@ -6187,6 +6188,8 @@ model StudentFeeSubmission {
   amount        Decimal             @db.Decimal(12, 2)
   paidAt        DateTime            // when parent made the transfer
   screenshotUrl String?
+  screenshotFileId String? // trx-receipt: FileObject id (purpose fee_receipt); screenshotUrl kept for old rows
+  formatWarning Boolean @default(false) // trx-receipt: TrxID did not match the provider's usual shape
   note          String?             @db.Text
 
   status        ManualPayStatus     @default(PENDING) // reuse existing enum
@@ -6561,3 +6564,7 @@ model PushSubscription {
   @@index([institutionId, userId])
   @@index([sessionFamilyId])
 }
+
+// ── trx-receipt ──
+// No new models: StudentFeeSubmission gains screenshotFileId + formatWarning,
+// ManualPaymentSubmission gains formatWarning (see those models).

@@ -160,6 +160,7 @@ export function keyBelongsTo(key: string, institutionId: string): boolean {
 export const FILE_PURPOSES = [
   'general', 'student_document', 'staff_document', 'avatar', 'logo', 'lecture', 'assignment', 'submission', 'notice', 'event',
   'website_media', 'website_download', 'course_lesson', 'ledger_attachment', 'support', 'message', 'hifz', 'import',
+  'fee_receipt',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
@@ -194,6 +195,10 @@ export interface PurposeRule {
   studentAndGuardians?: boolean;
   /** The staff member the file is about (entityType 'staff', entityId = User.id) may open. */
   staffSelf?: boolean;
+  /** Only these file kinds (default: every allowed type). */
+  kinds?: readonly FileKind[];
+  /** Per-purpose size cap in MB (the global STORAGE_MAX_FILE_MB still applies when smaller). */
+  maxMb?: number;
 }
 
 export const PURPOSE_RULES: Record<FilePurpose, PurposeRule> = {
@@ -235,7 +240,29 @@ export const PURPOSE_RULES: Record<FilePurpose, PurposeRule> = {
     studentAndGuardians: true,
   },
   import: { visibility: 'PRIVATE', audience: 'restricted', uploadRoles: [], viewRoles: [] },
+  // trx-receipt: the parent's bKash/Nagad screenshot. Tied to the student when the TrxID is submitted;
+  // opens for the uploader, that student and their guardians, and staff who may approve fees.
+  fee_receipt: {
+    visibility: 'PRIVATE', audience: 'restricted',
+    uploadRoles: ['GUARDIAN', 'STUDENT'],
+    viewRoles: ['ACCOUNTANT'], viewRight: { feature: 'fees', action: 'approve' },
+    studentAndGuardians: true,
+    kinds: ['image', 'pdf'],
+    maxMb: 5,
+  },
 };
+
+/** Size cap for one purpose: the smaller of its own cap and the global one. */
+export function purposeMaxBytes(purpose: string, globalMaxBytes: number): number {
+  const rule = isPurpose(purpose) ? PURPOSE_RULES[purpose] : null;
+  return rule?.maxMb ? Math.min(globalMaxBytes, Math.round(rule.maxMb * MB)) : globalMaxBytes;
+}
+
+/** Is this stored content type allowed for the purpose? */
+export function purposeAllowsType(purpose: string, contentType: string): boolean {
+  const rule = isPurpose(purpose) ? PURPOSE_RULES[purpose] : null;
+  return !rule?.kinds || rule.kinds.includes(kindOf(contentType));
+}
 
 export interface Actor {
   userId: string;

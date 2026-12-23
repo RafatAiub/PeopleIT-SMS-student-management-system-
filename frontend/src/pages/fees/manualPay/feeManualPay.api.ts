@@ -35,6 +35,10 @@ export interface FeeSubmission {
   reviewedAt: string | null;
   paymentId: string | null;
   studentId: string;
+  /** trx-receipt: the TrxID did not match the provider's usual shape. */
+  formatWarning: boolean;
+  /** trx-receipt: the parent's payment screenshot (PRIVATE file). */
+  screenshot: { fileId: string; url: string; contentType: string } | null;
   invoice: {
     id: string;
     invoiceNo: string;
@@ -60,12 +64,13 @@ export interface SubmitFeeTrxInput {
   amount: number;
   paidAt: string;
   note?: string;
+  screenshotFileId?: string;
 }
 
 export const feeManualPayApi = {
   settings: async (): Promise<FeeManualSettings> => (await apiClient.get('/fees/manual/settings')).data.data,
   saveSettings: async (body: FeeManualSettings): Promise<FeeManualSettings> => (await apiClient.put('/fees/manual/settings', body)).data.data,
-  submit: async (body: SubmitFeeTrxInput): Promise<{ id: string; status: ManualPayStatus }> => (await apiClient.post('/fees/manual/submissions', body)).data.data,
+  submit: async (body: SubmitFeeTrxInput): Promise<{ id: string; status: ManualPayStatus; formatWarning: boolean }> => (await apiClient.post('/fees/manual/submissions', body)).data.data,
   mine: async (): Promise<FeeSubmission[]> => (await apiClient.get('/fees/manual/submissions/mine')).data.data,
   list: async (params: { status: ManualPayStatus | 'ALL'; page?: number; pageSize?: number }): Promise<FeeSubmissionList> =>
     (await apiClient.get('/fees/manual/submissions', { params })).data.data,

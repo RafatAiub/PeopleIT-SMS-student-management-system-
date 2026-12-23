@@ -15,6 +15,8 @@ export const RECEIVER_TYPES: readonly ReceiverType[] = ['PERSONAL', 'MERCHANT', 
  *  - Rocket: 8–12 digits
  *  - Bank transfer: the bank's reference, 4–30 letters/digits
  * Deliberately a little lenient — the super-admin still checks the statement.
+ * trx-receipt: wallet TrxIDs are now checked by fees/manual/trxFormat.ts
+ * (warning only); isValidTrxId is used for bank references.
  */
 const TRX_RE: Record<ManualProvider, RegExp> = {
   BKASH: /^[A-Z0-9]{10}$/,
@@ -25,8 +27,8 @@ const TRX_RE: Record<ManualProvider, RegExp> = {
 
 export const TRX_HINT: Record<ManualProvider, string> = {
   BKASH: '10 letters/digits, e.g. 9GH4K2L1MZ',
-  NAGAD: '8–10 letters/digits, e.g. 71FTXH2K',
-  ROCKET: '8–12 digits',
+  NAGAD: '8 letters/digits, e.g. 71FTXH2K',
+  ROCKET: '10 digits',
   BANK: 'the bank reference, 4–30 letters/digits',
 };
 
