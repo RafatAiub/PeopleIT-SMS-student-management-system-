@@ -1,0 +1,102 @@
+/**
+ * Report builder (track report-builder) — Bangla strings. Spread near the
+ * start of the main dictionary (bn.ts), so a key that already exists there
+ * wins. Column and source names come from the server (labelBn).
+ *
+ * Terms: report রিপোর্ট, column কলাম, filter ফিল্টার, group গ্রুপ,
+ * preview প্রিভিউ, export এক্সপোর্ট, schedule নির্ধারিত সময়.
+ */
+export const bnReportBuilder: Record<string, string> = {
+  // Page
+  'Report builder': 'রিপোর্ট বিল্ডার',
+  'Pick the data, the columns and the filters. Preview the first {n} rows, then export, save or email it.':
+    'ডেটা, কলাম ও ফিল্টার বেছে নিন। প্রথম {n}টি সারি প্রিভিউ দেখুন, তারপর এক্সপোর্ট, সংরক্ষণ বা ইমেইল করুন।',
+  'No data you can report on': 'রিপোর্ট করার মতো কোনো ডেটায় আপনার অ্যাক্সেস নেই',
+  'Ask an administrator for access to students, fees or another area first.': 'আগে প্রশাসকের কাছে শিক্ষার্থী, ফি বা অন্য কোনো অংশের অ্যাক্সেস চেয়ে নিন।',
+  'Saved reports': 'সংরক্ষিত রিপোর্ট',
+  'New report': 'নতুন রিপোর্ট',
+  'Shared': 'শেয়ার করা',
+  'Delete saved report': 'সংরক্ষিত রিপোর্ট মুছুন',
+  'Delete “{name}”? Its scheduled emails stop too.': '“{name}” মুছবেন? এর নির্ধারিত ইমেইলও বন্ধ হয়ে যাবে।',
+  'Data': 'ডেটা',
+  'Sort and group': 'সাজানো ও গ্রুপ',
+  'Default order': 'স্বাভাবিক ক্রম',
+  'A → Z, low → high': 'ক → হ, কম → বেশি',
+  'Z → A, high → low': 'হ → ক, বেশি → কম',
+  'No grouping': 'গ্রুপ ছাড়া',
+  'Of': 'যার',
+  'Run preview': 'প্রিভিউ দেখুন',
+  'Export Excel': 'Excel এক্সপোর্ট',
+  'Save report': 'রিপোর্ট সংরক্ষণ',
+  'Save as a new report': 'নতুন রিপোর্ট হিসেবে সংরক্ষণ',
+  'Share with the school': 'স্কুলের সঙ্গে শেয়ার করুন',
+  'Other staff with access to this data can open it.': 'এই ডেটায় অ্যাক্সেস থাকা অন্য কর্মীরাও এটি খুলতে পারবেন।',
+  'Email on a schedule': 'নির্ধারিত সময়ে ইমেইল',
+  'Save the report first': 'আগে রিপোর্টটি সংরক্ষণ করুন',
+  'Could not run the report.': 'রিপোর্ট চালানো যায়নি।',
+  'Could not export the report.': 'রিপোর্ট এক্সপোর্ট করা যায়নি।',
+  'Nothing to show yet': 'এখনো দেখানোর কিছু নেই',
+  'Press “Run preview” to see the first {n} rows.': 'প্রথম {n}টি সারি দেখতে “প্রিভিউ দেখুন” চাপুন।',
+  'Pick at least one column.': 'অন্তত একটি কলাম বেছে নিন।',
+  'Showing the first {shown} of {total}.': '{total}টির মধ্যে প্রথম {shown}টি দেখানো হচ্ছে।',
+  '{total} rows.': '{total}টি সারি।',
+  'Totals cover the first 50,000 rows only.': 'মোট হিসাব শুধু প্রথম ৫০,০০০ সারির।',
+  'No rows match': 'কোনো সারি মেলেনি',
+  'Change or remove a filter.': 'কোনো ফিল্টার বদলান বা সরান।',
+  'Only the first {n} rows were exported.': 'শুধু প্রথম {n}টি সারি এক্সপোর্ট হয়েছে।',
+  'Report saved.': 'রিপোর্ট সংরক্ষিত হয়েছে।',
+  'Could not save the report.': 'রিপোর্ট সংরক্ষণ করা যায়নি।',
+  'Report deleted.': 'রিপোর্ট মুছে ফেলা হয়েছে।',
+  'Could not delete the report.': 'রিপোর্ট মোছা যায়নি।',
+  'Schedule created.': 'নির্ধারিত ইমেইল তৈরি হয়েছে।',
+  'Could not save the schedule.': 'নির্ধারিত ইমেইল সংরক্ষণ করা যায়নি।',
+  'Custom report': 'নিজস্ব রিপোর্ট',
+
+  // Columns
+  'Columns in the report': 'রিপোর্টের কলাম',
+  'Move left': 'বাঁয়ে সরান',
+  'Move right': 'ডানে সরান',
+  'Search columns': 'কলাম খুঁজুন',
+  'No columns match your search.': 'খোঁজার সঙ্গে কোনো কলাম মেলেনি।',
+  'Custom property': 'কাস্টম প্রপার্টি',
+  '{n} of {max} columns picked': '{max}টির মধ্যে {n}টি কলাম বাছাই করা হয়েছে',
+
+  // Filters
+  'No filters: every row is included.': 'কোনো ফিল্টার নেই: সব সারি থাকবে।',
+  'Values, separated by commas': 'মানগুলো কমা দিয়ে আলাদা করে লিখুন',
+  'equals': 'সমান',
+  'contains text': 'লেখাটি আছে',
+  'is between': 'এর মধ্যে',
+
+  // Schedule
+  'Email this report on a schedule': 'নির্ধারিত সময়ে এই রিপোর্ট ইমেইল করুন',
+  '“{name}” is emailed as a CSV file to the staff you pick.': '“{name}” CSV ফাইল হিসেবে আপনার বাছাই করা কর্মীদের ইমেইলে যাবে।',
+  'Only staff who are allowed to see this data are listed.': 'শুধু যেসব কর্মীর এই ডেটা দেখার অনুমতি আছে, তাদের তালিকা দেখানো হলো।',
+  'Save schedule': 'সময়সূচি সংরক্ষণ',
+
+  // Values shown in reports
+  'INACTIVE': 'নিষ্ক্রিয়',
+  'GRADUATED': 'উত্তীর্ণ',
+  'TRANSFERRED': 'বদলি',
+  'UNPAID': 'অপরিশোধিত',
+  'COMPLETED': 'সম্পন্ন',
+  'PENDING': 'অপেক্ষমাণ',
+  'REFUNDED': 'ফেরত দেওয়া',
+  'PRESENT': 'উপস্থিত',
+  'ABSENT': 'অনুপস্থিত',
+  'LATE': 'দেরিতে',
+  'HALF_DAY': 'অর্ধদিবস',
+  'NEW': 'নতুন',
+  'CONTACTED': 'যোগাযোগ হয়েছে',
+  'VISITED': 'পরিদর্শন করেছে',
+  'APPLIED': 'আবেদন করেছে',
+  'ENROLLED': 'ভর্তি হয়েছে',
+  'LOST': 'হাতছাড়া',
+  'ADMIN': 'প্রশাসক',
+  'TEACHER': 'শিক্ষক',
+  'ACCOUNTANT': 'হিসাবরক্ষক',
+  'LIBRARIAN': 'গ্রন্থাগারিক',
+  'TRANSPORT_OFFICER': 'পরিবহন কর্মকর্তা',
+  'MANAGEMENT': 'ব্যবস্থাপনা',
+  'SUPER_ADMIN': 'সুপার অ্যাডমিন',
+};

@@ -222,6 +222,8 @@ const MyPayoutsPage = lazyWithRetry(() => import('./pages/coaching/MyPayoutsPage
 const AppointmentsPage = lazyWithRetry(() => import('./pages/appointments/AppointmentsPage'));
 // class-discussions (module class_discussions)
 const ClassFeedPage = lazyWithRetry(() => import('./pages/class-discussions/ClassFeedPage'));
+// report-builder (module report_builder)
+const ReportBuilderPage = lazyWithRetry(() => import('./pages/reports/builder/ReportBuilderPage'));
 // T3 family profile (all schools)
 const FamilyPage = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamilyPage })));
 const FamiliesList = lazyWithRetry(() => import('./pages/families/FamilyPages').then((m) => ({ default: m.FamiliesList })));
@@ -1818,6 +1820,13 @@ const App = () => {
         <Route path="/coaching/my-payouts" element={
           <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGEMENT', 'ACCOUNTANT', 'TEACHER']} module="tutor_payouts">
             <DashboardLayout><MyPayoutsPage /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+
+        {/* report-builder: custom reports (module report_builder, on by default) */}
+        <Route path="/reports/builder" element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT']} module="report_builder">
+            <DashboardLayout><ReportBuilderPage /></DashboardLayout>
           </ProtectedRoute>
         } />
 

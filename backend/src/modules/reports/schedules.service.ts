@@ -12,6 +12,8 @@ import { nextRunAfter, nextRuns } from './analytics.logic';
 import { institutionClock, type Requester } from './analytics.scope';
 import { activeStaffEmails, executeSchedule, isEmailDemoMode, scheduleRunInclude } from './reportSchedule.runner';
 import { findVisibleView } from './savedViews.service';
+import { assertCustomRecipients, customKeysFor } from './builder/builder.access';
+import { sourceOfCustomKey } from './builder/sources';
 import type { CreateScheduleDtoType, CronPreviewDtoType, ReportKey, ScheduleQueryDtoType, UpdateScheduleDtoType } from './analytics.dto';
 
 const scheduleSelect = {
@@ -55,7 +57,11 @@ function scopeWhere(institutionId: string, requester: Requester): Prisma.ReportS
   return isInstitutionWide(requester.role) ? { institutionId } : { institutionId, createdByUserId: requester.sub };
 }
 
-async function assertRecipients(institutionId: string, recipients: string[]) {
+async function assertRecipients(institutionId: string, recipients: string[], reportKey?: string) {
+  // report-builder (spec decision 8): custom reports go only to staff holding
+  // the source's view right → 422 for anyone else.
+  const customSource = reportKey ? sourceOfCustomKey(reportKey) : null;
+  if (customSource) return assertCustomRecipients(institutionId, customSource, recipients);
   const allowed = await activeStaffEmails(institutionId, recipients);
   const unknown = recipients.filter((r) => !allowed.has(r.toLowerCase()));
   if (unknown.length > 0) {
@@ -64,7 +70,9 @@ async function assertRecipients(institutionId: string, recipients: string[]) {
 }
 
 async function assertView(institutionId: string, requester: Requester, savedViewId: string) {
-  const view = await findVisibleView(institutionId, requester, savedViewId);
+  // customKeysFor: report_builder on, reportBuilder.view, and the source's view right.
+  const view = await findVisibleView(institutionId, requester, savedViewId, await customKeysFor(institutionId, requester));
+  if (sourceOfCustomKey(view.reportKey)) return view;
   if (!canAccessReport(requester.role, view.reportKey as ReportKey)) {
     throw new ForbiddenError('You do not have access to this report');
   }
@@ -99,8 +107,8 @@ export async function listSchedules(institutionId: string, requester: Requester,
 }
 
 export async function createSchedule(institutionId: string, requester: Requester, data: CreateScheduleDtoType) {
-  await assertView(institutionId, requester, data.savedViewId);
-  await assertRecipients(institutionId, data.recipients);
+  const view = await assertView(institutionId, requester, data.savedViewId);
+  await assertRecipients(institutionId, data.recipients, view.reportKey);
   const created = await prisma.reportSchedule.create({
     data: {
       institutionId,
@@ -119,9 +127,11 @@ export async function createSchedule(institutionId: string, requester: Requester
 }
 
 export async function updateSchedule(institutionId: string, requester: Requester, id: string, data: UpdateScheduleDtoType) {
-  await getOwnedOrThrow(institutionId, requester, id);
-  if (data.savedViewId) await assertView(institutionId, requester, data.savedViewId);
-  if (data.recipients) await assertRecipients(institutionId, data.recipients);
+  const current = await getOwnedOrThrow(institutionId, requester, id);
+  const view = data.savedViewId ? await assertView(institutionId, requester, data.savedViewId) : current.savedView;
+  // A custom report's recipients are re-checked when they change or when the schedule moves to another report.
+  const recipients = data.recipients ?? (data.savedViewId && sourceOfCustomKey(view.reportKey) ? current.recipients : null);
+  if (recipients) await assertRecipients(institutionId, recipients, view.reportKey);
   const updated = await prisma.reportSchedule.update({
     where: { id },
     data: {

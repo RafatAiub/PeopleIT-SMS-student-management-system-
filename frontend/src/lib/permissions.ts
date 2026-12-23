@@ -216,6 +216,20 @@ export const FEATURES = [
     actionLabels: { approve: { en: 'Pay bills (online or bKash/Nagad manual)', bn: 'বিল পরিশোধ (অনলাইন বা বিকাশ/নগদ ম্যানুয়াল)' } },
   },
   { key: 'reports', label: 'Reports & analytics', labelBn: 'রিপোর্ট ও বিশ্লেষণ', actions: ['view', 'export'] },
+  {
+    // report-builder: custom reports. Each source also needs its own view right.
+    key: 'reportBuilder',
+    label: 'Report builder',
+    labelBn: 'রিপোর্ট বিল্ডার',
+    actions: ['view', 'create', 'export', 'approve'],
+    actionLabels: {
+      view: { en: 'Run & preview reports', bn: 'রিপোর্ট চালানো ও প্রিভিউ' },
+      create: { en: 'Save own reports', bn: 'নিজের রিপোর্ট সংরক্ষণ' },
+      export: { en: 'Export CSV & Excel', bn: 'CSV ও Excel এক্সপোর্ট' },
+      approve: { en: 'Share with school & schedule emails', bn: 'স্কুলে শেয়ার ও নির্ধারিত ইমেইল' },
+    },
+    module: 'report_builder',
+  },
   // T17: Settings → Properties. ADMIN only by default.
   { key: 'properties', label: 'Properties (custom fields)', labelBn: 'প্রপার্টি (কাস্টম ফিল্ড)', actions: ['view', 'create', 'edit', 'delete'] },
 ] as const satisfies readonly FeatureDefinition[];
@@ -320,6 +334,7 @@ const ROUTE_PERMS: [string, Perm | null][] = [
   ['/coaching/payouts', ['tutorPayouts', 'view']],
   ['/coaching/my-payouts', ['tutorPayouts', 'view']],
   ['/coaching', ['coaching', 'view']],
+  ['/reports/builder', ['reportBuilder', 'view']],
   ['/reports', ['reports', 'view']],
   ['/analytics', ['reports', 'view']],
   ['/hr', ['staff', 'view']],

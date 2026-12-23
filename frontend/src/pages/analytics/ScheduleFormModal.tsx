@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Checkbox, Input, Modal, Select, Skeleton, ErrorState } from '@/components/ui';
 import { formatDate, useT } from '@/i18n';
-import { canAccessReport, REPORT_LABELS } from './analytics.access';
+import { canAccessReport, REPORT_LABELS, reportLabel } from './analytics.access';
+import { useBuilderRecipients } from '@/pages/reports/builder/reportBuilder.api';
 import { useCronPreview, useRecipientOptions, useSaveSchedule, useSavedViews } from './analytics.queries';
 import { buildCron, DEFAULT_CRON_PARTS, parseCronParts, WEEKDAY_NAMES, type CronParts, type Frequency } from './cronBuilder';
 import type { ReportSchedule } from './analytics.types';
@@ -18,7 +19,12 @@ interface Props {
 export const ScheduleFormModal: React.FC<Props> = ({ isOpen, onClose, schedule, role }) => {
   const t = useT();
   const views = useSavedViews();
-  const recipientsQ = useRecipientOptions(isOpen);
+  // report-builder: a custom report's schedule keeps its report, and only staff
+  // who may see the report's data can be picked (the server re-checks).
+  const customKey = schedule && String(schedule.savedView.reportKey).startsWith('custom:') ? String(schedule.savedView.reportKey) : null;
+  const staffQ = useRecipientOptions(isOpen && !customKey);
+  const builderQ = useBuilderRecipients(customKey ? customKey.slice('custom:'.length) : null, isOpen && !!customKey);
+  const recipientsQ = customKey ? builderQ : staffQ;
   const save = useSaveSchedule();
 
   const [savedViewId, setSavedViewId] = useState('');
@@ -40,7 +46,9 @@ export const ScheduleFormModal: React.FC<Props> = ({ isOpen, onClose, schedule, 
 
   const cron = buildCron(parts);
   const preview = useCronPreview(cron, isOpen);
-  const viewOptions = (views.data?.items ?? []).filter((v) => canAccessReport(role, v.reportKey));
+  const viewOptions = customKey && schedule
+    ? [{ id: schedule.savedViewId, name: schedule.savedView.name, reportKey: schedule.savedView.reportKey }]
+    : (views.data?.items ?? []).filter((v) => canAccessReport(role, v.reportKey));
   const filteredRecipients = useMemo(() => {
     const s = search.trim().toLowerCase();
     return (recipientsQ.data ?? []).filter((r) => !s || r.name.toLowerCase().includes(s) || r.email.toLowerCase().includes(s));
@@ -86,7 +94,7 @@ export const ScheduleFormModal: React.FC<Props> = ({ isOpen, onClose, schedule, 
           disabled={views.isLoading}
           onChange={(e) => setSavedViewId(e.target.value)}
           placeholder={views.isLoading ? t('Loading…') : t('Select a saved view')}
-          options={viewOptions.map((v) => ({ value: v.id, label: `${v.name} · ${t(REPORT_LABELS[v.reportKey])}` }))}
+          options={viewOptions.map((v) => ({ value: v.id, label: `${v.name} · ${t(REPORT_LABELS[v.reportKey] ?? reportLabel(v.reportKey))}` }))}
           helperText={viewOptions.length === 0 && !views.isLoading ? t('Save a view from the Analytics page first.') : undefined}
         />
 
