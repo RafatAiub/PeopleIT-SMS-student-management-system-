@@ -70,7 +70,7 @@ Plan: [plans/PLATFORM_COMPLETION_PLAN.md](plans/PLATFORM_COMPLETION_PLAN.md). Tr
 - `hotfix/users-tenant-isolation`: user-list tenant fix (2026-09-29); same fix already on Habib (`c2b1dd1`).
 - `private-with-env`: copy that includes backend/.env, private repo only. Never push to a public remote.
 - `dev`: shared deploy branch, last updated 2026-10-02; behind Habib.
-- `main` (remote `mine`, deploys production): release 2026-12-21 `21d09e9` (Habib up to the sign-in redesign; first deploy that day `7405e36`). Previous: 2026-12-16 `0f7c939`.
+- `main` (remote `mine`, deploys production): release 2026-12-23 `e8f675b` (web push + Android app, launch walk fixes). Before that 2026-12-21 `257fa37`; earlier `21d09e9` (Habib up to the sign-in redesign; first deploy that day `7405e36`). Previous: 2026-12-16 `0f7c939`.
 - Remote only: many `dependabot/*` upgrade branches, `fix/ci-nagad-padding-and-deploy-preflight`, `saimon`. Not reviewed.
 
 ## Next up
